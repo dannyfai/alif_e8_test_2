@@ -1,0 +1,50 @@
+============================================================
+HEAT-STROKE TCN V6 TARGETED OUTLIER DIAGNOSTIC BUILD V2
+============================================================
+Thu Dec 10 06:09:00 PM HKT 2026
+BASE_SOURCE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802
+DIAGNOSTIC_SOURCE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_outlier_detail_229_343_v2_20261210_180900
+BUILD_DIR=/home/user/sdk-alif/build_heatstroke_tcn_v6_outlier_detail_229_343_v2_20261210_180900
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_outlier_detail_build_v2_20261210_180900.log
+
+========== 1. PREFLIGHT ==========
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MainLoop.cc
+ACTUAL_SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+EXPECTED_SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MultisampleDataPack.cc
+ACTUAL_SHA256=5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d
+EXPECTED_SHA256=5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/include/MultisampleDataPack.hpp
+ACTUAL_SHA256=8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24
+EXPECTED_SHA256=8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/include/MultisampleOspiLayout.hpp
+ACTUAL_SHA256=6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+EXPECTED_SHA256=6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ethos_u/ethosu.cc
+ACTUAL_SHA256=51b1debd452026ae12baadba3a219db3106bd14429c4bf223080a47260e9f6d1
+EXPECTED_SHA256=51b1debd452026ae12baadba3a219db3106bd14429c4bf223080a47260e9f6d1
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_graph.cc
+ACTUAL_SHA256=2b571f66279eccbba8152e4e1a3b771cbaf58703e149aaf1728ccdecd82abf5e
+EXPECTED_SHA256=2b571f66279eccbba8152e4e1a3b771cbaf58703e149aaf1728ccdecd82abf5e
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  139G  123G  54% /
+DESTINATIONS_AVAILABLE=PASS
+
+========== 2. CREATE FRESH SOURCE COPY ==========
+SOURCE_COPY=PASS
+
+========== 3. APPLY EXACT SOURCE PATCHES ==========
+PATCH_PASS=diagnostic_banner
+PATCH_PASS=channel_accumulators
+PATCH_PASS=signed_error_accumulation
+PATCH_PASS=channel_maximum_index
+PATCH_PASS=targeted_channel_metrics
+PATCH_PASS=top_eight_error_report
+Traceback (most recent call last):
+  File "<stdin>", line 202, in <module>
+  File "<stdin>", line 16, in replace_once
+RuntimeError: targeted_sample_count: expected exactly one exact match, found 0

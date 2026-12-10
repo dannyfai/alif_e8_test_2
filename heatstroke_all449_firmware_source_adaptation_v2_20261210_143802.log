@@ -1,0 +1,358 @@
+============================================================
+1. VERIFY GENERATED PACK AND COMBINED IMAGE
+============================================================
+PACK_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+PACK_SIZE= 46135712
+PACK_SHA256= cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+COMBINED_OSPI_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+COMBINED_OSPI_SIZE= 55828480
+COMBINED_OSPI_SHA256= 5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+GENERATED_LAYOUT_SHA256= 6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+PACK_MANIFEST_SHA256= 6bd1ee238a9f6ccf10002306f13dfb6475185c2379a30d4408121b9d6fe60611
+PACK_AND_IMAGE_FILE_IDENTITIES=PASS
+
+============================================================
+2. VERIFY BINARY PACK HEADER AND MODEL IDENTITY
+============================================================
+PACK_MAGIC= b'HSMS11\x00\x00'
+PACK_VERSION= 1
+PACK_SAMPLE_COUNT= 449
+PACK_RECORD_BYTES= 64
+PACK_TABLE_OFFSET= 64
+PACK_PAYLOAD_OFFSET= 28800
+PACK_TOTAL_BYTES= 46135712
+PACK_EMBEDDED_VELA_MODEL_SHA256= 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+COMBINED_MODEL_PREFIX_SHA256= 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+COMBINED_PACK_EXTRACTED_SHA256= cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+BINARY_MODEL_AND_PACK_IDENTITIES=PASS
+
+============================================================
+3. VERIFY PACK MANIFEST FILE WITHOUT ASSUMED KEY NAMES
+============================================================
+PACK_MANIFEST_KEYS= ['all_449_record_crcs_validated', 'combined_image_bytes', 'combined_image_sha256', 'cpu_reference_model', 'cpu_reference_model_sha256', 'format', 'header_bytes', 'known_11_record_payload_matches', 'known_11_records_byte_exact', 'magic_hex', 'ospi_linker_headroom_bytes', 'ospi_linker_window_bytes', 'pack_bytes', 'pack_crc32', 'pack_sha256', 'pack_start_offset', 'pack_xip_address', 'payload_offset', 'record_bytes', 'record_payload_bytes', 'sample_count', 'samples', 'table_offset', 'vela_model_bytes', 'vela_model_sha256', 'version']
+PACK_MANIFEST_VALIDATION=PASS
+
+============================================================
+4. VERIFY ALL449 CPU REFERENCE MANIFEST
+============================================================
+CPU_REFERENCE_MANIFEST_SHA256= c6b41831031cbc0509a5d5882eb35dea8348bec539d4cc2f5acf3e5c86e7c351
+CPU_REFERENCE_CLASSIFICATION= PROVISIONAL_CPU_REFERENCE
+CPU_REFERENCE_BOARD_EQUIVALENCE= NOT_ESTABLISHED_BY_CPU_REFERENCE
+CPU_REFERENCE_MANIFEST=PASS
+
+============================================================
+5. VERIFY ORIGINAL QUIET SOURCE HASHES
+============================================================
+ORIGINAL_SOURCE_FILE= src/MainLoop.cc
+ORIGINAL_SOURCE_SHA256= 8a3025b4aec88573c7e4dfe42d2966d89111089796dd902eae94e320cb20aad1
+ORIGINAL_SOURCE_FILE= src/MultisampleDataPack.cc
+ORIGINAL_SOURCE_SHA256= 03ec96b2267fd433c21b45ff4098843a0e1b1204b0bcd44da0c4c3eb530551e9
+ORIGINAL_SOURCE_FILE= src/include/MultisampleDataPack.hpp
+ORIGINAL_SOURCE_SHA256= b20792741b14dc6f198ec00c39e146551c6a604183b5901d7eefc3003d7e1f4c
+ORIGINAL_SOURCE_FILE= src/include/MultisampleOspiLayout.hpp
+ORIGINAL_SOURCE_SHA256= b6fe7d049a004b7649d62d1cb1d6479f3cd6ea5fc4c0f6df49200882b121ab06
+ORIGINAL_QUIET_SOURCE_IDENTITY=PASS
+
+============================================================
+6. COPY SOURCE TO NEW ISOLATED STAGING DIRECTORY
+============================================================
+ISOLATED_SOURCE_COPY=PASS
+STAGING_SOURCE= /home/user/sdk-alif/beeinventor/.heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802.partial
+
+============================================================
+7. UPDATE PACK READER CONSTANTS
+============================================================
+READER_PACK_BYTES=46135712
+READER_PAYLOAD_OFFSET=28800
+READER_EXPECTED_SAMPLE_COUNT=449
+PACK_READER_UPDATE=PASS
+
+============================================================
+8. INSTALL GENERATED OSPI LAYOUT HEADER
+============================================================
+INSTALLED_LAYOUT_SHA256= 6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+LAYOUT_HEADER_INSTALL=PASS
+
+============================================================
+9. ADAPT MAINLOOP TO ONE PASS OVER IDS 0 THROUGH 448
+============================================================
+SEQUENTIAL_SAMPLE_IDS=0..448
+PASS_COUNT=1
+EXPECTED_INFERENCES=449
+RECORD_SEED_VALIDATION=ENABLED
+OUTPUT_CRC=RETAINED
+CPU_REFERENCE_COMPARISON=RETAINED
+REPEAT_SOAK_CODE=REMOVED
+MAINLOOP_ADAPTATION=PASS
+
+============================================================
+10. CHECK UPDATED SOURCE CONSTANTS
+============================================================
+CHECK_PASS= reader pack bytes
+CHECK_PASS= reader payload offset
+CHECK_PASS= record payload bytes
+CHECK_PASS= record directory bytes
+CHECK_PASS= reader expected count
+CHECK_PASS= layout pack bytes
+CHECK_PASS= layout sample count
+CHECK_PASS= pack XIP address
+CHECK_PASS= pack SHA
+CHECK_PASS= Vela model SHA
+UPDATED_SOURCE_CONSTANTS=PASS
+
+============================================================
+11. CHECK FOR STALE 11-SAMPLE SETTINGS IN MODIFIED FILES
+============================================================
+STALE_FIXED_11_SAMPLE_SETTINGS=NONE
+
+============================================================
+12. WRITE DIFF AND ADAPTATION MANIFEST
+============================================================
+DIFF_FILE= /home/user/sdk-alif/beeinventor/.heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802.partial/all449_source_adaptation.diff
+DIFF_SHA256= d28f796465e55b0812ba27866fd64ec07a7d18eec225cf6a161154a7cac7efd7
+ADAPTATION_MANIFEST= /home/user/sdk-alif/beeinventor/.heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802.partial/all449_source_adaptation_manifest.json
+ADAPTATION_MANIFEST_SHA256= 9e22dbc32f1cab43505cc2c63e4a3e8b54842ef29c7b661784d470ff36f42dee
+
+----- SOURCE DIFF -----
+--- original/src/MainLoop.cc
++++ all449/src/MainLoop.cc
+@@ -29,10 +29,7 @@
+ constexpr size_t kExpectedModelBytes = 9690576U;
+ constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+ 
+-constexpr uint32_t kSampleIds[11] = {
+-    0U, 50U, 100U, 150U, 200U, 250U,
+-    300U, 317U, 350U, 400U, 448U
+-};
++constexpr uint32_t kExpectedSeedBase = 20261210U;
+ 
+ const int kExpectedRanks[kInputCount] = {
+     3, 3, 3, 2, 3
+@@ -336,7 +333,7 @@
+ 
+     printk("\n");
+     printk("============================================================\n");
+-    printk("HEAT-STROKE TCN V6 - MULTI-SAMPLE OSPI XIP TEST\n");
++    printk("HEAT-STROKE TCN V6 - ALL-449 SAMPLE OSPI XIP TEST\n");
+     printk("============================================================\n");
+ 
+     printk("MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u\n",
+@@ -451,13 +448,13 @@
+     printk("MULTISAMPLE_ARENA: used=%u capacity=%u bytes\n",
+            static_cast<unsigned int>(interpreter->arena_used_bytes()),
+            static_cast<unsigned int>(sizeof(activationBuf)));
+-
+-    constexpr uint32_t kSampleCount = static_cast<uint32_t>(
+-        sizeof(kSampleIds) / sizeof(kSampleIds[0]));
+-    constexpr uint32_t kSoakCycles = 20U;
+-    constexpr uint32_t kExpectedRuns = kSampleCount * kSoakCycles;
+-    uint32_t first_cycle_output_crc[kSampleCount] = {};
+-    uint32_t stable_crc_matches = 0U;
++    printk("MULTISAMPLE_RUN_MODE: one_pass samples=%u\n",
++           multisample_layout::kSampleCount);
++
++    constexpr uint32_t kSampleCount =
++        multisample_layout::kSampleCount;
++    constexpr uint32_t kPassCount = 1U;
++    constexpr uint32_t kExpectedRuns = kSampleCount * kPassCount;
+ 
+     uint32_t completed_runs = 0U;
+     uint64_t total_inference_us = 0ULL;
+@@ -466,13 +463,13 @@
+ 
+     for (uint32_t pass = 0U; pass < kExpectedRuns; ++pass) {
+         const uint32_t run_number = pass + 1U;
+-        const uint32_t sample_id = kSampleIds[pass % kSampleCount];
++        const uint32_t sample_id = pass;
+ 
+         if ((pass % kSampleCount) == 0U) {
+-            printk("MULTISAMPLE_CYCLE_BEGIN: cycle=%u "
+-                   "total_cycles=%u samples=%u\n",
++            printk("MULTISAMPLE_PASS_BEGIN: pass=%u "
++                   "total_passes=%u samples=%u\n",
+                    (pass / kSampleCount) + 1U,
+-                   kSoakCycles, kSampleCount);
++                   kPassCount, kSampleCount);
+         }
+ 
+         multisample_pack::SampleView sample = {};
+@@ -482,6 +479,17 @@
+             printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+                    sample_id,
+                    multisample_pack::ErrorName(pack_error));
++            return;
++        }
++
++        if (sample.sample_id != sample_id ||
++            sample.seed != (kExpectedSeedBase + sample_id)) {
++            printk("MULTISAMPLE_ABORT: sample=%u record_id=%u "
++                   "seed=%u expected_seed=%u reason=record_identity\n",
++                   sample_id,
++                   sample.sample_id,
++                   sample.seed,
++                   kExpectedSeedBase + sample_id);
+             return;
+         }
+ 
+@@ -539,30 +547,10 @@
+             return;
+         }
+ 
+-        TfLiteTensor* soak_output = interpreter->output(0);
+-        if (soak_output == nullptr || soak_output->data.raw == nullptr) {
+-            printk("MULTISAMPLE_STABILITY_FAIL: sample=%u reason=null_output\n",
+-                   sample_id);
+-            return;
+-        }
+-
+-        const uint32_t current_output_crc = Crc32(
+-            reinterpret_cast<const uint8_t*>(soak_output->data.raw),
+-            static_cast<uint32_t>(soak_output->bytes));
+-        const uint32_t sample_slot = pass % kSampleCount;
+-
+-        if (pass < kSampleCount) {
+-            first_cycle_output_crc[sample_slot] = current_output_crc;
+-        } else if (current_output_crc != first_cycle_output_crc[sample_slot]) {
+-            printk("MULTISAMPLE_STABILITY_FAIL: run=%u sample=%u "
+-                   "baseline_crc=%08x actual_crc=%08x\n",
+-                   run_number, sample_id,
+-                   first_cycle_output_crc[sample_slot],
+-                   current_output_crc);
+-            return;
+-        } else {
+-            ++stable_crc_matches;
+-        }
++        // One-pass distinct-sample coverage test.
++        // ReportSampleOutput() already prints the output CRC and compares
++        // the finite board output with this record's CPU reference.
++        // Repeated-inference CRC stability is not claimed by this test.
+ 
+         ++completed_runs;
+         total_inference_us += elapsed_us;
+@@ -576,7 +564,7 @@
+         }
+ 
+         if (((pass + 1U) % kSampleCount) == 0U) {
+-            printk("MULTISAMPLE_CYCLE_END: cycle=%u completed=%u\n",
++            printk("MULTISAMPLE_PASS_END: pass=%u completed=%u\n",
+                    (pass + 1U) / kSampleCount,
+                    completed_runs);
+         }
+@@ -586,7 +574,7 @@
+     }
+ 
+     printk("\n");
+-    printk("MULTISAMPLE_RUNS_COMPLETE: count=%u expected=%u\n",
++    printk("MULTISAMPLE_SAMPLES_COMPLETE: count=%u expected=%u\n",
+            completed_runs, kExpectedRuns);
+ 
+     if (completed_runs != kExpectedRuns) {
+@@ -609,17 +597,10 @@
+            static_cast<unsigned int>(interpreter->arena_used_bytes()),
+            static_cast<unsigned int>(sizeof(activationBuf)));
+ 
+-    if (stable_crc_matches != (kExpectedRuns - kSampleCount)) {
+-        printk("MULTISAMPLE_STABILITY_FAIL: matches=%u expected=%u\n",
+-               stable_crc_matches, kExpectedRuns - kSampleCount);
+-        printk("MULTISAMPLE_TEST_RESULT: FAIL\n");
+-        return;
+-    }
+-
+-    printk("MULTISAMPLE_STABILITY_RESULT: samples=%u cycles=%u "
+-           "repeated_crc_matches=%u result=PASS\n",
+-           kSampleCount, kSoakCycles, stable_crc_matches);
+-    printk("MULTISAMPLE_REPEAT_SOAK_RESULT: PASS total_inferences=%u\n",
++    printk("MULTISAMPLE_COVERAGE_RESULT: samples=%u "
++           "unique_samples=%u passes=1 result=PASS\n",
++           kSampleCount, completed_runs);
++    printk("MULTISAMPLE_ONEPASS_RESULT: PASS total_inferences=%u\n",
+            completed_runs);
+     printk("MULTISAMPLE_TEST_RESULT: PASS\n");
+     printk("MULTISAMPLE_XIP_READ_TEST: PASS\n");
+--- original/src/MultisampleDataPack.cc
++++ all449/src/MultisampleDataPack.cc
+@@ -12,8 +12,8 @@
+ 
+ constexpr uint32_t kHeaderBytes = 64U;
+ constexpr uint32_t kRecordBytes = 64U;
+-constexpr uint32_t kPackBytes = 1130336U;
+-constexpr uint32_t kPayloadOffset = 768U;
++constexpr uint32_t kPackBytes = 46135712U;
++constexpr uint32_t kPayloadOffset = 28800U;
+ constexpr uint32_t kPayloadBytes = 102688U;
+ 
+ constexpr uint32_t kFieldBytes[6] = {
+--- original/src/include/MultisampleDataPack.hpp
++++ all449/src/include/MultisampleDataPack.hpp
+@@ -8,7 +8,7 @@
+ constexpr uint32_t kChannelCount = 6U;
+ constexpr uint32_t kRowCount = 900U;
+ constexpr uint32_t kCompactRowCount = 1800U;
+-constexpr uint32_t kExpectedSampleCount = 11U;
++constexpr uint32_t kExpectedSampleCount = 449U;
+ 
+ enum class Error : uint32_t {
+     kOk = 0U,
+--- original/src/include/MultisampleOspiLayout.hpp
++++ all449/src/include/MultisampleOspiLayout.hpp
+@@ -8,20 +8,21 @@
+ constexpr uintptr_t kPackXipAddress =
+     static_cast<uintptr_t>(0xC093E000UL);
+ 
+-constexpr uint32_t kPackBytes = 1130336U;
+-constexpr uint32_t kCombinedOspiBytes = 10821632U;
++constexpr uint32_t kPackBytes = 46135712U;
++constexpr uint32_t kCombinedOspiBytes = 55828480U;
++constexpr uint32_t kSampleCount = 449U;
+ 
+ constexpr char kPackSha256[] =
+-    "1734a25e07f8ab3908212bf6703c2117ff9ea282b409bd7e10c10a3e8a738478";
++    "cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4";
+ 
+ constexpr char kModelSha256Hex[] =
+     "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681";
+ 
+ constexpr uint8_t kModelSha256[32] = {
+-    0x06, 0x81, 0xcb, 0x13, 0x54, 0x4c, 0x45, 0x6d,
+-    0xc8, 0xab, 0xab, 0xbf, 0x8b, 0x7b, 0x3b, 0x6a,
+-    0xee, 0xab, 0x95, 0xb9, 0x39, 0xa5, 0x2a, 0xf7,
+-    0xbd, 0x53, 0x09, 0x09, 0x65, 0x06, 0xd6, 0x81
++    0x06, 0x81, 0xCB, 0x13, 0x54, 0x4C, 0x45, 0x6D,
++    0xC8, 0xAB, 0xAB, 0xBF, 0x8B, 0x7B, 0x3B, 0x6A,
++    0xEE, 0xAB, 0x95, 0xB9, 0x39, 0xA5, 0x2A, 0xF7,
++    0xBD, 0x53, 0x09, 0x09, 0x65, 0x06, 0xD6, 0x81
+ };
+ 
+ }  // namespace multisample_layout
+
+
+============================================================
+13. VERIFY MODIFIED SOURCE HASHES AND PUBLISH
+============================================================
+MODIFIED_SOURCE= src/MainLoop.cc SIZE= 20020 SHA256= 120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+MODIFIED_SOURCE= src/MultisampleDataPack.cc SIZE= 8801 SHA256= 5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d
+MODIFIED_SOURCE= src/include/MultisampleDataPack.hpp SIZE= 1517 SHA256= 8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24
+MODIFIED_SOURCE= src/include/MultisampleOspiLayout.hpp SIZE= 860 SHA256= 6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+SOURCE_OUTPUT_DIRECTORY= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802
+MAINLOOP= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MainLoop.cc
+PACK_READER= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MultisampleDataPack.cc
+PACK_HEADER= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/include/MultisampleDataPack.hpp
+OSPI_LAYOUT_HEADER= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/include/MultisampleOspiLayout.hpp
+SOURCE_DIFF= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/all449_source_adaptation.diff
+SOURCE_MANIFEST= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/all449_source_adaptation_manifest.json
+
+============================================================
+ALL449_FIRMWARE_SOURCE_ADAPTATION_V2=PASS
+ISOLATED_SOURCE_COPY=PASS
+PACK_AND_MODEL_IDENTITIES=PASS
+PACK_READER=449_RECORDS
+MAINLOOP=ONE_PASS_449_DISTINCT_SAMPLES
+SAMPLE_ID_AND_SEED_CHECK=PASS
+PER_SAMPLE_OUTPUT_CRC=RETAINED
+CPU_REFERENCE_COMPARISON=RETAINED
+REPEAT_SOAK_CLAIM=REMOVED
+ORIGINAL_QUIET_SOURCE_MODIFIED=NO
+BUILD_PERFORMED=NO
+FIRMWARE_FLASHED=NO
+OSPI_FLASH_MODIFIED=NO
+============================================================

@@ -1,0 +1,420 @@
+============================================================
+MULTI-SAMPLE QUIET SOAK - READ-ONLY SOURCE PREFLIGHT
+START: Thu Dec 10 01:35:41 PM HKT 2026
+APP: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_xip_20261210_120052_645480
+LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_multisample_quiet_soak_preflight_20261210_133541.log
+============================================================
+
+========== 1. APPLICATION IDENTITY ==========
+APP_EXISTS=True
+MAINLOOP_EXISTS=True
+PACK_SOURCE_EXISTS=True
+MAINLOOP_SHA256=515f2d67cb0951cb5c51be4dccbf20c9dbcf56b5e76331e58cb2f077670dd1a7
+EXPECTED_MAINLOOP_SHA256=515f2d67cb0951cb5c51be4dccbf20c9dbcf56b5e76331e58cb2f077670dd1a7
+MAINLOOP_HASH_MATCH=True
+PACK_SOURCE_SHA256=03ec96b2267fd433c21b45ff4098843a0e1b1204b0bcd44da0c4c3eb530551e9
+
+========== 2. MULTI-SAMPLE LOOP STRUCTURE ==========
+
+--- FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_xip_20261210_120052_645480/src/MainLoop.cc ---
+
+TERM=MULTISAMPLE_RUN_BEGIN MATCHES=1
+CONTEXT_LINES=453-481
+  453:            static_cast<unsigned int>(sizeof(activationBuf)));
+  454: 
+  455:     uint32_t completed_runs = 0U;
+  456:     uint64_t total_inference_us = 0ULL;
+  457:     uint64_t minimum_inference_us = ~static_cast<uint64_t>(0ULL);
+  458:     uint64_t maximum_inference_us = 0ULL;
+  459: 
+  460:     for (uint32_t pass = 0U; pass < 11U; ++pass) {
+  461:         const uint32_t run_number = pass + 1U;
+  462:         const uint32_t sample_id = kSampleIds[pass];
+  463: 
+  464:         printk("\n");
+  465:         printk("MULTISAMPLE_RUN_BEGIN: run=%u sample=%u\n",
+  466:                run_number, sample_id);
+  467: 
+  468:         multisample_pack::SampleView sample = {};
+  469: 
+  470:         if (!pack_reader.GetSample(
+  471:                 sample_id, &sample, &pack_error)) {
+  472:             printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+  473:                    sample_id,
+  474:                    multisample_pack::ErrorName(pack_error));
+  475:             return;
+  476:         }
+  477: 
+  478:         printk("MULTISAMPLE_RECORD: sample=%u seed=%u "
+  479:                "missing=%u,%u,%u,%u,%u,%u "
+  480:                "valid=%u,%u,%u,%u,%u,%u crc=PASS\n",
+  481:                sample.sample_id,
+
+TERM=MULTISAMPLE_RUN_END MATCHES=1
+CONTEXT_LINES=531-559
+  531: 
+  532:         ++completed_runs;
+  533:         total_inference_us += elapsed_us;
+  534: 
+  535:         if (elapsed_us < minimum_inference_us) {
+  536:             minimum_inference_us = elapsed_us;
+  537:         }
+  538: 
+  539:         if (elapsed_us > maximum_inference_us) {
+  540:             maximum_inference_us = elapsed_us;
+  541:         }
+  542: 
+  543:         printk("MULTISAMPLE_RUN_END: run=%u sample=%u completed=%u\n",
+  544:                run_number,
+  545:                sample_id,
+  546:                completed_runs);
+  547: 
+  548:         // Give deferred UART output time to drain between inferences.
+  549:         k_sleep(K_MSEC(100));
+  550:     }
+  551: 
+  552:     printk("\n");
+  553:     printk("MULTISAMPLE_RUNS_COMPLETE: count=%u expected=11\n",
+  554:            completed_runs);
+  555: 
+  556:     if (completed_runs != 11U) {
+  557:         printk("MULTISAMPLE_TEST_FAILED\n");
+  558:         return;
+  559:     }
+
+TERM=MULTISAMPLE_RUNS_COMPLETE MATCHES=1
+[overlapping context omitted; match line 553]
+
+TERM=MULTISAMPLE_TEST_RESULT MATCHES=1
+CONTEXT_LINES=564-578
+  564:     printk("MULTISAMPLE_TIMING_SUMMARY: count=%u "
+  565:            "total_us=%llu average_us=%llu min_us=%llu max_us=%llu\n",
+  566:            completed_runs,
+  567:            static_cast<unsigned long long>(total_inference_us),
+  568:            static_cast<unsigned long long>(average_inference_us),
+  569:            static_cast<unsigned long long>(minimum_inference_us),
+  570:            static_cast<unsigned long long>(maximum_inference_us));
+  571: 
+  572:     printk("MULTISAMPLE_ARENA_FINAL: used=%u capacity=%u bytes\n",
+  573:            static_cast<unsigned int>(interpreter->arena_used_bytes()),
+  574:            static_cast<unsigned int>(sizeof(activationBuf)));
+  575: 
+  576:     printk("MULTISAMPLE_TEST_RESULT: PASS\n");
+  577:     printk("MULTISAMPLE_XIP_READ_TEST: PASS\n");
+  578: }
+
+TERM=MULTISAMPLE_INFERENCE MATCHES=1
+CONTEXT_LINES=500-528
+  500:         }
+  501: 
+  502:         const uint64_t start_cycles = k_cycle_get_64();
+  503: 
+  504:         const bool inference_ok = model.RunInference();
+  505: 
+  506:         const uint64_t elapsed_cycles =
+  507:             k_cycle_get_64() - start_cycles;
+  508: 
+  509:         const uint64_t elapsed_us =
+  510:             k_cyc_to_us_floor64(elapsed_cycles);
+  511: 
+  512:         printk("MULTISAMPLE_INFERENCE: run=%u sample=%u success=%u "
+  513:                "cycles=%llu elapsed_us=%llu\n",
+  514:                run_number,
+  515:                sample_id,
+  516:                inference_ok ? 1U : 0U,
+  517:                static_cast<unsigned long long>(elapsed_cycles),
+  518:                static_cast<unsigned long long>(elapsed_us));
+  519: 
+  520:         if (!inference_ok) {
+  521:             printk("MULTISAMPLE_ABORT: sample=%u reason=inference_failed\n",
+  522:                    sample_id);
+  523:             return;
+  524:         }
+  525: 
+  526:         if (!ReportSampleOutput(interpreter, sample, run_number)) {
+  527:             printk("MULTISAMPLE_ABORT: sample=%u reason=output_or_reference_nonfinite\n",
+  528:                    sample_id);
+
+TERM=MULTISAMPLE_OUTPUT MATCHES=1
+CONTEXT_LINES=269-297
+  269:     const double mae = finite_count
+  270:         ? absolute_error_sum / static_cast<double>(finite_count)
+  271:         : 0.0;
+  272: 
+  273:     const double rmse = finite_count
+  274:         ? std::sqrt(squared_error_sum / static_cast<double>(finite_count))
+  275:         : 0.0;
+  276: 
+  277:     const uint32_t output_crc = Crc32(
+  278:         reinterpret_cast<const uint8_t*>(output->data.raw),
+  279:         static_cast<uint32_t>(output->bytes));
+  280: 
+  281:     printk("MULTISAMPLE_OUTPUT: run=%u sample=%u elements=%u "
+  282:            "finite=%u nonfinite=%u ref_nonfinite=%u "
+  283:            "min=%f max=%f crc=%08x\n",
+  284:            run_number,
+  285:            sample.sample_id,
+  286:            static_cast<unsigned int>(kOutputElements),
+  287:            static_cast<unsigned int>(finite_count),
+  288:            static_cast<unsigned int>(nonfinite_actual),
+  289:            static_cast<unsigned int>(nonfinite_reference),
+  290:            static_cast<double>(output_min),
+  291:            static_cast<double>(output_max),
+  292:            output_crc);
+  293: 
+  294:     printk("MULTISAMPLE_COMPARE: run=%u sample=%u "
+  295:            "MAE=%f RMSE=%f max_abs=%f max_index=%u\n",
+  296:            run_number,
+  297:            sample.sample_id,
+
+TERM=MULTISAMPLE_COMPARE MATCHES=1
+[overlapping context omitted; match line 294]
+
+========== 3. SAMPLE COUNTERS AND LOOP HEADERS ==========
+   61:     for (uint32_t i = 0U; i < bytes; ++i) {
+   64:         for (uint32_t bit = 0U; bit < 8U; ++bit) {
+   98:     for (size_t i = 0U; i < kInputCount; ++i) {
+  129:         for (int d = 0; d < kExpectedRanks[i]; ++d) {
+  220:     for (size_t i = 0U; i < kOutputElements; ++i) {
+  303:     for (size_t c = 0U; c < 6U; ++c) {
+  455:     uint32_t completed_runs = 0U;
+  460:     for (uint32_t pass = 0U; pass < 11U; ++pass) {
+  532:         ++completed_runs;
+  543:         printk("MULTISAMPLE_RUN_END: run=%u sample=%u completed=%u\n",
+  546:                completed_runs);
+  554:            completed_runs);
+  556:     if (completed_runs != 11U) {
+  562:         total_inference_us / completed_runs;
+  566:            completed_runs,
+
+========== 4. APPLICATION UART CALL SITES ==========
+
+--- FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_xip_20261210_120052_645480/src/MainLoop.cc ---
+
+TERM=MULTISAMPLE_RECORD MATCHES=1
+CONTEXT_LINES=474-486
+  474:                    multisample_pack::ErrorName(pack_error));
+  475:             return;
+  476:         }
+  477: 
+  478:         printk("MULTISAMPLE_RECORD: sample=%u seed=%u "
+  479:                "missing=%u,%u,%u,%u,%u,%u "
+  480:                "valid=%u,%u,%u,%u,%u,%u crc=PASS\n",
+  481:                sample.sample_id,
+  482:                sample.seed,
+  483:                static_cast<unsigned int>(sample.missing_count[0]),
+  484:                static_cast<unsigned int>(sample.missing_count[1]),
+  485:                static_cast<unsigned int>(sample.missing_count[2]),
+  486:                static_cast<unsigned int>(sample.missing_count[3]),
+
+TERM=MULTISAMPLE_INPUTS MATCHES=1
+CONTEXT_LINES=149-161
+  149: 
+  150:         std::memcpy(tensor->data.raw, source_data[i], expected_bytes[i]);
+  151:     }
+  152: 
+  153:     printk("MULTISAMPLE_INPUTS: sample=%u all_five_inputs_copied=1\n",
+  154:            sample.sample_id);
+  155: 
+  156:     return true;
+  157: }
+  158: 
+  159: bool ValidateOutput(tflite::MicroInterpreter* interpreter)
+  160: {
+  161:     if (interpreter == nullptr) {
+
+TERM=MULTISAMPLE_CHANNEL MATCHES=1
+CONTEXT_LINES=311-323
+  311:                   channel_squared_error[c] /
+  312:                   static_cast<double>(channel_count[c]))
+  313:             : 0.0;
+  314: 
+  315:         printk("MULTISAMPLE_CHANNEL: sample=%u c=%u count=%u "
+  316:                "MAE=%f RMSE=%f max_abs=%f\n",
+  317:                sample.sample_id,
+  318:                static_cast<unsigned int>(c),
+  319:                static_cast<unsigned int>(channel_count[c]),
+  320:                channel_mae,
+  321:                channel_rmse,
+  322:                channel_maximum_absolute_error[c]);
+  323:     }
+
+TERM=MULTISAMPLE_RUN_BEGIN MATCHES=1
+CONTEXT_LINES=461-473
+  461:         const uint32_t run_number = pass + 1U;
+  462:         const uint32_t sample_id = kSampleIds[pass];
+  463: 
+  464:         printk("\n");
+  465:         printk("MULTISAMPLE_RUN_BEGIN: run=%u sample=%u\n",
+  466:                run_number, sample_id);
+  467: 
+  468:         multisample_pack::SampleView sample = {};
+  469: 
+  470:         if (!pack_reader.GetSample(
+  471:                 sample_id, &sample, &pack_error)) {
+  472:             printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+  473:                    sample_id,
+
+TERM=MULTISAMPLE_RUN_END MATCHES=1
+CONTEXT_LINES=539-551
+  539:         if (elapsed_us > maximum_inference_us) {
+  540:             maximum_inference_us = elapsed_us;
+  541:         }
+  542: 
+  543:         printk("MULTISAMPLE_RUN_END: run=%u sample=%u completed=%u\n",
+  544:                run_number,
+  545:                sample_id,
+  546:                completed_runs);
+  547: 
+  548:         // Give deferred UART output time to drain between inferences.
+  549:         k_sleep(K_MSEC(100));
+  550:     }
+  551: 
+
+TERM=MULTISAMPLE_RUNS_COMPLETE MATCHES=1
+[overlapping context omitted; match line 553]
+
+TERM=MULTISAMPLE_TEST_RESULT MATCHES=1
+CONTEXT_LINES=572-578
+  572:     printk("MULTISAMPLE_ARENA_FINAL: used=%u capacity=%u bytes\n",
+  573:            static_cast<unsigned int>(interpreter->arena_used_bytes()),
+  574:            static_cast<unsigned int>(sizeof(activationBuf)));
+  575: 
+  576:     printk("MULTISAMPLE_TEST_RESULT: PASS\n");
+  577:     printk("MULTISAMPLE_XIP_READ_TEST: PASS\n");
+  578: }
+
+========== 5. ETHOS-U PROFILING PRINT SITES ==========
+
+--- FILE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ethos_u/ethosu.cc ---
+
+TERM=TCN_V6_NPU_PROFILE MATCHES=1
+CONTEXT_LINES=167-197
+  167:   result = ethosu_invoke_v3(
+  168:       drv, cms_data, data->cms_data_size, base_addrs,
+  169:       base_addrs_size, num_tensors,
+  170:       GetMicroContext(context)->external_context());
+  171:   const uint32_t tcn_v6_invoke_ms = (uint32_t)(k_uptime_get() - tcn_v6_invoke_start_ms);
+  172:   const uint32_t tcn_v6_irq_after = tcn_v6_ethosu_irq_count_get();
+  173:   const uint32_t tcn_v6_irq_delta = tcn_v6_irq_after - tcn_v6_irq_before;
+  174:   const int64_t tcn_v6_release_start_ms = k_uptime_get();
+  175:   ethosu_release_driver(drv);
+  176:   const uint32_t tcn_v6_release_ms = (uint32_t)(k_uptime_get() - tcn_v6_release_start_ms);
+  177:   tcn_v6_npu_cumulative_invoke_ms += tcn_v6_invoke_ms;
+  178:   tcn_v6_npu_cumulative_irq_delta += tcn_v6_irq_delta;
+  179:   printk("TCN_V6_NPU_PROFILE: idx=%u status=%d drv_valid=%u "
+  180:          "cmd_tensor_bytes=%d base_regions=%d reserve_ms=%u "
+  181:          "invoke_ms=%u release_ms=%u irq_before=%u "
+  182:          "irq_after=%u irq_delta=%u cumulative_invoke_ms=%u "
+  183:          "cumulative_irq_delta=%u\n",
+  184:          tcn_v6_call_index, result, (drv != nullptr) ? 1u : 0u,
+  185:          data->cms_data_size, num_tensors, tcn_v6_reserve_ms,
+  186:          tcn_v6_invoke_ms, tcn_v6_release_ms,
+  187:          tcn_v6_irq_before, tcn_v6_irq_after,
+  188:          tcn_v6_irq_delta, tcn_v6_npu_cumulative_invoke_ms,
+  189:          tcn_v6_npu_cumulative_irq_delta);
+  190: 
+  191:   if (-1 == result) {
+  192:     return kTfLiteError;
+  193:   } else {
+  194:     return kTfLiteOk;
+  195:   }
+  196: }
+  197: 
+
+========== 6. OPERATOR PROFILING PRINT SITES ==========
+
+--- FILE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_graph.cc ---
+
+TERM=TCN_V6_OPERATOR_PROFILE_SUMMARY MATCHES=1
+CONTEXT_LINES=326-360
+  326:             ? 0
+  327:             : static_cast<uint32_t>(
+  328:                   (tcn_v6_cpu_kernel_cycles * 10000ULL) /
+  329:                   tcn_v6_operator_total_cycles);
+  330: 
+  331:     const uint32_t tcn_v6_ethosu_pct_x100 =
+  332:         tcn_v6_operator_total_cycles == 0
+  333:             ? 0
+  334:             : static_cast<uint32_t>(
+  335:                   (tcn_v6_ethosu_call_cycles * 10000ULL) /
+  336:                   tcn_v6_operator_total_cycles);
+  337: 
+  338:     printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
+  339:            "cpu_kernel_ops=%u ethosu_custom_ops=%u "
+  340:            "cpu_cycles_hi=%u cpu_cycles_lo=%u "
+  341:            "ethosu_call_cycles_hi=%u ethosu_call_cycles_lo=%u "
+  342:            "operator_cycles_hi=%u operator_cycles_lo=%u "
+  343:            "cpu_pct_x100=%u ethosu_call_pct_x100=%u "
+  344:            "graph_elapsed_ms=%lld status=%d\n",
+  345:            tcn_v6_cpu_kernel_count, tcn_v6_ethosu_call_count,
+  346:            static_cast<uint32_t>(tcn_v6_cpu_kernel_cycles >> 32),
+  347:            static_cast<uint32_t>(tcn_v6_cpu_kernel_cycles),
+  348:            static_cast<uint32_t>(tcn_v6_ethosu_call_cycles >> 32),
+  349:            static_cast<uint32_t>(tcn_v6_ethosu_call_cycles),
+  350:            static_cast<uint32_t>(tcn_v6_operator_total_cycles >> 32),
+  351:            static_cast<uint32_t>(tcn_v6_operator_total_cycles),
+  352:            tcn_v6_cpu_pct_x100, tcn_v6_ethosu_pct_x100,
+  353:            static_cast<long long>(tcn_v6_graph_elapsed_ms),
+  354:            tcn_v6_last_invoke_status);
+  355: 
+  356:     bool tcn_v6_printed[8] = {};
+  357: 
+  358:     for (int rank = 0; rank < 8; ++rank) {
+  359:       int best = -1;
+  360: 
+
+TERM=TCN_V6_OPERATOR_PROFILE_TOP MATCHES=1
+CONTEXT_LINES=364-398
+  364:             (best < 0 ||
+  365:              tcn_v6_top[j].cycles > tcn_v6_top[best].cycles)) {
+  366:           best = j;
+  367:         }
+  368:       }
+  369: 
+  370:       if (best < 0) {
+  371:         break;
+  372:       }
+  373: 
+  374:       tcn_v6_printed[best] = true;
+  375: 
+  376:       printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+  377:              "op_index=%u class=%s cycles=%u name=%s\n",
+  378:              static_cast<uint32_t>(rank + 1),
+  379:              tcn_v6_top[best].operator_index,
+  380:              tcn_v6_top[best].is_ethosu ? "ETHOSU_CALL" : "MCU_KERNEL",
+  381:              tcn_v6_top[best].cycles,
+  382:              tcn_v6_top[best].name);
+  383:     }
+  384:   }
+  385: 
+  386:   current_subgraph_index_ = previous_subgraph_idx;
+  387:   current_operator_index_ = previous_operator_idx;
+  388:   return kTfLiteOk;
+  389: }
+  390: 
+  391: TfLiteStatus MicroInterpreterGraph::ResetVariableTensors() {
+  392:   for (size_t subgraph_idx = 0; subgraph_idx < subgraphs_->size();
+  393:        subgraph_idx++) {
+  394:     const SubGraph* subgraph = (*subgraphs_)[subgraph_idx];
+  395:     for (size_t i = 0; i < subgraph->tensors()->size(); ++i) {
+  396:       auto* tensor = subgraph->tensors()->Get(i);
+  397:       if (tensor->is_variable()) {
+  398:         size_t buffer_size;
+
+========== 7. BUILD DIRECTORY STATUS ==========
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_multisample_xip_20261210_120052_645480/CMakeCache.txt EXISTS=True SIZE=34037
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_multisample_xip_20261210_120052_645480/build.ninja EXISTS=True SIZE=3850861
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_multisample_xip_20261210_120052_645480/zephyr/zephyr.bin EXISTS=True SIZE=154008
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_multisample_xip_20261210_120052_645480/zephyr/zephyr.elf EXISTS=True SIZE=28892256
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_multisample_xip_20261210_120052_645480/zephyr/ospi1.bin EXISTS=True SIZE=9690576
+
+========== 8. PREFLIGHT RESULT ==========
+SOURCE_MODIFIED=NO
+BUILD_PERFORMED=NO
+FLASH_PERFORMED=NO
+PREFLIGHT_FINISHED=YES
+
+============================================================
+READ-ONLY PREFLIGHT FINISHED
+============================================================

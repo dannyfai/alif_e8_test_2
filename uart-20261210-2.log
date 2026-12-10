@@ -1,0 +1,975 @@
+=~=~=~=~=~=~=~=~=~=~=~= PuTTY log 2026.12.10 13:43:32 =~=~=~=~=~=~=~=~=~=~=~=
+INFO - Creating allocator using tensor arena at 0x0x2010000
+INFO - Allocating tensors
+INFO - Model INPUT tensors: 
+INFO - tensor type is fp32
+INFO - tensor occupies 21600 bytes with dimensions
+INFO - 0:   1
+INFO - 1: 900
+INFO - 2:   6
+INFO - Scale = 0.000000
+INFO - ZeroPoint = 0
+INFO - tensor type is int8
+INFO - tensor occupies 5400 bytes with dimensions
+INFO - 0:   1
+INFO - 1: 900
+INFO - 2:   6
+INFO - Scale = 0.000000
+INFO - ZeroPoint = 0
+INFO - tensor type is fp32
+INFO - tensor occupies 10800 bytes with dimensions
+INFO - 0:   1
+INFO - 1: 900
+INFO - 2:   3
+INFO - Scale = 0.000000
+INFO - ZeroPoint = 0
+INFO - tensor type is fp32
+INFO - tensor occupies 72 bytes with dimensions
+INFO - 0:   1
+INFO - 1:  18
+INFO - Scale = 0.000000
+INFO - ZeroPoint = 0
+INFO - tensor type is fp32
+INFO - tensor occupies 43200 bytes with dimensions
+INFO - 0:   1
+INFO - 1: 1800
+INFO - 2:   6
+INFO - Scale = 0.000000
+INFO - ZeroPoint = 0
+INFO - Model OUTPUT tensors: 
+INFO - tensor type is fp32
+INFO - tensor occupies 21600 bytes with dimensions
+INFO - 0:   1
+INFO - 1: 900
+INFO - 2:   6
+INFO - Scale = 0.000000
+INFO - ZeroPoint = 0
+INFO - Activation buffer (a.k.a tensor arena) size used: 2393472
+INFO - Number of operators: 201
+INFO - Operator 0: FULLY_CONNECTED
+INFO - Operator 1: RESHAPE
+INFO - Operator 2: CAST
+INFO - Operator 3: SUB
+INFO - Operator 4: MUL
+INFO - Operator 5: MUL
+INFO - Operator 6: BROADCAST_ARGS
+INFO - Operator 7: SUM
+INFO - Operator 8: SUB
+INFO - Operator 9: MAXIMUM
+INFO - Operator 10: MUL
+INFO - Operator 11: SUM
+INFO - Operator 12: DIV
+INFO - Operator 13: BROADCAST_TO
+INFO - Operator 14: MUL
+INFO - Operator 15: ADD
+INFO - Operator 16: MIRROR_PAD
+INFO - Operator 17: QUANTIZE
+INFO - Operator 18: GATHER
+INFO - Operator 19: QUANTIZE
+INFO - Operator 20: GATHER
+INFO - Operator 21: QUANTIZE
+INFO - Operator 22: GATHER
+INFO - Operator 23: QUANTIZE
+INFO - Operator 24: GATHER
+INFO - Operator 25: QUANTIZE
+INFO - Operator 26: GATHER
+INFO - Operator 27: QUANTIZE
+INFO - Operator 28: GATHER
+INFO - Operator 29: QUANTIZE
+INFO - Operator 30: ethos-u
+INFO - Operator 31: GATHER
+INFO - Operator 32: ethos-u
+INFO - Operator 33: DEQUANTIZE
+INFO - Operator 34: TRANSPOSE
+INFO - Operator 35: MEAN
+INFO - Operator 36: RESHAPE
+INFO - Operator 37: SUB
+INFO - Operator 38: MUL
+INFO - Operator 39: TRANSPOSE
+INFO - Operator 40: MEAN
+INFO - Operator 41: RESHAPE
+INFO - Operator 42: ADD
+INFO - Operator 43: SQRT
+INFO - Operator 44: DIV
+INFO - Operator 45: MUL
+INFO - Operator 46: ADD
+INFO - Operator 47: MUL
+INFO - Operator 48: ABS
+INFO - Operator 49: MUL
+INFO - Operator 50: NEG
+INFO - Operator 51: EXP
+INFO - Operator 52: MUL
+INFO - Operator 53: ADD
+INFO - Operator 54: DIV
+INFO - Operator 55: MUL
+INFO - Operator 56: SUB
+INFO - Operator 57: MUL
+INFO - Operator 58: ADD
+INFO - Operator 59: MUL
+INFO - Operator 60: SUB
+INFO - Operator 61: MUL
+INFO - Operator 62: ADD
+INFO - Operator 63: MUL
+INFO - Operator 64: MUL
+INFO - Operator 65: SUB
+INFO - Operator 66: NEG
+INFO - Operator 67: GREATER_EQUAL
+INFO - Operator 68: SELECT_V2
+INFO - Operator 69: ADD
+INFO - Operator 70: MUL
+INFO - Operator 71: MUL
+INFO - Operator 72: MIRROR_PAD
+INFO - Operator 73: QUANTIZE
+INFO - Operator 74: ethos-u
+INFO - Operator 75: MIRROR_PAD
+INFO - Operator 76: ethos-u
+INFO - Operator 77: DEQUANTIZE
+INFO - Operator 78: TRANSPOSE
+INFO - Operator 79: MEAN
+INFO - Operator 80: RESHAPE
+INFO - Operator 81: SUB
+INFO - Operator 82: MUL
+INFO - Operator 83: TRANSPOSE
+INFO - Operator 84: MEAN
+INFO - Operator 85: RESHAPE
+INFO - Operator 86: ADD
+INFO - Operator 87: SQRT
+INFO - Operator 88: DIV
+INFO - Operator 89: MUL
+INFO - Operator 90: ADD
+INFO - Operator 91: MUL
+INFO - Operator 92: ABS
+INFO - Operator 93: MUL
+INFO - Operator 94: NEG
+INFO - Operator 95: EXP
+INFO - Operator 96: MUL
+INFO - Operator 97: ADD
+INFO - Operator 98: DIV
+INFO - Operator 99: MUL
+INFO - Operator 100: SUB
+INFO - Operator 101: MUL
+INFO - Operator 102: ADD
+INFO - Operator 103: MUL
+INFO - Operator 104: SUB
+INFO - Operator 105: MUL
+INFO - Operator 106: ADD
+INFO - Operator 107: MUL
+INFO - Operator 108: MUL
+INFO - Operator 109: SUB
+INFO - Operator 110: NEG
+INFO - Operator 111: GREATER_EQUAL
+INFO - Operator 112: SELECT_V2
+INFO - Operator 113: ADD
+INFO - Operator 114: MUL
+INFO - Operator 115: MUL
+INFO - Operator 116: MIRROR_PAD
+INFO - Operator 117: QUANTIZE
+INFO - Operator 118: ethos-u
+INFO - Operator 119: DEQUANTIZE
+INFO - Operator 120: MUL
+INFO - Operator 121: DEQUANTIZE
+INFO - Operator 122: RESHAPE
+INFO - Operator 123: DEQUANTIZE
+INFO - Operator 124: RESHAPE
+INFO - Operator 125: DEQUANTIZE
+INFO - Operator 126: RESHAPE
+INFO - Operator 127: DEQUANTIZE
+INFO - Operator 128: RESHAPE
+INFO - Operator 129: DEQUANTIZE
+INFO - Operator 130: RESHAPE
+INFO - Operator 131: DEQUANTIZE
+INFO - Operator 132: RESHAPE
+INFO - Operator 133: CONCATENATION
+INFO - Operator 134: MUL
+INFO - Operator 135: ADD
+INFO - Operator 136: DIV
+INFO - Operator 137: CONCATENATION
+INFO - Operator 138: QUANTIZE
+INFO - Operator 139: ethos-u
+INFO - Operator 140: DEQUANTIZE
+INFO - Operator 141: RELU
+INFO - Operator 142: DEQUANTIZE
+INFO - Operator 143: ADD
+INFO - Operator 144: QUANTIZE
+INFO - Operator 145: ethos-u
+INFO - Operator 146: DEQUANTIZE
+INFO - Operator 147: RELU
+INFO - Operator 148: DEQUANTIZE
+INFO - Operator 149: ADD
+INFO - Operator 150: QUANTIZE
+INFO - Operator 151: ethos-u
+INFO - Operator 152: DEQUANTIZE
+INFO - Operator 153: RELU
+INFO - Operator 154: DEQUANTIZE
+INFO - Operator 155: ADD
+INFO - Operator 156: QUANTIZE
+INFO - Operator 157: ethos-u
+INFO - Operator 158: DEQUANTIZE
+INFO - Operator 159: RELU
+INFO - Operator 160: DEQUANTIZE
+INFO - Operator 161: ADD
+INFO - Operator 162: QUANTIZE
+INFO - Operator 163: ethos-u
+INFO - Operator 164: DEQUANTIZE
+INFO - Operator 165: RELU
+INFO - Operator 166: DEQUANTIZE
+INFO - Operator 167: ADD
+INFO - Operator 168: QUANTIZE
+INFO - Operator 169: ethos-u
+INFO - Operator 170: DEQUANTIZE
+INFO - Operator 171: RELU
+INFO - Operator 172: DEQUANTIZE
+INFO - Operator 173: ADD
+INFO - Operator 174: QUANTIZE
+INFO - Operator 175: ethos-u
+INFO - Operator 176: DEQUANTIZE
+INFO - Operator 177: RELU
+INFO - Operator 178: DEQUANTIZE
+INFO - Operator 179: ADD
+INFO - Operator 180: QUANTIZE
+INFO - Operator 181: ethos-u
+INFO - Operator 182: DEQUANTIZE
+INFO - Operator 183: RELU
+INFO - Operator 184: DEQUANTIZE
+INFO - Operator 185: ADD
+INFO - Operator 186: QUANTIZE
+INFO - Operator 187: ethos-u
+INFO - Operator 188: DEQUANTIZE
+INFO - Operator 189: RELU
+INFO - Operator 190: DEQUANTIZE
+INFO - Operator 191: ADD
+INFO - Operator 192: QUANTIZE
+INFO - Operator 193: ethos-u
+INFO - Operator 194: DEQUANTIZE
+INFO - Operator 195: RELU
+INFO - Operator 196: DEQUANTIZE
+INFO - Operator 197: ADD
+INFO - Operator 198: QUANTIZE
+INFO - Operator 199: ethos-u
+INFO - Operator 200: DEQUANTIZE
+INFO - NPU memory mode likely to be: Sram_Only/Shared_Sram
+*** Booting Zephyr OS build f7f3f548f357 ***
+
+HEATSTROKE TCN V6 E8 RTSS-HE / ETHOS-U55-128
+TCN_V6_BOOT: main entered
+
+============================================================
+HEAT-STROKE TCN V6 - MULTI-SAMPLE OSPI XIP TEST
+============================================================
+MULTISAMPLE_ACTIVATION_BUFFER: address=0x2010000 capacity=2621440
+MULTISAMPLE_MODEL: address=0xc0000000 bytes=9690576
+MULTISAMPLE_PACK: address=0xc093e000 bytes=1130336
+MULTISAMPLE_PACK_OPEN: PASS records=11
+TCN_V6_RESOLVER: builtin_expected=25 custom=ethos-u status=PASS
+MULTISAMPLE_MODEL_INIT: begin
+MULTISAMPLE_MODEL_READY: inputs=5 outputs=1 ethosu=1
+MULTISAMPLE_ARENA: used=2393472 capacity=2621440 bytes
+MULTISAMPLE_CYCLE_BEGIN: cycle=1 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=1 sample=0 success=1 cycles=672406634 elapsed_us=4202541
+MULTISAMPLE_OUTPUT: run=1 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=1 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=2 sample=50 success=1 cycles=672613911 elapsed_us=4203836
+MULTISAMPLE_OUTPUT: run=2 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=2 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=3 sample=100 success=1 cycles=672297267 elapsed_us=4201857
+MULTISAMPLE_OUTPUT: run=3 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=3 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=4 sample=150 success=1 cycles=672396549 elapsed_us=4202478
+MULTISAMPLE_OUTPUT: run=4 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=4 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=5 sample=200 success=1 cycles=672488906 elapsed_us=4203055
+MULTISAMPLE_OUTPUT: run=5 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=5 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=6 sample=250 success=1 cycles=672439518 elapsed_us=4202746
+MULTISAMPLE_OUTPUT: run=6 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=6 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=7 sample=300 success=1 cycles=672398797 elapsed_us=4202492
+MULTISAMPLE_OUTPUT: run=7 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=7 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=8 sample=317 success=1 cycles=672600604 elapsed_us=4203753
+MULTISAMPLE_OUTPUT: run=8 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=8 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=9 sample=350 success=1 cycles=672392713 elapsed_us=4202454
+MULTISAMPLE_OUTPUT: run=9 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=9 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=10 sample=400 success=1 cycles=672493483 elapsed_us=4203084
+MULTISAMPLE_OUTPUT: run=10 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=10 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=11 sample=448 success=1 cycles=672415419 elapsed_us=4202596
+MULTISAMPLE_OUTPUT: run=11 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=11 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=1 completed=11
+MULTISAMPLE_CYCLE_BEGIN: cycle=2 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=12 sample=0 success=1 cycles=672390557 elapsed_us=4202440
+MULTISAMPLE_OUTPUT: run=12 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=12 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=13 sample=50 success=1 cycles=672605312 elapsed_us=4203783
+MULTISAMPLE_OUTPUT: run=13 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=13 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=14 sample=100 success=1 cycles=672300200 elapsed_us=4201876
+MULTISAMPLE_OUTPUT: run=14 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=14 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=15 sample=150 success=1 cycles=672396899 elapsed_us=4202480
+MULTISAMPLE_OUTPUT: run=15 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=15 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=16 sample=200 success=1 cycles=672508769 elapsed_us=4203179
+MULTISAMPLE_OUTPUT: run=16 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=16 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=17 sample=250 success=1 cycles=672451266 elapsed_us=4202820
+MULTISAMPLE_OUTPUT: run=17 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=17 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=18 sample=300 success=1 cycles=672430854 elapsed_us=4202692
+MULTISAMPLE_OUTPUT: run=18 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=18 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=19 sample=317 success=1 cycles=672564517 elapsed_us=4203528
+MULTISAMPLE_OUTPUT: run=19 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=19 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=20 sample=350 success=1 cycles=672387603 elapsed_us=4202422
+MULTISAMPLE_OUTPUT: run=20 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=20 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=21 sample=400 success=1 cycles=672493015 elapsed_us=4203081
+MULTISAMPLE_OUTPUT: run=21 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=21 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=22 sample=448 success=1 cycles=672440210 elapsed_us=4202751
+MULTISAMPLE_OUTPUT: run=22 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=22 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=2 completed=22
+MULTISAMPLE_CYCLE_BEGIN: cycle=3 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=23 sample=0 success=1 cycles=672404175 elapsed_us=4202526
+MULTISAMPLE_OUTPUT: run=23 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=23 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=24 sample=50 success=1 cycles=672632564 elapsed_us=4203953
+MULTISAMPLE_OUTPUT: run=24 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=24 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=25 sample=100 success=1 cycles=672271104 elapsed_us=4201694
+MULTISAMPLE_OUTPUT: run=25 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=25 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=26 sample=150 success=1 cycles=672393323 elapsed_us=4202458
+MULTISAMPLE_OUTPUT: run=26 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=26 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=27 sample=200 success=1 cycles=672486429 elapsed_us=4203040
+MULTISAMPLE_OUTPUT: run=27 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=27 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=28 sample=250 success=1 cycles=672439960 elapsed_us=4202749
+MULTISAMPLE_OUTPUT: run=28 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=28 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=29 sample=300 success=1 cycles=672440975 elapsed_us=4202756
+MULTISAMPLE_OUTPUT: run=29 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=29 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=30 sample=317 success=1 cycles=672561138 elapsed_us=4203507
+MULTISAMPLE_OUTPUT: run=30 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=30 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=31 sample=350 success=1 cycles=672411733 elapsed_us=4202573
+MULTISAMPLE_OUTPUT: run=31 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=31 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=32 sample=400 success=1 cycles=672507997 elapsed_us=4203174
+MULTISAMPLE_OUTPUT: run=32 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=32 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=33 sample=448 success=1 cycles=672401675 elapsed_us=4202510
+MULTISAMPLE_OUTPUT: run=33 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=33 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=3 completed=33
+MULTISAMPLE_CYCLE_BEGIN: cycle=4 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=34 sample=0 success=1 cycles=672381777 elapsed_us=4202386
+MULTISAMPLE_OUTPUT: run=34 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=34 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=35 sample=50 success=1 cycles=672623081 elapsed_us=4203894
+MULTISAMPLE_OUTPUT: run=35 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=35 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=36 sample=100 success=1 cycles=672267488 elapsed_us=4201671
+MULTISAMPLE_OUTPUT: run=36 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=36 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=37 sample=150 success=1 cycles=672407291 elapsed_us=4202545
+MULTISAMPLE_OUTPUT: run=37 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=37 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=38 sample=200 success=1 cycles=672489134 elapsed_us=4203057
+MULTISAMPLE_OUTPUT: run=38 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=38 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=39 sample=250 success=1 cycles=672455901 elapsed_us=4202849
+MULTISAMPLE_OUTPUT: run=39 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=39 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=40 sample=300 success=1 cycles=672408057 elapsed_us=4202550
+MULTISAMPLE_OUTPUT: run=40 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=40 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=41 sample=317 success=1 cycles=672576527 elapsed_us=4203603
+MULTISAMPLE_OUTPUT: run=41 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=41 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=42 sample=350 success=1 cycles=672381155 elapsed_us=4202382
+MULTISAMPLE_OUTPUT: run=42 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=42 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=43 sample=400 success=1 cycles=672490254 elapsed_us=4203064
+MULTISAMPLE_OUTPUT: run=43 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=43 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=44 sample=448 success=1 cycles=672441773 elapsed_us=4202761
+MULTISAMPLE_OUTPUT: run=44 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=44 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=4 completed=44
+MULTISAMPLE_CYCLE_BEGIN: cycle=5 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=45 sample=0 success=1 cycles=672417842 elapsed_us=4202611
+MULTISAMPLE_OUTPUT: run=45 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=45 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=46 sample=50 success=1 cycles=672604610 elapsed_us=4203778
+MULTISAMPLE_OUTPUT: run=46 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=46 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=47 sample=100 success=1 cycles=672299422 elapsed_us=4201871
+MULTISAMPLE_OUTPUT: run=47 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=47 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=48 sample=150 success=1 cycles=672398958 elapsed_us=4202493
+MULTISAMPLE_OUTPUT: run=48 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=48 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=49 sample=200 success=1 cycles=672472915 elapsed_us=4202955
+MULTISAMPLE_OUTPUT: run=49 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=49 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=50 sample=250 success=1 cycles=672445145 elapsed_us=4202782
+MULTISAMPLE_OUTPUT: run=50 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=50 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=51 sample=300 success=1 cycles=672417722 elapsed_us=4202610
+MULTISAMPLE_OUTPUT: run=51 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=51 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=52 sample=317 success=1 cycles=672562141 elapsed_us=4203513
+MULTISAMPLE_OUTPUT: run=52 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=52 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=53 sample=350 success=1 cycles=672418321 elapsed_us=4202614
+MULTISAMPLE_OUTPUT: run=53 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=53 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=54 sample=400 success=1 cycles=672485688 elapsed_us=4203035
+MULTISAMPLE_OUTPUT: run=54 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=54 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=55 sample=448 success=1 cycles=672430186 elapsed_us=4202688
+MULTISAMPLE_OUTPUT: run=55 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=55 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=5 completed=55
+MULTISAMPLE_CYCLE_BEGIN: cycle=6 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=56 sample=0 success=1 cycles=672387680 elapsed_us=4202423
+MULTISAMPLE_OUTPUT: run=56 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=56 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=57 sample=50 success=1 cycles=672646197 elapsed_us=4204038
+MULTISAMPLE_OUTPUT: run=57 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=57 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=58 sample=100 success=1 cycles=672303451 elapsed_us=4201896
+MULTISAMPLE_OUTPUT: run=58 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=58 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=59 sample=150 success=1 cycles=672398141 elapsed_us=4202488
+MULTISAMPLE_OUTPUT: run=59 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=59 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=60 sample=200 success=1 cycles=672469638 elapsed_us=4202935
+MULTISAMPLE_OUTPUT: run=60 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=60 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=61 sample=250 success=1 cycles=672482049 elapsed_us=4203012
+MULTISAMPLE_OUTPUT: run=61 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=61 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=62 sample=300 success=1 cycles=672429799 elapsed_us=4202686
+MULTISAMPLE_OUTPUT: run=62 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=62 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=63 sample=317 success=1 cycles=672569851 elapsed_us=4203561
+MULTISAMPLE_OUTPUT: run=63 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=63 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=64 sample=350 success=1 cycles=672408861 elapsed_us=4202555
+MULTISAMPLE_OUTPUT: run=64 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=64 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=65 sample=400 success=1 cycles=672497040 elapsed_us=4203106
+MULTISAMPLE_OUTPUT: run=65 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=65 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=66 sample=448 success=1 cycles=672439868 elapsed_us=4202749
+MULTISAMPLE_OUTPUT: run=66 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=66 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=6 completed=66
+MULTISAMPLE_CYCLE_BEGIN: cycle=7 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=67 sample=0 success=1 cycles=672374953 elapsed_us=4202343
+MULTISAMPLE_OUTPUT: run=67 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=67 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=68 sample=50 success=1 cycles=672597067 elapsed_us=4203731
+MULTISAMPLE_OUTPUT: run=68 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=68 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=69 sample=100 success=1 cycles=672310644 elapsed_us=4201941
+MULTISAMPLE_OUTPUT: run=69 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=69 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=70 sample=150 success=1 cycles=672394449 elapsed_us=4202465
+MULTISAMPLE_OUTPUT: run=70 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=70 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=71 sample=200 success=1 cycles=672489295 elapsed_us=4203058
+MULTISAMPLE_OUTPUT: run=71 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=71 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=72 sample=250 success=1 cycles=672439928 elapsed_us=4202749
+MULTISAMPLE_OUTPUT: run=72 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=72 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=73 sample=300 success=1 cycles=672436196 elapsed_us=4202726
+MULTISAMPLE_OUTPUT: run=73 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=73 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=74 sample=317 success=1 cycles=672568762 elapsed_us=4203554
+MULTISAMPLE_OUTPUT: run=74 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=74 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=75 sample=350 success=1 cycles=672412839 elapsed_us=4202580
+MULTISAMPLE_OUTPUT: run=75 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=75 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=76 sample=400 success=1 cycles=672507134 elapsed_us=4203169
+MULTISAMPLE_OUTPUT: run=76 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=76 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=77 sample=448 success=1 cycles=672401526 elapsed_us=4202509
+MULTISAMPLE_OUTPUT: run=77 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=77 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=7 completed=77
+MULTISAMPLE_CYCLE_BEGIN: cycle=8 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=78 sample=0 success=1 cycles=672397239 elapsed_us=4202482
+MULTISAMPLE_OUTPUT: run=78 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=78 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=79 sample=50 success=1 cycles=672632242 elapsed_us=4203951
+MULTISAMPLE_OUTPUT: run=79 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=79 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=80 sample=100 success=1 cycles=672302693 elapsed_us=4201891
+MULTISAMPLE_OUTPUT: run=80 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=80 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=81 sample=150 success=1 cycles=672395114 elapsed_us=4202469
+MULTISAMPLE_OUTPUT: run=81 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=81 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=82 sample=200 success=1 cycles=672508378 elapsed_us=4203177
+MULTISAMPLE_OUTPUT: run=82 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=82 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=83 sample=250 success=1 cycles=672431470 elapsed_us=4202696
+MULTISAMPLE_OUTPUT: run=83 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=83 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=84 sample=300 success=1 cycles=672423025 elapsed_us=4202643
+MULTISAMPLE_OUTPUT: run=84 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=84 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=85 sample=317 success=1 cycles=672572379 elapsed_us=4203577
+MULTISAMPLE_OUTPUT: run=85 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=85 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=86 sample=350 success=1 cycles=672366136 elapsed_us=4202288
+MULTISAMPLE_OUTPUT: run=86 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=86 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=87 sample=400 success=1 cycles=672513992 elapsed_us=4203212
+MULTISAMPLE_OUTPUT: run=87 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=87 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=88 sample=448 success=1 cycles=672439493 elapsed_us=4202746
+MULTISAMPLE_OUTPUT: run=88 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=88 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=8 completed=88
+MULTISAMPLE_CYCLE_BEGIN: cycle=9 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=89 sample=0 success=1 cycles=672392016 elapsed_us=4202450
+MULTISAMPLE_OUTPUT: run=89 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=89 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=90 sample=50 success=1 cycles=672609965 elapsed_us=4203812
+MULTISAMPLE_OUTPUT: run=90 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=90 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=91 sample=100 success=1 cycles=672284329 elapsed_us=4201777
+MULTISAMPLE_OUTPUT: run=91 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=91 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=92 sample=150 success=1 cycles=672407541 elapsed_us=4202547
+MULTISAMPLE_OUTPUT: run=92 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=92 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=93 sample=200 success=1 cycles=672472833 elapsed_us=4202955
+MULTISAMPLE_OUTPUT: run=93 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=93 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=94 sample=250 success=1 cycles=672438447 elapsed_us=4202740
+MULTISAMPLE_OUTPUT: run=94 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=94 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=95 sample=300 success=1 cycles=672471735 elapsed_us=4202948
+MULTISAMPLE_OUTPUT: run=95 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=95 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=96 sample=317 success=1 cycles=672598040 elapsed_us=4203737
+MULTISAMPLE_OUTPUT: run=96 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=96 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=97 sample=350 success=1 cycles=672402407 elapsed_us=4202515
+MULTISAMPLE_OUTPUT: run=97 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=97 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=98 sample=400 success=1 cycles=672520959 elapsed_us=4203255
+MULTISAMPLE_OUTPUT: run=98 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=98 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=99 sample=448 success=1 cycles=672440864 elapsed_us=4202755
+MULTISAMPLE_OUTPUT: run=99 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=99 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=9 completed=99
+MULTISAMPLE_CYCLE_BEGIN: cycle=10 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=100 sample=0 success=1 cycles=672395448 elapsed_us=4202471
+MULTISAMPLE_OUTPUT: run=100 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=100 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=101 sample=50 success=1 cycles=672649874 elapsed_us=4204061
+MULTISAMPLE_OUTPUT: run=101 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=101 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=102 sample=100 success=1 cycles=672317448 elapsed_us=4201984
+MULTISAMPLE_OUTPUT: run=102 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=102 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=103 sample=150 success=1 cycles=672433030 elapsed_us=4202706
+MULTISAMPLE_OUTPUT: run=103 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=103 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=104 sample=200 success=1 cycles=672501784 elapsed_us=4203136
+MULTISAMPLE_OUTPUT: run=104 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=104 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=105 sample=250 success=1 cycles=672448994 elapsed_us=4202806
+MULTISAMPLE_OUTPUT: run=105 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=105 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=106 sample=300 success=1 cycles=672444760 elapsed_us=4202779
+MULTISAMPLE_OUTPUT: run=106 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=106 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=107 sample=317 success=1 cycles=672550724 elapsed_us=4203442
+MULTISAMPLE_OUTPUT: run=107 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=107 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=108 sample=350 success=1 cycles=672404356 elapsed_us=4202527
+MULTISAMPLE_OUTPUT: run=108 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=108 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=109 sample=400 success=1 cycles=672492845 elapsed_us=4203080
+MULTISAMPLE_OUTPUT: run=109 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=109 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=110 sample=448 success=1 cycles=672400299 elapsed_us=4202501
+MULTISAMPLE_OUTPUT: run=110 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=110 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=10 completed=110
+MULTISAMPLE_CYCLE_BEGIN: cycle=11 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=111 sample=0 success=1 cycles=672386799 elapsed_us=4202417
+MULTISAMPLE_OUTPUT: run=111 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=111 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=112 sample=50 success=1 cycles=672626591 elapsed_us=4203916
+MULTISAMPLE_OUTPUT: run=112 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=112 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=113 sample=100 success=1 cycles=672308498 elapsed_us=4201928
+MULTISAMPLE_OUTPUT: run=113 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=113 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=114 sample=150 success=1 cycles=672400095 elapsed_us=4202500
+MULTISAMPLE_OUTPUT: run=114 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=114 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=115 sample=200 success=1 cycles=672492788 elapsed_us=4203079
+MULTISAMPLE_OUTPUT: run=115 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=115 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=116 sample=250 success=1 cycles=672454678 elapsed_us=4202841
+MULTISAMPLE_OUTPUT: run=116 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=116 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=117 sample=300 success=1 cycles=672432000 elapsed_us=4202700
+MULTISAMPLE_OUTPUT: run=117 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=117 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=118 sample=317 success=1 cycles=672556245 elapsed_us=4203476
+MULTISAMPLE_OUTPUT: run=118 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=118 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=119 sample=350 success=1 cycles=672414749 elapsed_us=4202592
+MULTISAMPLE_OUTPUT: run=119 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=119 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=120 sample=400 success=1 cycles=672495601 elapsed_us=4203097
+MULTISAMPLE_OUTPUT: run=120 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=120 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=121 sample=448 success=1 cycles=672425353 elapsed_us=4202658
+MULTISAMPLE_OUTPUT: run=121 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=121 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=11 completed=121
+MULTISAMPLE_CYCLE_BEGIN: cycle=12 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=122 sample=0 success=1 cycles=672363971 elapsed_us=4202274
+MULTISAMPLE_OUTPUT: run=122 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=122 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=123 sample=50 success=1 cycles=672581383 elapsed_us=4203633
+MULTISAMPLE_OUTPUT: run=123 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=123 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=124 sample=100 success=1 cycles=672296651 elapsed_us=4201854
+MULTISAMPLE_OUTPUT: run=124 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=124 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=125 sample=150 success=1 cycles=672408201 elapsed_us=4202551
+MULTISAMPLE_OUTPUT: run=125 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=125 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=126 sample=200 success=1 cycles=672494221 elapsed_us=4203088
+MULTISAMPLE_OUTPUT: run=126 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=126 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=127 sample=250 success=1 cycles=672462031 elapsed_us=4202887
+MULTISAMPLE_OUTPUT: run=127 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=127 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=128 sample=300 success=1 cycles=672404643 elapsed_us=4202529
+MULTISAMPLE_OUTPUT: run=128 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=128 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=129 sample=317 success=1 cycles=672581513 elapsed_us=4203634
+MULTISAMPLE_OUTPUT: run=129 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=129 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=130 sample=350 success=1 cycles=672427334 elapsed_us=4202670
+MULTISAMPLE_OUTPUT: run=130 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=130 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=131 sample=400 success=1 cycles=672498748 elapsed_us=4203117
+MULTISAMPLE_OUTPUT: run=131 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=131 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=132 sample=448 success=1 cycles=672419339 elapsed_us=4202620
+MULTISAMPLE_OUTPUT: run=132 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=132 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=12 completed=132
+MULTISAMPLE_CYCLE_BEGIN: cycle=13 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=133 sample=0 success=1 cycles=672365002 elapsed_us=4202281
+MULTISAMPLE_OUTPUT: run=133 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=133 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=134 sample=50 success=1 cycles=672602704 elapsed_us=4203766
+MULTISAMPLE_OUTPUT: run=134 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=134 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=135 sample=100 success=1 cycles=672297990 elapsed_us=4201862
+MULTISAMPLE_OUTPUT: run=135 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=135 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=136 sample=150 success=1 cycles=672398558 elapsed_us=4202490
+MULTISAMPLE_OUTPUT: run=136 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=136 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=137 sample=200 success=1 cycles=672495374 elapsed_us=4203096
+MULTISAMPLE_OUTPUT: run=137 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=137 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=138 sample=250 success=1 cycles=672423020 elapsed_us=4202643
+MULTISAMPLE_OUTPUT: run=138 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=138 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=139 sample=300 success=1 cycles=672444669 elapsed_us=4202779
+MULTISAMPLE_OUTPUT: run=139 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=139 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=140 sample=317 success=1 cycles=672563995 elapsed_us=4203524
+MULTISAMPLE_OUTPUT: run=140 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=140 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=141 sample=350 success=1 cycles=672388014 elapsed_us=4202425
+MULTISAMPLE_OUTPUT: run=141 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=141 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=142 sample=400 success=1 cycles=672501917 elapsed_us=4203136
+MULTISAMPLE_OUTPUT: run=142 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=142 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=143 sample=448 success=1 cycles=672427382 elapsed_us=4202671
+MULTISAMPLE_OUTPUT: run=143 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=143 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=13 completed=143
+MULTISAMPLE_CYCLE_BEGIN: cycle=14 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=144 sample=0 success=1 cycles=672385732 elapsed_us=4202410
+MULTISAMPLE_OUTPUT: run=144 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=144 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=145 sample=50 success=1 cycles=672621578 elapsed_us=4203884
+MULTISAMPLE_OUTPUT: run=145 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=145 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=146 sample=100 success=1 cycles=672287050 elapsed_us=4201794
+MULTISAMPLE_OUTPUT: run=146 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=146 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=147 sample=150 success=1 cycles=672412594 elapsed_us=4202578
+MULTISAMPLE_OUTPUT: run=147 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=147 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=148 sample=200 success=1 cycles=672475179 elapsed_us=4202969
+MULTISAMPLE_OUTPUT: run=148 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=148 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=149 sample=250 success=1 cycles=672448302 elapsed_us=4202801
+MULTISAMPLE_OUTPUT: run=149 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=149 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=150 sample=300 success=1 cycles=672453864 elapsed_us=4202836
+MULTISAMPLE_OUTPUT: run=150 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=150 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=151 sample=317 success=1 cycles=672589299 elapsed_us=4203683
+MULTISAMPLE_OUTPUT: run=151 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=151 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=152 sample=350 success=1 cycles=672423975 elapsed_us=4202649
+MULTISAMPLE_OUTPUT: run=152 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=152 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=153 sample=400 success=1 cycles=672486179 elapsed_us=4203038
+MULTISAMPLE_OUTPUT: run=153 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=153 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=154 sample=448 success=1 cycles=672397701 elapsed_us=4202485
+MULTISAMPLE_OUTPUT: run=154 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=154 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=14 completed=154
+MULTISAMPLE_CYCLE_BEGIN: cycle=15 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=155 sample=0 success=1 cycles=672361807 elapsed_us=4202261
+MULTISAMPLE_OUTPUT: run=155 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=155 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=156 sample=50 success=1 cycles=672611385 elapsed_us=4203821
+MULTISAMPLE_OUTPUT: run=156 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=156 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=157 sample=100 success=1 cycles=672290814 elapsed_us=4201817
+MULTISAMPLE_OUTPUT: run=157 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=157 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=158 sample=150 success=1 cycles=672394592 elapsed_us=4202466
+MULTISAMPLE_OUTPUT: run=158 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=158 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=159 sample=200 success=1 cycles=672501731 elapsed_us=4203135
+MULTISAMPLE_OUTPUT: run=159 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=159 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=160 sample=250 success=1 cycles=672493449 elapsed_us=4203084
+MULTISAMPLE_OUTPUT: run=160 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=160 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=161 sample=300 success=1 cycles=672421406 elapsed_us=4202633
+MULTISAMPLE_OUTPUT: run=161 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=161 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=162 sample=317 success=1 cycles=672561524 elapsed_us=4203509
+MULTISAMPLE_OUTPUT: run=162 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=162 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=163 sample=350 success=1 cycles=672398034 elapsed_us=4202487
+MULTISAMPLE_OUTPUT: run=163 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=163 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=164 sample=400 success=1 cycles=672494066 elapsed_us=4203087
+MULTISAMPLE_OUTPUT: run=164 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=164 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=165 sample=448 success=1 cycles=672421950 elapsed_us=4202637
+MULTISAMPLE_OUTPUT: run=165 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=165 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=15 completed=165
+MULTISAMPLE_CYCLE_BEGIN: cycle=16 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=166 sample=0 success=1 cycles=672390864 elapsed_us=4202442
+MULTISAMPLE_OUTPUT: run=166 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=166 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=167 sample=50 success=1 cycles=672622472 elapsed_us=4203890
+MULTISAMPLE_OUTPUT: run=167 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=167 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=168 sample=100 success=1 cycles=672304889 elapsed_us=4201905
+MULTISAMPLE_OUTPUT: run=168 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=168 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=169 sample=150 success=1 cycles=672404212 elapsed_us=4202526
+MULTISAMPLE_OUTPUT: run=169 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=169 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=170 sample=200 success=1 cycles=672496708 elapsed_us=4203104
+MULTISAMPLE_OUTPUT: run=170 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=170 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=171 sample=250 success=1 cycles=672457079 elapsed_us=4202856
+MULTISAMPLE_OUTPUT: run=171 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=171 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=172 sample=300 success=1 cycles=672437822 elapsed_us=4202736
+MULTISAMPLE_OUTPUT: run=172 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=172 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=173 sample=317 success=1 cycles=672582042 elapsed_us=4203637
+MULTISAMPLE_OUTPUT: run=173 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=173 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=174 sample=350 success=1 cycles=672414057 elapsed_us=4202587
+MULTISAMPLE_OUTPUT: run=174 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=174 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=175 sample=400 success=1 cycles=672484252 elapsed_us=4203026
+MULTISAMPLE_OUTPUT: run=175 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=175 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=176 sample=448 success=1 cycles=672422474 elapsed_us=4202640
+MULTISAMPLE_OUTPUT: run=176 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=176 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=16 completed=176
+MULTISAMPLE_CYCLE_BEGIN: cycle=17 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=177 sample=0 success=1 cycles=672409519 elapsed_us=4202559
+MULTISAMPLE_OUTPUT: run=177 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=177 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=178 sample=50 success=1 cycles=672626601 elapsed_us=4203916
+MULTISAMPLE_OUTPUT: run=178 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=178 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=179 sample=100 success=1 cycles=672329424 elapsed_us=4202058
+MULTISAMPLE_OUTPUT: run=179 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=179 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=180 sample=150 success=1 cycles=672426408 elapsed_us=4202665
+MULTISAMPLE_OUTPUT: run=180 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=180 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=181 sample=200 success=1 cycles=672488060 elapsed_us=4203050
+MULTISAMPLE_OUTPUT: run=181 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=181 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=182 sample=250 success=1 cycles=672451812 elapsed_us=4202823
+MULTISAMPLE_OUTPUT: run=182 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=182 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=183 sample=300 success=1 cycles=672434504 elapsed_us=4202715
+MULTISAMPLE_OUTPUT: run=183 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=183 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=184 sample=317 success=1 cycles=672567423 elapsed_us=4203546
+MULTISAMPLE_OUTPUT: run=184 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=184 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=185 sample=350 success=1 cycles=672422889 elapsed_us=4202643
+MULTISAMPLE_OUTPUT: run=185 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=185 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=186 sample=400 success=1 cycles=672509498 elapsed_us=4203184
+MULTISAMPLE_OUTPUT: run=186 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=186 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=187 sample=448 success=1 cycles=672423158 elapsed_us=4202644
+MULTISAMPLE_OUTPUT: run=187 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=187 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=17 completed=187
+MULTISAMPLE_CYCLE_BEGIN: cycle=18 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=188 sample=0 success=1 cycles=672395790 elapsed_us=4202473
+MULTISAMPLE_OUTPUT: run=188 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=188 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=189 sample=50 success=1 cycles=672599346 elapsed_us=4203745
+MULTISAMPLE_OUTPUT: run=189 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=189 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=190 sample=100 success=1 cycles=672294504 elapsed_us=4201840
+MULTISAMPLE_OUTPUT: run=190 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=190 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=191 sample=150 success=1 cycles=672407657 elapsed_us=4202547
+MULTISAMPLE_OUTPUT: run=191 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=191 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=192 sample=200 success=1 cycles=672493127 elapsed_us=4203082
+MULTISAMPLE_OUTPUT: run=192 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=192 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=193 sample=250 success=1 cycles=672462043 elapsed_us=4202887
+MULTISAMPLE_OUTPUT: run=193 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=193 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=194 sample=300 success=1 cycles=672415093 elapsed_us=4202594
+MULTISAMPLE_OUTPUT: run=194 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=194 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=195 sample=317 success=1 cycles=672597408 elapsed_us=4203733
+MULTISAMPLE_OUTPUT: run=195 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=195 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=196 sample=350 success=1 cycles=672402330 elapsed_us=4202514
+MULTISAMPLE_OUTPUT: run=196 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=196 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=197 sample=400 success=1 cycles=672470296 elapsed_us=4202939
+MULTISAMPLE_OUTPUT: run=197 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=197 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=198 sample=448 success=1 cycles=672431497 elapsed_us=4202696
+MULTISAMPLE_OUTPUT: run=198 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=198 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=18 completed=198
+MULTISAMPLE_CYCLE_BEGIN: cycle=19 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=199 sample=0 success=1 cycles=672376843 elapsed_us=4202355
+MULTISAMPLE_OUTPUT: run=199 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=199 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=200 sample=50 success=1 cycles=672608774 elapsed_us=4203804
+MULTISAMPLE_OUTPUT: run=200 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=200 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=201 sample=100 success=1 cycles=672314642 elapsed_us=4201966
+MULTISAMPLE_OUTPUT: run=201 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=201 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=202 sample=150 success=1 cycles=672394872 elapsed_us=4202467
+MULTISAMPLE_OUTPUT: run=202 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=202 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=203 sample=200 success=1 cycles=672476623 elapsed_us=4202978
+MULTISAMPLE_OUTPUT: run=203 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=203 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=204 sample=250 success=1 cycles=672468125 elapsed_us=4202925
+MULTISAMPLE_OUTPUT: run=204 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=204 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=205 sample=300 success=1 cycles=672420815 elapsed_us=4202630
+MULTISAMPLE_OUTPUT: run=205 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=205 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=206 sample=317 success=1 cycles=672562761 elapsed_us=4203517
+MULTISAMPLE_OUTPUT: run=206 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=206 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=207 sample=350 success=1 cycles=672410908 elapsed_us=4202568
+MULTISAMPLE_OUTPUT: run=207 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=207 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=208 sample=400 success=1 cycles=672501213 elapsed_us=4203132
+MULTISAMPLE_OUTPUT: run=208 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=208 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=209 sample=448 success=1 cycles=672425141 elapsed_us=4202657
+MULTISAMPLE_OUTPUT: run=209 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=209 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=19 completed=209
+MULTISAMPLE_CYCLE_BEGIN: cycle=20 total_cycles=20 samples=11
+MULTISAMPLE_INFERENCE: run=210 sample=0 success=1 cycles=672386172 elapsed_us=4202413
+MULTISAMPLE_OUTPUT: run=210 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=210 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+MULTISAMPLE_INFERENCE: run=211 sample=50 success=1 cycles=672608705 elapsed_us=4203804
+MULTISAMPLE_OUTPUT: run=211 sample=50 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=3.308638 crc=a08f7075
+MULTISAMPLE_COMPARE: run=211 sample=50 MAE=0.171730 RMSE=0.222402 max_abs=0.923341 max_index=77
+MULTISAMPLE_INFERENCE: run=212 sample=100 success=1 cycles=672311320 elapsed_us=4201945
+MULTISAMPLE_OUTPUT: run=212 sample=100 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.846967 max=1.692791 crc=cef1057f
+MULTISAMPLE_COMPARE: run=212 sample=100 MAE=0.178399 RMSE=0.230236 max_abs=1.077231 max_index=1889
+MULTISAMPLE_INFERENCE: run=213 sample=150 success=1 cycles=672394533 elapsed_us=4202465
+MULTISAMPLE_OUTPUT: run=213 sample=150 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.924484 max=2.539187 crc=4f461000
+MULTISAMPLE_COMPARE: run=213 sample=150 MAE=0.187148 RMSE=0.242600 max_abs=1.077231 max_index=4267
+MULTISAMPLE_INFERENCE: run=214 sample=200 success=1 cycles=672493430 elapsed_us=4203083
+MULTISAMPLE_OUTPUT: run=214 sample=200 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-4.155034 max=1.923627 crc=365ef101
+MULTISAMPLE_COMPARE: run=214 sample=200 MAE=0.174893 RMSE=0.223989 max_abs=0.846396 max_index=1009
+MULTISAMPLE_INFERENCE: run=215 sample=250 success=1 cycles=672460901 elapsed_us=4202880
+MULTISAMPLE_OUTPUT: run=215 sample=250 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-1.923627 max=1.538901 crc=25369ea3
+MULTISAMPLE_COMPARE: run=215 sample=250 MAE=0.175321 RMSE=0.225924 max_abs=0.923341 max_index=455
+MULTISAMPLE_INFERENCE: run=216 sample=300 success=1 cycles=672425039 elapsed_us=4202656
+MULTISAMPLE_OUTPUT: run=216 sample=300 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.000572 max=1.231121 crc=347c0129
+MULTISAMPLE_COMPARE: run=216 sample=300 MAE=0.182930 RMSE=0.234520 max_abs=1.000286 max_index=4296
+MULTISAMPLE_INFERENCE: run=217 sample=317 success=1 cycles=672563837 elapsed_us=4203523
+MULTISAMPLE_OUTPUT: run=217 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=217 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_INFERENCE: run=218 sample=350 success=1 cycles=672426130 elapsed_us=4202663
+MULTISAMPLE_OUTPUT: run=218 sample=350 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.923913 max=1.692791 crc=73b14e88
+MULTISAMPLE_COMPARE: run=218 sample=350 MAE=0.179895 RMSE=0.230319 max_abs=1.077231 max_index=611
+MULTISAMPLE_INFERENCE: run=219 sample=400 success=1 cycles=672473337 elapsed_us=4202958
+MULTISAMPLE_OUTPUT: run=219 sample=400 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-2.077517 max=1.308066 crc=b4d50364
+MULTISAMPLE_COMPARE: run=219 sample=400 MAE=0.193146 RMSE=0.249921 max_abs=1.154176 max_index=1609
+MULTISAMPLE_INFERENCE: run=220 sample=448 success=1 cycles=672426364 elapsed_us=4202664
+MULTISAMPLE_OUTPUT: run=220 sample=448 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.463099 max=1.846682 crc=a91da968
+MULTISAMPLE_COMPARE: run=220 sample=448 MAE=0.180750 RMSE=0.231459 max_abs=1.000286 max_index=158
+MULTISAMPLE_CYCLE_END: cycle=20 completed=220
+
+MULTISAMPLE_RUNS_COMPLETE: count=220 expected=220
+MULTISAMPLE_TIMING_SUMMARY: count=220 total_us=924622039 average_us=4202827 min_us=4201671 max_us=4204061
+MULTISAMPLE_ARENA_FINAL: used=2393472 capacity=2621440 bytes
+MULTISAMPLE_STABILITY_RESULT: samples=11 cycles=20 repeated_crc_matches=209 result=PASS
+MULTISAMPLE_REPEAT_SOAK_RESULT: PASS total_inferences=220
+MULTISAMPLE_TEST_RESULT: PASS
+MULTISAMPLE_XIP_READ_TEST: PASS
+TCN_V6_BOOT: MainLoop returned

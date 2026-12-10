@@ -1,0 +1,147 @@
+============================================================
+1. SOURCE AND MODEL INTEGRITY
+============================================================
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/run.py
+SIZE=26247
+SHA256=d74f8c66a54ce7ea85ecfbfeb0def0c533ad1ab1a43558b4a0576e4acf208cd8
+SHA_MATCH=True
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid/test_seq.feather
+SIZE=20862546
+SHA256=a248b2ae59aa78cc10666edb611e3cad0db1a11eccaed24dd0f4b7a2b2a42003
+SHA_MATCH=True
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid/test_non_seq.csv
+SIZE=83333
+SHA256=869a4e276c83c1c87638e1f6b6f5557003bb84489e48a002ee618c73776b9bcf
+SHA_MATCH=True
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+SIZE=10321144
+SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+SHA_MATCH=True
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/ospi1.bin
+SIZE=9690576
+SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+SHA_MATCH=True
+SOURCE_AND_MODEL_INTEGRITY=PASS
+
+============================================================
+2. RECREATE DATASET WITH EXPLICIT DATA ROOT
+============================================================
+DATA_ROOT_PATH= /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid/
+DATA_SEQUENCE_FILE= /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid/test_seq.feather
+DATA_NON_SEQUENCE_FILE= /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid/test_non_seq.csv
+DATASET_LENGTH= 449
+DATASET_CONSTRUCTION=PASS
+
+============================================================
+3. RECONSTRUCT AND VERIFY ALL INPUTS
+============================================================
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=0 seed=20261210 fields=5
+INPUT_PROGRESS=50/449 missing_elements=125156
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=50 seed=20261260 fields=5
+INPUT_PROGRESS=100/449 missing_elements=227931
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=100 seed=20261310 fields=5
+INPUT_PROGRESS=150/449 missing_elements=342890
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=150 seed=20261360 fields=5
+INPUT_PROGRESS=200/449 missing_elements=475727
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=200 seed=20261410 fields=5
+INPUT_PROGRESS=250/449 missing_elements=606051
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=250 seed=20261460 fields=5
+INPUT_PROGRESS=300/449 missing_elements=716086
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=300 seed=20261510 fields=5
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=317 seed=20261527 fields=5
+INPUT_PROGRESS=350/449 missing_elements=836951
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=350 seed=20261560 fields=5
+INPUT_PROGRESS=400/449 missing_elements=992065
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=400 seed=20261610 fields=5
+KNOWN_SAMPLE_EXACT_MATCH=PASS id=448 seed=20261658 fields=5
+INPUT_PROGRESS=449/449 missing_elements=1181231
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796883679.473587  655181 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796883680.587209  655181 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796883680.587459  655181 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+KNOWN_SAMPLE_EXACT_MATCHES= 11
+KNOWN_SAMPLE_FIELD_COMPARISONS= 55
+ALL_449_INPUTS_CREATED= 449
+
+DISTINCT_INPUT_HASH_COUNTS
+x_values=440/449
+missing_mask=408/449
+x_mark=250/449
+worker_features_18=6/449
+compact_values=440/449
+TOTAL_MISSING_ELEMENTS= 1181231
+TOTAL_SEQUENCE_ELEMENTS= 2424600
+OVERALL_MISSING_RATE_PERCENT= 48.718593
+ZERO_VALID_SENSOR_CHANNELS= 708
+
+============================================================
+4. INITIALIZE CPU TFLITE INTERPRETER
+============================================================
+TENSORFLOW_VERSION= 2.21.0
+INPUT_COUNT= 5
+OUTPUT_COUNT= 1
+INPUT_0: index=0 name=x_values shape=(1, 900, 6) dtype=float32
+INPUT_1: index=1 name=missing_mask shape=(1, 900, 6) dtype=int8
+INPUT_2: index=2 name=x_mark shape=(1, 900, 3) dtype=float32
+INPUT_3: index=3 name=worker_features_18 shape=(1, 18) dtype=float32
+INPUT_4: index=4 name=compact_values shape=(1, 1800, 6) dtype=float32
+OUTPUT: index= 304 name= reconstructed_values shape= (1, 900, 6) dtype= float32
+TFLITE_INTERFACE_VALIDATION=PASS
+
+============================================================
+5. GENERATE CPU REFERENCES FOR ALL 449 SAMPLES
+============================================================
+CPU_REFERENCE_PROGRESS=25/449 first_total=0.377s repeat_total=0.376s
+CPU_REFERENCE_PROGRESS=50/449 first_total=0.752s repeat_total=0.749s
+CPU_REFERENCE_PROGRESS=75/449 first_total=1.132s repeat_total=1.128s
+CPU_REFERENCE_PROGRESS=100/449 first_total=1.505s repeat_total=1.500s
+CPU_REFERENCE_PROGRESS=125/449 first_total=1.885s repeat_total=1.879s
+CPU_REFERENCE_PROGRESS=150/449 first_total=2.262s repeat_total=2.253s
+CPU_REFERENCE_PROGRESS=175/449 first_total=2.635s repeat_total=2.626s
+CPU_REFERENCE_PROGRESS=200/449 first_total=3.005s repeat_total=2.995s
+CPU_REFERENCE_PROGRESS=225/449 first_total=3.378s repeat_total=3.366s
+CPU_REFERENCE_PROGRESS=250/449 first_total=3.753s repeat_total=3.740s
+CPU_REFERENCE_PROGRESS=275/449 first_total=4.133s repeat_total=4.117s
+CPU_REFERENCE_PROGRESS=300/449 first_total=4.508s repeat_total=4.492s
+CPU_REFERENCE_PROGRESS=325/449 first_total=4.884s repeat_total=4.866s
+CPU_REFERENCE_PROGRESS=350/449 first_total=5.256s repeat_total=5.237s
+CPU_REFERENCE_PROGRESS=375/449 first_total=5.629s repeat_total=5.607s
+CPU_REFERENCE_PROGRESS=400/449 first_total=6.008s repeat_total=5.985s
+CPU_REFERENCE_PROGRESS=425/449 first_total=6.377s repeat_total=6.353s
+CPU_REFERENCE_PROGRESS=449/449 first_total=6.732s repeat_total=6.707s
+
+============================================================
+6. FINAL FILE AND MANIFEST VALIDATION
+============================================================
+SAMPLE_COUNT_COMPLETED= 449
+ALL_OUTPUTS_FINITE=True
+ALL_REPEATS_BITWISE_EQUAL=True
+KNOWN_SAMPLE_EXACT_MATCHES= 11
+KNOWN_SAMPLE_FIELD_COMPARISONS= 55
+FIRST_INFERENCE_TOTAL_SECONDS= 6.731999625219032
+REPEAT_INFERENCE_TOTAL_SECONDS= 6.707385559333488
+MANIFEST_SHA256= c6b41831031cbc0509a5d5882eb35dea8348bec539d4cc2f5acf3e5c86e7c351
+SUMMARY_CSV_SHA256= 10148a92d31f336286c9159bf1c91a3bc4cffde62610bc9068ce95a1231bb01c
+OUTPUT_DIRECTORY= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_cpu_reference_v2_20261210_142112
+INPUT_DIRECTORY= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_cpu_reference_v2_20261210_142112/inputs
+REFERENCE_DIRECTORY= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_cpu_reference_v2_20261210_142112/outputs
+MANIFEST= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_cpu_reference_v2_20261210_142112/manifest.json
+SUMMARY_CSV= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_cpu_reference_v2_20261210_142112/summary.csv
+
+============================================================
+ALL_449_INPUT_AND_CPU_REFERENCE_GENERATION=PASS
+REFERENCE_CLASSIFICATION=PROVISIONAL_CPU_REFERENCE
+BOARD_EQUIVALENCE=NOT_ESTABLISHED
+SOURCE_MODIFICATION=NONE
+BUILD_PERFORMED=NO
+FIRMWARE_FLASHED=NO
+OSPI_FLASH_MODIFIED=NO
+============================================================

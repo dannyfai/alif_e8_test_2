@@ -1,0 +1,174 @@
+============================================================
+1. VERIFY BOTH MODEL IDENTITIES SEPARATELY
+============================================================
+CPU_REFERENCE_MODEL= /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+CPU_REFERENCE_MODEL_SIZE= 10321144
+CPU_REFERENCE_MODEL_SHA256= 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+EXPECTED_CPU_REFERENCE_SHA256= 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+CPU_REFERENCE_MODEL_IDENTITY=PASS
+
+VELA_OSPI_MODEL= /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/ospi1.bin
+VELA_OSPI_MODEL_SIZE= 9690576
+VELA_OSPI_MODEL_SHA256= 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+EXPECTED_VELA_MODEL_SHA256= 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+VELA_OSPI_MODEL_IDENTITY=PASS
+
+============================================================
+2. VERIFY CPU MANIFEST IDENTITY
+============================================================
+MANIFEST_SHA256= c6b41831031cbc0509a5d5882eb35dea8348bec539d4cc2f5acf3e5c86e7c351
+MANIFEST_CPU_MODEL_SHA= 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+MANIFEST_VELA_MODEL_SHA_EXPECTED= 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+MODEL_IDENTITIES_KEPT_SEPARATE=PASS
+MANIFEST_VALIDATION=PASS
+
+============================================================
+3. VERIFY EXISTING 11-SAMPLE PACK
+============================================================
+OLD_PACK_SIZE= 1130336
+OLD_PACK_SHA256= 1734a25e07f8ab3908212bf6703c2117ff9ea282b409bd7e10c10a3e8a738478
+OLD_PACK_RECORD_COUNT= 11
+OLD_PACK_ALL_RECORD_CRCS=PASS
+
+============================================================
+4. PREPARE 449 RECORD PAYLOADS
+============================================================
+PACK_PROGRESS=50/449 payload_bytes=5134400
+PACK_PROGRESS=100/449 payload_bytes=10268800
+PACK_PROGRESS=150/449 payload_bytes=15403200
+PACK_PROGRESS=200/449 payload_bytes=20537600
+PACK_PROGRESS=250/449 payload_bytes=25672000
+PACK_PROGRESS=300/449 payload_bytes=30806400
+PACK_PROGRESS=350/449 payload_bytes=35940800
+PACK_PROGRESS=400/449 payload_bytes=41075200
+PACK_PROGRESS=449/449 payload_bytes=46106912
+KNOWN_11_PAYLOAD_BYTE_MATCHES=11/11
+KNOWN_11_PAYLOAD_CRC_MATCHES=11/11
+TOTAL_MISSING_ELEMENTS= 1181231
+
+============================================================
+5. ASSEMBLE COMPLETE PACK HEADER AND DIRECTORY
+============================================================
+PACK_MAGIC= b'HSMS11\x00\x00'
+PACK_VERSION= 1
+PACK_SAMPLE_COUNT= 449
+PACK_RECORD_BYTES= 64
+PACK_TABLE_OFFSET= 64
+PACK_PAYLOAD_OFFSET= 28800
+PACK_SIZE_BYTES= 46135712
+PACK_SHA256= cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+PACK_CRC32=1bf35d2a
+EMBEDDED_VELA_MODEL_SHA256= 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+============================================================
+6. VALIDATE ALL 449 RECORDS FROM FINAL PACK BYTES
+============================================================
+RECORD_READBACK=0 CRC=41231a84 PASS
+RECORD_READBACK=50 CRC=9b13f2fa PASS
+RECORD_READBACK=100 CRC=968a0885 PASS
+RECORD_READBACK=150 CRC=72b913b9 PASS
+RECORD_READBACK=200 CRC=b634b94a PASS
+RECORD_READBACK=250 CRC=433e4d54 PASS
+RECORD_READBACK=300 CRC=e6509c90 PASS
+RECORD_READBACK=350 CRC=1daab373 PASS
+RECORD_READBACK=400 CRC=0544dd6d PASS
+RECORD_READBACK=448 CRC=2ea50ddc PASS
+ALL_449_RECORD_TABLES=PASS
+ALL_449_RECORD_CRC=PASS
+ALL_449_RECORD_BOUNDS=PASS
+ALL_449_RECORD_ALIGNMENT=PASS
+
+============================================================
+7. BUILD AND VALIDATE COMBINED OSPI1 IMAGE
+============================================================
+MODEL_BYTES= 9690576
+MODEL_SHA256= 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+MODEL_END_OFFSET=0x0093DDD0
+PACK_START_OFFSET=0x0093E000
+PACK_XIP_ADDRESS=0xC093E000
+PRE_PACK_PADDING_BYTES= 560
+PACK_BYTES= 46135712
+PACK_END_OFFSET=0x0353D9A0
+POST_PACK_PADDING_BYTES= 1632
+COMBINED_OSPI_BYTES= 55828480
+COMBINED_OSPI_MIB= 53.242
+COMBINED_OSPI_SHA256= 5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+OSPI_LINKER_WINDOW_BYTES= 67108864
+OSPI_HEADROOM_BYTES= 11280384
+OSPI_FLASH_HEADROOM_BYTES= 78389248
+MODEL_PREFIX_PRESERVED=PASS
+PACK_EMBEDDED_CONTENTS=PASS
+OSPI_ALIGNMENT=PASS
+OSPI_LINKER_CAPACITY=PASS
+
+============================================================
+8. GENERATE FIRMWARE LAYOUT HEADER
+============================================================
+#ifndef TCN_V6_MULTISAMPLE_OSPI_LAYOUT_HPP
+#define TCN_V6_MULTISAMPLE_OSPI_LAYOUT_HPP
+
+#include <cstdint>
+
+namespace multisample_layout {
+
+constexpr uintptr_t kPackXipAddress =
+    static_cast<uintptr_t>(0xC093E000UL);
+
+constexpr uint32_t kPackBytes = 46135712U;
+constexpr uint32_t kCombinedOspiBytes = 55828480U;
+constexpr uint32_t kSampleCount = 449U;
+
+constexpr char kPackSha256[] =
+    "cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4";
+
+constexpr char kModelSha256Hex[] =
+    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681";
+
+constexpr uint8_t kModelSha256[32] = {
+    0x06, 0x81, 0xCB, 0x13, 0x54, 0x4C, 0x45, 0x6D,
+    0xC8, 0xAB, 0xAB, 0xBF, 0x8B, 0x7B, 0x3B, 0x6A,
+    0xEE, 0xAB, 0x95, 0xB9, 0x39, 0xA5, 0x2A, 0xF7,
+    0xBD, 0x53, 0x09, 0x09, 0x65, 0x06, 0xD6, 0x81
+};
+
+}  // namespace multisample_layout
+
+#endif
+
+
+============================================================
+9. WRITE NEW OUTPUT FILES
+============================================================
+PACK_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/.generated_all449_ospi_pack_v2_20261210_143012.partial/heatstroke_all449_data_pack.bin
+PACK_SIZE= 46135712
+PACK_SHA256= cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+COMBINED_OSPI_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/.generated_all449_ospi_pack_v2_20261210_143012.partial/ospi1_all449_combined.bin
+COMBINED_OSPI_SIZE= 55828480
+COMBINED_OSPI_SHA256= 5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+LAYOUT_HEADER= /home/user/sdk-alif/beeinventor/test_heatstroke/.generated_all449_ospi_pack_v2_20261210_143012.partial/MultisampleOspiLayout.hpp
+LAYOUT_HEADER_SHA256= 6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+PACK_MANIFEST= /home/user/sdk-alif/beeinventor/test_heatstroke/.generated_all449_ospi_pack_v2_20261210_143012.partial/all449_pack_manifest.json
+PACK_MANIFEST_SHA256= 6bd1ee238a9f6ccf10002306f13dfb6475185c2379a30d4408121b9d6fe60611
+
+============================================================
+FINAL OUTPUT PATHS
+============================================================
+OUTPUT_DIRECTORY= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012
+PACK_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+COMBINED_OSPI_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+LAYOUT_HEADER= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/MultisampleOspiLayout.hpp
+PACK_MANIFEST= /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/all449_pack_manifest.json
+
+============================================================
+ALL449_OSPI_PACK_GENERATION=PASS
+CPU_REFERENCE_MODEL_IDENTITY=PASS
+VELA_MODEL_IDENTITY=PASS
+KNOWN_11_RECORDS_BYTE_EXACT=PASS
+ALL_449_RECORDS_CRC_VALIDATION=PASS
+COMBINED_OSPI_IMAGE_VALIDATION=PASS
+OSPI_LINKER_CAPACITY=PASS
+SOURCE_MODIFIED=NO
+BUILD_PERFORMED=NO
+FIRMWARE_FLASHED=NO
+OSPI_FLASH_MODIFIED=NO
+============================================================

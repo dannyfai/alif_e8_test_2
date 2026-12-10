@@ -1,0 +1,403 @@
+============================================================
+ALL449 OUTLIER CPU REFERENCE AUDIT
+============================================================
+Thu Dec 10 04:26:00 PM HKT 2026
+PACK=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+MODEL=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+SOURCE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MainLoop.cc
+
+cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4  /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+PYTHON=/home/user/onnx2tflite_env/bin/python
+Python 3.12.16
+
+============================================================
+1. VERIFY PACK AND INSPECT SAMPLES 229 AND 343
+============================================================
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796891161.201091  659685 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796891161.201386  659685 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+I0000 00:00:1796891161.232712  659685 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796891161.951411  659685 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796891161.951707  659685 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+PACK_EXISTS=True
+PACK_BYTES=46135712
+PACK_SHA256=cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+PACK_SHA_MATCH=True
+PACK_MAGIC=b'HSMS11\x00\x00'
+PACK_VERSION=1
+PACK_SAMPLE_COUNT=449
+PACK_RECORD_BYTES=64
+PACK_TABLE_OFFSET=64
+PACK_PAYLOAD_OFFSET=28800
+PACK_TOTAL_BYTES=46135712
+PACK_EMBEDDED_VELA_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ALL_RECORD_IDS_SEQUENTIAL=True
+
+------------------------------------------------------------
+SAMPLE_ID=229
+SEED=20261439
+RECORD_CRC32=273de3bb
+PAYLOAD_OFFSET=23544352
+PAYLOAD_BYTES=102688
+MISSING_COUNTS=[265, 270, 269, 900, 900, 900]
+VALID_COUNTS=[635, 630, 631, 0, 0, 0]
+FIELD_OFFSETS=[23544352, 23565952, 23571360, 23582160, 23582240, 23625440]
+MASK_MISSING_COUNTS=[265, 270, 269, 900, 900, 900]
+MASK_VALID_COUNTS=[635, 630, 631, 0, 0, 0]
+DIRECTORY_COUNTS_MATCH= True
+SENTINEL_MASK_MATCH= True
+X_VALUES_FINITE=True
+X_MARK_FINITE=True
+WORKER_FEATURES_FINITE=True
+COMPACT_VALUES_FINITE=True
+REFERENCE_FINITE=True
+INPUT_CHANNEL_0_VALID: count=635 min=-1.19698799 max=-1.10214102 mean=-1.1641111 std=0.0303349775 p01=-1.19630817 p50=-1.17582047 p99=-1.10458338
+COMPACT_CHANNEL_0: count=1800 min=-1.19698799 max=-1.10214102 mean=-1.16411134 std=0.0303340235 p01=-1.19637791 p50=-1.17582047 p99=-1.10458338
+REFERENCE_OUTPUT_CHANNEL_0: count=900 min=-1.76973653 max=1.07723093 mean=0.00743802309 std=0.785361649 p01=-1.53967078 p50=0.384725332 p99=1.00028586
+INPUT_CHANNEL_1_VALID: count=630 min=0.954919875 max=1.05439067 mean=1.03087111 std=0.0230026084 p01=0.955859005 p50=1.04100788 p99=1.04684
+COMPACT_CHANNEL_1: count=1800 min=0.954919875 max=1.05439067 mean=1.03086925 std=0.0229954431 p01=0.955856658 p50=1.04100788 p99=1.04711743
+REFERENCE_OUTPUT_CHANNEL_1: count=900 min=-1.00028586 max=1.46195626 mean=0.0951553988 std=0.334084869 p01=-0.615560532 p50=0.0769450665 p99=1.00028586
+INPUT_CHANNEL_2_VALID: count=631 min=-0.63462466 max=-0.543052435 mean=-0.583998347 std=0.0263501754 p01=-0.633458591 p50=-0.580158949 p99=-0.543223935
+COMPACT_CHANNEL_2: count=1800 min=-0.63462466 max=-0.543052435 mean=-0.583997462 std=0.0263494516 p01=-0.633567631 p50=-0.580284774 p99=-0.543201566
+REFERENCE_OUTPUT_CHANNEL_2: count=900 min=-1.154176 max=1.46195626 mean=-0.0498433042 std=0.423775302 p01=-1.00028586 p50=-0.0769450665 p99=1.154176
+INPUT_CHANNEL_3_VALID: EMPTY_OR_NONFINITE
+COMPACT_CHANNEL_3: count=1800 min=0 max=0 mean=0 std=0 p01=0 p50=0 p99=0
+REFERENCE_OUTPUT_CHANNEL_3: count=900 min=-0.692505598 max=1.30806613 mean=0.455429299 std=0.311319469 p01=-0.384725332 p50=0.461670399 p99=1.07723093
+INPUT_CHANNEL_4_VALID: EMPTY_OR_NONFINITE
+COMPACT_CHANNEL_4: count=1800 min=0 max=0 mean=0 std=0 p01=0 p50=0 p99=0
+REFERENCE_OUTPUT_CHANNEL_4: count=900 min=-0.769450665 max=1.23112106 mean=0.0638644052 std=0.313403489 p01=-0.538615465 p50=0.0769450665 p99=0.769450665
+INPUT_CHANNEL_5_VALID: EMPTY_OR_NONFINITE
+COMPACT_CHANNEL_5: count=1800 min=0 max=0 mean=0 std=0 p01=0 p50=0 p99=0
+REFERENCE_OUTPUT_CHANNEL_5: count=900 min=-2.30835199 max=0 mean=-1.01789773 std=0.444944259 p01=-2.00057173 p50=-1.00028586 p99=-0.230065749
+X_MARK_CHANNEL_0: count=900 min=-0.5 max=0.5 mean=0 std=0.293527158 p01=-0.5 p50=0 p99=0.5
+X_MARK_CHANNEL_1: count=900 min=-0.432203382 max=-0.19491525 mean=-0.313559323 std=0.0732287091 p01=-0.432203382 p50=-0.313559324 p99=-0.19491525
+X_MARK_CHANNEL_2: count=900 min=0.195652172 max=0.195652172 mean=0.195652172 std=0 p01=0.195652172 p50=0.195652172 p99=0.195652172
+WORKER_FEATURES_18: count=18 min=-1.76498747 max=1 mean=0.256381818 std=0.669838499 p01=-1.4649396 p50=0 p99=1
+ALL_REFERENCE_OUTPUT: count=5400 min=-2.30835199 max=1.46195626 mean=-0.0743089855 std=0.648996875 p01=-1.76973653 p50=0.0769450665 p99=1.00028586
+
+------------------------------------------------------------
+SAMPLE_ID=343
+SEED=20261553
+RECORD_CRC32=84e3793e
+PAYLOAD_OFFSET=35250784
+PAYLOAD_BYTES=102688
+MISSING_COUNTS=[900, 300, 300, 900, 900, 900]
+VALID_COUNTS=[0, 600, 600, 0, 0, 0]
+FIELD_OFFSETS=[35250784, 35272384, 35277792, 35288592, 35288672, 35331872]
+MASK_MISSING_COUNTS=[900, 300, 300, 900, 900, 900]
+MASK_VALID_COUNTS=[0, 600, 600, 0, 0, 0]
+DIRECTORY_COUNTS_MATCH= True
+SENTINEL_MASK_MATCH= True
+X_VALUES_FINITE=True
+X_MARK_FINITE=True
+WORKER_FEATURES_FINITE=True
+COMPACT_VALUES_FINITE=True
+REFERENCE_FINITE=True
+INPUT_CHANNEL_0_VALID: EMPTY_OR_NONFINITE
+COMPACT_CHANNEL_0: count=1800 min=0 max=0 mean=0 std=0 p01=0 p50=0 p99=0
+REFERENCE_OUTPUT_CHANNEL_0: count=900 min=-0.615560532 max=0.692505598 mean=0.0436876988 std=0.213095477 p01=-0.384725332 p50=0 p99=0.538615465
+INPUT_CHANNEL_1_VALID: count=600 min=-0.743362367 max=-0.294921935 mean=-0.570140188 std=0.124103933 p01=-0.743362367 p50=-0.575881988 p99=-0.304297709
+COMPACT_CHANNEL_1: count=1800 min=-0.743362367 max=-0.294921935 mean=-0.570140188 std=0.124103933 p01=-0.743362367 p50=-0.575881988 p99=-0.304297709
+REFERENCE_OUTPUT_CHANNEL_1: count=900 min=-1.154176 max=1.00028586 mean=-0.178854532 std=0.296649175 p01=-0.847165182 p50=-0.153890133 p99=0.615560532
+INPUT_CHANNEL_2_VALID: count=600 min=0.539495051 max=0.735821128 mean=0.651290772 std=0.0714791241 p01=0.539987095 p50=0.678572178 p99=0.735418607
+COMPACT_CHANNEL_2: count=1800 min=0.539495051 max=0.735821128 mean=0.651290772 std=0.0714791241 p01=0.539987095 p50=0.678572178 p99=0.735418607
+REFERENCE_OUTPUT_CHANNEL_2: count=900 min=-0.923340797 max=2.30835199 mean=0.259817841 std=0.423246905 p01=-0.538615465 p50=0.230835199 p99=1.77050598
+INPUT_CHANNEL_3_VALID: EMPTY_OR_NONFINITE
+COMPACT_CHANNEL_3: count=1800 min=0 max=0 mean=0 std=0 p01=0 p50=0 p99=0
+REFERENCE_OUTPUT_CHANNEL_3: count=900 min=-1.69279146 max=1.07723093 mean=0.44106622 std=0.297083536 p01=-1.154176 p50=0.461670399 p99=0.923340797
+INPUT_CHANNEL_4_VALID: EMPTY_OR_NONFINITE
+COMPACT_CHANNEL_4: count=1800 min=0 max=0 mean=0 std=0 p01=0 p50=0 p99=0
+REFERENCE_OUTPUT_CHANNEL_4: count=900 min=-0.846395731 max=0.769450665 mean=0.0615560532 std=0.228572756 p01=-0.538615465 p50=0.0769450665 p99=0.538615465
+INPUT_CHANNEL_5_VALID: EMPTY_OR_NONFINITE
+COMPACT_CHANNEL_5: count=1800 min=0 max=0 mean=0 std=0 p01=0 p50=0 p99=0
+REFERENCE_OUTPUT_CHANNEL_5: count=900 min=-4.00114346 max=0 mean=-0.994386742 std=0.625513438 p01=-3.07857211 p50=-0.846395731 p99=-0.153890133
+X_MARK_CHANNEL_0: count=900 min=-0.5 max=0.5 mean=0 std=0.293527158 p01=-0.5 p50=0 p99=0.5
+X_MARK_CHANNEL_1: count=900 min=0.161016956 max=0.398305088 mean=0.279661019 std=0.0732287097 p01=0.161016956 p50=0.27966103 p99=0.398305088
+X_MARK_CHANNEL_2: count=900 min=0.108695649 max=0.108695649 mean=0.108695649 std=0 p01=0.108695649 p50=0.108695649 p99=0.108695649
+WORKER_FEATURES_18: count=18 min=-1.76498747 max=1 mean=0.256381818 std=0.669838499 p01=-1.4649396 p50=0 p99=1
+ALL_REFERENCE_OUTPUT: count=5400 min=-4.00114346 max=2.30835199 mean=-0.0611855769 std=0.593070249 p01=-2.30835199 p50=0 p99=0.923340797
+
+============================================================
+2. VERIFY CPU MODEL IDENTITY
+============================================================
+CPU_MODEL_BYTES=10321144
+CPU_MODEL_SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+CPU_MODEL_SHA_MATCH=True
+
+============================================================
+3. RE-RUN CPU TFLITE FOR BOTH SAMPLES
+============================================================
+TENSORFLOW_VERSION=2.21.0
+NUMPY_VERSION=2.5.4
+CPU_INPUT_COUNT=5
+CPU_OUTPUT_COUNT=1
+CPU_INPUT_x_values: name=x_values shape=[1, 900, 6] dtype=<class 'numpy.float32'>
+CPU_INPUT_missing_mask: name=missing_mask shape=[1, 900, 6] dtype=<class 'numpy.int8'>
+CPU_INPUT_x_mark: name=x_mark shape=[1, 900, 3] dtype=<class 'numpy.float32'>
+CPU_INPUT_worker_features_18: name=worker_features_18 shape=[1, 18] dtype=<class 'numpy.float32'>
+CPU_INPUT_compact_values: name=compact_values shape=[1, 1800, 6] dtype=<class 'numpy.float32'>
+CPU_OUTPUT: name=reconstructed_values shape=[1, 900, 6] dtype=<class 'numpy.float32'> quantization=(0.0, 0)
+
+CPU_INFERENCE_SAMPLE=229
+CPU_OUTPUT_SHAPE=(1, 900, 6)
+PACK_REFERENCE_SHAPE=(1, 900, 6)
+CPU_OUTPUT_FINITE=True
+CPU_VS_PACK_REFERENCE: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_REFERENCE_REPRODUCED=True
+CPU_VS_PACK_REFERENCE_CHANNEL_0: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_1: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_2: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_3: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_4: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_5: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+TOP_10_CPU_REFERENCE_DIFFERENCES:
+  time=899 channel=5 cpu=-0.769450665 pack_ref=-0.769450665 abs_diff=0
+  time=899 channel=4 cpu=-0.307780266 pack_ref=-0.307780266 abs_diff=0
+  time=899 channel=3 cpu=0.230835199 pack_ref=0.230835199 abs_diff=0
+  time=899 channel=2 cpu=1.154176 pack_ref=1.154176 abs_diff=0
+  time=899 channel=1 cpu=-0.307780266 pack_ref=-0.307780266 abs_diff=0
+  time=899 channel=0 cpu=-1.154176 pack_ref=-1.154176 abs_diff=0
+  time=898 channel=5 cpu=-0.692505598 pack_ref=-0.692505598 abs_diff=0
+  time=898 channel=4 cpu=-0.0769450665 pack_ref=-0.0769450665 abs_diff=0
+  time=898 channel=3 cpu=0 pack_ref=0 abs_diff=0
+  time=898 channel=2 cpu=0.307780266 pack_ref=0.307780266 abs_diff=0
+
+CPU_INFERENCE_SAMPLE=343
+CPU_OUTPUT_SHAPE=(1, 900, 6)
+PACK_REFERENCE_SHAPE=(1, 900, 6)
+CPU_OUTPUT_FINITE=True
+CPU_VS_PACK_REFERENCE: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_REFERENCE_REPRODUCED=True
+CPU_VS_PACK_REFERENCE_CHANNEL_0: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_1: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_2: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_3: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_4: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+CPU_VS_PACK_REFERENCE_CHANNEL_5: MAE=0 RMSE=0 MAX_ABS=0 MAX_INDEX=0 BIAS=0 P95_ABS=0 P99_ABS=0
+TOP_10_CPU_REFERENCE_DIFFERENCES:
+  time=899 channel=5 cpu=-0.692505598 pack_ref=-0.692505598 abs_diff=0
+  time=899 channel=4 cpu=0 pack_ref=0 abs_diff=0
+  time=899 channel=3 cpu=0.615560532 pack_ref=0.615560532 abs_diff=0
+  time=899 channel=2 cpu=0.153890133 pack_ref=0.153890133 abs_diff=0
+  time=899 channel=1 cpu=-0.461670399 pack_ref=-0.461670399 abs_diff=0
+  time=899 channel=0 cpu=0.0769450665 pack_ref=0.0769450665 abs_diff=0
+  time=898 channel=5 cpu=-0.538615465 pack_ref=-0.538615465 abs_diff=0
+  time=898 channel=4 cpu=0.0769450665 pack_ref=0.0769450665 abs_diff=0
+  time=898 channel=3 cpu=0.692505598 pack_ref=0.692505598 abs_diff=0
+  time=898 channel=2 cpu=0.307780266 pack_ref=0.307780266 abs_diff=0
+
+============================================================
+4. CURRENT FIRMWARE COMPARISON FUNCTION
+============================================================
+MAINLOOP_PATH=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MainLoop.cc
+MAINLOOP_SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+REPORT_SAMPLE_OUTPUT_LINE=180
+  175:     }
+  176: 
+  177:     return true;
+  178: }
+  179: 
+  180: bool ReportSampleOutput(
+  181:     tflite::MicroInterpreter* interpreter,
+  182:     const multisample_pack::SampleView& sample,
+  183:     uint32_t run_number)
+  184: {
+  185:     if (!ValidateOutput(interpreter) ||
+  186:         sample.reference_output == nullptr) {
+  187:         printk("MULTISAMPLE_ERROR: sample=%u output/reference unavailable\n",
+  188:                sample.sample_id);
+  189:         return false;
+  190:     }
+  191: 
+  192:     TfLiteTensor* output = interpreter->output(0);
+  193: 
+  194:     const float* actual =
+  195:         reinterpret_cast<const float*>(output->data.raw);
+  196:     const float* expected = sample.reference_output;
+  197: 
+  198:     size_t finite_count = 0U;
+  199:     size_t nonfinite_actual = 0U;
+  200:     size_t nonfinite_reference = 0U;
+  201: 
+  202:     double absolute_error_sum = 0.0;
+  203:     double squared_error_sum = 0.0;
+  204:     double maximum_absolute_error = 0.0;
+  205: 
+  206:     size_t maximum_error_index = 0U;
+  207: 
+  208:     double channel_absolute_error[6] = {};
+  209:     double channel_squared_error[6] = {};
+  210:     double channel_maximum_absolute_error[6] = {};
+  211:     size_t channel_count[6] = {};
+  212: 
+  213:     float output_min = 0.0f;
+  214:     float output_max = 0.0f;
+  215:     bool have_finite_output = false;
+  216: 
+  217:     for (size_t i = 0U; i < kOutputElements; ++i) {
+  218:         const float a = actual[i];
+  219:         const float r = expected[i];
+  220: 
+  221:         if (!std::isfinite(a)) {
+  222:             ++nonfinite_actual;
+  223:             continue;
+  224:         }
+  225: 
+  226:         if (!std::isfinite(r)) {
+  227:             ++nonfinite_reference;
+  228:             continue;
+  229:         }
+  230: 
+  231:         if (!have_finite_output) {
+  232:             output_min = a;
+  233:             output_max = a;
+  234:             have_finite_output = true;
+  235:         } else {
+  236:             if (a < output_min) output_min = a;
+  237:             if (a > output_max) output_max = a;
+  238:         }
+  239: 
+  240:         const double error =
+  241:             static_cast<double>(a) - static_cast<double>(r);
+  242:         const double absolute_error = std::fabs(error);
+  243:         const double squared_error = error * error;
+  244: 
+  245:         const size_t channel = i % 6U;
+  246: 
+  247:         ++finite_count;
+  248:         ++channel_count[channel];
+  249: 
+  250:         absolute_error_sum += absolute_error;
+  251:         squared_error_sum += squared_error;
+  252: 
+  253:         channel_absolute_error[channel] += absolute_error;
+  254:         channel_squared_error[channel] += squared_error;
+  255: 
+  256:         if (absolute_error > maximum_absolute_error) {
+  257:             maximum_absolute_error = absolute_error;
+  258:             maximum_error_index = i;
+  259:         }
+  260: 
+  261:         if (absolute_error > channel_maximum_absolute_error[channel]) {
+  262:             channel_maximum_absolute_error[channel] = absolute_error;
+  263:         }
+  264:     }
+  265: 
+  266:     const double mae = finite_count
+  267:         ? absolute_error_sum / static_cast<double>(finite_count)
+  268:         : 0.0;
+  269: 
+  270:     const double rmse = finite_count
+  271:         ? std::sqrt(squared_error_sum / static_cast<double>(finite_count))
+  272:         : 0.0;
+  273: 
+  274:     const uint32_t output_crc = Crc32(
+  275:         reinterpret_cast<const uint8_t*>(output->data.raw),
+  276:         static_cast<uint32_t>(output->bytes));
+  277: 
+  278:     printk("MULTISAMPLE_OUTPUT: run=%u sample=%u elements=%u "
+  279:            "finite=%u nonfinite=%u ref_nonfinite=%u "
+  280:            "min=%f max=%f crc=%08x\n",
+  281:            run_number,
+  282:            sample.sample_id,
+  283:            static_cast<unsigned int>(kOutputElements),
+  284:            static_cast<unsigned int>(finite_count),
+  285:            static_cast<unsigned int>(nonfinite_actual),
+  286:            static_cast<unsigned int>(nonfinite_reference),
+  287:            static_cast<double>(output_min),
+  288:            static_cast<double>(output_max),
+  289:            output_crc);
+  290: 
+  291:     printk("MULTISAMPLE_COMPARE: run=%u sample=%u "
+  292:            "MAE=%f RMSE=%f max_abs=%f max_index=%u\n",
+  293:            run_number,
+  294:            sample.sample_id,
+  295:            mae,
+  296:            rmse,
+  297:            maximum_absolute_error,
+  298:            static_cast<unsigned int>(maximum_error_index));
+  299: 
+  300:     for (size_t c = 0U; c < 6U; ++c) {
+  301:         const double channel_mae = channel_count[c]
+  302:             ? channel_absolute_error[c] /
+  303:                   static_cast<double>(channel_count[c])
+  304:             : 0.0;
+  305: 
+  306:         const double channel_rmse = channel_count[c]
+  307:             ? std::sqrt(
+  308:                   channel_squared_error[c] /
+  309:                   static_cast<double>(channel_count[c]))
+  310:             : 0.0;
+  311: 
+  312:         if (false) printk("MULTISAMPLE_CHANNEL: sample=%u c=%u count=%u "
+  313:                "MAE=%f RMSE=%f max_abs=%f\n",
+  314:                sample.sample_id,
+  315:                static_cast<unsigned int>(c),
+  316:                static_cast<unsigned int>(channel_count[c]),
+  317:                channel_mae,
+  318:                channel_rmse,
+  319:                channel_maximum_absolute_error[c]);
+  320:     }
+  321: 
+  322:     return finite_count == kOutputElements &&
+  323:            nonfinite_actual == 0U &&
+  324:            nonfinite_reference == 0U;
+  325: }
+  326: 
+  327: }  // namespace
+  328: 
+  329: void MainLoop()
+  330: {
+  331:     using arm::app::fwk::iface::MemoryRegion;
+  332:     using heatstroke_tcn_v6::TcnV6Model;
+  333: 
+  334:     printk("\n");
+  335:     printk("============================================================\n");
+  336:     printk("HEAT-STROKE TCN V6 - ALL-449 SAMPLE OSPI XIP TEST\n");
+  337:     printk("============================================================\n");
+  338: 
+  339:     printk("MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u\n",
+  340:            activationBuf,
+  341:            static_cast<unsigned int>(sizeof(activationBuf)));
+  342: 
+  343:     const uint8_t* model_pointer =
+  344:         arm::app::polyu_heatstroke::GetModelPointer();
+  345:     const size_t model_length =
+  346:         arm::app::polyu_heatstroke::GetModelLen();
+  347: 
+  348:     if (model_pointer == nullptr || model_length == 0U) {
+  349:         printk("MULTISAMPLE_ERROR: model pointer or length invalid\n");
+  350:         return;
+  351:     }
+  352: 
+  353:     const uintptr_t model_address =
+  354:         reinterpret_cast<uintptr_t>(model_pointer);
+  355: 
+  356:     const uintptr_t pack_address =
+  357:         multisample_layout::kPackXipAddress;
+  358: 
+  359:     printk("MULTISAMPLE_MODEL: address=%p bytes=%u\n",
+
+============================================================
+5. FINAL RESULT
+============================================================
+PACK_AND_RECORD_CHECKS=PASS
+CPU_REFERENCE_REPRODUCTION_ALL_MATCH=True
+FIRMWARE_SOURCE_MODIFIED=NO
+BUILD_PERFORMED=NO
+FLASH_PERFORMED=NO
+OUTLIER_CPU_REFERENCE_AUDIT=PASS
+
+============================================================
+DIAGNOSTIC SCRIPT FINISHED
+============================================================

@@ -1,0 +1,1404 @@
+============================================================
+1. ALL-449 MANIFEST SUMMARY
+============================================================
+MANIFEST_SHA256= c6b41831031cbc0509a5d5882eb35dea8348bec539d4cc2f5acf3e5c86e7c351
+MANIFEST_SAMPLE_COUNT= 449
+KNOWN_INPUT_MATCHES= 11
+KNOWN_FIELD_MATCHES= 55
+ALL_449_CPU_OUTPUTS_FINITE=PASS
+ALL_449_CPU_REPEATS_EQUAL=PASS
+
+============================================================
+2. CORRECTED PACK SIZE AND OSPI CALCULATION
+============================================================
+HEADER_BYTES= 64
+DIRECTORY_ENTRY_BYTES= 64
+SAMPLE_COUNT= 449
+TABLE_OFFSET= 64
+DIRECTORY_BYTES= 28736
+PAYLOAD_OFFSET= 28800
+RECORD_PAYLOAD_BYTES= 102688
+ALL_RECORD_PAYLOAD_BYTES= 46106912
+COMPLETE_PACK_BYTES= 46135712
+MODEL_BYTES= 9690576
+MODEL_END_OFFSET=0x0093DDD0
+PACK_START_OFFSET=0x0093E000
+PACK_XIP_ADDRESS=0xC093E000
+RAW_COMBINED_END_OFFSET=0x0353D9A0
+ALIGNED_COMBINED_IMAGE_BYTES= 55828480
+ALIGNED_COMBINED_IMAGE_MIB= 53.242
+OSPI_LINKER_WINDOW_BYTES= 67108864
+OSPI_HEADROOM_BYTES= 11280384
+449_SAMPLE_OSPI_CAPACITY=PASS
+
+============================================================
+3. EXISTING PACK BINARY STRUCTURE
+============================================================
+OLD_PACK_SIZE= 1130336
+OLD_PACK_SHA256= 1734a25e07f8ab3908212bf6703c2117ff9ea282b409bd7e10c10a3e8a738478
+HEADER_HEX= 48534d5331310000010000000b000000400000004000000000030000603f11000681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+DIRECTORY_ENTRY_0_HEX= 000000005a29350118011c0111010e011c0108016c0268027302760268027c020003000060570000806c0000b096000000970000c03f0100841a234120910100
+RECORD_0_PAYLOAD_HEX= 9c9564bff8695a3f0c6c35bed433433f2ed33abf00381cc69c9564bff8695a3fcb9230beefe73d3f00381cc6b9f4a4bf9c9564bff8695a3f00381cc632d7393f
+LAYOUT_HEADER_SHA256= a9efd0a60bfe9ba84fcaef0e8440465a7fcacc456ce5318527c0e31295c70a4f
+LAYOUT_HEADER_BEGIN
+#pragma once
+
+#include <cstdint>
+
+namespace heatstroke_multisample {
+
+constexpr uint32_t kPackXipAddress = 0xC093E000U;
+constexpr uint32_t kPackBytes = 1130336U;
+constexpr uint32_t kPackVersion = 1U;
+constexpr uint32_t kSampleCount = 11U;
+constexpr uint32_t kRecordBytes = 64U;
+constexpr uint32_t kHeaderBytes = 64U;
+constexpr uint32_t kPayloadOffset = 768U;
+
+constexpr char kExpectedModelSha256[] =
+    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681";
+
+constexpr char kPackSha256[] =
+    "1734a25e07f8ab3908212bf6703c2117ff9ea282b409bd7e10c10a3e8a738478";
+
+}  // namespace heatstroke_multisample
+
+LAYOUT_HEADER_END
+OLD_PACK_STRUCTURE_DUMP=PASS
+
+============================================================
+4. QUIET FIRMWARE SOURCE IDENTITY
+============================================================
+MAINLOOP_PATH= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_quiet_soak_20x11_20261210_133854/src/MainLoop.cc
+MAINLOOP_SHA256= 8a3025b4aec88573c7e4dfe42d2966d89111089796dd902eae94e320cb20aad1
+MAINLOOP_EXPECTED_MATCH= True
+READER_PATH= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_quiet_soak_20x11_20261210_133854/src/MultisampleDataPack.cc
+READER_SHA256= 03ec96b2267fd433c21b45ff4098843a0e1b1204b0bcd44da0c4c3eb530551e9
+READER_EXPECTED_MATCH= True
+
+============================================================
+5. COMPLETE MULTISAMPLE PACK READER
+============================================================
+#include "MultisampleDataPack.hpp"
+
+#include <cstdint>
+#include <cstring>
+
+namespace multisample_pack {
+namespace {
+
+constexpr uint8_t kMagic[8] = {
+    'H', 'S', 'M', 'S', '1', '1', 0, 0
+};
+
+constexpr uint32_t kHeaderBytes = 64U;
+constexpr uint32_t kRecordBytes = 64U;
+constexpr uint32_t kPackBytes = 1130336U;
+constexpr uint32_t kPayloadOffset = 768U;
+constexpr uint32_t kPayloadBytes = 102688U;
+
+constexpr uint32_t kFieldBytes[6] = {
+    21600U, 5400U, 10800U, 72U, 43200U, 21600U
+};
+
+bool Fail(Error* error, Error value) {
+    if (error != nullptr) {
+        *error = value;
+    }
+    return false;
+}
+
+uint16_t ReadLe16(const uint8_t* p) {
+    return static_cast<uint16_t>(
+        static_cast<uint16_t>(p[0]) |
+        (static_cast<uint16_t>(p[1]) << 8U));
+}
+
+uint32_t ReadLe32(const uint8_t* p) {
+    return
+        static_cast<uint32_t>(p[0]) |
+        (static_cast<uint32_t>(p[1]) << 8U) |
+        (static_cast<uint32_t>(p[2]) << 16U) |
+        (static_cast<uint32_t>(p[3]) << 24U);
+}
+
+bool RangeFits(uint32_t offset, uint32_t length, uint32_t limit) {
+    return offset <= limit && length <= (limit - offset);
+}
+
+uint32_t Crc32(const uint8_t* data, uint32_t bytes) {
+    uint32_t crc = 0xFFFFFFFFU;
+
+    for (uint32_t i = 0U; i < bytes; ++i) {
+        crc ^= data[i];
+
+        for (uint32_t bit = 0U; bit < 8U; ++bit) {
+            const uint32_t mask = 0U - (crc & 1U);
+            crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+        }
+    }
+
+    return crc ^ 0xFFFFFFFFU;
+}
+
+}  // namespace
+
+bool PackReader::Open(
+    const uint8_t* base,
+    uint32_t bytes,
+    const uint8_t expected_model_sha[32],
+    Error* error) {
+
+    opened_ = false;
+    base_ = nullptr;
+    bytes_ = 0U;
+    count_ = 0U;
+    table_offset_ = 0U;
+
+    if (base == nullptr || expected_model_sha == nullptr) {
+        return Fail(error, Error::kNullArgument);
+    }
+
+    if ((reinterpret_cast<uintptr_t>(base) & 0x0FU) != 0U) {
+        return Fail(error, Error::kBadPackSize);
+    }
+
+    if (bytes != kPackBytes) {
+        return Fail(error, Error::kBadPackSize);
+    }
+
+    if (std::memcmp(base, kMagic, sizeof(kMagic)) != 0) {
+        return Fail(error, Error::kBadMagic);
+    }
+
+    /*
+     * Actual pack header layout, as generated by the pack builder:
+     *
+     *   +0x00  magic[8]
+     *   +0x08  version
+     *   +0x0C  sample_count
+     *   +0x10  record_bytes
+     *   +0x14  table_offset
+     *   +0x18  payload_offset
+     *   +0x1C  total_pack_bytes
+     *   +0x20  expected_model_sha256[32]
+     *
+     * The 64-byte header size is represented by table_offset == 64.
+     * There is no separate header_bytes integer in this format.
+     */
+    const uint32_t version = ReadLe32(base + 8U);
+    const uint32_t sample_count = ReadLe32(base + 12U);
+    const uint32_t record_bytes = ReadLe32(base + 16U);
+    const uint32_t table_offset = ReadLe32(base + 20U);
+    const uint32_t payload_offset = ReadLe32(base + 24U);
+    const uint32_t total_pack_bytes = ReadLe32(base + 28U);
+
+    if (version != 1U) {
+        return Fail(error, Error::kBadVersion);
+    }
+
+    if (sample_count != kExpectedSampleCount ||
+        record_bytes != kRecordBytes ||
+        table_offset != kHeaderBytes ||
+        payload_offset != kPayloadOffset ||
+        total_pack_bytes != bytes) {
+        return Fail(error, Error::kBadHeader);
+    }
+
+    if (!RangeFits(
+            table_offset,
+            sample_count * record_bytes,
+            bytes) ||
+        table_offset + sample_count * record_bytes != payload_offset) {
+        return Fail(error, Error::kBadRecordTable);
+    }
+
+    if (std::memcmp(base + 32U, expected_model_sha, 32U) != 0) {
+        return Fail(error, Error::kBadModelSha);
+    }
+
+    // Reject duplicate sample IDs before making the reader available.
+    for (uint32_t i = 0U; i < sample_count; ++i) {
+        const uint8_t* record_i =
+            base + table_offset + (i * record_bytes);
+        const uint32_t id_i = ReadLe32(record_i);
+
+        for (uint32_t j = 0U; j < i; ++j) {
+            const uint8_t* record_j =
+                base + table_offset + (j * record_bytes);
+
+            if (ReadLe32(record_j) == id_i) {
+                return Fail(error, Error::kDuplicateSampleId);
+            }
+        }
+    }
+
+    base_ = base;
+    bytes_ = bytes;
+    count_ = sample_count;
+    table_offset_ = table_offset;
+    opened_ = true;
+
+    if (error != nullptr) {
+        *error = Error::kOk;
+    }
+
+    return true;
+}
+
+bool PackReader::GetSample(
+    uint32_t sample_id,
+    SampleView* output,
+    Error* error) const {
+
+    if (!opened_ || base_ == nullptr) {
+        return Fail(error, Error::kReaderNotOpen);
+    }
+
+    if (output == nullptr) {
+        return Fail(error, Error::kNullArgument);
+    }
+
+    const uint8_t* record = nullptr;
+
+    for (uint32_t i = 0U; i < count_; ++i) {
+        const uint8_t* candidate =
+            base_ + table_offset_ + (i * kRecordBytes);
+
+        if (ReadLe32(candidate) == sample_id) {
+            record = candidate;
+            break;
+        }
+    }
+
+    if (record == nullptr) {
+        return Fail(error, Error::kSampleNotFound);
+    }
+
+    SampleView view = {};
+    view.sample_id = ReadLe32(record);
+    view.seed = ReadLe32(record + 4U);
+
+    for (uint32_t c = 0U; c < kChannelCount; ++c) {
+        view.missing_count[c] = ReadLe16(record + 8U + (2U * c));
+        view.valid_count[c] = ReadLe16(record + 20U + (2U * c));
+
+        if (view.missing_count[c] > kRowCount ||
+            view.valid_count[c] > kRowCount ||
+            (static_cast<uint32_t>(view.missing_count[c]) +
+             static_cast<uint32_t>(view.valid_count[c])) != kRowCount) {
+            return Fail(error, Error::kBadChannelCounts);
+        }
+    }
+
+    uint32_t offsets[6] = {};
+    for (uint32_t i = 0U; i < 6U; ++i) {
+        offsets[i] = ReadLe32(record + 32U + (4U * i));
+    }
+
+    const uint32_t payload_crc = ReadLe32(record + 56U);
+    const uint32_t payload_bytes = ReadLe32(record + 60U);
+    const uint32_t payload_start = offsets[0];
+
+    if (payload_bytes != kPayloadBytes ||
+        payload_start < kPayloadOffset ||
+        !RangeFits(payload_start, payload_bytes, bytes_)) {
+        return Fail(error, Error::kBadRecord);
+    }
+
+    const uint32_t payload_end = payload_start + payload_bytes;
+    uint32_t previous_end = payload_start;
+
+    for (uint32_t i = 0U; i < 6U; ++i) {
+        const uint32_t offset = offsets[i];
+        const uint32_t length = kFieldBytes[i];
+
+        if ((offset & 0x0FU) != 0U ||
+            offset < previous_end ||
+            !RangeFits(offset, length, payload_end) ||
+            !RangeFits(offset, length, bytes_)) {
+            return Fail(error, Error::kBadFieldOffsets);
+        }
+
+        if (i != 1U &&
+            ((reinterpret_cast<uintptr_t>(base_ + offset) & 0x03U) != 0U)) {
+            return Fail(error, Error::kBadFieldOffsets);
+        }
+
+        previous_end = offset + length;
+    }
+
+    if (previous_end != payload_end) {
+        return Fail(error, Error::kBadFieldOffsets);
+    }
+
+    if (Crc32(base_ + payload_start, payload_bytes) != payload_crc) {
+        return Fail(error, Error::kBadPayloadCrc);
+    }
+
+    view.x_values =
+        reinterpret_cast<const float*>(base_ + offsets[0]);
+    view.missing_mask =
+        reinterpret_cast<const int8_t*>(base_ + offsets[1]);
+    view.x_mark =
+        reinterpret_cast<const float*>(base_ + offsets[2]);
+    view.worker_features_18 =
+        reinterpret_cast<const float*>(base_ + offsets[3]);
+    view.compact_values =
+        reinterpret_cast<const float*>(base_ + offsets[4]);
+    view.reference_output =
+        reinterpret_cast<const float*>(base_ + offsets[5]);
+
+    *output = view;
+
+    if (error != nullptr) {
+        *error = Error::kOk;
+    }
+
+    return true;
+}
+
+bool PackReader::IsOpen() const {
+    return opened_;
+}
+
+const char* ErrorName(Error error) {
+    switch (error) {
+        case Error::kOk: return "OK";
+        case Error::kNullArgument: return "NULL_ARGUMENT";
+        case Error::kBadPackSize: return "BAD_PACK_SIZE";
+        case Error::kBadMagic: return "BAD_MAGIC";
+        case Error::kBadVersion: return "BAD_VERSION";
+        case Error::kBadHeader: return "BAD_HEADER";
+        case Error::kBadRecordTable: return "BAD_RECORD_TABLE";
+        case Error::kBadModelSha: return "BAD_MODEL_SHA";
+        case Error::kDuplicateSampleId: return "DUPLICATE_SAMPLE_ID";
+        case Error::kReaderNotOpen: return "READER_NOT_OPEN";
+        case Error::kSampleNotFound: return "SAMPLE_NOT_FOUND";
+        case Error::kBadRecord: return "BAD_RECORD";
+        case Error::kBadChannelCounts: return "BAD_CHANNEL_COUNTS";
+        case Error::kBadFieldOffsets: return "BAD_FIELD_OFFSETS";
+        case Error::kBadPayloadCrc: return "BAD_PAYLOAD_CRC";
+        default: return "UNKNOWN";
+    }
+}
+
+}  // namespace multisample_pack
+
+
+============================================================
+6. PACK-RELATED HEADER FILES
+============================================================
+
+HEADER_PATH= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_quiet_soak_20x11_20261210_133854/src/MultisampleDataPack.cc
+HEADER_SIZE= 8798
+HEADER_SHA256= 03ec96b2267fd433c21b45ff4098843a0e1b1204b0bcd44da0c4c3eb530551e9
+#include "MultisampleDataPack.hpp"
+
+#include <cstdint>
+#include <cstring>
+
+namespace multisample_pack {
+namespace {
+
+constexpr uint8_t kMagic[8] = {
+    'H', 'S', 'M', 'S', '1', '1', 0, 0
+};
+
+constexpr uint32_t kHeaderBytes = 64U;
+constexpr uint32_t kRecordBytes = 64U;
+constexpr uint32_t kPackBytes = 1130336U;
+constexpr uint32_t kPayloadOffset = 768U;
+constexpr uint32_t kPayloadBytes = 102688U;
+
+constexpr uint32_t kFieldBytes[6] = {
+    21600U, 5400U, 10800U, 72U, 43200U, 21600U
+};
+
+bool Fail(Error* error, Error value) {
+    if (error != nullptr) {
+        *error = value;
+    }
+    return false;
+}
+
+uint16_t ReadLe16(const uint8_t* p) {
+    return static_cast<uint16_t>(
+        static_cast<uint16_t>(p[0]) |
+        (static_cast<uint16_t>(p[1]) << 8U));
+}
+
+uint32_t ReadLe32(const uint8_t* p) {
+    return
+        static_cast<uint32_t>(p[0]) |
+        (static_cast<uint32_t>(p[1]) << 8U) |
+        (static_cast<uint32_t>(p[2]) << 16U) |
+        (static_cast<uint32_t>(p[3]) << 24U);
+}
+
+bool RangeFits(uint32_t offset, uint32_t length, uint32_t limit) {
+    return offset <= limit && length <= (limit - offset);
+}
+
+uint32_t Crc32(const uint8_t* data, uint32_t bytes) {
+    uint32_t crc = 0xFFFFFFFFU;
+
+    for (uint32_t i = 0U; i < bytes; ++i) {
+        crc ^= data[i];
+
+        for (uint32_t bit = 0U; bit < 8U; ++bit) {
+            const uint32_t mask = 0U - (crc & 1U);
+            crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+        }
+    }
+
+    return crc ^ 0xFFFFFFFFU;
+}
+
+}  // namespace
+
+bool PackReader::Open(
+    const uint8_t* base,
+    uint32_t bytes,
+    const uint8_t expected_model_sha[32],
+    Error* error) {
+
+    opened_ = false;
+    base_ = nullptr;
+    bytes_ = 0U;
+    count_ = 0U;
+    table_offset_ = 0U;
+
+    if (base == nullptr || expected_model_sha == nullptr) {
+        return Fail(error, Error::kNullArgument);
+    }
+
+    if ((reinterpret_cast<uintptr_t>(base) & 0x0FU) != 0U) {
+        return Fail(error, Error::kBadPackSize);
+    }
+
+    if (bytes != kPackBytes) {
+        return Fail(error, Error::kBadPackSize);
+    }
+
+    if (std::memcmp(base, kMagic, sizeof(kMagic)) != 0) {
+        return Fail(error, Error::kBadMagic);
+    }
+
+    /*
+     * Actual pack header layout, as generated by the pack builder:
+     *
+     *   +0x00  magic[8]
+     *   +0x08  version
+     *   +0x0C  sample_count
+     *   +0x10  record_bytes
+     *   +0x14  table_offset
+     *   +0x18  payload_offset
+     *   +0x1C  total_pack_bytes
+     *   +0x20  expected_model_sha256[32]
+     *
+     * The 64-byte header size is represented by table_offset == 64.
+     * There is no separate header_bytes integer in this format.
+     */
+    const uint32_t version = ReadLe32(base + 8U);
+    const uint32_t sample_count = ReadLe32(base + 12U);
+    const uint32_t record_bytes = ReadLe32(base + 16U);
+    const uint32_t table_offset = ReadLe32(base + 20U);
+    const uint32_t payload_offset = ReadLe32(base + 24U);
+    const uint32_t total_pack_bytes = ReadLe32(base + 28U);
+
+    if (version != 1U) {
+        return Fail(error, Error::kBadVersion);
+    }
+
+    if (sample_count != kExpectedSampleCount ||
+        record_bytes != kRecordBytes ||
+        table_offset != kHeaderBytes ||
+        payload_offset != kPayloadOffset ||
+        total_pack_bytes != bytes) {
+        return Fail(error, Error::kBadHeader);
+    }
+
+    if (!RangeFits(
+            table_offset,
+            sample_count * record_bytes,
+            bytes) ||
+        table_offset + sample_count * record_bytes != payload_offset) {
+        return Fail(error, Error::kBadRecordTable);
+    }
+
+    if (std::memcmp(base + 32U, expected_model_sha, 32U) != 0) {
+        return Fail(error, Error::kBadModelSha);
+    }
+
+    // Reject duplicate sample IDs before making the reader available.
+    for (uint32_t i = 0U; i < sample_count; ++i) {
+        const uint8_t* record_i =
+            base + table_offset + (i * record_bytes);
+        const uint32_t id_i = ReadLe32(record_i);
+
+        for (uint32_t j = 0U; j < i; ++j) {
+            const uint8_t* record_j =
+                base + table_offset + (j * record_bytes);
+
+            if (ReadLe32(record_j) == id_i) {
+                return Fail(error, Error::kDuplicateSampleId);
+            }
+        }
+    }
+
+    base_ = base;
+    bytes_ = bytes;
+    count_ = sample_count;
+    table_offset_ = table_offset;
+    opened_ = true;
+
+    if (error != nullptr) {
+        *error = Error::kOk;
+    }
+
+    return true;
+}
+
+bool PackReader::GetSample(
+    uint32_t sample_id,
+    SampleView* output,
+    Error* error) const {
+
+    if (!opened_ || base_ == nullptr) {
+        return Fail(error, Error::kReaderNotOpen);
+    }
+
+    if (output == nullptr) {
+        return Fail(error, Error::kNullArgument);
+    }
+
+    const uint8_t* record = nullptr;
+
+    for (uint32_t i = 0U; i < count_; ++i) {
+        const uint8_t* candidate =
+            base_ + table_offset_ + (i * kRecordBytes);
+
+        if (ReadLe32(candidate) == sample_id) {
+            record = candidate;
+            break;
+        }
+    }
+
+    if (record == nullptr) {
+        return Fail(error, Error::kSampleNotFound);
+    }
+
+    SampleView view = {};
+    view.sample_id = ReadLe32(record);
+    view.seed = ReadLe32(record + 4U);
+
+    for (uint32_t c = 0U; c < kChannelCount; ++c) {
+        view.missing_count[c] = ReadLe16(record + 8U + (2U * c));
+        view.valid_count[c] = ReadLe16(record + 20U + (2U * c));
+
+        if (view.missing_count[c] > kRowCount ||
+            view.valid_count[c] > kRowCount ||
+            (static_cast<uint32_t>(view.missing_count[c]) +
+             static_cast<uint32_t>(view.valid_count[c])) != kRowCount) {
+            return Fail(error, Error::kBadChannelCounts);
+        }
+    }
+
+    uint32_t offsets[6] = {};
+    for (uint32_t i = 0U; i < 6U; ++i) {
+        offsets[i] = ReadLe32(record + 32U + (4U * i));
+    }
+
+    const uint32_t payload_crc = ReadLe32(record + 56U);
+    const uint32_t payload_bytes = ReadLe32(record + 60U);
+    const uint32_t payload_start = offsets[0];
+
+    if (payload_bytes != kPayloadBytes ||
+        payload_start < kPayloadOffset ||
+        !RangeFits(payload_start, payload_bytes, bytes_)) {
+        return Fail(error, Error::kBadRecord);
+    }
+
+    const uint32_t payload_end = payload_start + payload_bytes;
+    uint32_t previous_end = payload_start;
+
+    for (uint32_t i = 0U; i < 6U; ++i) {
+        const uint32_t offset = offsets[i];
+        const uint32_t length = kFieldBytes[i];
+
+        if ((offset & 0x0FU) != 0U ||
+            offset < previous_end ||
+            !RangeFits(offset, length, payload_end) ||
+            !RangeFits(offset, length, bytes_)) {
+            return Fail(error, Error::kBadFieldOffsets);
+        }
+
+        if (i != 1U &&
+            ((reinterpret_cast<uintptr_t>(base_ + offset) & 0x03U) != 0U)) {
+            return Fail(error, Error::kBadFieldOffsets);
+        }
+
+        previous_end = offset + length;
+    }
+
+    if (previous_end != payload_end) {
+        return Fail(error, Error::kBadFieldOffsets);
+    }
+
+    if (Crc32(base_ + payload_start, payload_bytes) != payload_crc) {
+        return Fail(error, Error::kBadPayloadCrc);
+    }
+
+    view.x_values =
+        reinterpret_cast<const float*>(base_ + offsets[0]);
+    view.missing_mask =
+        reinterpret_cast<const int8_t*>(base_ + offsets[1]);
+    view.x_mark =
+        reinterpret_cast<const float*>(base_ + offsets[2]);
+    view.worker_features_18 =
+        reinterpret_cast<const float*>(base_ + offsets[3]);
+    view.compact_values =
+        reinterpret_cast<const float*>(base_ + offsets[4]);
+    view.reference_output =
+        reinterpret_cast<const float*>(base_ + offsets[5]);
+
+    *output = view;
+
+    if (error != nullptr) {
+        *error = Error::kOk;
+    }
+
+    return true;
+}
+
+bool PackReader::IsOpen() const {
+    return opened_;
+}
+
+const char* ErrorName(Error error) {
+    switch (error) {
+        case Error::kOk: return "OK";
+        case Error::kNullArgument: return "NULL_ARGUMENT";
+        case Error::kBadPackSize: return "BAD_PACK_SIZE";
+        case Error::kBadMagic: return "BAD_MAGIC";
+        case Error::kBadVersion: return "BAD_VERSION";
+        case Error::kBadHeader: return "BAD_HEADER";
+        case Error::kBadRecordTable: return "BAD_RECORD_TABLE";
+        case Error::kBadModelSha: return "BAD_MODEL_SHA";
+        case Error::kDuplicateSampleId: return "DUPLICATE_SAMPLE_ID";
+        case Error::kReaderNotOpen: return "READER_NOT_OPEN";
+        case Error::kSampleNotFound: return "SAMPLE_NOT_FOUND";
+        case Error::kBadRecord: return "BAD_RECORD";
+        case Error::kBadChannelCounts: return "BAD_CHANNEL_COUNTS";
+        case Error::kBadFieldOffsets: return "BAD_FIELD_OFFSETS";
+        case Error::kBadPayloadCrc: return "BAD_PAYLOAD_CRC";
+        default: return "UNKNOWN";
+    }
+}
+
+}  // namespace multisample_pack
+
+
+HEADER_PATH= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_quiet_soak_20x11_20261210_133854/src/include/MultisampleDataPack.hpp
+HEADER_SIZE= 1516
+HEADER_SHA256= b20792741b14dc6f198ec00c39e146551c6a604183b5901d7eefc3003d7e1f4c
+#ifndef TCN_V6_MULTISAMPLE_DATA_PACK_HPP
+#define TCN_V6_MULTISAMPLE_DATA_PACK_HPP
+
+#include <cstdint>
+
+namespace multisample_pack {
+
+constexpr uint32_t kChannelCount = 6U;
+constexpr uint32_t kRowCount = 900U;
+constexpr uint32_t kCompactRowCount = 1800U;
+constexpr uint32_t kExpectedSampleCount = 11U;
+
+enum class Error : uint32_t {
+    kOk = 0U,
+    kNullArgument,
+    kBadPackSize,
+    kBadMagic,
+    kBadVersion,
+    kBadHeader,
+    kBadRecordTable,
+    kBadModelSha,
+    kDuplicateSampleId,
+    kReaderNotOpen,
+    kSampleNotFound,
+    kBadRecord,
+    kBadChannelCounts,
+    kBadFieldOffsets,
+    kBadPayloadCrc
+};
+
+struct SampleView {
+    uint32_t sample_id;
+    uint32_t seed;
+
+    uint16_t missing_count[kChannelCount];
+    uint16_t valid_count[kChannelCount];
+
+    const float* x_values;
+    const int8_t* missing_mask;
+    const float* x_mark;
+    const float* worker_features_18;
+    const float* compact_values;
+    const float* reference_output;
+};
+
+class PackReader {
+public:
+    bool Open(
+        const uint8_t* base,
+        uint32_t bytes,
+        const uint8_t expected_model_sha[32],
+        Error* error = nullptr);
+
+    bool GetSample(
+        uint32_t sample_id,
+        SampleView* output,
+        Error* error = nullptr) const;
+
+    bool IsOpen() const;
+
+private:
+    const uint8_t* base_ = nullptr;
+    uint32_t bytes_ = 0U;
+    uint32_t count_ = 0U;
+    uint32_t table_offset_ = 0U;
+    bool opened_ = false;
+};
+
+const char* ErrorName(Error error);
+
+}  // namespace multisample_pack
+
+#endif
+
+
+HEADER_PATH= /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_quiet_soak_20x11_20261210_133854/src/include/MultisampleOspiLayout.hpp
+HEADER_SIZE= 819
+HEADER_SHA256= b6fe7d049a004b7649d62d1cb1d6479f3cd6ea5fc4c0f6df49200882b121ab06
+#ifndef TCN_V6_MULTISAMPLE_OSPI_LAYOUT_HPP
+#define TCN_V6_MULTISAMPLE_OSPI_LAYOUT_HPP
+
+#include <cstdint>
+
+namespace multisample_layout {
+
+constexpr uintptr_t kPackXipAddress =
+    static_cast<uintptr_t>(0xC093E000UL);
+
+constexpr uint32_t kPackBytes = 1130336U;
+constexpr uint32_t kCombinedOspiBytes = 10821632U;
+
+constexpr char kPackSha256[] =
+    "1734a25e07f8ab3908212bf6703c2117ff9ea282b409bd7e10c10a3e8a738478";
+
+constexpr char kModelSha256Hex[] =
+    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681";
+
+constexpr uint8_t kModelSha256[32] = {
+    0x06, 0x81, 0xcb, 0x13, 0x54, 0x4c, 0x45, 0x6d,
+    0xc8, 0xab, 0xab, 0xbf, 0x8b, 0x7b, 0x3b, 0x6a,
+    0xee, 0xab, 0x95, 0xb9, 0x39, 0xa5, 0x2a, 0xf7,
+    0xbd, 0x53, 0x09, 0x09, 0x65, 0x06, 0xd6, 0x81
+};
+
+}  // namespace multisample_layout
+
+#endif
+
+PACK_RELATED_SOURCE_FILES= 3
+
+============================================================
+7. MAINLOOP SAMPLE SELECTION AND TEST CONTROL
+============================================================
+
+--- MainLoop.cc lines 1-12 ---
+    1: #include "BufAttributes.hpp"
+    2: #include "MultisampleDataPack.hpp"
+    3: #include "MultisampleOspiLayout.hpp"
+    4: #include "TcnV6Model.hpp"
+    5: 
+    6: #include <zephyr/kernel.h>
+    7: #include <zephyr/sys/printk.h>
+    8: 
+    9: #include <cmath>
+   10: #include <cstddef>
+   11: #include <cstdint>
+   12: #include <cstring>
+
+--- MainLoop.cc lines 25-41 ---
+   25: constexpr size_t kInputCount = 5U;
+   26: constexpr size_t kOutputElements = 900U * 6U;
+   27: 
+   28: constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+   29: constexpr size_t kExpectedModelBytes = 9690576U;
+   30: constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+   31: 
+   32: constexpr uint32_t kSampleIds[11] = {
+   33:     0U, 50U, 100U, 150U, 200U, 250U,
+   34:     300U, 317U, 350U, 400U, 448U
+   35: };
+   36: 
+   37: const int kExpectedRanks[kInputCount] = {
+   38:     3, 3, 3, 2, 3
+   39: };
+   40: 
+   41: const int kExpectedDimensions[kInputCount][3] = {
+
+--- MainLoop.cc lines 52-87 ---
+   52:     kTfLiteFloat32,
+   53:     kTfLiteFloat32,
+   54:     kTfLiteFloat32
+   55: };
+   56: 
+   57: uint32_t Crc32(const uint8_t* data, uint32_t bytes)
+   58: {
+   59:     uint32_t crc = 0xFFFFFFFFU;
+   60: 
+   61:     for (uint32_t i = 0U; i < bytes; ++i) {
+   62:         crc ^= static_cast<uint32_t>(data[i]);
+   63: 
+   64:         for (uint32_t bit = 0U; bit < 8U; ++bit) {
+   65:             const uint32_t mask = 0U - (crc & 1U);
+   66:             crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+   67:         }
+   68:     }
+   69: 
+   70:     return ~crc;
+   71: }
+   72: 
+   73: bool ValidateAndPopulateInputs(
+   74:     tflite::MicroInterpreter* interpreter,
+   75:     const multisample_pack::SampleView& sample)
+   76: {
+   77:     if (interpreter == nullptr) {
+   78:         printk("MULTISAMPLE_ERROR: null interpreter\n");
+   79:         return false;
+   80:     }
+   81: 
+   82:     const void* source_data[kInputCount] = {
+   83:         sample.x_values,
+   84:         sample.missing_mask,
+   85:         sample.x_mark,
+   86:         sample.worker_features_18,
+   87:         sample.compact_values
+
+--- MainLoop.cc lines 93-162 ---
+   93:         900U * 3U * sizeof(float),
+   94:         18U * sizeof(float),
+   95:         1800U * 6U * sizeof(float)
+   96:     };
+   97: 
+   98:     for (size_t i = 0U; i < kInputCount; ++i) {
+   99:         TfLiteTensor* tensor = interpreter->input(i);
+  100: 
+  101:         if (source_data[i] == nullptr ||
+  102:             tensor == nullptr ||
+  103:             tensor->dims == nullptr ||
+  104:             tensor->data.raw == nullptr) {
+  105:             printk("MULTISAMPLE_ERROR: sample=%u input=%u null pointer\n",
+  106:                    sample.sample_id,
+  107:                    static_cast<unsigned int>(i));
+  108:             return false;
+  109:         }
+  110: 
+  111:         if (tensor->type != kExpectedTypes[i]) {
+  112:             printk("MULTISAMPLE_ERROR: sample=%u input=%u type=%d expected=%d\n",
+  113:                    sample.sample_id,
+  114:                    static_cast<unsigned int>(i),
+  115:                    static_cast<int>(tensor->type),
+  116:                    static_cast<int>(kExpectedTypes[i]));
+  117:             return false;
+  118:         }
+  119: 
+  120:         if (tensor->dims->size != kExpectedRanks[i]) {
+  121:             printk("MULTISAMPLE_ERROR: sample=%u input=%u rank=%d expected=%d\n",
+  122:                    sample.sample_id,
+  123:                    static_cast<unsigned int>(i),
+  124:                    tensor->dims->size,
+  125:                    kExpectedRanks[i]);
+  126:             return false;
+  127:         }
+  128: 
+  129:         for (int d = 0; d < kExpectedRanks[i]; ++d) {
+  130:             if (tensor->dims->data[d] != kExpectedDimensions[i][d]) {
+  131:                 printk("MULTISAMPLE_ERROR: sample=%u input=%u dim=%d actual=%d expected=%d\n",
+  132:                        sample.sample_id,
+  133:                        static_cast<unsigned int>(i),
+  134:                        d,
+  135:                        tensor->dims->data[d],
+  136:                        kExpectedDimensions[i][d]);
+  137:                 return false;
+  138:             }
+  139:         }
+  140: 
+  141:         if (tensor->bytes != expected_bytes[i]) {
+  142:             printk("MULTISAMPLE_ERROR: sample=%u input=%u bytes=%u expected=%u\n",
+  143:                    sample.sample_id,
+  144:                    static_cast<unsigned int>(i),
+  145:                    static_cast<unsigned int>(tensor->bytes),
+  146:                    static_cast<unsigned int>(expected_bytes[i]));
+  147:             return false;
+  148:         }
+  149: 
+  150:         std::memcpy(tensor->data.raw, source_data[i], expected_bytes[i]);
+  151:     }
+  152: 
+  153:     if (false) printk("MULTISAMPLE_INPUTS: sample=%u all_five_inputs_copied=1\n",
+  154:            sample.sample_id);
+  155: 
+  156:     return true;
+  157: }
+  158: 
+  159: bool ValidateOutput(tflite::MicroInterpreter* interpreter)
+  160: {
+  161:     if (interpreter == nullptr) {
+  162:         return false;
+
+--- MainLoop.cc lines 171-212 ---
+  171:         output->dims->size != 3 ||
+  172:         output->dims->data[0] != 1 ||
+  173:         output->dims->data[1] != 900 ||
+  174:         output->dims->data[2] != 6 ||
+  175:         output->bytes != kOutputElements * sizeof(float)) {
+  176:         printk("MULTISAMPLE_ERROR: output tensor metadata mismatch\n");
+  177:         return false;
+  178:     }
+  179: 
+  180:     return true;
+  181: }
+  182: 
+  183: bool ReportSampleOutput(
+  184:     tflite::MicroInterpreter* interpreter,
+  185:     const multisample_pack::SampleView& sample,
+  186:     uint32_t run_number)
+  187: {
+  188:     if (!ValidateOutput(interpreter) ||
+  189:         sample.reference_output == nullptr) {
+  190:         printk("MULTISAMPLE_ERROR: sample=%u output/reference unavailable\n",
+  191:                sample.sample_id);
+  192:         return false;
+  193:     }
+  194: 
+  195:     TfLiteTensor* output = interpreter->output(0);
+  196: 
+  197:     const float* actual =
+  198:         reinterpret_cast<const float*>(output->data.raw);
+  199:     const float* expected = sample.reference_output;
+  200: 
+  201:     size_t finite_count = 0U;
+  202:     size_t nonfinite_actual = 0U;
+  203:     size_t nonfinite_reference = 0U;
+  204: 
+  205:     double absolute_error_sum = 0.0;
+  206:     double squared_error_sum = 0.0;
+  207:     double maximum_absolute_error = 0.0;
+  208: 
+  209:     size_t maximum_error_index = 0U;
+  210: 
+  211:     double channel_absolute_error[6] = {};
+  212:     double channel_squared_error[6] = {};
+
+--- MainLoop.cc lines 215-239 ---
+  215: 
+  216:     float output_min = 0.0f;
+  217:     float output_max = 0.0f;
+  218:     bool have_finite_output = false;
+  219: 
+  220:     for (size_t i = 0U; i < kOutputElements; ++i) {
+  221:         const float a = actual[i];
+  222:         const float r = expected[i];
+  223: 
+  224:         if (!std::isfinite(a)) {
+  225:             ++nonfinite_actual;
+  226:             continue;
+  227:         }
+  228: 
+  229:         if (!std::isfinite(r)) {
+  230:             ++nonfinite_reference;
+  231:             continue;
+  232:         }
+  233: 
+  234:         if (!have_finite_output) {
+  235:             output_min = a;
+  236:             output_max = a;
+  237:             have_finite_output = true;
+  238:         } else {
+  239:             if (a < output_min) output_min = a;
+
+--- MainLoop.cc lines 272-499 ---
+  272: 
+  273:     const double rmse = finite_count
+  274:         ? std::sqrt(squared_error_sum / static_cast<double>(finite_count))
+  275:         : 0.0;
+  276: 
+  277:     const uint32_t output_crc = Crc32(
+  278:         reinterpret_cast<const uint8_t*>(output->data.raw),
+  279:         static_cast<uint32_t>(output->bytes));
+  280: 
+  281:     printk("MULTISAMPLE_OUTPUT: run=%u sample=%u elements=%u "
+  282:            "finite=%u nonfinite=%u ref_nonfinite=%u "
+  283:            "min=%f max=%f crc=%08x\n",
+  284:            run_number,
+  285:            sample.sample_id,
+  286:            static_cast<unsigned int>(kOutputElements),
+  287:            static_cast<unsigned int>(finite_count),
+  288:            static_cast<unsigned int>(nonfinite_actual),
+  289:            static_cast<unsigned int>(nonfinite_reference),
+  290:            static_cast<double>(output_min),
+  291:            static_cast<double>(output_max),
+  292:            output_crc);
+  293: 
+  294:     printk("MULTISAMPLE_COMPARE: run=%u sample=%u "
+  295:            "MAE=%f RMSE=%f max_abs=%f max_index=%u\n",
+  296:            run_number,
+  297:            sample.sample_id,
+  298:            mae,
+  299:            rmse,
+  300:            maximum_absolute_error,
+  301:            static_cast<unsigned int>(maximum_error_index));
+  302: 
+  303:     for (size_t c = 0U; c < 6U; ++c) {
+  304:         const double channel_mae = channel_count[c]
+  305:             ? channel_absolute_error[c] /
+  306:                   static_cast<double>(channel_count[c])
+  307:             : 0.0;
+  308: 
+  309:         const double channel_rmse = channel_count[c]
+  310:             ? std::sqrt(
+  311:                   channel_squared_error[c] /
+  312:                   static_cast<double>(channel_count[c]))
+  313:             : 0.0;
+  314: 
+  315:         if (false) printk("MULTISAMPLE_CHANNEL: sample=%u c=%u count=%u "
+  316:                "MAE=%f RMSE=%f max_abs=%f\n",
+  317:                sample.sample_id,
+  318:                static_cast<unsigned int>(c),
+  319:                static_cast<unsigned int>(channel_count[c]),
+  320:                channel_mae,
+  321:                channel_rmse,
+  322:                channel_maximum_absolute_error[c]);
+  323:     }
+  324: 
+  325:     return finite_count == kOutputElements &&
+  326:            nonfinite_actual == 0U &&
+  327:            nonfinite_reference == 0U;
+  328: }
+  329: 
+  330: }  // namespace
+  331: 
+  332: void MainLoop()
+  333: {
+  334:     using arm::app::fwk::iface::MemoryRegion;
+  335:     using heatstroke_tcn_v6::TcnV6Model;
+  336: 
+  337:     printk("\n");
+  338:     printk("============================================================\n");
+  339:     printk("HEAT-STROKE TCN V6 - MULTI-SAMPLE OSPI XIP TEST\n");
+  340:     printk("============================================================\n");
+  341: 
+  342:     printk("MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u\n",
+  343:            activationBuf,
+  344:            static_cast<unsigned int>(sizeof(activationBuf)));
+  345: 
+  346:     const uint8_t* model_pointer =
+  347:         arm::app::polyu_heatstroke::GetModelPointer();
+  348:     const size_t model_length =
+  349:         arm::app::polyu_heatstroke::GetModelLen();
+  350: 
+  351:     if (model_pointer == nullptr || model_length == 0U) {
+  352:         printk("MULTISAMPLE_ERROR: model pointer or length invalid\n");
+  353:         return;
+  354:     }
+  355: 
+  356:     const uintptr_t model_address =
+  357:         reinterpret_cast<uintptr_t>(model_pointer);
+  358: 
+  359:     const uintptr_t pack_address =
+  360:         multisample_layout::kPackXipAddress;
+  361: 
+  362:     printk("MULTISAMPLE_MODEL: address=%p bytes=%u\n",
+  363:            model_pointer,
+  364:            static_cast<unsigned int>(model_length));
+  365: 
+  366:     printk("MULTISAMPLE_PACK: address=0x%08lx bytes=%u\n",
+  367:            static_cast<unsigned long>(pack_address),
+  368:            static_cast<unsigned int>(multisample_layout::kPackBytes));
+  369: 
+  370:     if (model_address != kExpectedModelAddress ||
+  371:         model_length != kExpectedModelBytes) {
+  372:         printk("MULTISAMPLE_ERROR: model address/length does not match audited XIP layout\n");
+  373:         return;
+  374:     }
+  375: 
+  376:     const uintptr_t model_end = model_address + model_length;
+  377:     const uintptr_t aligned_model_end =
+  378:         (model_end + 4095U) & ~static_cast<uintptr_t>(4095U);
+  379: 
+  380:     if (pack_address != kExpectedPackAddress ||
+  381:         pack_address != aligned_model_end) {
+  382:         printk("MULTISAMPLE_ERROR: pack address does not follow model at audited offset\n");
+  383:         return;
+  384:     }
+  385: 
+  386:     if (pack_address + multisample_layout::kPackBytes >
+  387:         0xC8000000UL) {
+  388:         printk("MULTISAMPLE_ERROR: pack exceeds OSPI1 128MiB mapping\n");
+  389:         return;
+  390:     }
+  391: 
+  392:     const uint8_t* pack_pointer =
+  393:         reinterpret_cast<const uint8_t*>(pack_address);
+  394: 
+  395:     multisample_pack::PackReader pack_reader;
+  396:     multisample_pack::Error pack_error =
+  397:         multisample_pack::Error::kOk;
+  398: 
+  399:     if (!pack_reader.Open(
+  400:             pack_pointer,
+  401:             multisample_layout::kPackBytes,
+  402:             multisample_layout::kModelSha256,
+  403:             &pack_error)) {
+  404:         printk("MULTISAMPLE_ERROR: pack open failed: %s\n",
+  405:                multisample_pack::ErrorName(pack_error));
+  406:         return;
+  407:     }
+  408: 
+  409:     printk("MULTISAMPLE_PACK_OPEN: PASS records=%u\n",
+  410:            multisample_pack::kExpectedSampleCount);
+  411: 
+  412:     MemoryRegion compute_buffer(activationBuf, sizeof(activationBuf));
+  413:     MemoryRegion model_buffer(
+  414:         const_cast<uint8_t*>(model_pointer), model_length);
+  415: 
+  416:     static TcnV6Model model;
+  417: 
+  418:     if (!model.PrepareResolver()) {
+  419:         printk("MULTISAMPLE_ERROR: resolver preparation failed\n");
+  420:         return;
+  421:     }
+  422: 
+  423:     printk("MULTISAMPLE_MODEL_INIT: begin\n");
+  424: 
+  425:     if (!model.Init(compute_buffer, model_buffer)) {
+  426:         printk("MULTISAMPLE_ERROR: TFLM initialization/AllocateTensors failed\n");
+  427:         return;
+  428:     }
+  429: 
+  430:     if (model.GetNumInputs() != kInputCount ||
+  431:         model.GetNumOutputs() != 1U) {
+  432:         printk("MULTISAMPLE_ERROR: model interface count mismatch inputs=%u outputs=%u\n",
+  433:                static_cast<unsigned int>(model.GetNumInputs()),
+  434:                static_cast<unsigned int>(model.GetNumOutputs()));
+  435:         return;
+  436:     }
+  437: 
+  438:     auto* interpreter =
+  439:         model.GetBackendData().m_pInterpreter.get();
+  440: 
+  441:     if (interpreter == nullptr || !ValidateOutput(interpreter)) {
+  442:         printk("MULTISAMPLE_ERROR: interpreter/output validation failed\n");
+  443:         return;
+  444:     }
+  445: 
+  446:     printk("MULTISAMPLE_MODEL_READY: inputs=%u outputs=%u ethosu=%u\n",
+  447:            static_cast<unsigned int>(model.GetNumInputs()),
+  448:            static_cast<unsigned int>(model.GetNumOutputs()),
+  449:            model.ContainsEthosUOperator() ? 1U : 0U);
+  450: 
+  451:     printk("MULTISAMPLE_ARENA: used=%u capacity=%u bytes\n",
+  452:            static_cast<unsigned int>(interpreter->arena_used_bytes()),
+  453:            static_cast<unsigned int>(sizeof(activationBuf)));
+  454: 
+  455:     constexpr uint32_t kSampleCount = static_cast<uint32_t>(
+  456:         sizeof(kSampleIds) / sizeof(kSampleIds[0]));
+  457:     constexpr uint32_t kSoakCycles = 20U;
+  458:     constexpr uint32_t kExpectedRuns = kSampleCount * kSoakCycles;
+  459:     uint32_t first_cycle_output_crc[kSampleCount] = {};
+  460:     uint32_t stable_crc_matches = 0U;
+  461: 
+  462:     uint32_t completed_runs = 0U;
+  463:     uint64_t total_inference_us = 0ULL;
+  464:     uint64_t minimum_inference_us = ~static_cast<uint64_t>(0ULL);
+  465:     uint64_t maximum_inference_us = 0ULL;
+  466: 
+  467:     for (uint32_t pass = 0U; pass < kExpectedRuns; ++pass) {
+  468:         const uint32_t run_number = pass + 1U;
+  469:         const uint32_t sample_id = kSampleIds[pass % kSampleCount];
+  470: 
+  471:         if ((pass % kSampleCount) == 0U) {
+  472:             printk("MULTISAMPLE_CYCLE_BEGIN: cycle=%u "
+  473:                    "total_cycles=%u samples=%u\n",
+  474:                    (pass / kSampleCount) + 1U,
+  475:                    kSoakCycles, kSampleCount);
+  476:         }
+  477: 
+  478:         multisample_pack::SampleView sample = {};
+  479: 
+  480:         if (!pack_reader.GetSample(
+  481:                 sample_id, &sample, &pack_error)) {
+  482:             printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+  483:                    sample_id,
+  484:                    multisample_pack::ErrorName(pack_error));
+  485:             return;
+  486:         }
+  487: 
+  488:         if (false) printk("MULTISAMPLE_RECORD: sample=%u seed=%u "
+  489:                "missing=%u,%u,%u,%u,%u,%u "
+  490:                "valid=%u,%u,%u,%u,%u,%u crc=PASS\n",
+  491:                sample.sample_id,
+  492:                sample.seed,
+  493:                static_cast<unsigned int>(sample.missing_count[0]),
+  494:                static_cast<unsigned int>(sample.missing_count[1]),
+  495:                static_cast<unsigned int>(sample.missing_count[2]),
+  496:                static_cast<unsigned int>(sample.missing_count[3]),
+  497:                static_cast<unsigned int>(sample.missing_count[4]),
+  498:                static_cast<unsigned int>(sample.missing_count[5]),
+  499:                static_cast<unsigned int>(sample.valid_count[0]),
+
+--- MainLoop.cc lines 502-626 ---
+  502:                static_cast<unsigned int>(sample.valid_count[3]),
+  503:                static_cast<unsigned int>(sample.valid_count[4]),
+  504:                static_cast<unsigned int>(sample.valid_count[5]));
+  505: 
+  506:         if (!ValidateAndPopulateInputs(interpreter, sample)) {
+  507:             printk("MULTISAMPLE_ABORT: sample=%u reason=input_validation\n",
+  508:                    sample_id);
+  509:             return;
+  510:         }
+  511: 
+  512:         const uint64_t start_cycles = k_cycle_get_64();
+  513: 
+  514:         const bool inference_ok = model.RunInference();
+  515: 
+  516:         const uint64_t elapsed_cycles =
+  517:             k_cycle_get_64() - start_cycles;
+  518: 
+  519:         const uint64_t elapsed_us =
+  520:             k_cyc_to_us_floor64(elapsed_cycles);
+  521: 
+  522:         printk("MULTISAMPLE_INFERENCE: run=%u sample=%u success=%u "
+  523:                "cycles=%llu elapsed_us=%llu\n",
+  524:                run_number,
+  525:                sample_id,
+  526:                inference_ok ? 1U : 0U,
+  527:                static_cast<unsigned long long>(elapsed_cycles),
+  528:                static_cast<unsigned long long>(elapsed_us));
+  529: 
+  530:         if (!inference_ok) {
+  531:             printk("MULTISAMPLE_ABORT: sample=%u reason=inference_failed\n",
+  532:                    sample_id);
+  533:             return;
+  534:         }
+  535: 
+  536:         if (!ReportSampleOutput(interpreter, sample, run_number)) {
+  537:             printk("MULTISAMPLE_ABORT: sample=%u reason=output_or_reference_nonfinite\n",
+  538:                    sample_id);
+  539:             return;
+  540:         }
+  541: 
+  542:         TfLiteTensor* soak_output = interpreter->output(0);
+  543:         if (soak_output == nullptr || soak_output->data.raw == nullptr) {
+  544:             printk("MULTISAMPLE_STABILITY_FAIL: sample=%u reason=null_output\n",
+  545:                    sample_id);
+  546:             return;
+  547:         }
+  548: 
+  549:         const uint32_t current_output_crc = Crc32(
+  550:             reinterpret_cast<const uint8_t*>(soak_output->data.raw),
+  551:             static_cast<uint32_t>(soak_output->bytes));
+  552:         const uint32_t sample_slot = pass % kSampleCount;
+  553: 
+  554:         if (pass < kSampleCount) {
+  555:             first_cycle_output_crc[sample_slot] = current_output_crc;
+  556:         } else if (current_output_crc != first_cycle_output_crc[sample_slot]) {
+  557:             printk("MULTISAMPLE_STABILITY_FAIL: run=%u sample=%u "
+  558:                    "baseline_crc=%08x actual_crc=%08x\n",
+  559:                    run_number, sample_id,
+  560:                    first_cycle_output_crc[sample_slot],
+  561:                    current_output_crc);
+  562:             return;
+  563:         } else {
+  564:             ++stable_crc_matches;
+  565:         }
+  566: 
+  567:         ++completed_runs;
+  568:         total_inference_us += elapsed_us;
+  569: 
+  570:         if (elapsed_us < minimum_inference_us) {
+  571:             minimum_inference_us = elapsed_us;
+  572:         }
+  573: 
+  574:         if (elapsed_us > maximum_inference_us) {
+  575:             maximum_inference_us = elapsed_us;
+  576:         }
+  577: 
+  578:         if (((pass + 1U) % kSampleCount) == 0U) {
+  579:             printk("MULTISAMPLE_CYCLE_END: cycle=%u completed=%u\n",
+  580:                    (pass + 1U) / kSampleCount,
+  581:                    completed_runs);
+  582:         }
+  583: 
+  584:         // Give deferred UART output time to drain between inferences.
+  585:         k_sleep(K_MSEC(100));
+  586:     }
+  587: 
+  588:     printk("\n");
+  589:     printk("MULTISAMPLE_RUNS_COMPLETE: count=%u expected=%u\n",
+  590:            completed_runs, kExpectedRuns);
+  591: 
+  592:     if (completed_runs != kExpectedRuns) {
+  593:         printk("MULTISAMPLE_TEST_FAILED\n");
+  594:         return;
+  595:     }
+  596: 
+  597:     const uint64_t average_inference_us =
+  598:         total_inference_us / completed_runs;
+  599: 
+  600:     printk("MULTISAMPLE_TIMING_SUMMARY: count=%u "
+  601:            "total_us=%llu average_us=%llu min_us=%llu max_us=%llu\n",
+  602:            completed_runs,
+  603:            static_cast<unsigned long long>(total_inference_us),
+  604:            static_cast<unsigned long long>(average_inference_us),
+  605:            static_cast<unsigned long long>(minimum_inference_us),
+  606:            static_cast<unsigned long long>(maximum_inference_us));
+  607: 
+  608:     printk("MULTISAMPLE_ARENA_FINAL: used=%u capacity=%u bytes\n",
+  609:            static_cast<unsigned int>(interpreter->arena_used_bytes()),
+  610:            static_cast<unsigned int>(sizeof(activationBuf)));
+  611: 
+  612:     if (stable_crc_matches != (kExpectedRuns - kSampleCount)) {
+  613:         printk("MULTISAMPLE_STABILITY_FAIL: matches=%u expected=%u\n",
+  614:                stable_crc_matches, kExpectedRuns - kSampleCount);
+  615:         printk("MULTISAMPLE_TEST_RESULT: FAIL\n");
+  616:         return;
+  617:     }
+  618: 
+  619:     printk("MULTISAMPLE_STABILITY_RESULT: samples=%u cycles=%u "
+  620:            "repeated_crc_matches=%u result=PASS\n",
+  621:            kSampleCount, kSoakCycles, stable_crc_matches);
+  622:     printk("MULTISAMPLE_REPEAT_SOAK_RESULT: PASS total_inferences=%u\n",
+  623:            completed_runs);
+  624:     printk("MULTISAMPLE_TEST_RESULT: PASS\n");
+  625:     printk("MULTISAMPLE_XIP_READ_TEST: PASS\n");
+  626: }
+
+============================================================
+8. FINAL STATUS
+============================================================
+ALL_449_DATA_ARTIFACTS=PREVIOUS_AUDIT_PASS
+PACK_SIZE_FORMULA=PASS
+OSPI_CAPACITY=PASS
+QUIET_MAINLOOP_IDENTITY=PASS
+PACK_READER_IDENTITY=PASS
+PACK_READER_SOURCE_DUMP=PASS
+SOURCE_MODIFIED=NO
+BUILD_PERFORMED=NO
+FIRMWARE_FLASHED=NO
+OSPI_FLASH_MODIFIED=NO
+ALL449_PACK_READER_AUDIT_V2=PASS

@@ -1,0 +1,194 @@
+============================================================
+OUTLIER DIAGNOSTIC SOURCE RECOVERY CHECK
+============================================================
+Thu Dec 10 08:20:51 PM HKT 2026
+BASE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MainLoop.cc
+DIAG=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_outlier_detail_229_343_v2_20261210_180900/src/MainLoop.cc
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_outlier_source_recovery_check_20261210_202051.log
+
+========== 1. SOURCE HASHES ==========
+120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MainLoop.cc
+120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_outlier_detail_229_343_v2_20261210_180900/src/MainLoop.cc
+
+========== 2. SOURCE COMPARISON ==========
+DIAGNOSTIC_SOURCE_IDENTICAL_TO_BASE=YES
+
+========== 3. DIAGNOSTIC MARKERS ==========
+204:    double maximum_absolute_error = 0.0;
+210:    double channel_maximum_absolute_error[6] = {};
+256:        if (absolute_error > maximum_absolute_error) {
+257:            maximum_absolute_error = absolute_error;
+261:        if (absolute_error > channel_maximum_absolute_error[channel]) {
+262:            channel_maximum_absolute_error[channel] = absolute_error;
+297:           maximum_absolute_error,
+319:               channel_maximum_absolute_error[c]);
+
+========== 4. EXACT SAMPLE LOOP ==========
+   445	           static_cast<unsigned int>(model.GetNumOutputs()),
+   446	           model.ContainsEthosUOperator() ? 1U : 0U);
+   447	
+   448	    printk("MULTISAMPLE_ARENA: used=%u capacity=%u bytes\n",
+   449	           static_cast<unsigned int>(interpreter->arena_used_bytes()),
+   450	           static_cast<unsigned int>(sizeof(activationBuf)));
+   451	    printk("MULTISAMPLE_RUN_MODE: one_pass samples=%u\n",
+   452	           multisample_layout::kSampleCount);
+   453	
+   454	    constexpr uint32_t kSampleCount =
+   455	        multisample_layout::kSampleCount;
+   456	    constexpr uint32_t kPassCount = 1U;
+   457	    constexpr uint32_t kExpectedRuns = kSampleCount * kPassCount;
+   458	
+   459	    uint32_t completed_runs = 0U;
+   460	    uint64_t total_inference_us = 0ULL;
+   461	    uint64_t minimum_inference_us = ~static_cast<uint64_t>(0ULL);
+   462	    uint64_t maximum_inference_us = 0ULL;
+   463	
+   464	    for (uint32_t pass = 0U; pass < kExpectedRuns; ++pass) {
+   465	        const uint32_t run_number = pass + 1U;
+   466	        const uint32_t sample_id = pass;
+   467	
+   468	        if ((pass % kSampleCount) == 0U) {
+   469	            printk("MULTISAMPLE_PASS_BEGIN: pass=%u "
+   470	                   "total_passes=%u samples=%u\n",
+   471	                   (pass / kSampleCount) + 1U,
+   472	                   kPassCount, kSampleCount);
+   473	        }
+   474	
+   475	        multisample_pack::SampleView sample = {};
+   476	
+   477	        if (!pack_reader.GetSample(
+   478	                sample_id, &sample, &pack_error)) {
+   479	            printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+   480	                   sample_id,
+   481	                   multisample_pack::ErrorName(pack_error));
+   482	            return;
+   483	        }
+   484	
+   485	        if (sample.sample_id != sample_id ||
+   486	            sample.seed != (kExpectedSeedBase + sample_id)) {
+   487	            printk("MULTISAMPLE_ABORT: sample=%u record_id=%u "
+   488	                   "seed=%u expected_seed=%u reason=record_identity\n",
+   489	                   sample_id,
+   490	                   sample.sample_id,
+   491	                   sample.seed,
+   492	                   kExpectedSeedBase + sample_id);
+   493	            return;
+   494	        }
+   495	
+   496	        if (false) printk("MULTISAMPLE_RECORD: sample=%u seed=%u "
+   497	               "missing=%u,%u,%u,%u,%u,%u "
+   498	               "valid=%u,%u,%u,%u,%u,%u crc=PASS\n",
+   499	               sample.sample_id,
+   500	               sample.seed,
+   501	               static_cast<unsigned int>(sample.missing_count[0]),
+   502	               static_cast<unsigned int>(sample.missing_count[1]),
+   503	               static_cast<unsigned int>(sample.missing_count[2]),
+   504	               static_cast<unsigned int>(sample.missing_count[3]),
+   505	               static_cast<unsigned int>(sample.missing_count[4]),
+   506	               static_cast<unsigned int>(sample.missing_count[5]),
+   507	               static_cast<unsigned int>(sample.valid_count[0]),
+   508	               static_cast<unsigned int>(sample.valid_count[1]),
+   509	               static_cast<unsigned int>(sample.valid_count[2]),
+   510	               static_cast<unsigned int>(sample.valid_count[3]),
+   511	               static_cast<unsigned int>(sample.valid_count[4]),
+   512	               static_cast<unsigned int>(sample.valid_count[5]));
+   513	
+   514	        if (!ValidateAndPopulateInputs(interpreter, sample)) {
+   515	            printk("MULTISAMPLE_ABORT: sample=%u reason=input_validation\n",
+   516	                   sample_id);
+   517	            return;
+   518	        }
+   519	
+   520	        const uint64_t start_cycles = k_cycle_get_64();
+   521	
+   522	        const bool inference_ok = model.RunInference();
+   523	
+   524	        const uint64_t elapsed_cycles =
+   525	            k_cycle_get_64() - start_cycles;
+   526	
+   527	        const uint64_t elapsed_us =
+   528	            k_cyc_to_us_floor64(elapsed_cycles);
+   529	
+   530	        printk("MULTISAMPLE_INFERENCE: run=%u sample=%u success=%u "
+   531	               "cycles=%llu elapsed_us=%llu\n",
+   532	               run_number,
+   533	               sample_id,
+   534	               inference_ok ? 1U : 0U,
+   535	               static_cast<unsigned long long>(elapsed_cycles),
+   536	               static_cast<unsigned long long>(elapsed_us));
+   537	
+   538	        if (!inference_ok) {
+   539	            printk("MULTISAMPLE_ABORT: sample=%u reason=inference_failed\n",
+   540	                   sample_id);
+   541	            return;
+   542	        }
+   543	
+   544	        if (!ReportSampleOutput(interpreter, sample, run_number)) {
+   545	            printk("MULTISAMPLE_ABORT: sample=%u reason=output_or_reference_nonfinite\n",
+   546	                   sample_id);
+   547	            return;
+   548	        }
+   549	
+   550	        // One-pass distinct-sample coverage test.
+   551	        // ReportSampleOutput() already prints the output CRC and compares
+   552	        // the finite board output with this record's CPU reference.
+   553	        // Repeated-inference CRC stability is not claimed by this test.
+   554	
+   555	        ++completed_runs;
+   556	        total_inference_us += elapsed_us;
+   557	
+   558	        if (elapsed_us < minimum_inference_us) {
+   559	            minimum_inference_us = elapsed_us;
+   560	        }
+   561	
+   562	        if (elapsed_us > maximum_inference_us) {
+   563	            maximum_inference_us = elapsed_us;
+   564	        }
+   565	
+   566	        if (((pass + 1U) % kSampleCount) == 0U) {
+   567	            printk("MULTISAMPLE_PASS_END: pass=%u completed=%u\n",
+   568	                   (pass + 1U) / kSampleCount,
+   569	                   completed_runs);
+   570	        }
+   571	
+   572	        // Give deferred UART output time to drain between inferences.
+   573	        k_sleep(K_MSEC(100));
+   574	    }
+   575	
+   576	    printk("\n");
+   577	    printk("MULTISAMPLE_SAMPLES_COMPLETE: count=%u expected=%u\n",
+   578	           completed_runs, kExpectedRuns);
+   579	
+   580	    if (completed_runs != kExpectedRuns) {
+   581	        printk("MULTISAMPLE_TEST_FAILED\n");
+   582	        return;
+   583	    }
+   584	
+   585	    const uint64_t average_inference_us =
+   586	        total_inference_us / completed_runs;
+   587	
+   588	    printk("MULTISAMPLE_TIMING_SUMMARY: count=%u "
+   589	           "total_us=%llu average_us=%llu min_us=%llu max_us=%llu\n",
+   590	           completed_runs,
+   591	           static_cast<unsigned long long>(total_inference_us),
+   592	           static_cast<unsigned long long>(average_inference_us),
+   593	           static_cast<unsigned long long>(minimum_inference_us),
+   594	           static_cast<unsigned long long>(maximum_inference_us));
+   595	
+   596	    printk("MULTISAMPLE_ARENA_FINAL: used=%u capacity=%u bytes\n",
+   597	           static_cast<unsigned int>(interpreter->arena_used_bytes()),
+   598	           static_cast<unsigned int>(sizeof(activationBuf)));
+   599	
+   600	    printk("MULTISAMPLE_COVERAGE_RESULT: samples=%u "
+   601	           "unique_samples=%u passes=1 result=PASS\n",
+   602	           kSampleCount, completed_runs);
+   603	    printk("MULTISAMPLE_ONEPASS_RESULT: PASS total_inferences=%u\n",
+   604	           completed_runs);
+   605	    printk("MULTISAMPLE_TEST_RESULT: PASS\n");
+   606	    printk("MULTISAMPLE_XIP_READ_TEST: PASS\n");
+   607	}
+
+SOURCE_RECOVERY_INSPECTION=COMPLETE
+NO_SOURCE_FILES_MODIFIED=CONFIRMED
+NO_BUILD=CONFIRMED
+NO_FLASH=CONFIRMED

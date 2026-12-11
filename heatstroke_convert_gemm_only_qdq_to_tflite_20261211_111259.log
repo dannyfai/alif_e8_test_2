@@ -1,0 +1,742 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796958780.043318  679275 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796958780.043686  679275 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+I0000 00:00:1796958780.074439  679275 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796958780.756234  679275 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796958780.756437  679275 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+
+========================================================================================
+1. VERIFY SOURCE ARTIFACTS
+========================================================================================
+QDQ_ONNX_SHA256: eaf6452fee787d73a563c250ba9fb796dfea54dbdf8347066e7803cc76bd2b09
+FP32_ONNX_SHA256: f749bd205f630d3afe061038db13197c8028c94c66f3f9fb62bff27d40d871b4
+EXPECTED_QDQ_SHA256: eaf6452fee787d73a563c250ba9fb796dfea54dbdf8347066e7803cc76bd2b09
+EXPECTED_FP32_SHA256: f749bd205f630d3afe061038db13197c8028c94c66f3f9fb62bff27d40d871b4
+QDQ_ONNX_CHECKER=PASS
+
+========================================================================================
+2. CONVERT WITH QDQ-AWARE MODE
+========================================================================================
+CONVERTER_VERSION: 0.11.0
+CONVERSION_COMMAND: ["/home/user/onnx2tflite_env/bin/onnx2tflite", "--qdq-aware-conversion", "--no-allow-inputs-stripping", "--keep-io-tensors-format", "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_testdev_train302_holdout147_20261211_110451/heatstroke_tcn_reg_testdev_gemm_only_train302_qdq.onnx", "-o", "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/tflite_testdev_gemm_only_20261211_111301/heatstroke_tcn_reg_testdev_gemm_only.tflite"]
+OUTPUT: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/tflite_testdev_gemm_only_20261211_111301/heatstroke_tcn_reg_testdev_gemm_only.tflite
+[2026-12-11 11:13:02,930] [WARNING] Some ops in model will be converted to tensor-based quantization representation. Number of ops: 28.
+CONVERTER_EXIT_CODE: 0
+TFLITE_BYTES: 10630504
+TFLITE_SHA256: 4c7737fc5293dec8bfd6f5e81250e2d97d9ce999ee35538fe6faa043ee1c2627
+TFLITE_CONVERSION=PASS
+
+========================================================================================
+3. INSPECT TFLITE FLATBUFFER AND OPERATOR MAPPING
+========================================================================================
+/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+TFLITE_OPERATOR_SUMMARY:
+{
+  "fully_connected_count": 7,
+  "fully_connected_details": [
+    {
+      "inputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 86,
+          "name": "worker_features_18_DequantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            18
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 58,
+          "name": "model.non_seq_enc.weight_DequantizeLinear_Output",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900,
+            18
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int32'>",
+          "index": 65,
+          "name": "model.non_seq_enc.bias",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 103,
+          "name": "/non_seq_enc/Gemm_output_0_QuantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "inputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 96,
+          "name": "/Gather_output_0_DequantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 59,
+          "name": "model.svf.0.weight_DequantizeLinear_Output",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int32'>",
+          "index": 66,
+          "name": "model.svf.0.bias",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 105,
+          "name": "/svf.0/Gemm_output_0_QuantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "inputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 98,
+          "name": "/Gather_1_output_0_DequantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 60,
+          "name": "model.svf.1.weight_DequantizeLinear_Output",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int32'>",
+          "index": 67,
+          "name": "model.svf.1.bias",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 108,
+          "name": "/svf.1/Gemm_output_0_QuantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "inputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 99,
+          "name": "/Gather_2_output_0_DequantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 61,
+          "name": "model.svf.2.weight_DequantizeLinear_Output",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int32'>",
+          "index": 68,
+          "name": "model.svf.2.bias",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 109,
+          "name": "/svf.2/Gemm_output_0_QuantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "inputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 100,
+          "name": "/Gather_3_output_0_DequantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 62,
+          "name": "model.svf.3.weight_DequantizeLinear_Output",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int32'>",
+          "index": 69,
+          "name": "model.svf.3.bias",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 110,
+          "name": "/svf.3/Gemm_output_0_QuantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "inputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 101,
+          "name": "/Gather_4_output_0_DequantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 63,
+          "name": "model.svf.4.weight_DequantizeLinear_Output",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int32'>",
+          "index": 70,
+          "name": "model.svf.4.bias",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 111,
+          "name": "/svf.4/Gemm_output_0_QuantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "inputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 102,
+          "name": "/Gather_5_output_0_DequantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 64,
+          "name": "model.svf.5.weight_DequantizeLinear_Output",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900,
+            1800
+          ]
+        },
+        {
+          "dtype": "<class 'numpy.int32'>",
+          "index": 71,
+          "name": "model.svf.5.bias",
+          "quant_scale_count": 900,
+          "quant_zero_point_count": 900,
+          "quantized_dimension": 0,
+          "shape": [
+            900
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "dtype": "<class 'numpy.int8'>",
+          "index": 112,
+          "name": "/svf.5/Gemm_output_0_QuantizeLinear_Output",
+          "quant_scale_count": 1,
+          "quant_zero_point_count": 1,
+          "quantized_dimension": 0,
+          "shape": [
+            1,
+            900
+          ]
+        }
+      ]
+    }
+  ],
+  "operator_count": 279,
+  "operator_counts": {
+    "ABS": 2,
+    "ADD": 23,
+    "BROADCAST_ARGS": 1,
+    "BROADCAST_TO": 1,
+    "CAST": 1,
+    "CONCATENATION": 2,
+    "CONV_2D": 27,
+    "DELEGATE": 10,
+    "DEPTHWISE_CONV_2D": 20,
+    "DEQUANTIZE": 7,
+    "DIV": 6,
+    "EQUAL": 3,
+    "EXP": 2,
+    "FULLY_CONNECTED": 7,
+    "GATHER": 6,
+    "GREATER_EQUAL": 2,
+    "LOGICAL_NOT": 1,
+    "LOGICAL_OR": 2,
+    "MAXIMUM": 1,
+    "MEAN": 4,
+    "MIRROR_PAD": 5,
+    "MUL": 26,
+    "NEG": 4,
+    "QUANTIZE": 7,
+    "RELU": 21,
+    "RESHAPE": 65,
+    "SELECT_V2": 7,
+    "SQRT": 2,
+    "SUB": 8,
+    "SUM": 2,
+    "TRANSPOSE": 4
+  },
+  "tensors_with_int8_dtype": 21
+}
+TFLITE_INPUT_DETAILS:
+[
+  {
+    "name": "x_values",
+    "normalized_name": "x_values",
+    "shape": [
+      1,
+      900,
+      6
+    ],
+    "dtype": "<class 'numpy.float32'>",
+    "quantization": "(0.0, 0)"
+  },
+  {
+    "name": "x_mark",
+    "normalized_name": "x_mark",
+    "shape": [
+      1,
+      900,
+      3
+    ],
+    "dtype": "<class 'numpy.float32'>",
+    "quantization": "(0.0, 0)"
+  },
+  {
+    "name": "worker_features_18",
+    "normalized_name": "worker_features_18",
+    "shape": [
+      1,
+      18
+    ],
+    "dtype": "<class 'numpy.float32'>",
+    "quantization": "(0.0, 0)"
+  },
+  {
+    "name": "compact_values",
+    "normalized_name": "compact_values",
+    "shape": [
+      1,
+      1800,
+      6
+    ],
+    "dtype": "<class 'numpy.float32'>",
+    "quantization": "(0.0, 0)"
+  }
+]
+TFLITE_OUTPUT_DETAILS:
+[
+  {
+    "name": "reconstructed_values",
+    "shape": [
+      1,
+      900,
+      6
+    ],
+    "dtype": "<class 'numpy.float32'>",
+    "quantization": "(0.0, 0)"
+  }
+]
+TFLITE_EXTERNAL_INTERFACE=PASS
+
+========================================================================================
+4. LOAD AND VERIFY THE 302 / 147 TESTDEV SPLIT
+========================================================================================
+Subject-level split column: worker_id
+[test] loaded samples=449, skipped_incomplete=0
+[test] distinct subject groups=3
+GROUP_VECTOR_CANDIDATES: 2
+{"group_counts": {"5": 84, "8": 147, "9": 218}, "heldout_hash_matches": ["8"], "source": "dataset.df_non.worker_id"}
+{"group_counts": {"0": 147, "1": 84, "2": 218}, "heldout_hash_matches": [], "source": "dataset.df_non.worker_type1"}
+GROUP_VECTOR_SOURCE: ['dataset.df_non.worker_id']
+TRAIN_SAMPLE_COUNT: 302
+HELDOUT_SAMPLE_COUNT: 147
+HELDOUT_WORKER_HASH: 2c624232cdd2
+SPLIT_VERIFICATION=PASS
+
+========================================================================================
+5. BUILD HELD-OUT INPUTS AND TARGET MASKS
+========================================================================================
+Prepared 1/449
+Prepared 51/449
+Prepared 101/449
+Prepared 151/449
+Prepared 201/449
+Prepared 251/449
+Prepared 301/449
+Prepared 351/449
+Prepared 401/449
+Prepared 449/449
+HELDOUT_ARTIFICIAL_MASKED_POSITIONS: 139972
+HELDOUT_SAMPLES_WITH_EMPTY_MASK: 10
+
+========================================================================================
+6. RUN FP32 ONNX, QDQ ONNX AND TFLITE ON THE SAME 147 SAMPLES
+========================================================================================
+HELDOUT_PROGRESS=25/147
+HELDOUT_PROGRESS=50/147
+HELDOUT_PROGRESS=75/147
+HELDOUT_PROGRESS=100/147
+HELDOUT_PROGRESS=125/147
+HELDOUT_PROGRESS=147/147
+
+========================================================================================
+7. POOLED NUMERICAL COMPARISON
+========================================================================================
+{
+  "heldout_artificial_masked_positions": 139972,
+  "heldout_samples": 147,
+  "masked_reconstruction": {
+    "fp32_onnx": {
+      "per_channel": {
+        "0": {
+          "mae": 0.06154721942975684,
+          "max_abs": 0.46087491512298584,
+          "n": 27890,
+          "rmse": 0.08204312176160876
+        },
+        "1": {
+          "mae": 0.48488121651286725,
+          "max_abs": 4.490006446838379,
+          "n": 30123,
+          "rmse": 0.6619549306750484
+        },
+        "2": {
+          "mae": 0.22559720227284896,
+          "max_abs": 1.7715184688568115,
+          "n": 30352,
+          "rmse": 0.30377591376832497
+        },
+        "3": {
+          "mae": 1.0419363010916731,
+          "max_abs": 4.838926315307617,
+          "n": 17159,
+          "rmse": 1.2588912332548166
+        },
+        "4": {
+          "mae": 0.5546378619907733,
+          "max_abs": 3.950749397277832,
+          "n": 17360,
+          "rmse": 0.7087653998599106
+        },
+        "5": {
+          "mae": 1.7061001805977527,
+          "max_abs": 5.300227642059326,
+          "n": 17088,
+          "rmse": 1.8859873045269593
+        }
+      },
+      "pooled": {
+        "mae": 0.5703347332248219,
+        "max_abs": 5.300227642059326,
+        "n": 139972,
+        "rmse": 0.8980384069192032
+      }
+    },
+    "qdq_onnx": {
+      "per_channel": {
+        "0": {
+          "mae": 0.08334279517736987,
+          "max_abs": 0.787334680557251,
+          "n": 27890,
+          "rmse": 0.13345518409785095
+        },
+        "1": {
+          "mae": 0.4841608426419431,
+          "max_abs": 4.493976593017578,
+          "n": 30123,
+          "rmse": 0.6607874502787022
+        },
+        "2": {
+          "mae": 0.22264496756988625,
+          "max_abs": 1.7739242315292358,
+          "n": 30352,
+          "rmse": 0.2997221134734401
+        },
+        "3": {
+          "mae": 1.0414261791793331,
+          "max_abs": 4.837296962738037,
+          "n": 17159,
+          "rmse": 1.2586913052214344
+        },
+        "4": {
+          "mae": 0.5520596249723106,
+          "max_abs": 3.953404426574707,
+          "n": 17360,
+          "rmse": 0.7062944981150755
+        },
+        "5": {
+          "mae": 1.6876731779093224,
+          "max_abs": 5.2850470542907715,
+          "n": 17088,
+          "rmse": 1.8601167355175083
+        }
+      },
+      "pooled": {
+        "mae": 0.5712504918001691,
+        "max_abs": 5.2850470542907715,
+        "n": 139972,
+        "rmse": 0.8919030076995961
+      }
+    },
+    "tflite": {
+      "per_channel": {
+        "0": {
+          "mae": 0.08334278648110777,
+          "max_abs": 0.787334680557251,
+          "n": 27890,
+          "rmse": 0.1334551738687156
+        },
+        "1": {
+          "mae": 0.4841608082514433,
+          "max_abs": 4.493978500366211,
+          "n": 30123,
+          "rmse": 0.6607874168146016
+        },
+        "2": {
+          "mae": 0.2226449827868478,
+          "max_abs": 1.7739238739013672,
+          "n": 30352,
+          "rmse": 0.29972213549827614
+        },
+        "3": {
+          "mae": 1.0414261746391966,
+          "max_abs": 4.837297439575195,
+          "n": 17159,
+          "rmse": 1.2586913027126807
+        },
+        "4": {
+          "mae": 0.552059627845878,
+          "max_abs": 3.953404426574707,
+          "n": 17360,
+          "rmse": 0.7062945071784263
+        },
+        "5": {
+          "mae": 1.6876731863731957,
+          "max_abs": 5.285048007965088,
+          "n": 17088,
+          "rmse": 1.8601167493932462
+        }
+      },
+      "pooled": {
+        "mae": 0.5712504867991192,
+        "max_abs": 5.285048007965088,
+        "n": 139972,
+        "rmse": 0.8919030076530142
+      }
+    },
+    "tflite_mae_change_vs_fp32": 0.0009157535742972955,
+    "tflite_mae_change_vs_qdq": -5.001049907527033e-09
+  },
+  "qdq_onnx_vs_fp32_onnx": {
+    "mae": 0.006192053007339727,
+    "max_abs": 0.8131625652313232,
+    "n": 793800,
+    "rmse": 0.03513470211375951
+  },
+  "tflite_vs_fp32_onnx": {
+    "mae": 0.006192051592535395,
+    "max_abs": 0.8131618499755859,
+    "n": 793800,
+    "rmse": 0.03513471239270765
+  },
+  "tflite_vs_qdq_onnx": {
+    "mae": 4.6157632067411755e-07,
+    "max_abs": 1.8242746591567993e-05,
+    "n": 793800,
+    "rmse": 8.844467514403521e-07
+  }
+}
+
+========================================================================================
+8. WRITE CONVERSION AND VALIDATION MANIFEST
+========================================================================================
+TFLITE_SHA256: 4c7737fc5293dec8bfd6f5e81250e2d97d9ce999ee35538fe6faa043ee1c2627
+TFLITE_BYTES: 10630504
+TFLITE_FULLY_CONNECTED_OPERATORS: 7
+TFLITE_INT8_TENSORS: 21
+TFLITE_HELDOUT_FINITE_OUTPUTS=PASS
+TFLITE_HELDOUT_SAMPLE_COUNT: 147
+TFLITE_VS_QDQ_ONNX_MAE: 4.6157632067411755e-07
+TFLITE_VS_FP32_ONNX_MAE: 0.006192051592535395
+FP32_MASKED_RECONSTRUCTION_MAE: 0.5703347332248219
+TFLITE_MASKED_RECONSTRUCTION_MAE: 0.5712504867991192
+MANIFEST: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/tflite_testdev_gemm_only_20261211_111301/conversion_validation_manifest.json
+PER_SAMPLE_CSV: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/tflite_testdev_gemm_only_20261211_111301/heldout_sample_metrics.csv
+TFLITE_CONVERSION=PASS
+TFLITE_CPU_HELDOUT_EVALUATION=PASS
+VELA_COMPILATION=NOT_PERFORMED
+FIRMWARE_OR_FLASH=NOT_MODIFIED
+TOTAL_ELAPSED_SECONDS: 12.05

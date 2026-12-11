@@ -1,0 +1,299 @@
+HEAT-STRESS INPUT SEED ALIGNMENT INSPECTION
+No model inference or files modified.
+
+===== SOURCE: /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py =====
+FILE_SHA256=034ad113a1d763f8e2198d1630d3e6d2490e2a71692ca90a361c41e2f7dfae7d
+TOTAL_LINES=664
+MATCHES=26
+
+--- lines 50-63 ---
+  50: EXPECTED_VELA_SHA256 = "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681"
+  51: FOLD2_HELDOUT_WORKER_HASH = "2c624232cdd2"
+  52: FIELD_LAYOUT = (
+  53:     ("x_values", 5400, np.dtype("<f4"), (1, 900, 6), 21600),
+  54:     ("missing_mask", 5400, np.dtype("i1"), (1, 900, 6), 5400),
+  55:     ("x_mark", 2700, np.dtype("<f4"), (1, 900, 3), 10800),
+  56:     ("worker_features_18", 18, np.dtype("<f4"), (1, 18), 72),
+  57:     ("compact_values", 10800, np.dtype("<f4"), (1, 1800, 6), 43200),
+  58:     ("reference_output", 5400, np.dtype("<f4"), (1, 900, 6), 21600),
+  59: )
+  60: 
+  61: 
+  62: def sha256_file(path: Path) -> str:
+  63:     h = hashlib.sha256()
+
+--- lines 229-242 ---
+ 229:         if key in by_name:
+ 230:             raise RuntimeError(f"Duplicate TFLite input name after normalization: {key}")
+ 231:         by_name[key] = detail
+ 232: 
+ 233:     needed = ["x_values", "missing_mask", "x_mark", "worker_features_18", "compact_values"]
+ 234:     missing_names = [name for name in needed if name not in by_name]
+ 235:     if missing_names:
+ 236:         raise RuntimeError(
+ 237:             f"TFLite input names missing {missing_names}; received {sorted(by_name)}"
+ 238:         )
+ 239:     if len(input_details) != 5:
+ 240:         raise RuntimeError(f"Expected 5 TFLite inputs, got {len(input_details)}")
+ 241: 
+ 242:     expected_shapes = {
+
+--- lines 243-256 ---
+ 243:         "x_values": (1, 900, 6),
+ 244:         "missing_mask": (1, 900, 6),
+ 245:         "x_mark": (1, 900, 3),
+ 246:         "worker_features_18": (1, 18),
+ 247:         "compact_values": (1, 1800, 6),
+ 248:     }
+ 249:     for name in needed:
+ 250:         d = by_name[name]
+ 251:         if tuple(int(x) for x in d["shape"]) != expected_shapes[name]:
+ 252:             raise RuntimeError(f"Unexpected TFLite shape for {name}: {d['shape']}")
+ 253: 
+ 254:     output_details = interpreter.get_output_details()
+ 255:     if len(output_details) != 1:
+ 256:         raise RuntimeError(f"Expected one TFLite output, got {len(output_details)}")
+
+--- lines 346-359 ---
+ 346:     ap.add_argument("--tcn-checkpoint", type=Path, default=None,
+ 347:                     help="Optional explicit Fold-2 TCN checkpoint path; defaults to the audited Fold-2 location")
+ 348:     ap.add_argument("--group-column", default="worker_id")
+ 349:     ap.add_argument("--heldout-worker-hash", default=FOLD2_HELDOUT_WORKER_HASH)
+ 350:     ap.add_argument("--seed", type=int, default=20261121)
+ 351:     ap.add_argument("--batch-progress", type=int, default=10)
+ 352:     args = ap.parse_args()
+ 353: 
+ 354:     project = args.project.resolve()
+ 355:     exp = project / "experiments" / "tcn_reg_20261120"
+ 356:     helper_path = args.python_helper.resolve() if args.python_helper else exp / "train_tcn_reg_testdev_experiment.py"
+ 357:     data_dir = project / "data" / "split_byid"
+ 358:     model_dir = project / "models" / "trained_by_data_split_byid"
+ 359:     reg_ckpt = model_dir / "reg_model.pth"
+
+--- lines 389-402 ---
+ 389:     print("Output:", out_dir)
+ 390:     print("No training/build/flash operations will be performed.")
+ 391: 
+ 392:     # Check hashes and load the pre-generated five-input OSPI records.
+ 393:     pack_records, embedded_vela_sha = parse_pack(args.pack)
+ 394:     if len(pack_records) != 449:
+ 395:         raise RuntimeError(f"Expected 449 OSPI records, got {len(pack_records)}")
+ 396:     print(f"OSPI pack validation: PASS ({len(pack_records)} records; Vela SHA={embedded_vela_sha})")
+ 397:     infer_tflite, tflite_info = create_tflite_runner(cpu_tflite)
+ 398:     print("CPU TFLite model SHA256:", tflite_info["sha256"])
+ 399:     print("CPU TFLite interface validation: PASS")
+ 400: 
+ 401:     base = import_helper(helper_path)
+ 402:     base.set_seed(args.seed)
+
+--- lines 403-416 ---
+ 403:     project_run = base.import_project(project)
+ 404:     dataset = base.ImputationDataset(project_run, data_dir, "test", args.seed, args.group_column)
+ 405:     dataset.set_epoch(0)
+ 406:     if len(dataset) != len(pack_records):
+ 407:         raise RuntimeError(f"Dataset/pack length mismatch: {len(dataset)} vs {len(pack_records)}")
+ 408:     if not hasattr(dataset, "group_ids") or len(dataset.group_ids) != len(dataset):
+ 409:         raise RuntimeError("ImputationDataset.group_ids is missing or has the wrong length")
+ 410: 
+ 411:     # Resolve the exact held-out worker used by Fold-2; never select by row index.
+ 412:     worker_hashes = [hashlib.sha256(str(g).encode()).hexdigest()[:12] for g in dataset.group_ids]
+ 413:     selected = [i for i, value in enumerate(worker_hashes) if value == args.heldout_worker_hash]
+ 414:     if not selected:
+ 415:         available = sorted(set(worker_hashes))
+ 416:         raise RuntimeError(
+
+--- lines 460-473 ---
+ 460:         for count, index in enumerate(selected, start=1):
+ 461:             item = dataset[index]
+ 462:             if len(item) != 6:
+ 463:                 raise RuntimeError(f"Dataset item {index} did not return six fields")
+ 464:             corrupted, target, artificial_mask, marks, worker, labels = item
+ 465:             x = corrupted.detach().cpu().to(torch.float32).unsqueeze(0).contiguous()
+ 466:             target_t = target.detach().cpu().to(torch.float32)
+ 467:             mask_t = artificial_mask.detach().cpu()
+ 468:             marks_t = marks.detach().cpu().to(torch.float32).unsqueeze(0).contiguous()
+ 469:             worker_t = worker.detach().cpu().to(torch.float32).unsqueeze(0).contiguous()
+ 470:             label_np = labels.detach().cpu().numpy().reshape(-1).astype(np.int64)
+ 471:             if label_np.size != 2:
+ 472:                 raise RuntimeError(f"Sample {index}: expected [RPE, PSI] labels, got {label_np}")
+ 473: 
+
+--- lines 475-488 ---
+ 475:             if record["sample_id"] != index:
+ 476:                 raise RuntimeError(f"Dataset/pack sample index mismatch at {index}")
+ 477:             # Verify the key inputs against the independently reconstructed dataset tensors.
+ 478:             if not np.array_equal(record["x_values"], x.numpy()):
+ 479:                 raise RuntimeError(f"Sample {index}: pack x_values differ from ImputationDataset")
+ 480:             if not np.array_equal(record["x_mark"], marks_t.numpy()):
+ 481:                 raise RuntimeError(f"Sample {index}: pack x_mark differ from ImputationDataset")
+ 482:             if not np.array_equal(record["worker_features_18"], worker_t[:, :18].numpy()):
+ 483:                 raise RuntimeError(f"Sample {index}: pack worker_features_18 mismatch")
+ 484:             missing = (x == -9997) | (x == -9998) | (x == -9999)
+ 485:             expected_mask = missing.to(torch.int8).numpy()
+ 486:             if not np.array_equal(record["missing_mask"], expected_mask):
+ 487:                 raise RuntimeError(f"Sample {index}: pack missing_mask does not match sentinels")
+ 488:             input_verified += 1
+
+--- lines 550-563 ---
+ 550:     for model_name in names:
+ 551:         result_metrics[model_name] = {
+ 552:             "rpe": classification_metrics(y_rpe, preds[model_name]["rpe"], class_ids["rpe"]),
+ 553:             "psi": classification_metrics(y_psi, preds[model_name]["psi"], class_ids["psi"]),
+ 554:             "regression_error_on_artificial_mask": {},
+ 555:         }
+ 556:         valid_err = [x for x in reconstruction_errors[model_name] if x["n"] > 0]
+ 557:         total_n = sum(x["n"] for x in valid_err)
+ 558:         if total_n:
+ 559:             pooled_mae = sum(x["mae"] * x["n"] for x in valid_err) / total_n
+ 560:             pooled_mse = sum((x["rmse"] ** 2) * x["n"] for x in valid_err) / total_n
+ 561:             result_metrics[model_name]["regression_error_on_artificial_mask"] = {
+ 562:                 "n": int(total_n),
+ 563:                 "mae": float(pooled_mae),
+
+--- lines 566-579 ---
+ 566:                 "note": "Errors are measured only on positions selected by the dataset's "
+ 567:                         "artificial reconstruction mask. They are not classification metrics."
+ 568:             }
+ 569:         else:
+ 570:             result_metrics[model_name]["regression_error_on_artificial_mask"] = {
+ 571:                 "n": 0, "mae": None, "rmse": None, "per_sample": [],
+ 572:                 "note": "No finite positions selected by the dataset reconstruction mask."
+ 573:             }
+ 574: 
+ 575:     # Pairwise classification agreement versus original PTH.
+ 576:     agreements = {}
+ 577:     for candidate in ("tcn_fold2_pth", "int8_tflite_cpu"):
+ 578:         agreements[candidate] = {
+ 579:             "rpe_prediction_agreement_vs_original": float(np.mean(
+
+===== SOURCE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py =====
+FILE_SHA256=2c82c7b4e9a464724b19ba01552a046cb79da134afe44667cda23015f1361b0e
+TOTAL_LINES=800
+MATCHES=6
+
+--- lines 52-68 ---
+  52: 
+  53: 
+  54: def set_seed(seed: int) -> None:
+  55:     random.seed(seed)
+  56:     np.random.seed(seed)
+  57:     torch.manual_seed(seed)
+  58:     if torch.cuda.is_available():
+  59:         torch.cuda.manual_seed_all(seed)
+  60: 
+  61: 
+  62: def import_project(project: Path):
+  63:     if str(project) not in sys.path:
+  64:         sys.path.insert(0, str(project))
+  65:     # torchsummary is used only by run.py's standalone reporting path. It is
+  66:     # not needed for this experiment, so tolerate its absence without editing
+  67:     # the original project source.
+  68:     try:
+
+--- lines 289-305 ---
+ 289:         raise RuntimeError("Grouped split produced an empty training or validation partition")
+ 290:     return train_indices, val_indices, sorted(set(group_ids[i] for i in train_indices)), sorted(val_groups)
+ 291: 
+ 292: 
+ 293: class ImputationDataset(Dataset):
+ 294:     """Build the same 900-second windows as run.py and inject known-value masks.
+ 295: 
+ 296:     Training targets are only artificially hidden values that were observed in
+ 297:     the original data. Naturally missing values (-9999) are never used as labels.
+ 298:     """
+ 299:     def __init__(self, project_run, split_dir: Path, flag: str, seed: int,
+ 300:                  requested_group_column: str = "auto"):
+ 301:         self.run = project_run
+ 302:         self.split_dir = split_dir
+ 303:         self.flag = flag
+ 304:         self.seed = seed
+ 305:         self.epoch = 0
+
+--- lines 404-420 ---
+ 404:         rpe = -1 if pd.isna(rpe) else project_run.RPE_MAP.get(int(rpe), -1)
+ 405:         psi = -1 if pd.isna(psi) else project_run.PSI_MAP.get(int(psi), -1)
+ 406:         return np.asarray([rpe, psi], dtype=np.int64)
+ 407: 
+ 408:     def set_epoch(self, epoch: int) -> None:
+ 409:         self.epoch = int(epoch)
+ 410: 
+ 411:     def __len__(self) -> int:
+ 412:         return len(self.samples)
+ 413: 
+ 414:     def _corrupt(self, clean: np.ndarray, index: int) -> Tuple[np.ndarray, np.ndarray]:
+ 415:         rng = np.random.default_rng(self.seed + self.epoch * 100003 + index * 97)
+ 416:         corrupted = clean.copy()
+ 417:         original_missing = ~np.isfinite(clean)
+ 418:         artificial = np.zeros_like(original_missing, dtype=bool)
+ 419:         # Match run.py: 10% chance of last-300s block masking; otherwise each
+ 420:         # channel gets 30% random masking or one 270s contiguous patch.
+
+--- lines 442-458 ---
+ 442:         corrupted[~np.isfinite(corrupted)] = -9999.0
+ 443:         target = np.nan_to_num(clean, nan=0.0, posinf=0.0, neginf=0.0)
+ 444:         return corrupted.astype(np.float32), artificial.astype(bool), target.astype(np.float32)
+ 445: 
+ 446:     def __getitem__(self, index: int):
+ 447:         clean, marks, worker, labels = self.samples[index]
+ 448:         corrupted, artificial, target = self._corrupt(clean, index)
+ 449:         return (
+ 450:             torch.from_numpy(corrupted),
+ 451:             torch.from_numpy(target),
+ 452:             torch.from_numpy(artificial),
+ 453:             torch.from_numpy(marks),
+ 454:             torch.from_numpy(worker),
+ 455:             torch.from_numpy(labels),
+ 456:         )
+ 457: 
+ 458: 
+
+===== PACK RECORD SEEDS AND OFFSETS =====
+PACK_SHA256=cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+VERSION=1 SAMPLE_COUNT=449
+RECORD_BYTES=64
+TABLE_OFFSET=64
+PAYLOAD_OFFSET=28800
+sample_id=  0 seed=20261210 payload=102688 crc=41231a84
+  offsets=28800,50400,55808,66608,66688,109888
+  relative=0,21600,27008,37808,37888,81088
+sample_id=  1 seed=20261211 payload=102688 crc=43faac83
+  offsets=131488,153088,158496,169296,169376,212576
+  relative=0,21600,27008,37808,37888,81088
+sample_id=  8 seed=20261218 payload=102688 crc=99c8948f
+  offsets=850304,871904,877312,888112,888192,931392
+  relative=0,21600,27008,37808,37888,81088
+sample_id=  9 seed=20261219 payload=102688 crc=89ff5c26
+  offsets=952992,974592,980000,990800,990880,1034080
+  relative=0,21600,27008,37808,37888,81088
+sample_id= 50 seed=20261260 payload=102688 crc=9b13f2fa
+  offsets=5163200,5184800,5190208,5201008,5201088,5244288
+  relative=0,21600,27008,37808,37888,81088
+sample_id=100 seed=20261310 payload=102688 crc=968a0885
+  offsets=10297600,10319200,10324608,10335408,10335488,10378688
+  relative=0,21600,27008,37808,37888,81088
+sample_id=150 seed=20261360 payload=102688 crc=72b913b9
+  offsets=15432000,15453600,15459008,15469808,15469888,15513088
+  relative=0,21600,27008,37808,37888,81088
+sample_id=200 seed=20261410 payload=102688 crc=b634b94a
+  offsets=20566400,20588000,20593408,20604208,20604288,20647488
+  relative=0,21600,27008,37808,37888,81088
+sample_id=250 seed=20261460 payload=102688 crc=433e4d54
+  offsets=25700800,25722400,25727808,25738608,25738688,25781888
+  relative=0,21600,27008,37808,37888,81088
+sample_id=300 seed=20261510 payload=102688 crc=e6509c90
+  offsets=30835200,30856800,30862208,30873008,30873088,30916288
+  relative=0,21600,27008,37808,37888,81088
+sample_id=317 seed=20261527 payload=102688 crc=adeb6069
+  offsets=32580896,32602496,32607904,32618704,32618784,32661984
+  relative=0,21600,27008,37808,37888,81088
+sample_id=350 seed=20261560 payload=102688 crc=1daab373
+  offsets=35969600,35991200,35996608,36007408,36007488,36050688
+  relative=0,21600,27008,37808,37888,81088
+sample_id=400 seed=20261610 payload=102688 crc=0544dd6d
+  offsets=41104000,41125600,41131008,41141808,41141888,41185088
+  relative=0,21600,27008,37808,37888,81088
+sample_id=448 seed=20261658 payload=102688 crc=2ea50ddc
+  offsets=46033024,46054624,46060032,46070832,46070912,46114112
+  relative=0,21600,27008,37808,37888,81088
+
+SEED ALIGNMENT INSPECTION COMPLETE

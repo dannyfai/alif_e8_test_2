@@ -1,0 +1,317 @@
+SOURCE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py
+034ad113a1d763f8e2198d1630d3e6d2490e2a71692ca90a361c41e2f7dfae7d  /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py
+
+========== CLASSIFICATION AND TFLITE FUNCTIONS ==========
+   150	
+   151	        if (zlib.crc32(payload_view) & 0xFFFFFFFF) != payload_crc:
+   152	            raise RuntimeError(f"Sample {i}: payload CRC mismatch")
+   153	
+   154	        previous_end = payload_start
+   155	        sample: dict[str, Any] = {"sample_id": sample_id}
+   156	
+   157	        for field, (name, count, dtype, shape, nbytes) in enumerate(
+   158	            FIELD_LAYOUT
+   159	        ):
+   160	            offset = offsets[field]
+   161	            expected_offset = (
+   162	                payload_start + field_relative_offsets[field]
+   163	            )
+   164	
+   165	            if offset != expected_offset:
+   166	                raise RuntimeError(
+   167	                    f"Sample {i}: unexpected offset for {name}: "
+   168	                    f"actual={offset}, expected={expected_offset}"
+   169	                )
+   170	
+   171	            if offset % 16 != 0 or offset < previous_end:
+   172	                raise RuntimeError(
+   173	                    f"Sample {i}: invalid/alignment field offset for {name}"
+   174	                )
+   175	
+   176	            if offset + nbytes > payload_end:
+   177	                raise RuntimeError(
+   178	                    f"Sample {i}: field {name} exceeds payload"
+   179	                )
+   180	
+   181	            arr = np.frombuffer(
+   182	                raw,
+   183	                dtype=dtype,
+   184	                count=count,
+   185	                offset=offset
+   186	            ).reshape(shape)
+   187	
+   188	            sample[name] = arr
+   189	            previous_end = offset + nbytes
+   190	
+   191	        if previous_end != payload_end:
+   192	            raise RuntimeError(
+   193	                f"Sample {i}: packed field lengths do not fill payload"
+   194	            )
+   195	
+   196	        records.append(sample)
+   197	
+   198	    print(
+   199	        f"PACK_ALIGNMENT_VALIDATION=PASS "
+   200	        f"samples={sample_count} "
+   201	        f"payload_bytes={required_payload} "
+   202	        f"field_offsets={field_relative_offsets}"
+   203	    )
+   204	
+   205	    return records, embedded_vela_sha
+   206	
+   207	
+   208	def normalize_input_name(name: str) -> str:
+   209	    value = name.split(":", 1)[0].rstrip("/").split("/")[-1]
+   210	    for prefix in ("serving_default_", "input_", "args_"):
+   211	        if value.startswith(prefix):
+   212	            value = value[len(prefix):]
+   213	    return value
+   214	
+   215	
+   216	def create_tflite_runner(model_path: Path):
+   217	    actual_sha = sha256_file(model_path)
+   218	    if actual_sha != EXPECTED_CPU_TFLITE_SHA256:
+   219	        raise RuntimeError(
+   220	            "CPU TFLite model hash does not match the audited Vela source model: "
+   221	            f"{actual_sha} != {EXPECTED_CPU_TFLITE_SHA256}"
+   222	        )
+   223	    interpreter = tf.lite.Interpreter(model_path=str(model_path), num_threads=1)
+   224	    interpreter.allocate_tensors()
+   225	    input_details = interpreter.get_input_details()
+   226	    by_name: dict[str, dict[str, Any]] = {}
+   227	    for detail in input_details:
+   228	        key = normalize_input_name(detail["name"])
+   229	        if key in by_name:
+   230	            raise RuntimeError(f"Duplicate TFLite input name after normalization: {key}")
+   231	        by_name[key] = detail
+   232	
+   233	    needed = ["x_values", "missing_mask", "x_mark", "worker_features_18", "compact_values"]
+   234	    missing_names = [name for name in needed if name not in by_name]
+   235	    if missing_names:
+   236	        raise RuntimeError(
+   237	            f"TFLite input names missing {missing_names}; received {sorted(by_name)}"
+   238	        )
+   239	    if len(input_details) != 5:
+   240	        raise RuntimeError(f"Expected 5 TFLite inputs, got {len(input_details)}")
+   241	
+   242	    expected_shapes = {
+   243	        "x_values": (1, 900, 6),
+   244	        "missing_mask": (1, 900, 6),
+   245	        "x_mark": (1, 900, 3),
+   246	        "worker_features_18": (1, 18),
+   247	        "compact_values": (1, 1800, 6),
+   248	    }
+   249	    for name in needed:
+   250	        d = by_name[name]
+   251	        if tuple(int(x) for x in d["shape"]) != expected_shapes[name]:
+   252	            raise RuntimeError(f"Unexpected TFLite shape for {name}: {d['shape']}")
+   253	
+   254	    output_details = interpreter.get_output_details()
+   255	    if len(output_details) != 1:
+   256	        raise RuntimeError(f"Expected one TFLite output, got {len(output_details)}")
+   257	    if tuple(int(x) for x in output_details[0]["shape"]) != (1, 900, 6):
+   258	        raise RuntimeError(f"Unexpected TFLite output shape: {output_details[0]['shape']}")
+   259	
+   260	    def infer(record: dict[str, Any]) -> np.ndarray:
+   261	        for name in needed:
+   262	            detail = by_name[name]
+   263	            value = np.asarray(record[name])
+   264	            if value.dtype != detail["dtype"]:
+   265	                raise RuntimeError(
+   266	                    f"Input dtype mismatch {name}: pack={value.dtype}, "
+   267	                    f"model={detail['dtype']}"
+   268	                )
+   269	            interpreter.set_tensor(detail["index"], np.ascontiguousarray(value))
+   270	        interpreter.invoke()
+   271	        out = interpreter.get_tensor(output_details[0]["index"]).copy()
+   272	        if out.shape != (1, 900, 6) or not np.isfinite(out).all():
+   273	            raise RuntimeError("TFLite output has invalid shape or non-finite values")
+   274	        return out
+   275	
+   276	    return infer, {
+   277	        "sha256": actual_sha,
+   278	        "input_details": [
+   279	            {"name": d["name"], "shape": [int(x) for x in d["shape"]],
+   280	             "dtype": str(d["dtype"])} for d in input_details
+   281	        ],
+   282	        "output_details": [
+   283	            {"name": d["name"], "shape": [int(x) for x in d["shape"]],
+   284	             "dtype": str(d["dtype"])} for d in output_details
+   285	        ],
+   286	    }
+   287	
+   288	
+   289	def classification_metrics(y_true: list[int], y_pred: list[int], class_ids: list[int]) -> dict[str, Any]:
+   290	    y = np.asarray(y_true, dtype=np.int64)
+   291	    p = np.asarray(y_pred, dtype=np.int64)
+   292	    valid = y >= 0
+   293	    y = y[valid]
+   294	    p = p[valid]
+   295	    if y.size == 0:
+   296	        return {"n": 0, "accuracy": None, "weighted_precision": None,
+   297	                "weighted_recall": None, "weighted_f1": None,
+   298	                "macro_f1": None, "class_ids": class_ids, "confusion_matrix": []}
+   299	    precision, recall, f1, support = precision_recall_fscore_support(
+   300	        y, p, labels=class_ids, average=None, zero_division=0
+   301	    )
+   302	    wp, wr, wf, _ = precision_recall_fscore_support(
+   303	        y, p, labels=class_ids, average="weighted", zero_division=0
+   304	    )
+   305	    return {
+   306	        "n": int(y.size),
+   307	        "accuracy": float(accuracy_score(y, p)),
+   308	        "weighted_precision": float(wp),
+   309	        "weighted_recall": float(wr),
+   310	        "weighted_f1": float(wf),
+   311	        "macro_f1": float(f1_score(y, p, labels=class_ids, average="macro", zero_division=0)),
+   312	        "class_ids": class_ids,
+   313	        "per_class": {
+   314	            str(cid): {"precision": float(precision[j]), "recall": float(recall[j]),
+   315	                       "f1": float(f1[j]), "support": int(support[j])}
+   316	            for j, cid in enumerate(class_ids)
+   317	        },
+   318	        "confusion_matrix": confusion_matrix(y, p, labels=class_ids).tolist(),
+   319	    }
+   320	
+   321	
+   322	def error_metrics(pred: np.ndarray, target: np.ndarray, mask: np.ndarray) -> dict[str, Any]:
+   323	    """MAE/RMSE over locations selected by the dataset's artificial reconstruction mask."""
+   324	    p = np.asarray(pred, dtype=np.float64).reshape(-1)
+   325	    t = np.asarray(target, dtype=np.float64).reshape(-1)
+   326	    m = np.asarray(mask).reshape(-1) > 0
+   327	    valid = m & np.isfinite(p) & np.isfinite(t)
+   328	    if not np.any(valid):
+   329	        return {"n": 0, "mae": None, "rmse": None,
+   330	                "note": "No finite positions selected by the dataset reconstruction mask."}
+   331	    diff = p[valid] - t[valid]
+   332	    return {"n": int(valid.sum()), "mae": float(np.mean(np.abs(diff))),
+   333	            "rmse": float(np.sqrt(np.mean(diff * diff)))}
+   334	
+   335	
+
+========== FINAL METRICS AND OUTPUT WRITING ==========
+   540	                "int8_cpu_vs_original_output_mae": output_deltas["int8_cpu_vs_original"][-1],
+   541	                "int8_cpu_vs_tcn_output_mae": output_deltas["int8_cpu_vs_tcn"][-1],
+   542	                "int8_cpu_vs_pack_reference_mae": output_deltas["int8_cpu_vs_pack_reference"][-1],
+   543	            })
+   544	            if count % args.batch_progress == 0 or count == len(selected):
+   545	                print(f"PROGRESS: {count}/{len(selected)} held-out samples; "
+   546	                      f"elapsed={time.time()-t0:.1f}s", flush=True)
+   547	
+   548	    class_ids = {"rpe": [0, 1, 2, 3], "psi": [0, 1, 2]}
+   549	    result_metrics: dict[str, Any] = {}
+   550	    for model_name in names:
+   551	        result_metrics[model_name] = {
+   552	            "rpe": classification_metrics(y_rpe, preds[model_name]["rpe"], class_ids["rpe"]),
+   553	            "psi": classification_metrics(y_psi, preds[model_name]["psi"], class_ids["psi"]),
+   554	            "regression_error_on_artificial_mask": {},
+   555	        }
+   556	        valid_err = [x for x in reconstruction_errors[model_name] if x["n"] > 0]
+   557	        total_n = sum(x["n"] for x in valid_err)
+   558	        if total_n:
+   559	            pooled_mae = sum(x["mae"] * x["n"] for x in valid_err) / total_n
+   560	            pooled_mse = sum((x["rmse"] ** 2) * x["n"] for x in valid_err) / total_n
+   561	            result_metrics[model_name]["regression_error_on_artificial_mask"] = {
+   562	                "n": int(total_n),
+   563	                "mae": float(pooled_mae),
+   564	                "rmse": float(math.sqrt(pooled_mse)),
+   565	                "per_sample": valid_err,
+   566	                "note": "Errors are measured only on positions selected by the dataset's "
+   567	                        "artificial reconstruction mask. They are not classification metrics."
+   568	            }
+   569	        else:
+   570	            result_metrics[model_name]["regression_error_on_artificial_mask"] = {
+   571	                "n": 0, "mae": None, "rmse": None, "per_sample": [],
+   572	                "note": "No finite positions selected by the dataset reconstruction mask."
+   573	            }
+   574	
+   575	    # Pairwise classification agreement versus original PTH.
+   576	    agreements = {}
+   577	    for candidate in ("tcn_fold2_pth", "int8_tflite_cpu"):
+   578	        agreements[candidate] = {
+   579	            "rpe_prediction_agreement_vs_original": float(np.mean(
+   580	                np.asarray(preds[candidate]["rpe"]) == np.asarray(preds["original_pth"]["rpe"])
+   581	            )),
+   582	            "psi_prediction_agreement_vs_original": float(np.mean(
+   583	                np.asarray(preds[candidate]["psi"]) == np.asarray(preds["original_pth"]["psi"])
+   584	            )),
+   585	        }
+   586	
+   587	    # Exact pooled output-difference metrics across the common held-out cohort.
+   588	    delta_summary = {
+   589	        name: {"mean_per_sample_mae": float(np.mean(values)),
+   590	               "max_per_sample_mae": float(np.max(values))}
+   591	        for name, values in output_deltas.items()
+   592	    }
+   593	
+   594	    summary = {
+   595	        "title": "Heat-Stress three-model same-fold comparison",
+   596	        "timestamp": datetime.now().astimezone().isoformat(),
+   597	        "scope": {
+   598	            "dataset": str(data_dir),
+   599	            "split": "split_byid/test",
+   600	            "group_column": args.group_column,
+   601	            "heldout_worker_hash": args.heldout_worker_hash,
+   602	            "sample_count_total": len(dataset),
+   603	            "unique_worker_groups": len(set(worker_hashes)),
+   604	            "heldout_sample_count": len(selected),
+   605	            "input_pack": str(args.pack),
+   606	            "input_pack_embedded_vela_sha256": embedded_vela_sha,
+   607	            "cpu_tflite_sha256": tflite_info["sha256"],
+   608	            "cpu_tflite_role": "non-Vela CPU reference model used for the Vela source graph; "
+   609	                                "not actual E8 U55 board output",
+   610	            "board_f1_status": "NOT_MEASURED: current UART logs contain output-vs-reference "
+   611	                               "errors but not full board outputs or classifier logits",
+   612	            "independence_warning": "Exploratory only. The 449 split_byid/test samples contain "
+   613	                                   "three worker groups; Fold-2 holds out one of those groups, "
+   614	                                   "but this is not an untouched external test cohort.",
+   615	            "tcn_checkpoint_lineage_note": "The Fold-2 PTH checkpoint is selected because the "
+   616	                                            "existing Fold-2 export script names it as its source. "
+   617	                                            "The comparison records numeric agreement with the "
+   618	                                            "INT8 model; it does not assume the two artifacts are "
+   619	                                            "identical in weights or graph transformations.",
+   620	        },
+   621	        "models": {
+   622	            "original_pth": {"checkpoint": str(reg_ckpt), "sha256": sha256_file(reg_ckpt)},
+   623	            "tcn_fold2_pth": {"checkpoint": str(tcn_ckpt), "sha256": sha256_file(tcn_ckpt)},
+   624	            "int8_tflite_cpu": {"model": str(cpu_tflite), "sha256": tflite_info["sha256"],
+   625	                                "embedded_vela_model_sha256": embedded_vela_sha},
+   626	            "shared_classifier": {"checkpoint": str(cla_ckpt), "sha256": sha256_file(cla_ckpt)},
+   627	        },
+   628	        "classification_metrics": result_metrics,
+   629	        "prediction_agreement_vs_original_pth": agreements,
+   630	        "regression_output_difference_to_original_pth": delta_summary,
+   631	        "tflite_interface": tflite_info,
+   632	        "verified_input_samples": input_verified,
+   633	        "per_sample_predictions_csv": "per_sample_predictions.csv",
+   634	    }
+   635	    summary_path = out_dir / "evaluation_summary.json"
+   636	    summary_path.write_text(json.dumps(summary, indent=2))
+   637	    csv_path = out_dir / "per_sample_predictions.csv"
+   638	    with csv_path.open("w", newline="", encoding="utf-8") as f:
+   639	        writer = csv.DictWriter(f, fieldnames=list(per_sample_rows[0].keys()))
+   640	        writer.writeheader()
+   641	        writer.writerows(per_sample_rows)
+   642	
+   643	    print("\n===== WEIGHTED F1 SUMMARY =====")
+   644	    for model_name in names:
+   645	        print(model_name)
+   646	        print("  RPE:", json.dumps(result_metrics[model_name]["rpe"], sort_keys=True))
+   647	        print("  PSI:", json.dumps(result_metrics[model_name]["psi"], sort_keys=True))
+   648	    print("\nPrediction agreement vs original PTH:", json.dumps(agreements, indent=2))
+   649	    print("Regression output MAE agreement:", json.dumps(delta_summary, indent=2))
+   650	    print("Verified pack/dataset inputs:", input_verified, "/", len(selected))
+   651	    print("Summary JSON:", summary_path)
+   652	    print("Per-sample CSV:", csv_path)
+   653	    print("\nIMPORTANT: INT8 values above are from the host CPU TFLite reference, "
+   654	          "not E8 Vela runtime. No firmware or flash content was changed.")
+   655	    print("RESULT=PASS")
+   656	    return 0
+   657	
+   658	
+   659	if __name__ == "__main__":
+   660	    try:
+   661	        raise SystemExit(main())
+   662	    except Exception as exc:
+   663	        print(f"RESULT=FAIL: {type(exc).__name__}: {exc}", file=sys.stderr)
+   664	        raise

@@ -1,0 +1,16 @@
+/dev/nvme0n1p5  275G  140G  122G  54% /
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796953444.882269  675703 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796953444.916192  675703 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796953445.733127  675703 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796953445.733337  675703 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+RESULT=FAIL: FileNotFoundError: Required evaluation input missing: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/leave_one_worker_out_20261121/fold_02_heldout_2c624232cdd2/best_tcn_reg.pth
+Traceback (most recent call last):
+  File "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_three_model_same_fold_eval.py", line 592, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_three_model_same_fold_eval.py", line 303, in main
+    raise FileNotFoundError(f"Required evaluation input missing: {path}")
+FileNotFoundError: Required evaluation input missing: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/leave_one_worker_out_20261121/fold_02_heldout_2c624232cdd2/best_tcn_reg.pth

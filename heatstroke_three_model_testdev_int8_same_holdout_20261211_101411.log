@@ -1,0 +1,32 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796955252.063487  676628 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796955252.096997  676628 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796955252.861804  676628 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796955252.862005  676628 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+RESULT=FAIL: RuntimeError: Sample 0: payload bytes 102688, expected 102672
+==============================================================================
+HEAT-STRESS THREE-MODEL SAME-FOLD CLASSIFICATION COMPARISON
+==============================================================================
+Timestamp: 2026-12-11T10:14:13.545181+08:00
+Project: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514
+Dataset: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid
+Pack: /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+Held-out worker hash: 2c624232cdd2
+Original Reg_Model checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/reg_model.pth
+TCN Fold-2 checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+Cla_Model checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/rpe_psi_cla_model.pth
+CPU INT8 TFLite reference: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+Output: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/three_model_same_fold_eval_20261211_101413
+No training/build/flash operations will be performed.
+Traceback (most recent call last):
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py", line 595, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py", line 327, in main
+    pack_records, embedded_vela_sha = parse_pack(args.pack)
+                                      ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py", line 113, in parse_pack
+    raise RuntimeError(
+RuntimeError: Sample 0: payload bytes 102688, expected 102672

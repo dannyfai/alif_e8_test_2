@@ -1,0 +1,49 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796955443.056122  676822 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796955443.089746  676822 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796955443.884493  676822 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796955443.884712  676822 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+RESULT=FAIL: RuntimeError: Sample 8: pack x_values differ from ImputationDataset
+==============================================================================
+HEAT-STRESS THREE-MODEL SAME-FOLD CLASSIFICATION COMPARISON
+==============================================================================
+Timestamp: 2026-12-11T10:17:24.564241+08:00
+Project: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514
+Dataset: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid
+Pack: /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+Held-out worker hash: 2c624232cdd2
+Original Reg_Model checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/reg_model.pth
+TCN TestDev checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+Cla_Model checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/rpe_psi_cla_model.pth
+CPU INT8 TFLite reference: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+Output: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/three_model_same_fold_eval_20261211_101724
+No training/build/flash operations will be performed.
+PACK_ALIGNMENT_VALIDATION=PASS samples=449 payload_bytes=102688 field_offsets=[0, 21600, 27008, 37808, 37888, 81088]
+OSPI pack validation: PASS (449 records; Vela SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681)
+CPU TFLite model SHA256: 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+CPU TFLite interface validation: PASS
+Subject-level split column: worker_id
+[test] loaded samples=449, skipped_incomplete=0
+[test] distinct subject groups=3
+Dataset length: 449 unique worker groups: 3
+Held-out samples: 147 of 449
+PyTorch checkpoint/model loading: PASS
+Original checkpoint SHA256: 7f9298b5911b38f944f0109aefe85f9351c13f0eb1add794a3e5d062e52b8408
+TCN checkpoint SHA256: 74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+Classifier checkpoint SHA256: 59406e0aebee447d7f07d10f725752e3175214f6f0f88c055c6f9513d5a3d265
+Traceback (most recent call last):
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py", line 661, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py", line 479, in main
+    raise RuntimeError(f"Sample {index}: pack x_values differ from ImputationDataset")
+RuntimeError: Sample 8: pack x_values differ from ImputationDataset

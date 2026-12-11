@@ -1,0 +1,1776 @@
+==============================================================================
+HEAT-STRESS INT8 CONVERSION CHAIN AUDIT
+==============================================================================
+READ-ONLY: no inference, training, build, flash or artifact changes
+TIME=2026-12-11T10:44:28.256062+08:00
+ROOT_EXISTS=True PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514
+ROOT_EXISTS=True PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120
+ROOT_EXISTS=True PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002
+ROOT_EXISTS=True PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7
+ROOT_EXISTS=True PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/log
+
+==============================================================================
+1. CHECKPOINT IDENTITY AND FOLD-2 STATUS
+==============================================================================
+TESTDEV_CKPT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+TESTDEV_CKPT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+TESTDEV_HASH_EXPECTED_MATCH=True
+FOLD2_CKPT_PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/leave_one_worker_out_20261121/fold_02_heldout_2c624232cdd2/best_tcn_reg.pth
+FOLD2_CHECKPOINT_EXISTS=False
+FOLD2_CHECKPOINT_SHA256=UNAVAILABLE
+
+==============================================================================
+2. ALL ONNX / TFLITE ARTIFACTS IN QUANTIZATION SWEEP
+==============================================================================
+QUANT_ARTIFACT_COUNT=22
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite | bytes=10321144 | mtime=2026-12-02T18:48:18.760909+08:00 | sha256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | bytes=9690576 | mtime=2026-12-04T22:19:05.247277+08:00 | sha256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | bytes=9689984 | mtime=2026-12-02T18:48:20.829010+08:00 | sha256=4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.onnx | bytes=10297988 | mtime=2026-12-02T12:59:54.924413+08:00 | sha256=0e56db47d578a062c882776211679e8be1b80a371f341d161144fd1c910c26ef
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.tflite | bytes=10301952 | mtime=2026-12-02T12:59:58.267555+08:00 | sha256=12a42a22b8997fa6eee38cb9970f91602e3689340cd67fcf8a10caa45d00b6ce
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_asymmetric394.onnx | bytes=10290827 | mtime=2026-11-24T13:57:05.994303+08:00 | sha256=7ba1b4dbc1e23ff17cdb20f3a25d163a4f2e62c69bdca6fd4ca5e9f795faabd0
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_symmetric394.onnx | bytes=10290701 | mtime=2026-11-24T13:56:56.078831+08:00 | sha256=02130d03df4a9a2eff4ca8bedc06e42eec9fb3560fa886f41a46767dfab03584
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_identity_elimination_regor_20261124_142604/tflite_patched/asymmetric394_boolmask_identity_fixed.tflite | bytes=10294512 | mtime=2026-11-24T14:26:06.356020+08:00 | sha256=e96333de799decf82aa9436a84ece7f2b7ef49a69741dd35561b05809174a8f0
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_identity_elimination_regor_20261124_142604/tflite_patched/symmetric394_boolmask_identity_fixed.tflite | bytes=10294512 | mtime=2026-11-24T14:26:06.253048+08:00 | sha256=221ec8d94e88d7f6e13d9d5995e1c7a8523a75fe1a70a8cf695a2c2fdfdf8b01
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_not_elimination_regor_20261124_143512/tflite_patched/asymmetric394_no_logical_not.tflite | bytes=10294672 | mtime=2026-11-24T14:35:14.339214+08:00 | sha256=a7cacede3a5b9898557975a382848db4d8b2fb6e7f3152aeee0ef43fb29ec331
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_not_elimination_regor_20261124_143512/tflite_patched/symmetric394_no_logical_not.tflite | bytes=10294672 | mtime=2026-11-24T14:35:14.237519+08:00 | sha256=ebd9efe2cef45c312d432f5e3fba51b4540dac437d3dc38e6dd6328f3f2221dd
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_arithmetic_regor_20261124_144111/tflite_patched/asymmetric394_floatmask.tflite | bytes=10316720 | mtime=2026-11-24T14:41:13.704304+08:00 | sha256=fd161e9dfa5856909ea584243ab133bd729a0aaf0aa7c70cfe4bc25c48bd90d7
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_arithmetic_regor_20261124_144111/tflite_patched/symmetric394_floatmask.tflite | bytes=10316720 | mtime=2026-11-24T14:41:13.602536+08:00 | sha256=d251d7b907c3779fd42c00ad581eb32f08d99354369061f082e9fb9c18c036ca
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_arithmetic_regor_20261124_144126/tflite_patched/asymmetric394_floatmask.tflite | bytes=10316720 | mtime=2026-11-24T14:41:28.474993+08:00 | sha256=fd161e9dfa5856909ea584243ab133bd729a0aaf0aa7c70cfe4bc25c48bd90d7
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_arithmetic_regor_20261124_144126/tflite_patched/symmetric394_floatmask.tflite | bytes=10316720 | mtime=2026-11-24T14:41:28.373303+08:00 | sha256=d251d7b907c3779fd42c00ad581eb32f08d99354369061f082e9fb9c18c036ca
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_sameinput_regor_20261124_144341/vela/asymmetric394/asymmetric394_floatmask_vela.tflite | bytes=9684112 | mtime=2026-11-24T14:43:45.755445+08:00 | sha256=d576a36f6f4590c3ac9684b2f6248f21cb0c2cc1abfc386c2b5032fb693eb0c0
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_sameinput_regor_20261124_144341/vela/symmetric394/symmetric394_floatmask_vela.tflite | bytes=9684048 | mtime=2026-11-24T14:43:45.095249+08:00 | sha256=5323549da9613c321b382486d596e3186ab9702493d7e8a7da03ff6725960da7
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_int8mask_cast_gather_audit_20261124_151459/symmetric394_int8mask_cast.tflite | bytes=10317408 | mtime=2026-11-24T15:15:01.540042+08:00 | sha256=8f0560876be0deb8511cb200e5971eeefc57cab329534c457e742958cf45d048
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_int8mask_cast_gather_audit_20261124_151459/vela/symmetric394_int8mask_cast_vela.tflite | bytes=9684208 | mtime=2026-11-24T15:15:02.584441+08:00 | sha256=0cd9abb79a559017dfebaf75b11c597f9af10fc97cf8f41385d60dbcf6c1cf1d
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_vela_performance_20261124_140104_12321/asymmetric394/tflite/asymmetric394.tflite | bytes=10294736 | mtime=2026-11-24T14:01:12.818113+08:00 | sha256=84766da01046b31a635b0f50f25394443d6c5512b46de6adca1bd13dd0f432b5
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_vela_performance_20261124_140104_12321/symmetric394/tflite/symmetric394.tflite | bytes=10294736 | mtime=2026-11-24T14:01:09.422204+08:00 | sha256=aa339b9fc10eb4bd9e627d84ac8dfb969ed2d4f99811b079d25d333c60da61d5
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/vela_internal_schedule_audit_20261126_230826/vela/symmetric394_int8mask_cast_vela.tflite | bytes=9684208 | mtime=2026-11-26T23:08:28.153106+08:00 | sha256=0cd9abb79a559017dfebaf75b11c597f9af10fc97cf8f41385d60dbcf6c1cf1d
+ONNX_COUNT=3
+TFLITE_COUNT=19
+
+==============================================================================
+3. FINAL FLATBUFFER CONVERSION DIRECTORY
+==============================================================================
+FINAL_DIR_FILE_COUNT=6
+FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/patch_baseline.py | bytes=22237 | mtime=2026-12-02T18:48:17.030629+08:00 | sha256=-
+FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite | bytes=10321144 | mtime=2026-12-02T18:48:18.760909+08:00 | sha256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv | bytes=1608 | mtime=2026-12-04T22:19:05.284909+08:00 | sha256=-
+FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | bytes=9690576 | mtime=2026-12-04T22:19:05.247277+08:00 | sha256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv | bytes=1611 | mtime=2026-12-02T18:48:20.832275+08:00 | sha256=-
+FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | bytes=9689984 | mtime=2026-12-02T18:48:20.829010+08:00 | sha256=4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae
+FINAL_TFLITE_SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+FINAL_TFLITE_HASH_EXPECTED_MATCH=True
+
+==============================================================================
+4. EXPORT SCRIPT SOURCE REFERENCES
+==============================================================================
+FOLD2_EXPORT_SCRIPT_COUNT=5
+
+EXPORT_SCRIPT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx.py
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx.py
+TOTAL_LINES=332 MATCH_LINES=4
+  L99:     exp = project / "experiments" / "tcn_reg_20261120"
+  L100:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  L101:     checkpoint = (
+  L102:         exp / "leave_one_worker_out_20261121" /
+  L103:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L104:     )
+  L105:     data_dir = project / "data" / "split_byid"
+  L106:     run_py = project / "run.py"
+  L107:     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+  ...
+  L201:         verbose=False,
+  L202:     )
+  L203:     # Retain the established TorchScript exporter where supported.
+  L204:     import inspect
+  L205:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L206:         export_kwargs["dynamo"] = False
+  L207: 
+  L208:     print("\nExporting fixed-shape FP32 ONNX...")
+  L209:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  ...
+  L210:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L211:         raise RuntimeError("ONNX export did not create a non-empty model")
+  L212:     print("ONNX file:", onnx_path)
+  L213:     print("ONNX bytes:", onnx_path.stat().st_size)
+  ...
+  L276:     manifest = {
+  L277:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  L278:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  L279:         "checkpoint": str(checkpoint),
+  L280:         "checkpoint_sha256": sha256_file(checkpoint),
+  L281:         "helper": str(helper_path),
+  L282:         "helper_sha256": sha256_file(helper_path),
+  L283:         "onnx_file": str(onnx_path),
+  L284:         "onnx_sha256": sha256_file(onnx_path),
+  ...
+
+EXPORT_SCRIPT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v2.py
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v2.py
+TOTAL_LINES=425 MATCH_LINES=4
+  L195:     exp = project / "experiments" / "tcn_reg_20261120"
+  L196:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  L197:     checkpoint = (
+  L198:         exp / "leave_one_worker_out_20261121" /
+  L199:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L200:     )
+  L201:     data_dir = project / "data" / "split_byid"
+  L202:     run_py = project / "run.py"
+  L203:     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+  ...
+  L291:         output_names=["reconstructed_values"],
+  L292:         dynamic_axes=None,
+  L293:         verbose=False,
+  L294:     )
+  L295:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L296:         export_kwargs["dynamo"] = False
+  L297: 
+  L298:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L299:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  ...
+  L300:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L301:         raise RuntimeError("ONNX export did not create a non-empty model")
+  L302:     print("ONNX file:", onnx_path)
+  L303:     print("ONNX bytes:", onnx_path.stat().st_size)
+  ...
+  L357:     manifest = {
+  L358:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  L359:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  L360:         "checkpoint": str(checkpoint),
+  L361:         "checkpoint_sha256": sha256_file(checkpoint),
+  L362:         "helper": str(helper_path),
+  L363:         "helper_sha256": sha256_file(helper_path),
+  L364:         "onnx_file": str(onnx_path),
+  L365:         "onnx_sha256": sha256_file(onnx_path),
+  ...
+
+EXPORT_SCRIPT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v3_finite_inputs.py
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v3_finite_inputs.py
+TOTAL_LINES=473 MATCH_LINES=4
+  L236:     exp = project / "experiments" / "tcn_reg_20261120"
+  L237:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  L238:     checkpoint = (
+  L239:         exp / "leave_one_worker_out_20261121" /
+  L240:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L241:     )
+  L242:     data_dir = project / "data" / "split_byid"
+  L243:     run_py = project / "run.py"
+  L244:     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+  ...
+  L333:         output_names=["reconstructed_values"],
+  L334:         dynamic_axes=None,
+  L335:         verbose=False,
+  L336:     )
+  L337:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L338:         export_kwargs["dynamo"] = False
+  L339: 
+  L340:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L341:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  ...
+  L342:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L343:         raise RuntimeError("ONNX export did not create a non-empty model")
+  L344:     print("ONNX file:", onnx_path)
+  L345:     print("ONNX bytes:", onnx_path.stat().st_size)
+  ...
+  L405:     manifest = {
+  L406:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  L407:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  L408:         "checkpoint": str(checkpoint),
+  L409:         "checkpoint_sha256": sha256_file(checkpoint),
+  L410:         "helper": str(helper_path),
+  L411:         "helper_sha256": sha256_file(helper_path),
+  L412:         "onnx_file": str(onnx_path),
+  L413:         "onnx_sha256": sha256_file(onnx_path),
+  ...
+
+EXPORT_SCRIPT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v4_manual_ln.py
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v4_manual_ln.py
+TOTAL_LINES=554 MATCH_LINES=4
+  L278:     exp = project / "experiments" / "tcn_reg_20261120"
+  L279:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  L280:     checkpoint = (
+  L281:         exp / "leave_one_worker_out_20261121" /
+  L282:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L283:     )
+  L284:     data_dir = project / "data" / "split_byid"
+  L285:     run_py = project / "run.py"
+  L286:     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+  ...
+  L400:         output_names=["reconstructed_values"],
+  L401:         dynamic_axes=None,
+  L402:         verbose=False,
+  L403:     )
+  L404:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L405:         export_kwargs["dynamo"] = False
+  L406: 
+  L407:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L408:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  ...
+  L409:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L410:         raise RuntimeError("ONNX export did not create a non-empty model")
+  L411:     print("ONNX file:", onnx_path)
+  L412:     print("ONNX bytes:", onnx_path.stat().st_size)
+  ...
+  L486:     manifest = {
+  L487:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  L488:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  L489:         "checkpoint": str(checkpoint),
+  L490:         "checkpoint_sha256": sha256_file(checkpoint),
+  L491:         "helper": str(helper_path),
+  L492:         "helper_sha256": sha256_file(helper_path),
+  L493:         "onnx_file": str(onnx_path),
+  L494:         "onnx_sha256": sha256_file(onnx_path),
+  ...
+
+EXPORT_SCRIPT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.py
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.py
+TOTAL_LINES=611 MATCH_LINES=4
+  L301:     exp = project / "experiments" / "tcn_reg_20261120"
+  L302:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  L303:     checkpoint = (
+  L304:         exp / "leave_one_worker_out_20261121" /
+  L305:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L306:     )
+  L307:     data_dir = project / "data" / "split_byid"
+  L308:     run_py = project / "run.py"
+  L309:     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+  ...
+  L440:         output_names=["reconstructed_values"],
+  L441:         dynamic_axes=None,
+  L442:         verbose=False,
+  L443:     )
+  L444:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L445:         export_kwargs["dynamo"] = False
+  L446: 
+  L447:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L448:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  ...
+  L449:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L450:         raise RuntimeError("ONNX export did not create a non-empty model")
+  L451:     print("ONNX file:", onnx_path)
+  L452:     print("ONNX bytes:", onnx_path.stat().st_size)
+  ...
+  L543:     manifest = {
+  L544:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  L545:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  L546:         "checkpoint": str(checkpoint),
+  L547:         "checkpoint_sha256": sha256_file(checkpoint),
+  L548:         "helper": str(helper_path),
+  L549:         "helper_sha256": sha256_file(helper_path),
+  L550:         "onnx_file": str(onnx_path),
+  L551:         "onnx_sha256": sha256_file(onnx_path),
+  ...
+
+QUANT_TFLITE_SOURCE_SCRIPT_COUNT=25
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_v6_tcn_only_independent_calib_evalfix_v2_20261122_211624.py
+TOTAL_LINES=476 MATCH_LINES=2
+  L11: from onnx import numpy_helper
+  L12: import onnxruntime as ort
+  L13: from onnxruntime.quantization import CalibrationDataReader, CalibrationMethod, QuantFormat, QuantType, quantize_static
+  L14: PROJECT = Path('/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514')
+  L15: EXP = PROJECT / 'experiments' / 'tcn_reg_20261120'
+  ...
+  L321:     config = {'quant_format': 'QDQ', 'op_types_to_quantize': ['Conv'], 'activation_type': 'QInt8', 'weight_type': 'QInt8', 'per_channel': True, 'calibrate_method': 'MinMax', 'ActivationSymmetric': True, 'WeightSymmetric': True, 'calibration_sample_count': len(calibration_samples), 'calibration_dataset': 'data/int8_calibration', 'evaluation_dataset': 'data/split_byid/test', 'calibration_worker_count': len(calibration_workers), 'evaluation_worker_count': len(test_workers), 'excluded_operator_policy': 'All other operators left in their original representation', 'missing_mask': 'Boolean input; not
+  L322:     print(json.dumps(config, indent=2))
+  L323:     quantize_static(model_input=str(FP32_ONNX), model_output=str(qdq_path), calibration_data_reader=reader, quant_format=QuantFormat.QDQ, op_types_to_quantize=['Conv'], per_channel=True, activation_type=QuantType.QInt8, weight_type=QuantType.QInt8, calibrate_method=CalibrationMethod.MinMax, extra_options={'ActivationSymmetric': True, 'WeightSymmetric': True}, nodes_to_quantize=['/tcn_in/Conv', '/tcn_blocks.0/layer1/depthwise/Conv', '/tcn_blocks.0/layer1/pointwise/Conv', '/tcn_blocks.0/layer2/depthwise/Conv', '/tcn_blocks.0/layer2/pointwise/Conv', '/tcn_blocks.1/layer1/depthwise/Conv', '/tcn_bl
+  L324:     if not qdq_path.is_file() or qdq_path.stat().st_size == 0:
+  L325:         raise RuntimeError('QDQ quantizer did not create an output model.')
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_v6_tcn_only_independent_calib_20261122_210754.py
+TOTAL_LINES=476 MATCH_LINES=2
+  L11: from onnx import numpy_helper
+  L12: import onnxruntime as ort
+  L13: from onnxruntime.quantization import CalibrationDataReader, CalibrationMethod, QuantFormat, QuantType, quantize_static
+  L14: PROJECT = Path('/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514')
+  L15: EXP = PROJECT / 'experiments' / 'tcn_reg_20261120'
+  ...
+  L321:     config = {'quant_format': 'QDQ', 'op_types_to_quantize': ['Conv'], 'activation_type': 'QInt8', 'weight_type': 'QInt8', 'per_channel': True, 'calibrate_method': 'MinMax', 'ActivationSymmetric': True, 'WeightSymmetric': True, 'calibration_sample_count': len(calibration_samples), 'calibration_dataset': 'data/int8_calibration', 'evaluation_dataset': 'data/split_byid/test', 'calibration_worker_count': len(calibration_workers), 'evaluation_worker_count': len(test_workers), 'excluded_operator_policy': 'All other operators left in their original representation', 'missing_mask': 'Boolean input; not
+  L322:     print(json.dumps(config, indent=2))
+  L323:     quantize_static(model_input=str(FP32_ONNX), model_output=str(qdq_path), calibration_data_reader=reader, quant_format=QuantFormat.QDQ, op_types_to_quantize=['Conv'], per_channel=True, activation_type=QuantType.QInt8, weight_type=QuantType.QInt8, calibrate_method=CalibrationMethod.MinMax, extra_options={'ActivationSymmetric': True, 'WeightSymmetric': True}, nodes_to_quantize=['/tcn_in/Conv', '/tcn_blocks.0/layer1/depthwise/Conv', '/tcn_blocks.0/layer1/pointwise/Conv', '/tcn_blocks.0/layer2/depthwise/Conv', '/tcn_blocks.0/layer2/pointwise/Conv', '/tcn_blocks.1/layer1/depthwise/Conv', '/tcn_bl
+  L324:     if not qdq_path.is_file() or qdq_path.stat().st_size == 0:
+  L325:         raise RuntimeError('QDQ quantizer did not create an output model.')
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/audit_sample164_tflite_fixedpoint_rounding.py
+TOTAL_LINES=1368 MATCH_LINES=2
+  L1239:     summary = {
+  L1240:         "timestamp": STAMP,
+  L1241:         "source_onnx": str(ONNX_PATH),
+  L1242:         "source_onnx_sha256": sha,
+  L1243:         "audit_json": str(AUDIT_PATH),
+  ...
+  L1244:         "npz_path": str(npz_path),
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_conv_only_20261121_184158.py
+TOTAL_LINES=656 MATCH_LINES=2
+  L19:     QuantFormat,
+  L20:     QuantType,
+  L21:     quantize_static,
+  L22: )
+  L23: 
+  ...
+  L408:     print(json.dumps(config, indent=2))
+  L409: 
+  L410:     quantize_static(
+  L411:         model_input=str(FP32_ONNX),
+  L412:         model_output=str(qdq_path),
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/validate_tcn_fold2_v6_tflite_all449.py
+TOTAL_LINES=440 MATCH_LINES=1
+  L144:     ]
+  L145: 
+  L146:     print("\n===== ONNX2TFLITE COMMAND =====")
+  L147:     print(" ".join(command))
+  L148:     subprocess.run(command, check=True)
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_v6_cvf_only_20261121_184747.py
+TOTAL_LINES=281 MATCH_LINES=2
+  L11: from onnx import numpy_helper
+  L12: import onnxruntime as ort
+  L13: from onnxruntime.quantization import CalibrationDataReader, CalibrationMethod, QuantFormat, QuantType, quantize_static
+  L14: PROJECT = Path('/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514')
+  L15: EXP = PROJECT / 'experiments' / 'tcn_reg_20261120'
+  ...
+  L186:     config = {'quant_format': 'QDQ', 'op_types_to_quantize': ['Conv'], 'activation_type': 'QInt8', 'weight_type': 'QInt8', 'per_channel': True, 'calibrate_method': 'MinMax', 'ActivationSymmetric': True, 'WeightSymmetric': True, 'calibration_sample_count': len(samples), 'excluded_operator_policy': 'All other operators left in their original representation', 'missing_mask': 'Boolean input; not treated as an INT8 activation'}
+  L187:     print(json.dumps(config, indent=2))
+  L188:     quantize_static(model_input=str(FP32_ONNX), model_output=str(qdq_path), calibration_data_reader=reader, quant_format=QuantFormat.QDQ, op_types_to_quantize=['Conv'], per_channel=True, activation_type=QuantType.QInt8, weight_type=QuantType.QInt8, calibrate_method=CalibrationMethod.MinMax, extra_options={'ActivationSymmetric': True, 'WeightSymmetric': True}, nodes_to_quantize=['/cvf/cvf.0/Conv', '/cvf/cvf.1/Conv', '/cvf/cvf.4/Conv', '/cvf/cvf.5/Conv', '/cvf/cvf.8/Conv'])
+  L189:     if not qdq_path.is_file() or qdq_path.stat().st_size == 0:
+  L190:         raise RuntimeError('QDQ quantizer did not create an output model.')
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_static_qdq.py
+TOTAL_LINES=656 MATCH_LINES=2
+  L19:     QuantFormat,
+  L20:     QuantType,
+  L21:     quantize_static,
+  L22: )
+  L23: 
+  ...
+  L408:     print(json.dumps(config, indent=2))
+  L409: 
+  L410:     quantize_static(
+  L411:         model_input=str(FP32_ONNX),
+  L412:         model_output=str(qdq_path),
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_gemm_only_20261121_184158.py
+TOTAL_LINES=656 MATCH_LINES=2
+  L19:     QuantFormat,
+  L20:     QuantType,
+  L21:     quantize_static,
+  L22: )
+  L23: 
+  ...
+  L408:     print(json.dumps(config, indent=2))
+  L409: 
+  L410:     quantize_static(
+  L411:         model_input=str(FP32_ONNX),
+  L412:         model_output=str(qdq_path),
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_v6_tcn_only_20261121_184747.py
+TOTAL_LINES=281 MATCH_LINES=2
+  L11: from onnx import numpy_helper
+  L12: import onnxruntime as ort
+  L13: from onnxruntime.quantization import CalibrationDataReader, CalibrationMethod, QuantFormat, QuantType, quantize_static
+  L14: PROJECT = Path('/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514')
+  L15: EXP = PROJECT / 'experiments' / 'tcn_reg_20261120'
+  ...
+  L186:     config = {'quant_format': 'QDQ', 'op_types_to_quantize': ['Conv'], 'activation_type': 'QInt8', 'weight_type': 'QInt8', 'per_channel': True, 'calibrate_method': 'MinMax', 'ActivationSymmetric': True, 'WeightSymmetric': True, 'calibration_sample_count': len(samples), 'excluded_operator_policy': 'All other operators left in their original representation', 'missing_mask': 'Boolean input; not treated as an INT8 activation'}
+  L187:     print(json.dumps(config, indent=2))
+  L188:     quantize_static(model_input=str(FP32_ONNX), model_output=str(qdq_path), calibration_data_reader=reader, quant_format=QuantFormat.QDQ, op_types_to_quantize=['Conv'], per_channel=True, activation_type=QuantType.QInt8, weight_type=QuantType.QInt8, calibrate_method=CalibrationMethod.MinMax, extra_options={'ActivationSymmetric': True, 'WeightSymmetric': True}, nodes_to_quantize=['/tcn_in/Conv', '/tcn_blocks.0/layer1/depthwise/Conv', '/tcn_blocks.0/layer1/pointwise/Conv', '/tcn_blocks.0/layer2/depthwise/Conv', '/tcn_blocks.0/layer2/pointwise/Conv', '/tcn_blocks.1/layer1/depthwise/Conv', '/tcn_bl
+  L189:     if not qdq_path.is_file() or qdq_path.stat().st_size == 0:
+  L190:         raise RuntimeError('QDQ quantizer did not create an output model.')
+  ...
+
+==============================================================================
+5. QUANTIZATION SWEEP MANIFEST / LOG REFERENCES
+==============================================================================
+TEXT_FILES_WITH_CHAIN_REFERENCES=40
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_flatbuffer_inspect_20261202_retry6/inspect_flatbuffers.py
+TOTAL_LINES=267 MATCH_LINES=2
+  L7: from tensorflow.lite.python import schema_py_generated as schema
+  L8: 
+  L9: source_onnx = Path(sys.argv[1])
+  L10: baseline_path = Path(sys.argv[2])
+  L11: candidate_path = Path(sys.argv[3])
+  ...
+  L36:     print()
+  L37:     print("========== SOURCE ONNX INPUT SIGNATURE ==========")
+  L38:     model = onnx.load(str(source_onnx))
+  L39: 
+  L40:     for value in model.graph.input:
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_graph_audit_20261202_retry5/audit_graph.py
+TOTAL_LINES=485 MATCH_LINES=4
+  L5: 
+  L6: 
+  L7: SOURCE_ONNX = Path(sys.argv[1])
+  L8: BASE_TFLITE = Path(sys.argv[2])
+  L9: CANDIDATE_ONNX = Path(sys.argv[3])
+  ...
+  L170: 
+  L171: 
+  L172: source_onnx_counts = audit_onnx(SOURCE_ONNX, "ORIGINAL_SOURCE")
+  L173: candidate_onnx_counts = audit_onnx(CANDIDATE_ONNX, "CVF1_GATHER_CANDIDATE")
+  L174: 
+  ...
+  L175: print()
+  L176: print("========== ONNX OP COUNT DIFFERENCE ==========")
+  L177: for op in sorted(set(source_onnx_counts) | set(candidate_onnx_counts)):
+  L178:     before = source_onnx_counts.get(op, 0)
+  L179:     after = candidate_onnx_counts.get(op, 0)
+  ...
+  L180:     if before != after:
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_vela_performance_20261124_140104_12321/onnx2tflite_help.txt
+TOTAL_LINES=95 MATCH_LINES=1
+  L1: usage: onnx2tflite [-h]
+  L2:                    [--allow-inputs-stripping | --no-allow-inputs-stripping]
+  L3:                    [--keep-io-tensors-format | --no-keep-io-tensors-format]
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/cpu_reference_11samples_20261210_110624_645480/cpu_reference_11samples_20261210_110624.log
+TOTAL_LINES=378 MATCH_LINES=2
+  L10: 1. MODEL INTEGRITY
+  L11: ============================================================================
+  L12: MODEL_PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L13: MODEL_SIZE=10321144
+  L14: MODEL_SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  ...
+  L108: CUDA_VISIBLE_DEVICES=-1
+  L109: DELEGATES=[]
+  L110: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L111:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L112:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/cpu_reference_11samples_20261210_110624_645480/manifest.json
+TOTAL_LINES=1008 MATCH_LINES=1
+  L3:   "purpose": "Provisional CPU TFLite reference outputs for 11 changing-input samples.",
+  L4:   "important_limitation": "These are CPU outputs from the non-Vela TFLite precursor. They are not yet verified as element-by-element ground truth for the Vela model executing on the Alif E8 board.",
+  L5:   "model_path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite",
+  L6:   "model_size_bytes": 10321144,
+  L7:   "model_sha256": "086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416",
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_active_model_div_shape_audit_20261207_222211.log
+TOTAL_LINES=6825 MATCH_LINES=7
+  L9: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\
+  L10: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\========== 1. ACTIVE MODEL IDENTITY ==========
+  L11: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\-rw-rw-r-- 1 user user 9.3M Dec  4 22:19 /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_c
+  L12: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\MODEL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  L13: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  ...
+  L16: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bo
+  L17: SCHEMA_PYTHON=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/python/schema_py_generated.py
+  L18: SCHEMA_PYTHON=/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/schema_py_generated.py
+  L19: SCHEMA_PYTHON=/home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/tensorflow/lite/python/schema_py_generated.py
+  L20: SCHEMA_PYTHON=/home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/ai_edge_litert/schema_py_generated.py
+  ...
+  L24: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\========== 3. TRY PYTHON SCHEMA MODULES ==========
+  L25: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bo
+  L26: PYTHON=/home/user/onnx2tflite_env/bin/python
+  L27: Python 3.12.16
+  L28: WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+  ...
+  L36: SCHEMA_MODULE_UNAVAILABLE: tflite ModuleNotFoundError("No module named 'tflite'")
+  L37: SCHEMA_MODULE_FOUND: schema_py_generated /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/ai_edge_litert/schema_py_generated.py
+  L38: SCHEMA_MODULE_FOUND: tensorflow.lite.python.schema_py_generated /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/schema_py_generated.py
+  L39: FLATBUFFERS_VERSION: 25.12.19
+  L40: MODEL_BYTES: 9690576
+  ...
+  L1644: 23:  "file": "/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal6_capture_20261205_143237/src/TcnV6Model.cc",
+  L1645: 24:  "output": "CMakeFiles/app.dir/src/TcnV6Model.cc.obj"
+  L1646: 28:  "command": "/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DMLEK_FWK_TFLM=1 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/beeinventor/heatstroke
+  L1647: 29:  "file": "/home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc",
+  L1648: 30:  "output": "CMakeFiles/app.dir/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj"
+  ...
+  L1649: 34:  "command": "/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/zephyr/kernel/include -I/home/user/sdk-alif/zephyr/arch/arm/include -I/home/user/sdk-
+  ...
+  L1650: 40:  "command": "/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/zephyr/kernel/include -I/home/user/sdk-alif/zephyr/arch/arm/include -I/home/user/sdk-
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_corrected_preflight_20261210_141238.log
+TOTAL_LINES=53 MATCH_LINES=6
+  L8: 
+  L9: ========== 1. VERIFY FILES AND MODEL IDENTITIES ==========
+  L10: FILE_OK=/home/user/onnx2tflite_env/bin/python
+  L11: SIZE=10
+  L12: 06fbc0602f4199421b67c62e22161d49121e5a055ccec126e9b73e8a7130346a  /home/user/onnx2tflite_env/bin/python
+  ...
+  L13: FILE_OK=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/run.py
+  L14: SIZE=26247
+  ...
+  L23: SIZE=1130336
+  L24: 1734a25e07f8ab3908212bf6703c2117ff9ea282b409bd7e10c10a3e8a738478  /home/user/sdk-alif/beeinventor/test_heatstroke/generated_multisample_ospi_pack_20261210_115500_645480/heatstroke_multisample_data_pack.bin
+  L25: FILE_OK=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L26: SIZE=10321144
+  L27: 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  ...
+  L28: FILE_OK=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L29: SIZE=9690576
+  ...
+  L30: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  ...
+  L31: 
+  L32: ========== 2. DISK SPACE ==========
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_corrected_preflight_v3_20261210_141415.log
+TOTAL_LINES=94 MATCH_LINES=2
+  L7: LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_corrected_preflight_v3_20261210_141415.log
+  L8: 
+  L9: FILE_OK=/home/user/onnx2tflite_env/bin/python
+  L10: 06fbc0602f4199421b67c62e22161d49121e5a055ccec126e9b73e8a7130346a  /home/user/onnx2tflite_env/bin/python
+  L11: FILE_OK=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/run.py
+  ...
+  L12: d74f8c66a54ce7ea85ecfbfeb0def0c533ad1ab1a43558b4a0576e4acf208cd8  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/run.py
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_data_preflight_20261210_140954.log
+TOTAL_LINES=60 MATCH_LINES=6
+  L9: 
+  L10: ========== 1. CHECK REQUIRED FILES ==========
+  L11: FILE_OK=/home/user/onnx2tflite_env/bin/python
+  L12: SIZE=10
+  L13: 06fbc0602f4199421b67c62e22161d49121e5a055ccec126e9b73e8a7130346a  /home/user/onnx2tflite_env/bin/python
+  ...
+  L14: FILE_OK=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/run.py
+  L15: SIZE=26247
+  ...
+  L24: SIZE=1130336
+  L25: 1734a25e07f8ab3908212bf6703c2117ff9ea282b409bd7e10c10a3e8a738478  /home/user/sdk-alif/beeinventor/test_heatstroke/generated_multisample_ospi_pack_20261210_115500_645480/heatstroke_multisample_data_pack.bin
+  L26: FILE_OK=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L27: SIZE=10321144
+  L28: 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  ...
+  L29: FILE_OK=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L30: SIZE=9690576
+  ...
+  L31: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  ...
+  L32: FILE_OK=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_quiet_soak_20x11_20261210_133854/src/MainLoop.cc
+  L33: SIZE=20788
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_input_cpu_reference_20261210_141843.log
+TOTAL_LINES=24 MATCH_LINES=1
+  L6: NUMPY_VERSION= 2.5.4
+  L7: TORCH_VERSION= 2.15.0+cu132
+  L8: CPU_MODEL= /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L9: CPU_MODEL_SIZE= 10321144
+  L10: CPU_MODEL_SHA256= 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_input_cpu_reference_v2_20261210_142112.log
+TOTAL_LINES=147 MATCH_LINES=2
+  L14: SHA256=869a4e276c83c1c87638e1f6b6f5557003bb84489e48a002ee618c73776b9bcf
+  L15: SHA_MATCH=True
+  L16: FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L17: SIZE=10321144
+  L18: SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  ...
+  L61: I0000 00:00:1796883680.587209  655181 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+  L62: I0000 00:00:1796883680.587459  655181 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+  L63: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L64:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L65:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_ospi_pack_create_v2_20261210_143012.log
+TOTAL_LINES=174 MATCH_LINES=1
+  L2: 1. VERIFY BOTH MODEL IDENTITIES SEPARATELY
+  L3: ============================================================
+  L4: CPU_REFERENCE_MODEL= /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L5: CPU_REFERENCE_MODEL_SIZE= 10321144
+  L6: CPU_REFERENCE_MODEL_SHA256= 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_outlier_cpu_audit_20261210_162600.log
+TOTAL_LINES=403 MATCH_LINES=4
+  L4: Thu Dec 10 04:26:00 PM HKT 2026
+  L5: PACK=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+  L6: MODEL=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L7: SOURCE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MainLoop.cc
+  L8: 
+  ...
+  L9: cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4  /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+  L10: 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L11: PYTHON=/home/user/onnx2tflite_env/bin/python
+  L12: Python 3.12.16
+  ...
+  L13: 
+  ...
+  L23: I0000 00:00:1796891161.951411  659685 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+  L24: I0000 00:00:1796891161.951707  659685 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+  L25: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L26:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L27:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_outlier_cpu_audit_20261210_174929.log
+TOTAL_LINES=403 MATCH_LINES=4
+  L4: Thu Dec 10 05:49:29 PM HKT 2026
+  L5: PACK=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+  L6: MODEL=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L7: SOURCE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MainLoop.cc
+  L8: 
+  ...
+  L9: cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4  /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+  L10: 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L11: PYTHON=/home/user/onnx2tflite_env/bin/python
+  L12: Python 3.12.16
+  ...
+  L13: 
+  ...
+  L23: I0000 00:00:1796896170.476646  659975 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+  L24: I0000 00:00:1796896170.476870  659975 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+  L25: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L26:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L27:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_fastpath_source_shape_audit_20261207_221047.log
+TOTAL_LINES=7981 MATCH_LINES=18
+  L303: -rw-rw-r-- 1 user user 55M Oct 27 15:34 /home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_static_quant_int8.tflite
+  L304: 5afaeeb1647396ab32b3c6af8fd64a7460abf656bd2e72f20a63ebeb9a0398ef  /home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_static_quant_int8.tflite
+  L305: -rw-rw-r-- 1 user user 9.9M Dec  2 18:48 /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L306: 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L307: -rw-rw-r-- 1 user user 9.3M Dec  4 22:19 /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  ...
+  L308: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  ...
+  L309: -rw-rw-r-- 1 user user 9.3M Dec  2 18:48 /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  ...
+  L310: 4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  ...
+  L311: -rw-rw-r-- 1 user user 9.9M Dec  2 12:59 /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.tflite
+  ...
+  L312: 12a42a22b8997fa6eee38cb9970f91602e3689340cd67fcf8a10caa45d00b6ce  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.tflite
+  ...
+  L449: -rw-rw-r-- 1 user user 11M Nov 17 13:33 /home/user/sdk-alif/beeinventor/test_heatstroke/vela_output_e8_u55_128_v5_2_0_control_20261117/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite
+  L450: 439e0258724db043aaa6491a684490a75c604eb833935c76a5c5506f60386468  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_output_e8_u55_128_v5_2_0_control_20261117/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite
+  L451: -rw-rw-r-- 1 user user 9.3M Dec  4 17:59 /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L452: 4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L453: -rw-rw-r-- 1 user user 77M Nov 18 22:41 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32.tflite
+  ...
+  L454: 71238783a02cfe1beb4b9349fc508eb70e009b7514171821a5a725d46fa8e4ea  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32.tflite
+  ...
+  L492: ROOT="/home/user/sdk-alif"
+  L493: 
+  L494: MODEL="$ROOT/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite" 
+  L495: 
+  L496: 
+  ...
+  L578:     "$ROOT/optional/modules"
+  L579: 
+  L580:     "$HOME/onnx2tflite_env"
+  L581: 
+  L582:     "$HOME/zephyrproject/.py3.12_venv"
+  ...
+  L664: PY_CANDIDATES=(
+  L665: 
+  L666:     "$HOME/onnx2tflite_env/bin/python"
+  L667: 
+  L668:     "$HOME/zephyrproject/.py3.12_venv/bin/python"
+  ...
+  L1165: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\
+  L1166: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\========== 1. ACTIVE MODEL IDENTITY ==========
+  L1167: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\-rw-rw-r-- 1 user user 9.3M Dec  4 22:19 /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_c
+  L1168: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\MODEL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  L1169: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  ...
+  L1172: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bo
+  L1173: SCHEMA_PYTHON=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/python/schema_py_generated.py
+  L1174: SCHEMA_PYTHON=/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/schema_py_generated.py
+  L1175: SCHEMA_PYTHON=/home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/tensorflow/lite/python/schema_py_generated.py
+  L1176: SCHEMA_PYTHON=/home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/ai_edge_litert/schema_py_generated.py
+  ...
+  L1180: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\========== 3. TRY PYTHON SCHEMA MODULES ==========
+  L1181: ]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=595283;cwd=/home/user/sdk-alif\]3008;start=2bb10edd-776d-481f-9ada-7d7862c23fc0;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bo
+  L1182: PYTHON=/home/user/onnx2tflite_env/bin/python
+  L1183: Python 3.12.16
+  L1184: WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+  ...
+  L1192: SCHEMA_MODULE_UNAVAILABLE: tflite ModuleNotFoundError("No module named 'tflite'")
+  L1193: SCHEMA_MODULE_FOUND: schema_py_generated /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/ai_edge_litert/schema_py_generated.py
+  L1194: SCHEMA_MODULE_FOUND: tensorflow.lite.python.schema_py_generated /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/schema_py_generated.py
+  L1195: FLATBUFFERS_VERSION: 25.12.19
+  L1196: MODEL_BYTES: 9690576
+  ...
+  L2800: 23:  "file": "/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal6_capture_20261205_143237/src/TcnV6Model.cc",
+  L2801: 24:  "output": "CMakeFiles/app.dir/src/TcnV6Model.cc.obj"
+  L2802: 28:  "command": "/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DMLEK_FWK_TFLM=1 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/beeinventor/heatstroke
+  L2803: 29:  "file": "/home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc",
+  L2804: 30:  "output": "CMakeFiles/app.dir/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj"
+  ...
+  L2805: 34:  "command": "/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/zephyr/kernel/include -I/home/user/sdk-alif/zephyr/arch/arm/include -I/home/user/sdk-
+  ...
+  L2806: 40:  "command": "/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/zephyr/kernel/include -I/home/user/sdk-alif/zephyr/arch/arm/include -I/home/user/sdk-
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_int8_conversion_chain_audit_20261211_104428.log
+TOTAL_LINES=645 MATCH_LINES=93
+  L13: 1. CHECKPOINT IDENTITY AND FOLD-2 STATUS
+  L14: ==============================================================================
+  L15: TESTDEV_CKPT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L16: TESTDEV_CKPT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+  L17: TESTDEV_HASH_EXPECTED_MATCH=True
+  ...
+  L18: FOLD2_CKPT_PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/leave_one_worker_out_20261121/fold_02_heldout_2c624232cdd2/best_tcn_reg.pth
+  ...
+  L19: FOLD2_CHECKPOINT_EXISTS=False
+  L20: FOLD2_CHECKPOINT_SHA256=UNAVAILABLE
+  ...
+  L21: 
+  L22: ==============================================================================
+  ...
+  L24: ==============================================================================
+  L25: QUANT_ARTIFACT_COUNT=22
+  L26: ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite | bytes=10321144 | mtime=2026-12-02T18:48:18.760909+08:00 | sha256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  L27: ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | bytes=9690576 | mtime=2026-12-04T22:19:05.247277+08:00 | sha256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  L28: ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | bytes=9689984 | mtime=2026-12-02T18:48:20.829010+08:00 | sha256=4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae
+  ...
+  L29: ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.onnx | bytes=10297988 | mtime=2026-12-02T12:59:54.924413+08:00 | sha256=0e56db47d578a062c882776211679e8be1b80a371f341d161144fd1c910c26ef
+  ...
+  L30: ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.tflite | bytes=10301952 | mtime=2026-12-02T12:59:58.267555+08:00 | sha256=12a42a22b8997fa6eee38cb9970f91602e3689340cd67fcf8a10caa45d00b6ce
+  ...
+  L31: ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_asymmetric394.onnx | bytes=10290827 | mtime=2026-11-24T13:57:05.994303+08:00 | sha256=7ba1b4dbc1e23ff17cdb20f3a25d163a4f2e62c69bdca6fd4ca5e9f795faabd0
+  L32: ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_symmetric394.onnx | bytes=10290701 | mtime=2026-11-24T13:56:56.078831+08:00 | sha256=02130d03df4a9a2eff4ca8bedc06e42eec9fb3560fa886f41a46767dfab03584
+  L33: ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_identity_elimination_regor_20261124_142604/tflite_patched/asymmetric394_boolmask_identity_fixed.tflite | bytes=10294512 | mtime=2026-11-24T14:26:06.356020+08:00 | sha256=e96333de799decf82aa9436a84ece7f2b7ef49a69741dd35561b05809174a8f0
+  ...
+  L34: ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_identity_elimination_regor_20261124_142604/tflite_patched/symmetric394_boolmask_identity_fixed.tflite | bytes=10294512 | mtime=2026-11-24T14:26:06.253048+08:00 | sha256=221ec8d94e88d7f6e13d9d5995e1c7a8523a75fe1a70a8cf695a2c2fdfdf8b01
+  ...
+  L54: FINAL_DIR_FILE_COUNT=6
+  L55: FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/patch_baseline.py | bytes=22237 | mtime=2026-12-02T18:48:17.030629+08:00 | sha256=-
+  L56: FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite | bytes=10321144 | mtime=2026-12-02T18:48:18.760909+08:00 | sha256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  L57: FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv | bytes=1608 | mtime=2026-12-04T22:19:05.284909+08:00 | sha256=-
+  L58: FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | bytes=9690576 | mtime=2026-12-04T22:19:05.247277+08:00 | sha256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  ...
+  L59: FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv | bytes=1611 | mtime=2026-12-02T18:48:20.832275+08:00 | sha256=-
+  ...
+  L60: FINAL_FILE /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | bytes=9689984 | mtime=2026-12-02T18:48:20.829010+08:00 | sha256=4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae
+  ...
+  L61: FINAL_TFLITE_SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  ...
+  L62: FINAL_TFLITE_HASH_EXPECTED_MATCH=True
+  ...
+  L75:   L101:     checkpoint = (
+  L76:   L102:         exp / "leave_one_worker_out_20261121" /
+  L77:   L103:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L78:   L104:     )
+  L79:   L105:     data_dir = project / "data" / "split_byid"
+  ...
+  L85:   L203:     # Retain the established TorchScript exporter where supported.
+  L86:   L204:     import inspect
+  L87:   L205:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L88:   L206:         export_kwargs["dynamo"] = False
+  L89:   L207: 
+  ...
+  L90:   L208:     print("\nExporting fixed-shape FP32 ONNX...")
+  L91:   L209:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L92:   ...
+  L93:   L210:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  ...
+  L100:   L278:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  L101:   L279:         "checkpoint": str(checkpoint),
+  L102:   L280:         "checkpoint_sha256": sha256_file(checkpoint),
+  L103:   L281:         "helper": str(helper_path),
+  L104:   L282:         "helper_sha256": sha256_file(helper_path),
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_int8_provenance_audit_20261211_104215.log
+TOTAL_LINES=1348 MATCH_LINES=85
+  L14: 1. KNOWN CHECKPOINT AND MODEL HASHES
+  L15: ==============================================================================
+  L16: CHECKPOINT_PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L17: CHECKPOINT_SIZE=39620769
+  L18: CHECKPOINT_MTIME=2026-11-21T08:57:54.919650+08:00
+  ...
+  L19: CHECKPOINT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+  L20: CHECKPOINT_HASH_MATCH=True
+  L21: CHECKPOINT_PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/reg_model.pth
+  ...
+  L22: CHECKPOINT_SIZE=40801320
+  L23: CHECKPOINT_MTIME=2026-05-10T00:34:46+08:00
+  L24: CHECKPOINT_SHA256=7f9298b5911b38f944f0109aefe85f9351c13f0eb1add794a3e5d062e52b8408
+  L25: CHECKPOINT_HASH_MATCH=True
+  L26: CHECKPOINT_PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/rpe_psi_cla_model.pth
+  ...
+  L27: CHECKPOINT_SIZE=2515022
+  L28: CHECKPOINT_MTIME=2026-05-14T00:53:46+08:00
+  L29: CHECKPOINT_SHA256=59406e0aebee447d7f07d10f725752e3175214f6f0f88c055c6f9513d5a3d265
+  L30: CHECKPOINT_HASH_MATCH=True
+  L31: TFLITE_PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  ...
+  L32: TFLITE_SIZE=10321144
+  L33: TFLITE_MTIME=2026-12-02T18:48:18.760909+08:00
+  ...
+  L41: ARTIFACT_CANDIDATES=97
+  L42: TEXT_CANDIDATES=730
+  L43: ARTIFACT {"mtime": "2026-11-21T08:57:54.919650+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth", "sha256": "74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b", "size": 39620769}
+  L44: ARTIFACT {"mtime": "2026-11-21T09:01:40.591029+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/last_tcn_reg_testdev_model.pth", "sha256": "b8713f099d0915dbbf7dde1a73a8df7acdbc1951c6ec45b98abaf8de026e6735", "size": 39620769}
+  L45: ARTIFACT {"mtime": "2026-11-23T23:09:56.264637+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/heatstroke_tcn_v6_cvf_svf_hybrid_int8_qdq.onnx", "sha256": "4ad1fdbd7a5b79b6891e7658a26e5131987d44075a22c5d585dc7599ae1a276b", "size": 10290701}
+  ...
+  L46:   ONNX_PRODUCER='onnx.quantize'
+  L47:   ONNX_PRODUCER_VERSION='0.1.0'
+  ...
+  L83:   ONNX_OUTPUTS=[{"name": "reconstructed_values", "shape": [1, 900, 6]}]
+  L84:   ONNX_OPSETS=[{"domain": "", "version": 18}]
+  L85: ARTIFACT {"mtime": "2026-12-02T18:48:18.760909+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite", "sha256": "086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416", "size": 10321144}
+  L86: ARTIFACT {"mtime": "2026-12-04T22:19:05.247277+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite", "sha256": "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681", "size": 9690576}
+  L87: ARTIFACT {"mtime": "2026-12-02T18:48:20.829010+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite", "sha256": "4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae", "size": 9689984}
+  ...
+  L88: ARTIFACT {"mtime": "2026-12-02T12:59:54.924413+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.onnx", "sha256": "0e56db47d578a062c882776211679e8be1b80a371f341d161144fd1c910c26ef", "size": 10297988}
+  ...
+  L89:   ONNX_PRODUCER='onnx.quantize'
+  ...
+  L97:   ONNX_OPSETS=[{"domain": "", "version": 18}]
+  L98: ARTIFACT {"mtime": "2026-12-02T12:59:58.267555+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.tflite", "sha256": "12a42a22b8997fa6eee38cb9970f91602e3689340cd67fcf8a10caa45d00b6ce", "size": 10301952}
+  L99: ARTIFACT {"mtime": "2026-11-24T13:57:05.994303+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_asymmetric394.onnx", "sha256": "7ba1b4dbc1e23ff17cdb20f3a25d163a4f2e62c69bdca6fd4ca5e9f795faabd0", "size": 10290827}
+  L100:   ONNX_PRODUCER='onnx.quantize'
+  L101:   ONNX_PRODUCER_VERSION='0.1.0'
+  ...
+  L107:   ONNX_OUTPUTS=[{"name": "reconstructed_values", "shape": [1, 900, 6]}]
+  L108:   ONNX_OPSETS=[{"domain": "", "version": 18}]
+  L109: ARTIFACT {"mtime": "2026-11-24T13:56:56.078831+08:00", "path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_symmetric394.onnx", "sha256": "02130d03df4a9a2eff4ca8bedc06e42eec9fb3560fa886f41a46767dfab03584", "size": 10290701}
+  L110:   ONNX_PRODUCER='onnx.quantize'
+  L111:   ONNX_PRODUCER_VERSION='0.1.0'
+  ...
+  L191: ARTIFACT {"mtime": "2026-11-17T14:04:16.158468+08:00", "path": "/home/user/sdk-alif/beeinventor/test_heatstroke/vela_output_e8_hp_u55_256_v5_2_0_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite", "sha256": "4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d", "size": 11023200}
+  L192: ARTIFACT {"mtime": "2026-11-17T13:33:47.458030+08:00", "path": "/home/user/sdk-alif/beeinventor/test_heatstroke/vela_output_e8_u55_128_v5_2_0_control_20261117/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite", "sha256": "439e0258724db043aaa6491a684490a75c604eb833935c76a5c5506f60386468", "size": 11022736}
+  L193: ARTIFACT {"mtime": "2026-12-04T17:59:32.126229+08:00", "path": "/home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite", "sha256": "4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae", "size": 9689984}
+  L194: ARTIFACT {"mtime": "2026-11-18T22:41:10.339534+08:00", "path": "/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32.tflite", "sha256": "71238783a02cfe1beb4b9349fc508eb70e009b7514171821a5a725d46fa8e4ea", "size": 80112760}
+  L195: ARTIFACT {"mtime": "2026-11-18T22:41:07.393077+08:00", "path": "/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32_opset17.onnx", "sha256": "dcc23d913564da5e40661489b79de90f86aa4dd1a0175a729198e9229ac6e316", "size": 80094604}
+  ...
+  L298: MATCH_FILE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_int8_provenance_audit.py
+  L299:   L19: TFLITE = (
+  L300:   L23:     / "symmetric394_int8mask_cast_cvf1_gather.tflite"
+  L301:   L26: TCN_CKPT = EXP / "best_tcn_reg_testdev_model.pth"
+  L302:   L28:     PROJECT / "models/trained_by_data_split_byid/reg_model.pth"
+  ...
+  L303:   L31:     PROJECT / "models/trained_by_data_split_byid/rpe_psi_cla_model.pth"
+  ...
+  L304:   L36:         "74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b"
+  L305:   L39:         "7f9298b5911b38f944f0109aefe85f9351c13f0eb1add794a3e5d062e52b8408"
+  L306:   L44:     "CPU_TFLITE": (
+  ...
+  L313: 
+  L314: MATCH_FILE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_tcn_provenance_archive_audit.sh
+  L315:   L18:     "${EXP}/best_tcn_reg_testdev_model.pth" \
+  L316:   L101:     'best_tcn_reg_testdev_model|last_tcn_reg_testdev_model|best_tcn_reg\.pth|fold_02_heldout|2c624232cdd2' \
+  L317:   L117:             'best_tcn_reg_testdev_model|last_tcn_reg_testdev_model|best_tcn_reg\.pth|fold_02_heldout|2c624232cdd2|held.?out|checkpoint saved|best validation' \
+  ...
+  L319: MATCH_FILE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_testdev_fold2_provenance_check.py
+  L320:   L191:         "best_tcn_reg_testdev_model",
+  L321:   L204: show_checkpoint(EXP / "best_tcn_reg_testdev_model.pth")
+  L322:   L205: show_checkpoint(EXP / "last_tcn_reg_testdev_model.pth")
+  L323:   L207: section("6. FINAL INT8 TFLITE ARTIFACT IDENTITY")
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_checkpoint_inventory_20261211_100501.log
+TOTAL_LINES=1791 MATCH_LINES=19
+  L5: 
+  L6: ========== 1. EXPECTED FOLD-2 CHECKPOINT ==========
+  L7: NOT FOUND: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/leave_one_worker_out_20261121/fold_02_heldout_2c624232cdd2/best_tcn_reg.pth
+  L8: 
+  L9: ========== 2. CHECKPOINT FILES UNDER POLYU ==========
+  ...
+  L22: 2026-11-18 16:02 | 26675591 bytes | /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3b_v2_best.pth
+  L23: 2026-11-18 16:02 | 26940534 bytes | /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage2_v2_best.pth
+  L24: 2026-11-21 08:57 | 39620769 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L25: 2026-11-21 09:01 | 39620769 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/last_tcn_reg_testdev_model.pth
+  L26: 
+  ...
+  L230: 2026-11-09 15:07 | 65895 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_bilstm_rank4_noreshape_20261109_150728/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_noreshape_exp_per-layer.csv
+  L231: 2026-11-21 08:41 | 36886 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py
+  L232: 2026-11-21 08:57 | 39620769 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L233: 2026-11-21 09:01 | 39620769 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/last_tcn_reg_testdev_model.pth
+  L234: 2026-11-21 09:43 | 14224 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_leave_one_worker_out.py
+  ...
+  L284: 2026-11-23 22:39 | 36473 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/__pycache__/export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.cpython-312.pyc
+  L285: 2026-11-23 22:39 | 52305 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/__pycache__/train_tcn_reg_testdev_experiment.cpython-312.pyc
+  L286: 2026-11-23 23:09 | 10290701 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/heatstroke_tcn_v6_cvf_svf_hybrid_int8_qdq.onnx
+  L287: 2026-11-23 23:09 | 39640603 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/source_tcn_qdq_prepared.onnx
+  L288: 2026-11-24 13:56 | 10290701 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_symmetric394.onnx
+  ...
+  L289: 2026-11-24 13:57 | 10290827 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_asymmetric394.onnx
+  L290: 2026-11-24 21:31 | 481339 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample317_combined_firmware_validation_20261124_175211/sample317_tcn_v6_vectors.hpp
+  ...
+  L291: 
+  ...
+  L309: 2026-11-18 16:02 | 26675591 bytes | /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3b_v2_best.pth
+  L310: 2026-11-18 16:02 | 26940534 bytes | /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage2_v2_best.pth
+  L311: 2026-11-21 08:57 | 39620769 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L312: 2026-11-21 09:01 | 39620769 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/last_tcn_reg_testdev_model.pth
+  L313: 
+  ...
+  L1469: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v3_finite_inputs.py:21:modified. Output is written only under experiments/tcn_reg_20261120/.
+  L1470: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v3_finite_inputs.py:236:    exp = project / "experiments" / "tcn_reg_20261120"
+  L1471: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v3_finite_inputs.py:240:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L1472: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_artifact_audit_20261123_134523/vela_artifact_audit_report.json:2:  "source_tflite": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_tcn_dw_qdqpair_dup_20261122_221133/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup.tflite",
+  L1473: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_artifact_audit_20261123_134523/vela_artifact_audit_report.json:3:  "vela_tflite": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_tcn_dw_qdqpair_dup_legacy_u55_128_size_20261122_223746/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup_vela.tflite",
+  ...
+  L1524: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/validate_tcn_fold2_v6_gemm_only_qdq_all449_20261121_190209.py:95:    exp = project / "experiments" / "tcn_reg_20261120"
+  L1525: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/validate_tcn_qdqpair_dup_tflite_all449_20261122_224809.py:18:EXP = ROOT / "experiments" / "tcn_reg_20261120"
+  L1526: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/testdev_validation_results.json:28:  "best_checkpoint": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth",
+  L1527: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/audit_sample164_all_tcn_conv_same_input.py:22:EXP = ROOT / "experiments/tcn_reg_20261120"
+  L1528: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/diagnose_tcn_qdqpair_dup_sample164_20261123_095353.py:18:EXP = ROOT / "experiments" / "tcn_reg_20261120"
+  ...
+  L1532: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v4_manual_ln.py:21:modified. Output is written only under experiments/tcn_reg_20261120/.
+  L1533: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v4_manual_ln.py:278:    exp = project / "experiments" / "tcn_reg_20261120"
+  L1534: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v4_manual_ln.py:282:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L1535: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/safe_disk_cleanup_review_20261123_134102.py:14:    / "experiments/tcn_reg_20261120"
+  L1536: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/isolate_sample164_block0_layer1_pointwise.py:21:EXP = ROOT / "experiments/tcn_reg_20261120"
+  ...
+  L1542: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample317_combined_firmware_validation_20261124_175211/sample317_header_repair_report.json:6:  "header": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample317_combined_firmware_validation_20261124_175211/sample317_tcn_v6_vectors.hpp",
+  L1543: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/audit_sample164_tflite_fixedpoint_rounding.py:19:EXP = ROOT / "experiments/tcn_reg_20261120"
+  L1544: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/calibration_range_audit_all394_vs_test449.json:2:  "hybrid_onnx": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/heatstroke_tcn_v6_cvf_svf_hybrid_int8_qdq.onnx",
+  L1545: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/calibration_range_audit_all394_vs_test449.json:3:  "debug_model": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/layer_sensitivity_debug/hybrid_intermediate_outputs.onnx",
+  L1546: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/rtss_he_memory_audit_20261123_135252/rtss_he_memory_audit_report.json:2:  "vela_model": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_tcn_dw_qdqpair_dup_legacy_u55_128_size_20261122_223746/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup_vela.tflite",
+  ...
+  L1559: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_v6_cvf_only_20261121_184747.py:15:EXP = PROJECT / 'experiments' / 'tcn_reg_20261120'
+  L1560: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py:567:    exp_dir = project / "experiments" / "tcn_reg_20261120"
+  L1561: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py:694:    best_path = exp_dir / "best_tcn_reg_testdev_model.pth"
+  L1562: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py:761:        torch.save(payload, last_path)
+  L1563: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py:766:            torch.save(payload, best_path)
+  ...
+  L1566: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v2.py:21:modified. Output is written only under experiments/tcn_reg_20261120/.
+  L1567: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v2.py:195:    exp = project / "experiments" / "tcn_reg_20261120"
+  L1568: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v2.py:199:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L1569: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/audit_tcn_v6_vela_flatbuffer_20261123_134523.py:12:EXP = ROOT / "experiments/tcn_reg_20261120"
+  L1570: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.py:21:modified. Output is written only under experiments/tcn_reg_20261120/.
+  ...
+  L1571: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.py:301:    exp = project / "experiments" / "tcn_reg_20261120"
+  L1572: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.py:305:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L1573: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_leave_one_worker_out.py:99:    best_path=fold_dir/"best_tcn_reg.pth"; last_path=fold_dir/"last_tcn_reg.pth"
+  L1574: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_leave_one_worker_out.py:128:        torch.save(payload,last_path)
+  ...
+  L1575: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_leave_one_worker_out.py:129:        if vl<best: best=vl; best_epoch=epoch; stale=0; torch.save(payload,best_path)
+  ...
+  L1590: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_gemm_only_20261121_184158.py:29:EXP = PROJECT / "experiments" / "tcn_reg_20261120"
+  L1591: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/diagnose_tcn_qdqpair_dup_sample164_runtime_20261123_095651.py:18:EXP = ROOT / "experiments" / "tcn_reg_20261120"
+  L1592: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample164_ruy_avx2_rounding_20261123_131127/ruy_avx2_rounding_report.json:3:  "source_onnx": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_tcn_dw_qdqpair_dup_20261122_221133/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup.onnx",
+  L1593: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample164_ruy_avx2_rounding_20261123_131127/ruy_avx2_rounding_report.json:5:  "audit_json": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample164_tensor_audit_20261123_101740/sample164_tflite_tensor_audit.json",
+  L1594: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample164_ruy_avx2_rounding_20261123_131127/ruy_avx2_rounding_report.json:6:  "npz_path": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample164_tensor_audit_20261123_101740/sample164_tflite_intermediates.npz",
+  ...
+  L1599: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx.py:9:Writes only under experiments/tcn_reg_20261120/onnx_fp32_fold2_20261121/.
+  L1600: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx.py:99:    exp = project / "experiments" / "tcn_reg_20261120"
+  L1601: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx.py:103:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L1602: 
+  L1603: Searching: /home/user/sdk-alif/beeinventor/test_heatstroke
+  ...
+  L1604: /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/all449_pack_manifest.json:14:  "cpu_reference_model": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite",
+  L1605: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/.venv_onnx/lib/python3.12/site-packages/torch/_export/serde/serialize.py:312:        torch.save(artifact, buffer)
+  L1606: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/.venv_onnx/lib/python3.12/site-packages/torch/serialization.py:246:        >>> # xdoctest: +SKIP("Can't torch.save(t, ...) as doctest thinks MyTensor is defined on torch.serialization")
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_checkpoint_search_20261211_095126.log
+TOTAL_LINES=8 MATCH_LINES=1
+  L2: 
+  L3: Expected path:
+  L4: ls: cannot access '/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/leave_one_worker_out_20261121/fold_02_heldout_2c624232cdd2/best_tcn_reg.pth': No such file or directory
+  L5: 
+  L6: All exact-name checkpoint files under /home/user:
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_provenance_archive_audit_20261211_100756.log
+TOTAL_LINES=323 MATCH_LINES=57
+  L5: 
+  L6: ========== 1. SURVIVING TCN CHECKPOINTS ==========
+  L7: -rw-rw-r-- 1 user user 38M 2026-11-21 08:57 /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L8: 74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L9: -rw-rw-r-- 1 user user 38M 2026-11-21 09:01 /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/last_tcn_reg_testdev_model.pth
+  ...
+  L10: b8713f099d0915dbbf7dde1a73a8df7acdbc1951c6ec45b98abaf8de026e6735  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/last_tcn_reg_testdev_model.pth
+  ...
+  L14: 2026-11-21 08:44 | 5357 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/testdev_group_split_manifest.json
+  L15: 2026-11-21 08:44 | 735 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/testdev_config.json
+  L16: 2026-11-21 08:57 | 39620769 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L17: 2026-11-21 09:01 | 1203 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/testdev_validation_results.json
+  L18: 2026-11-21 09:01 | 3880 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/testdev_training_history.csv
+  ...
+  L121: 2026-11-23 16:48 | 2039 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/heatstroke_tcn_v6_sample164_validation_source_20261123_150652/boards/alif_e8_common.overlay
+  L122: 2026-11-23 22:55 | 1571 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/calibration_independence_audit.json
+  L123: 2026-11-23 23:09 | 10290701 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/heatstroke_tcn_v6_cvf_svf_hybrid_int8_qdq.onnx
+  L124: 2026-11-23 23:09 | 2002 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/selected_target_nodes.json
+  L125: 2026-11-23 23:09 | 32408 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/calibration_manifest.json
+  ...
+  L131: 2026-11-24 10:58 | 39658650 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/layer_sensitivity_debug/source_intermediate_outputs.onnx
+  L132: 2026-11-24 11:36 | 48475 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/calibration_range_audit_all394_vs_test449.json
+  L133: 2026-11-24 13:56 | 10290701 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_symmetric394.onnx
+  L134: 2026-11-24 13:57 | 10290827 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_asymmetric394.onnx
+  L135: 2026-11-24 13:57 | 5259 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/symmetry_sweep394_report.json
+  ...
+  L136: 2026-11-24 14:01 | 10294736 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_vela_performance_20261124_140104_12321/asymmetric394/tflite/asymmetric394.tflite
+  ...
+  L137: 2026-11-24 14:01 | 10294736 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_vela_performance_20261124_140104_12321/symmetric394/tflite/symmetric394.tflite
+  L138: 2026-11-24 14:01 | 6122 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_vela_performance_20261124_140104_12321/onnx2tflite_help.txt
+  L139: 2026-11-24 14:01 | 7554 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_vela_performance_20261124_140104_12321/vela_help.txt
+  L140: 2026-11-24 14:04 | 7554 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/vela_regor_performance_20261124_140400_12708/vela_help.txt
+  ...
+  L171: 2026-12-02 18:36 | 14206 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_graph_audit_20261202_retry5/audit_graph.py
+  L172: 2026-12-02 18:42 | 8500 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_flatbuffer_inspect_20261202_retry6/inspect_flatbuffers.py
+  L173: 2026-12-02 18:48 | 10321144 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L174: 2026-12-02 18:48 | 1611 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv
+  L175: 2026-12-02 18:48 | 22237 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/patch_baseline.py
+  ...
+  L176: 2026-12-02 18:48 | 9689984 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  ...
+  L177: 2026-12-04 22:19 | 1608 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv
+  L178: 2026-12-04 22:19 | 9690576 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  ...
+  L179: 
+  ...
+  L180: ========== 3. ARCHIVE CONTENTS: RELEVANT ENTRIES ONLY ==========
+  ...
+  L249: 
+  L250: ========== 5. CHECKPOINT PATH REFERENCES IN SOURCE ==========
+  L251: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v3_finite_inputs.py:240:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L252: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v4_manual_ln.py:282:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L253: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py:694:    best_path = exp_dir / "best_tcn_reg_testdev_model.pth"
+  ...
+  L254: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py:695:    last_path = exp_dir / "last_tcn_reg_testdev_model.pth"
+  ...
+  L255: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v2.py:199:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  ...
+  L256: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.py:305:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L257: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_leave_one_worker_out.py:99:    best_path=fold_dir/"best_tcn_reg.pth"; last_path=fold_dir/"last_tcn_reg.pth"
+  ...
+  L258: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx.py:103:        "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  ...
+  L259: 
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_cmdalign16_repair_20261122_174126.py
+TOTAL_LINES=383 MATCH_LINES=7
+  L349:         f.write(output_raw)
+  L350: 
+  L351:     print("OUTPUT_MODEL:", OUT)
+  L352:     print("OUTPUT_BYTES:", len(output_raw))
+  L353:     print("OUTPUT_SHA256:", sha256(output_raw))
+  ...
+  L354: 
+  L355:     output_model = schema_fb.Model.GetRootAsModel(output_raw, 0)
+  L356: 
+  L357:     output_signature = model_signature(output_model)
+  ...
+  L358: 
+  L359:     assert output_signature == source_signature, (
+  ...
+  L366:     print("METADATA_AND_OFFLINE_ALLOCATION_PRESERVED=PASS")
+  L367: 
+  L368:     inspect_offline_metadata(output_model)
+  L369:     inspect_gather_indices(output_model)
+  L370:     inspect_command_streams(output_model, output_raw)
+  ...
+  L371: 
+  ...
+  L372:     print("SOURCE_SHA256:", source_sha)
+  ...
+  L373:     print("OUTPUT_SHA256:", sha256(output_raw))
+  L374:     print("OUTPUT_MODEL_BYTES:", len(output_raw))
+  L375:     print("ALIGNMENT_REPAIR_STATUS=PASS")
+  L376: 
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_cmdalign16_repair_v2_20261122_174356.py
+TOTAL_LINES=381 MATCH_LINES=7
+  L347:         f.write(output_raw)
+  L348: 
+  L349:     print("OUTPUT_MODEL:", OUT)
+  L350:     print("OUTPUT_BYTES:", len(output_raw))
+  L351:     print("OUTPUT_SHA256:", sha256(output_raw))
+  ...
+  L352: 
+  L353:     output_model = schema_fb.Model.GetRootAsModel(output_raw, 0)
+  L354: 
+  L355:     output_signature = model_signature(output_model)
+  ...
+  L356: 
+  L357:     assert output_signature == source_signature, (
+  ...
+  L364:     print("METADATA_AND_OFFLINE_ALLOCATION_PRESERVED=PASS")
+  L365: 
+  L366:     inspect_offline_metadata(output_model)
+  L367:     inspect_gather_indices(output_model)
+  L368:     inspect_command_streams(output_model, output_raw)
+  ...
+  L369: 
+  ...
+  L370:     print("SOURCE_SHA256:", source_sha)
+  ...
+  L371:     print("OUTPUT_SHA256:", sha256(output_raw))
+  L372:     print("OUTPUT_MODEL_BYTES:", len(output_raw))
+  L373:     print("ALIGNMENT_REPAIR_STATUS=PASS")
+  L374: 
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_exact_model_sample317_cpu_equivalence_20261210_104956.log
+TOTAL_LINES=113 MATCH_LINES=7
+  L5: WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+  L6: I0000 00:00:1796870999.599017  645103 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+  L7: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L8:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L9:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+  L13: Traceback (most recent call last):
+  L14:   File "<stdin>", line 290, in <module>
+  L15:   File "/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py", line 765, in set_tensor
+  L16:     self._interpreter.SetTensor(tensor_index, value)
+  L17: ValueError: Cannot set tensor: Tensor is unallocated. Try calling allocate_tensors() first
+  ...
+  L21: ==============================================================================
+  L22: 
+  L23: FILE: /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+  L24: EXISTS=True
+  L25: SIZE=58447051
+  ...
+  L31: SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  L32: 
+  L33: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L34: EXISTS=True
+  L35: SIZE=9690576
+  ...
+  L36: SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  L37: 
+  L38: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L39: EXISTS=True
+  L40: SIZE=10321144
+  ...
+  L46: SHA256=2a6427b55a688dfdcd4bcdd6a0ab55fa93aeefacc1f15a507ec91bc03c4ef1a8
+  L47: 
+  L48: FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/log/sample317_model_variant_comparison_20261205_193750/symmetric394_int8mask_cast_cvf1_gather_sample317_output.npy
+  L49: EXISTS=True
+  L50: SIZE=21728
+  ...
+  L82: 4. LOAD MATCHING NON-VELA INT8-MASK TFLITE
+  L83: ==============================================================================
+  L84: CPU_TFLITE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L85: CPU_TFLITE_SIZE=10321144
+  L86: CPU_TFLITE_SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log
+TOTAL_LINES=1662 MATCH_LINES=33
+  L27: MODEL_TAG_MATCH_COUNT=49
+  L28: 
+  L29: FILE: /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+  L30: EXISTS=True
+  L31: SIZE=58447051
+  ...
+  L33: SHA256=802b29d718532ef4f5f2ab04a3397aca605fabca748cdd94987b82a28bee72b9
+  L34: 
+  L35: FILE: /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/CMakeFiles/app.dir/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj
+  L36: EXISTS=True
+  L37: SIZE=19388288
+  ...
+  L51: SHA256=9722a7a348ce29a522f55ff004cc822c2b1c9a5a194b63b4a96673336237395b
+  L52: 
+  L53: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_symmetric394.onnx
+  L54: EXISTS=True
+  L55: SIZE=10290701
+  ...
+  L57: SHA256=02130d03df4a9a2eff4ca8bedc06e42eec9fb3560fa886f41a46767dfab03584
+  L58: 
+  L59: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_asymmetric394.onnx
+  L60: EXISTS=True
+  L61: SIZE=10290827
+  ...
+  L105: SHA256=a7cacede3a5b9898557975a382848db4d8b2fb6e7f3152aeee0ef43fb29ec331
+  L106: 
+  L107: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L108: EXISTS=True
+  L109: SIZE=10321144
+  ...
+  L111: SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  L112: 
+  L113: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv
+  L114: EXISTS=True
+  L115: SIZE=1611
+  ...
+  L117: SHA256=cc9412584695e188fd9e934496ff2bd16690c1382f970e855593a6bdba791442
+  L118: 
+  L119: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L120: EXISTS=True
+  L121: SIZE=9689984
+  ...
+  L123: SHA256=4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae
+  L124: 
+  L125: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv
+  L126: EXISTS=True
+  L127: SIZE=1608
+  ...
+  L129: SHA256=33b174b544ca040b91ae18e76429cb810fdd4206378d6c3ff83295c5c6c85b12
+  L130: 
+  L131: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L132: EXISTS=True
+  L133: SIZE=9690576
+  ...
+  L225: SHA256=aa339b9fc10eb4bd9e627d84ac8dfb969ed2d4f99811b079d25d333c60da61d5
+  L226: 
+  L227: FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv
+  L228: EXISTS=True
+  L229: SIZE=1611
+  ...
+  L231: SHA256=cc9412584695e188fd9e934496ff2bd16690c1382f970e855593a6bdba791442
+  L232: 
+  L233: FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L234: EXISTS=True
+  L235: SIZE=9689984
+  ...
+  L273: SHA256=5a07a4e645e1ff0fc5f08c13da180e831370938c35ab7a7ab56f99c950bb3fa3
+  L274: 
+  L275: FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/log/sample317_model_variant_comparison_20261205_193750/symmetric394_int8mask_cast_cvf1_gather_sample317_output.npy
+  L276: EXISTS=True
+  L277: SIZE=21728
+  ...
+  L325: ==============================================================================
+  L326: 
+  L327: --- SOURCE: /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc ---
+  L328: LINE_COUNT=302866
+  L329:      1: 
+  ...
+  L331:      3:  * Generated from Arm ML Embedded Evaluation Kit (MLEK) project.
+  L332:      4:  * Script:          gen_utils.py
+  L333:      5:  * Original file:   symmetric394_int8mask_cast_cvf1_gather_vela.tflite * Date:            2026-12-07 15:22:29.209848
+  L334:      6:  ***************************************************************************/
+  L335:      7: 
+  ...
+  L458:    192:   TARGET_PDB = app/libapp.pdb
+  L459:    193: 
+  L460:    194: build CMakeFiles/app.dir/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj: CXX_COMPILER__app_unscanned_Release /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc || cmake_object_order_depends_target_app
+  L461:    195:   DEFINES = -DACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DMLEK_FWK_TFLM=1 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1
+  L462:    196:   DEP_FILE = CMakeFiles/app.dir/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj.d
+  ...
+  L463:    197:   FLAGS = -Wno-psabi -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-forma
+  L464:    198:   INCLUDES = -I/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal6_capture_20261205_143237/src/include -I/home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/generated/include -I/home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/s
+  ...
+  L469:    192:   TARGET_PDB = app/libapp.pdb
+  L470:    193: 
+  L471:    194: build CMakeFiles/app.dir/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj: CXX_COMPILER__app_unscanned_Release /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc || cmake_object_order_depends_target_app
+  L472:    195:   DEFINES = -DACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DMLEK_FWK_TFLM=1 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1
+  L473:    196:   DEP_FILE = CMakeFiles/app.dir/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj.d
+  ...
+  L474:    197:   FLAGS = -Wno-psabi -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-forma
+  L475:    198:   INCLUDES = -I/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal6_capture_20261205_143237/src/include -I/home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/generated/include -I/home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/s
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_model_interface_audit_20261210_103619.log
+TOTAL_LINES=546 MATCH_LINES=3
+  L4: ==============================================================================
+  L5: 
+  L6: FOLD2_CHECKPOINT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/leave_one_worker_out_20261121/fold_02_heldout_2c624232cdd2/best_tcn_reg.pth
+  L7: EXISTS=False
+  L8: 
+  ...
+  L204: I0000 00:00:1796870181.649225  644072 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+  L205: I0000 00:00:1796870181.649527  644072 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+  L206: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L207:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L208:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+  L213: Traceback (most recent call last):
+  L214:   File "<stdin>", line 209, in <module>
+  L215:   File "/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py", line 554, in allocate_tensors
+  L216:     return self._interpreter.AllocateTensors()
+  L217:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_multisample_corrected_input_pack_20261210_100034.log
+TOTAL_LINES=1522 MATCH_LINES=33
+  L361: MODEL_ARTIFACT_SIZE=39620769
+  L362: MODEL_ARTIFACT_SHA256=b8713f099d0915dbbf7dde1a73a8df7acdbc1951c6ec45b98abaf8de026e6735
+  L363: MODEL_ARTIFACT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L364: MODEL_ARTIFACT_SIZE=39620769
+  L365: MODEL_ARTIFACT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+  ...
+  L366: MODEL_ARTIFACT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_tcn_dw_qdqpair_dup_20261122_221133/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup.tflite
+  L367: MODEL_ARTIFACT_SIZE=39612056
+  ...
+  L627:     4: import onnx
+  L628:     5: 
+  L629:     6: from onnx2tflite.src.onnx_parser import onnx_model
+  L630:     7: from onnx2tflite.src.model_inspector import ONNXModelInspector
+  L631:     8: from onnx2quant.qdq_quantization import QDQClustersRecognizer
+  ...
+  L632: 
+  ...
+  L634: SCRIPT_SHA256=c77c67d86dd77898063ea533ab262bec8f23d532550f6e08eeddecacd5147f6c
+  L635:     6: 
+  L636:     7: from onnx2tflite.src.model_shape_inference import ModelShapeInference
+  L637:     8: from onnx2tflite.src.onnx_parser import onnx_model
+  L638:     9: from onnx2tflite.src.model_inspector import ONNXModelInspector
+  ...
+  L639:    10: from onnx2quant.qdq_quantization import QDQClustersRecognizer
+  ...
+  L640: 
+  ...
+  L726:   101:     checkpoint = (
+  L727:   102:         exp / "leave_one_worker_out_20261121" /
+  L728:   103:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L729:   107:     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+  L730:   108:     out_dir = exp / f"onnx_fp32_fold2_{run_tag}"
+  ...
+  L754:   203:     # Retain the established TorchScript exporter where supported.
+  L755:   204:     import inspect
+  L756:   205:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L757:   206:         export_kwargs["dynamo"] = False
+  L758:   207: 
+  ...
+  L759:   208:     print("\nExporting fixed-shape FP32 ONNX...")
+  L760:   209:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L761:   210:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L762:   211:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+  L769:   278:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  L770:   279:         "checkpoint": str(checkpoint),
+  L771:   280:         "checkpoint_sha256": sha256_file(checkpoint),
+  L772:   281:         "helper": str(helper_path),
+  L773:   282:         "helper_sha256": sha256_file(helper_path),
+  ...
+  L784:   197:     checkpoint = (
+  L785:   198:         exp / "leave_one_worker_out_20261121" /
+  L786:   199:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L787:   203:     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+  L788:   204:     out_dir = exp / f"onnx_fp32_fold2_external_compact_{run_tag}"
+  ...
+  L812:   293:         verbose=False,
+  L813:   294:     )
+  L814:   295:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L815:   296:         export_kwargs["dynamo"] = False
+  L816:   297: 
+  ...
+  L817:   298:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L818:   299:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L819:   300:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L820:   301:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+  L827:   359:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  L828:   360:         "checkpoint": str(checkpoint),
+  L829:   361:         "checkpoint_sha256": sha256_file(checkpoint),
+  L830:   362:         "helper": str(helper_path),
+  L831:   363:         "helper_sha256": sha256_file(helper_path),
+  ...
+  L842:   238:     checkpoint = (
+  L843:   239:         exp / "leave_one_worker_out_20261121" /
+  L844:   240:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  L845:   244:     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+  L846:   245:     out_dir = exp / f"onnx_fp32_fold2_no_isinf_{run_tag}"
+  ...
+  L870:   335:         verbose=False,
+  L871:   336:     )
+  L872:   337:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L873:   338:         export_kwargs["dynamo"] = False
+  L874:   339: 
+  ...
+  L875:   340:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L876:   341:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L877:   342:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L878:   343:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_multisample_mapping_audit_20261210_094757.log
+TOTAL_LINES=3237 MATCH_LINES=22
+  L575:   293:         verbose=False,
+  L576:   294:     )
+  L577:   295:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L578:   296:         export_kwargs["dynamo"] = False
+  L579:   297: 
+  ...
+  L580:   298:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L581:   299:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L582:   300:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L583:   301:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+  L760:   335:         verbose=False,
+  L761:   336:     )
+  L762:   337:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L763:   338:         export_kwargs["dynamo"] = False
+  L764:   339: 
+  ...
+  L765:   340:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L766:   341:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L767:   342:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L768:   343:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+  L945:   402:         verbose=False,
+  L946:   403:     )
+  L947:   404:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L948:   405:         export_kwargs["dynamo"] = False
+  L949:   406: 
+  ...
+  L950:   407:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L951:   408:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L952:   409:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L953:   410:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+  L1130:   442:         verbose=False,
+  L1131:   443:     )
+  L1132:   444:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L1133:   445:         export_kwargs["dynamo"] = False
+  L1134:   446: 
+  ...
+  L1135:   447:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L1136:   448:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L1137:   449:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L1138:   450:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+  L1345:   335:         verbose=False,
+  L1346:   336:     )
+  L1347:   337:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L1348:   338:         export_kwargs["dynamo"] = False
+  L1349:   339: 
+  ...
+  L1351: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v3_finite_inputs.py:340
+  L1352:   336:     )
+  L1353:   337:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L1354:   338:         export_kwargs["dynamo"] = False
+  L1355:   339: 
+  ...
+  L1356:   340:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L1357:   341:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L1358:   342:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L1359:   343:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+  L1835:   402:         verbose=False,
+  L1836:   403:     )
+  L1837:   404:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L1838:   405:         export_kwargs["dynamo"] = False
+  L1839:   406: 
+  ...
+  L1841: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v4_manual_ln.py:407
+  L1842:   403:     )
+  L1843:   404:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L1844:   405:         export_kwargs["dynamo"] = False
+  L1845:   406: 
+  ...
+  L1846:   407:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L1847:   408:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L1848:   409:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L1849:   410:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+  L2241:   293:         verbose=False,
+  L2242:   294:     )
+  L2243:   295:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L2244:   296:         export_kwargs["dynamo"] = False
+  L2245:   297: 
+  ...
+  L2247: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v2.py:298
+  L2248:   294:     )
+  L2249:   295:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L2250:   296:         export_kwargs["dynamo"] = False
+  L2251:   297: 
+  ...
+  L2252:   298:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  L2253:   299:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  L2254:   300:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  L2255:   301:         raise RuntimeError("ONNX export did not create a non-empty model")
+  ...
+  L2395:   442:         verbose=False,
+  L2396:   443:     )
+  L2397:   444:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  L2398:   445:         export_kwargs["dynamo"] = False
+  L2399:   446: 
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample317_corrected_cpu_equivalence_20261210_105529.log
+TOTAL_LINES=176 MATCH_LINES=3
+  L5: WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+  L6: I0000 00:00:1796871330.872911  645349 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+  L7: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L8:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L9:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+  L16: ==============================================================================
+  L17: 
+  L18: FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L19: EXISTS=True
+  L20: SIZE=10321144
+  ...
+  L26: SHA256=2a6427b55a688dfdcd4bcdd6a0ab55fa93aeefacc1f15a507ec91bc03c4ef1a8
+  L27: 
+  L28: FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/sample317_model_variant_comparison_20261205_193750/symmetric394_int8mask_cast_cvf1_gather_sample317_output.npy
+  L29: EXISTS=True
+  L30: SIZE=21728
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample317_tflite_reference_equivalence_20261210_103806.log
+TOTAL_LINES=437 MATCH_LINES=2
+  L7: I0000 00:00:1796870287.090903  644341 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+  L8: I0000 00:00:1796870287.091109  644341 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+  L9: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L10:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L11:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+  L13:     
+  L14:   warnings.warn(_INTERPRETER_DELETION_WARNING)
+  L15: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:465: UserWarning: Warning: Enabling `experimental_preserve_all_tensors` with the BUILTIN or AUTO op resolver is intended for debugging purposes only. Be aware that this can significantly increase memory usage by storing all intermediate tensors. If you encounter memory problems or are not actively debugging, consider disabling this option.
+  L16:   warnings.warn(
+  L17: 
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_testdev_fold2_provenance_check_20261211_101129.log
+TOTAL_LINES=841 MATCH_LINES=10
+  L559:     "psi_prediction_agreement": 0.9931972789115646
+  L560:   },
+  L561:   "best_checkpoint": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth",
+  L562:   "data_source": "split_byid/test",
+  L563:   "group_column": "worker_id",
+  ...
+  L642:  692:     stale = 0
+  L643:  693:     history = []
+  L644:  694:     best_path = exp_dir / "best_tcn_reg_testdev_model.pth"
+  L645:  695:     last_path = exp_dir / "last_tcn_reg_testdev_model.pth"
+  L646:  696:     config = vars(args).copy()
+  ...
+  L683:   97:     sched=torch.optim.lr_scheduler.ReduceLROnPlateau(opt,mode="min",factor=0.5,patience=3,min_lr=1e-6)
+  L684:   98:     best=math.inf; best_epoch=0; stale=0; history=[]
+  L685:   99:     best_path=fold_dir/"best_tcn_reg.pth"; last_path=fold_dir/"last_tcn_reg.pth"
+  L686:  100:     conf={"fold":fold_i,"seed":seed,"held_out_worker_hash":gh,
+  L687:  101:           "train_worker_hashes":[hashlib.sha256(g.encode()).hexdigest()[:12] for g in train_groups],
+  ...
+  L720: 
+  L721: ============================================================================
+  L722: CHECKPOINT METADATA: best_tcn_reg_testdev_model.pth
+  L723: ============================================================================
+  L724: PATH: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  ...
+  L725: SIZE: 39,620,769 bytes
+  L726: SHA256: 74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+  ...
+  L727: TOP-LEVEL KEYS:
+  L728:   format
+  ...
+  L817: ============================================================================
+  L818: 
+  L819: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L820: SIZE: 10,321,144 bytes
+  L821: SHA256: 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  ...
+  L822: 
+  L823: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L824: SIZE: 9,689,984 bytes
+  L825: SHA256: 4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae
+  ...
+  L826: 
+  L827: FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  L828: SIZE: 9,690,576 bytes
+  L829: SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  ...
+  L834: Target worker hash prefix: 2c624232cdd2
+  L835: TestDev checkpoint files inspected:
+  L836:   best_tcn_reg_testdev_model.pth
+  L837:   last_tcn_reg_testdev_model.pth
+  L838: No model was trained, converted, renamed, or modified.
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_three_model_pack_aligned_eval_20261211_103050.log
+TOTAL_LINES=133 MATCH_LINES=7
+  L20: SIZE=2515022
+  L21: SHA256=59406e0aebee447d7f07d10f725752e3175214f6f0f88c055c6f9513d5a3d265
+  L22: FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L23: SIZE=39620769
+  L24: SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+  ...
+  L25: FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L26: SIZE=10321144
+  ...
+  L27: SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  ...
+  L97: 4. INITIALIZE CPU INT8 TFLITE RUNNER
+  L98: ============================================================================
+  L99: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L100:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L101:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+  L114: TCN_TESTDEV_MODEL_LOAD=PASS
+  L115: SHARED_CLASSIFIER_LOAD=PASS
+  L116: REG_CHECKPOINT_SHA256=7f9298b5911b38f944f0109aefe85f9351c13f0eb1add794a3e5d062e52b8408
+  L117: TCN_TESTDEV_CHECKPOINT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+  L118: CLASSIFIER_CHECKPOINT_SHA256=59406e0aebee447d7f07d10f725752e3175214f6f0f88c055c6f9513d5a3d265
+  ...
+  L119: 
+  ...
+  L120: ============================================================================
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_three_model_pack_aligned_eval_v2_20261211_103623.log
+TOTAL_LINES=242 MATCH_LINES=7
+  L32: SIZE=2515022
+  L33: SHA256=59406e0aebee447d7f07d10f725752e3175214f6f0f88c055c6f9513d5a3d265
+  L34: FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L35: SIZE=39620769
+  L36: SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+  ...
+  L37: FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L38: SIZE=10321144
+  ...
+  L39: SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  ...
+  L109: 4. INITIALIZE CPU INT8 TFLITE RUNNER
+  L110: ============================================================================
+  L111: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L112:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L113:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+  L132: PSI_MAP_CLASSES=[0,1,2,3]
+  L133: PSI_UNKNOWN_LABEL=-1
+  L134: REG_CHECKPOINT_SHA256=7f9298b5911b38f944f0109aefe85f9351c13f0eb1add794a3e5d062e52b8408
+  L135: TCN_TESTDEV_CHECKPOINT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+  L136: CLASSIFIER_CHECKPOINT_SHA256=59406e0aebee447d7f07d10f725752e3175214f6f0f88c055c6f9513d5a3d265
+  ...
+  L137: 
+  ...
+  L138: ============================================================================
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_three_model_pack_input_interface_audit_20261211_102648.log
+TOTAL_LINES=819 MATCH_LINES=3
+  L70:   343:         "/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin"))
+  L71:   344:     ap.add_argument("--cpu-tflite", type=Path, default=None,
+  L72:   345:                     help="Defaults to the audited symmetric394_int8mask_cast_cvf1_gather.tflite")
+  L73:   346:     ap.add_argument("--tcn-checkpoint", type=Path, default=None,
+  L74:   347:                     help="Optional explicit Fold-2 TCN checkpoint path; defaults to the audited Fold-2 location")
+  ...
+  L88:   361:     tcn_ckpt = (args.tcn_checkpoint.resolve() if args.tcn_checkpoint else
+  L89:   362:                 exp / "leave_one_worker_out_20261121" /
+  L90:   363:                 "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth")
+  L91:   364:     cpu_tflite = args.cpu_tflite.resolve() if args.cpu_tflite else (
+  L92:   365:         exp / "onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002" /
+  ...
+  L93:   366:         "cvf1_baseline_gather_flatbuffer_20261202_retry7" /
+  L94:   367:         "symmetric394_int8mask_cast_cvf1_gather.tflite"
+  L95:   368:     )
+  L96:   369:     for path in (helper_path, data_dir / "test_seq.feather", data_dir / "test_non_seq.csv",
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_three_model_same_fold_eval_20261211_094403.log
+TOTAL_LINES=16 MATCH_LINES=2
+  L7: I0000 00:00:1796953445.733127  675703 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+  L8: I0000 00:00:1796953445.733337  675703 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+  L9: RESULT=FAIL: FileNotFoundError: Required evaluation input missing: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/leave_one_worker_out_20261121/fold_02_heldout_2c624232cdd2/best_tcn_reg.pth
+  L10: Traceback (most recent call last):
+  L11:   File "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_three_model_same_fold_eval.py", line 592, in <module>
+  ...
+  L14:   File "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_three_model_same_fold_eval.py", line 303, in main
+  L15:     raise FileNotFoundError(f"Required evaluation input missing: {path}")
+  L16: FileNotFoundError: Required evaluation input missing: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/leave_one_worker_out_20261121/fold_02_heldout_2c624232cdd2/best_tcn_reg.pth
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_three_model_same_fold_eval_20261211_094721.log
+TOTAL_LINES=7 MATCH_LINES=2
+  L1: Disk space:
+  L2: /dev/nvme0n1p5  275G  140G  122G  54% /
+  L3: ERROR: Expected exactly one best_tcn_reg.pth under the Fold-2 held-out hash path; found 0.
+  L4: Matching Fold-2 candidates:
+  L5:   (none)
+  ...
+  L6: All best_tcn_reg.pth files under experiments (for diagnosis):
+  L7: No model was selected and no evaluation was run.
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_three_model_testdev_int8_fixed_20261211_101721.log
+TOTAL_LINES=49 MATCH_LINES=4
+  L6: I0000 00:00:1796955443.884493  676822 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+  L7: I0000 00:00:1796955443.884712  676822 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+  L8: /home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+  L9:     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+  L10:     See the [migration guide](https://ai.google.dev/edge/litert/migration)
+  ...
+  L23: Held-out worker hash: 2c624232cdd2
+  L24: Original Reg_Model checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/reg_model.pth
+  L25: TCN TestDev checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L26: Cla_Model checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/rpe_psi_cla_model.pth
+  L27: CPU INT8 TFLite reference: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  ...
+  L28: Output: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/three_model_same_fold_eval_20261211_101724
+  L29: No training/build/flash operations will be performed.
+  ...
+  L39: PyTorch checkpoint/model loading: PASS
+  L40: Original checkpoint SHA256: 7f9298b5911b38f944f0109aefe85f9351c13f0eb1add794a3e5d062e52b8408
+  L41: TCN checkpoint SHA256: 74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+  L42: Classifier checkpoint SHA256: 59406e0aebee447d7f07d10f725752e3175214f6f0f88c055c6f9513d5a3d265
+  L43: Traceback (most recent call last):
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_three_model_testdev_int8_same_holdout_20261211_101411.log
+TOTAL_LINES=32 MATCH_LINES=2
+  L16: Held-out worker hash: 2c624232cdd2
+  L17: Original Reg_Model checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/reg_model.pth
+  L18: TCN Fold-2 checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+  L19: Cla_Model checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/rpe_psi_cla_model.pth
+  L20: CPU INT8 TFLite reference: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  ...
+  L21: Output: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/three_model_same_fold_eval_20261211_101413
+  L22: No training/build/flash operations will be performed.
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/sample317_cpu_ordinal6_reference_20261205_192659/manifest.txt
+TOTAL_LINES=13 MATCH_LINES=1
+  L1: TCN V6 SAMPLE317 ORDINAL-6 CPU REFERENCE
+  L2: MODEL=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  L3: MODEL_SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+  L4: VECTOR_HEADER=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal6_capture_20261205_143237/src/sample317_tcn_v6_vectors.hpp
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/sample317_model_variant_comparison_20261205_193750/summary.txt
+TOTAL_LINES=18 MATCH_LINES=1
+  L4: models_tested=13
+  L5: 
+  L6: {'model': '/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite', 'sha256': '086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416', 'output_crc32': '57f506d3', 'header_golden': {'exact': False, 'mae': 0.1852808701992035, 'rmse': 0.23696406299490014, 'max': 0.9233407974243164, 'gt001': 4686, 'gt01': 4686}, 'reference_output': {'exact': False, 'mae': 0.1852808701992035, 'rmse': 0.2369640
+  L7: {'model': '/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.tflite', 'sha256': '12a42a22b8997fa6eee38cb9970f91602e3689340cd67fcf8a10caa45d00b6ce', 'output_crc32': '57f506d3', 'header_golden': {'exact': False, 'mae': 0.1852808701992035, 'rmse': 0.23696406299490014, 'max': 0.9233407974243164, 'gt001': 4686, 'gt01': 4686}, 'reference_output': {'exact': False, 'mae': 0.1852808701992035, 'rmse': 0.23696406299490014, 'max':
+  L8: {'model': '/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_identity_elimination_regor_20261124_142604/tflite_patched/asymmetric394_boolmask_identity_fixed.tflite', 'sha256': 'e96333de799decf82aa9436a84ece7f2b7ef49a69741dd35561b05809174a8f0', 'output_crc32': '84cda060', 'header_golden': {'exact': False, 'mae': 0.19454277634620668, 'rmse': 0.2496271574168235, 'max': 1.0772309303283691, 'gt001': 4697, 'gt01': 4697}, 'reference_output': {'exact': False, 'mae': 0.1945427763
+  ...
+
+TEXT_EVIDENCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/sample317_onnx_cpu_comparison_20261205_194015/onnx_cpu_comparison_summary.txt
+TOTAL_LINES=8 MATCH_LINES=2
+  L5: TFLite CRC32=57f506d3
+  L6: 
+  L7: {'model': '/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_symmetric394.onnx', 'sha256': '02130d03df4a9a2eff4ca8bedc06e42eec9fb3560fa886f41a46767dfab03584', 'output_name': 'reconstructed_values', 'output_crc32': '1655ec3a', 'vs_golden': {'exact': False, 'mae': 1.4249086380004883e-05, 'rmse': 0.0010470897279556033, 'max': 0.07694506645202637, 'gt001': 1, 'gt01': 1}, 'vs_tflite': {'exact': False, 'mae': 0.1852951192855835, 'rmse': 0.23699413560409058, 'max': 0.
+  L8: {'model': '/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_asymmetric394.onnx', 'sha256': '7ba1b4dbc1e23ff17cdb20f3a25d163a4f2e62c69bdca6fd4ca5e9f795faabd0', 'output_name': 'reconstructed_values', 'output_crc32': '6acaf0e5', 'vs_golden': {'exact': False, 'mae': 0.19360233664512635, 'rmse': 0.24901590186622846, 'max': 1.0002858638763428, 'gt001': 4703, 'gt01': 4703}, 'vs_tflite': {'exact': False, 'mae': 0.20039915084838866, 'rmse': 0.2571580745831242, 'max': 1
+  ...
+  ...
+
+==============================================================================
+6. TESTDEV REFERENCES IN ORIGINAL EXPORT / QUANT FILES
+==============================================================================
+TESTDEV_REFERENCES_IN_EXPORT_OR_QUANT_SOURCE=0
+
+==============================================================================
+7. CONVERSION CHAIN ASSESSMENT
+==============================================================================
+TESTDEV_CHECKPOINT_EXPORT_SOURCE_LINK=NOT_FOUND
+FOLD2_CHECKPOINT_FILE_AVAILABLE=False
+FINAL_TFLITE_FILE_AVAILABLE=True
+ONNX_ARTIFACTS_FOUND=3
+TFLITE_ARTIFACTS_FOUND=19
+
+INTERPRETATION:
+- A Fold-2-named script/path is lineage evidence, not a checkpoint hash.
+- A TFLite output file hash alone does not identify its source checkpoint.
+- A complete proof requires a chain of:
+  checkpoint hash -> FP32 ONNX hash -> QDQ ONNX hash -> TFLite hash.
+- If any transition has only a filename and no hash, it remains unverified.
+
+NO_MODEL_INFERENCE=YES
+NO_TRAINING=YES
+NO_BUILD=YES
+NO_FIRMWARE_FLASH=YES
+NO_OSPI_MODIFICATION=YES
+AUDIT_RESULT=COMPLETE
+PYTHON_EXIT_CODE=0

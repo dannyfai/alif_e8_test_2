@@ -1,0 +1,91 @@
+============================================================
+HEATSTROKE FAST VS SLOW TFLM ARCHIVE AUDIT
+============================================================
+FAST_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518
+SLOW_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_ospi_cache_isolation_retry_20261211_114852
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fast_vs_slow_kernel_archive_audit_20261211_143549.log
+
+========== 1. VERIFY ARCHIVE FILES ==========
+FAST_ARCHIVE_SHA256:
+ab471c1c41141b6ca27ef5f6cc04c14044ab5bced05e51d9e095d8d0a8afe589  /home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/modules/tflite-micro/libmodules__tflite-micro.a
+SLOW_ARCHIVE_SHA256:
+7498dc1cf090b0731925bb2093798baee4a61391b025a6fb4f4d275612d2d064  /home/user/sdk-alif/build_heatstroke_tcn_v6_ospi_cache_isolation_retry_20261211_114852/modules/tflite-micro/libmodules__tflite-micro.a
+FAST_ARCHIVE_EXPECTED_SHA256=ab471c1c41141b6ca27ef5f6cc04c14044ab5bced05e51d9e095d8d0a8afe589
+FAST_ARCHIVE_ACTUAL_SHA256=ab471c1c41141b6ca27ef5f6cc04c14044ab5bced05e51d9e095d8d0a8afe589
+FAST_ARCHIVE_IDENTITY=PASS
+
+========== 2. COMPARE SELECTED ARCHIVE MEMBERS ==========
+
+MEMBER=reduce_common.cc.obj
+FAST_MEMBER=reduce_common.cc.obj
+FAST_OBJECT_SHA256=9ab95f79284ed6acbbb3f051b6660a9e8b2ace770778dc65221b7e103a040a5c
+SLOW_MEMBER=reduce_common.cc.obj
+SLOW_OBJECT_SHA256=d9d2bf9cce13ce8f29f33b8c4b0c09c2d9218f6c2ab5bd45aea76757650424c5
+OBJECT_COMPARISON=DIFFERENT
+
+MEMBER=mirror_pad.cc.obj
+FAST_MEMBER=mirror_pad.cc.obj
+FAST_OBJECT_SHA256=4c5475ce649a3caffca0fb528b44a05ece38633fe61959e508553449d2c88845
+SLOW_MEMBER=mirror_pad.cc.obj
+SLOW_OBJECT_SHA256=2a8915dbff0f0c4d2198cc58eafaa93f91e2e252ed8d75c208c67ae3720f174a
+OBJECT_COMPARISON=DIFFERENT
+
+MEMBER=div.cc.obj
+MEMBER_STATUS=AMBIGUOUS
+FAST_MATCHES:
+div.cc.obj
+floor_div.cc.obj
+SLOW_MATCHES:
+div.cc.obj
+floor_div.cc.obj
+
+MEMBER=comparisons.cc.obj
+MEMBER_STATUS=AMBIGUOUS
+FAST_MATCHES:
+comparisons.cc.obj
+comparisons.cc.obj
+SLOW_MATCHES:
+comparisons.cc.obj
+comparisons.cc.obj
+
+========== 3. COMPILER CONFIGURATION ==========
+
+----- FAST CMAKE CACHE -----
+CMAKE_CXX_FLAGS:STRING=
+CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
+CMAKE_C_FLAGS:STRING=
+CMAKE_C_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
+CMAKE_BUILD_TYPE:INTERNAL=Release
+
+----- SLOW CMAKE CACHE -----
+CMAKE_CXX_FLAGS:STRING=
+CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
+CMAKE_C_FLAGS:STRING=
+CMAKE_C_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
+CMAKE_BUILD_TYPE:INTERNAL=Release
+
+========== 4. VERIFY SOURCE BASELINE ==========
+15163a07de448c530e317a63935e987f25403326a13e7d84d67c95cda58f2927  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/reduce.h
+789434b43123568a2732cb6964e5bd989204ffff8d3b0ea2b6796f2f16824ed1  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc
+Expected restored reduce.h SHA256:
+15163a07de448c530e317a63935e987f25403326a13e7d84d67c95cda58f2927
+Expected restored mirror_pad.cc SHA256:
+789434b43123568a2732cb6964e5bd989204ffff8d3b0ea2b6796f2f16824ed1
+
+========== 5. ORIGINAL BUILD LOG MARKERS ==========
+FAST_BUILD_LOG_MISSING
+        The CMake build type was set to 'Release', but the optimization flag was set to '-Os'.
+[134/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc.obj
+[150/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc.obj
+
+========== 6. FINAL STATUS ==========
+FAST_ARCHIVE=/home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/modules/tflite-micro/libmodules__tflite-micro.a
+SLOW_ARCHIVE=/home/user/sdk-alif/build_heatstroke_tcn_v6_ospi_cache_isolation_retry_20261211_114852/modules/tflite-micro/libmodules__tflite-micro.a
+SOURCE_FILES_MODIFIED=NO
+BUILD_FILES_MODIFIED=NO
+FIRMWARE_BUILT=NO
+FIRMWARE_FLASHED=NO
+OSPI_FLASHED=NO
+AUDIT_RESULT=COMPLETE
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fast_vs_slow_kernel_archive_audit_20261211_143549.log
+============================================================

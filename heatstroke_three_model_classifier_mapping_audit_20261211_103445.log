@@ -1,0 +1,77 @@
+============================================================================
+HEAT-STRESS CLASSIFIER MAPPING AUDIT
+============================================================================
+NO CHECKPOINT WEIGHTS LOADED
+NO MODEL INFERENCE
+NO DATA OR PROJECT FILES MODIFIED
+EXISTS=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514
+EXISTS=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py
+EXISTS=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid
+
+============================================================================
+1. PROJECT CLASS MAPS
+============================================================================
+RPE_MAP={0: 0, 1: 0, 2: 0, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3}
+RPE_MAP_MAPPED_CLASS_IDS=[0, 1, 2, 3]
+RPE_MAP_MAPPED_CLASS_COUNT=4
+PSI_MAP={-1: -1, 0: 0, 1: 0, 2: 0, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3}
+PSI_MAP_MAPPED_CLASS_IDS=[-1, 0, 1, 2, 3]
+PSI_MAP_MAPPED_CLASS_COUNT=5
+
+============================================================================
+2. CLASSIFIER HEAD DEFINITIONS
+============================================================================
+CLASSIFIER_TARGET=['rpe', 'psi']
+PRED_HEAD1={'exists': True, 'linear_layers': [{'name': '0', 'in_features': 286, 'out_features': 512}, {'name': '4', 'in_features': 512, 'out_features': 4}]}
+PRED_HEAD2={'exists': True, 'linear_layers': [{'name': '0', 'in_features': 290, 'out_features': 512}, {'name': '4', 'in_features': 512, 'out_features': 4}]}
+
+============================================================================
+3. LOAD DATASET LABELS
+============================================================================
+Subject-level split column: worker_id
+[test] loaded samples=449, skipped_incomplete=0
+[test] distinct subject groups=3
+DATASET_SAMPLES=449
+WORKER_GROUPS=3
+HELDOUT_WORKER_HASH=2c624232cdd2
+HELDOUT_SAMPLE_COUNT=147
+ALL_RPE_COUNT=449
+ALL_RPE_DISTRIBUTION={0: 15, 1: 141, 2: 232, 3: 61}
+ALL_RPE_UNKNOWN_MINUS1=0
+ALL_RPE_VALID_CLASS_IDS=[0, 1, 2, 3]
+ALL_PSI_COUNT=449
+ALL_PSI_DISTRIBUTION={-1: 203, 0: 146, 1: 92, 2: 8}
+ALL_PSI_UNKNOWN_MINUS1=203
+ALL_PSI_VALID_CLASS_IDS=[0, 1, 2]
+HELDOUT_RPE_COUNT=147
+HELDOUT_RPE_DISTRIBUTION={0: 9, 1: 52, 2: 83, 3: 3}
+HELDOUT_RPE_UNKNOWN_MINUS1=0
+HELDOUT_RPE_VALID_CLASS_IDS=[0, 1, 2, 3]
+HELDOUT_PSI_COUNT=147
+HELDOUT_PSI_DISTRIBUTION={-1: 92, 0: 40, 1: 11, 2: 4}
+HELDOUT_PSI_UNKNOWN_MINUS1=92
+HELDOUT_PSI_VALID_CLASS_IDS=[0, 1, 2]
+
+============================================================================
+4. LABELS VERSUS OUTPUT DIMENSIONS
+============================================================================
+RPE_OUTPUT_DIMENSION=4
+PSI_OUTPUT_DIMENSION=4
+RPE_MAP_CLASS_COUNT=4
+PSI_MAP_CLASS_COUNT=5
+RPE_LABELS_OUTSIDE_HEAD_RANGE=[]
+RPE_HEAD_DIM_MATCHES_MAP=True
+PSI_LABELS_OUTSIDE_HEAD_RANGE=[]
+PSI_HEAD_DIM_MATCHES_MAP=False
+
+============================================================================
+5. AUDIT CONCLUSION
+============================================================================
+RPE_HEAD_OUTPUTS=4
+PSI_HEAD_OUTPUTS=4
+PSI_MAP={-1: -1, 0: 0, 1: 0, 2: 0, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3}
+HELDOUT_PSI_DISTRIBUTION={-1: 92, 0: 40, 1: 11, 2: 4}
+CLASSIFIER_MAPPING_AUDIT=COMPLETE
+NO_MODEL_WEIGHTS_LOADED=YES
+NO_INFERENCE_PERFORMED=YES
+PYTHON_EXIT_CODE=0

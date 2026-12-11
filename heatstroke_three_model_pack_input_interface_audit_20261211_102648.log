@@ -1,0 +1,819 @@
+
+============================================================================
+HEAT-STRESS THREE-MODEL PACK INPUT INTERFACE AUDIT
+============================================================================
+READ-ONLY: no source/model/pack files will be modified.
+NO WEIGHT LOADING OR MODEL INFERENCE.
+EXISTS=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514
+EXISTS=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/run.py
+EXISTS=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py
+EXISTS=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py
+EXISTS=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid
+EXISTS=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+
+============================================================================
+1. CURRENT EVALUATOR IDENTITY
+============================================================================
+PATH=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py
+SHA256=034ad113a1d763f8e2198d1630d3e6d2490e2a71692ca90a361c41e2f7dfae7d
+SIZE=30583
+
+============================================================================
+2. EVALUATOR MODEL SETUP AND INFERENCE LOOP
+============================================================================
+SOURCE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py
+TOTAL_LINES=664
+REQUESTED_LINES=300-545
+  300:         y, p, labels=class_ids, average=None, zero_division=0
+  301:     )
+  302:     wp, wr, wf, _ = precision_recall_fscore_support(
+  303:         y, p, labels=class_ids, average="weighted", zero_division=0
+  304:     )
+  305:     return {
+  306:         "n": int(y.size),
+  307:         "accuracy": float(accuracy_score(y, p)),
+  308:         "weighted_precision": float(wp),
+  309:         "weighted_recall": float(wr),
+  310:         "weighted_f1": float(wf),
+  311:         "macro_f1": float(f1_score(y, p, labels=class_ids, average="macro", zero_division=0)),
+  312:         "class_ids": class_ids,
+  313:         "per_class": {
+  314:             str(cid): {"precision": float(precision[j]), "recall": float(recall[j]),
+  315:                        "f1": float(f1[j]), "support": int(support[j])}
+  316:             for j, cid in enumerate(class_ids)
+  317:         },
+  318:         "confusion_matrix": confusion_matrix(y, p, labels=class_ids).tolist(),
+  319:     }
+  320: 
+  321: 
+  322: def error_metrics(pred: np.ndarray, target: np.ndarray, mask: np.ndarray) -> dict[str, Any]:
+  323:     """MAE/RMSE over locations selected by the dataset's artificial reconstruction mask."""
+  324:     p = np.asarray(pred, dtype=np.float64).reshape(-1)
+  325:     t = np.asarray(target, dtype=np.float64).reshape(-1)
+  326:     m = np.asarray(mask).reshape(-1) > 0
+  327:     valid = m & np.isfinite(p) & np.isfinite(t)
+  328:     if not np.any(valid):
+  329:         return {"n": 0, "mae": None, "rmse": None,
+  330:                 "note": "No finite positions selected by the dataset reconstruction mask."}
+  331:     diff = p[valid] - t[valid]
+  332:     return {"n": int(valid.sum()), "mae": float(np.mean(np.abs(diff))),
+  333:             "rmse": float(np.sqrt(np.mean(diff * diff)))}
+  334: 
+  335: 
+  336: def main() -> int:
+  337:     ap = argparse.ArgumentParser()
+  338:     ap.add_argument("--project", type=Path, default=Path(
+  339:         "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514"))
+  340:     ap.add_argument("--python-helper", type=Path, default=None,
+  341:                     help="Defaults to experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py")
+  342:     ap.add_argument("--pack", type=Path, default=Path(
+  343:         "/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin"))
+  344:     ap.add_argument("--cpu-tflite", type=Path, default=None,
+  345:                     help="Defaults to the audited symmetric394_int8mask_cast_cvf1_gather.tflite")
+  346:     ap.add_argument("--tcn-checkpoint", type=Path, default=None,
+  347:                     help="Optional explicit Fold-2 TCN checkpoint path; defaults to the audited Fold-2 location")
+  348:     ap.add_argument("--group-column", default="worker_id")
+  349:     ap.add_argument("--heldout-worker-hash", default=FOLD2_HELDOUT_WORKER_HASH)
+  350:     ap.add_argument("--seed", type=int, default=20261121)
+  351:     ap.add_argument("--batch-progress", type=int, default=10)
+  352:     args = ap.parse_args()
+  353: 
+  354:     project = args.project.resolve()
+  355:     exp = project / "experiments" / "tcn_reg_20261120"
+  356:     helper_path = args.python_helper.resolve() if args.python_helper else exp / "train_tcn_reg_testdev_experiment.py"
+  357:     data_dir = project / "data" / "split_byid"
+  358:     model_dir = project / "models" / "trained_by_data_split_byid"
+  359:     reg_ckpt = model_dir / "reg_model.pth"
+  360:     cla_ckpt = model_dir / "rpe_psi_cla_model.pth"
+  361:     tcn_ckpt = (args.tcn_checkpoint.resolve() if args.tcn_checkpoint else
+  362:                 exp / "leave_one_worker_out_20261121" /
+  363:                 "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth")
+  364:     cpu_tflite = args.cpu_tflite.resolve() if args.cpu_tflite else (
+  365:         exp / "onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002" /
+  366:         "cvf1_baseline_gather_flatbuffer_20261202_retry7" /
+  367:         "symmetric394_int8mask_cast_cvf1_gather.tflite"
+  368:     )
+  369:     for path in (helper_path, data_dir / "test_seq.feather", data_dir / "test_non_seq.csv",
+  370:                  project / "run.py", reg_ckpt, cla_ckpt, tcn_ckpt, args.pack, cpu_tflite):
+  371:         if not path.is_file():
+  372:             raise FileNotFoundError(f"Required evaluation input missing: {path}")
+  373: 
+  374:     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+  375:     out_dir = exp / f"three_model_same_fold_eval_{stamp}"
+  376:     out_dir.mkdir(parents=True, exist_ok=False)
+  377:     print("=" * 78)
+  378:     print("HEAT-STRESS THREE-MODEL SAME-FOLD CLASSIFICATION COMPARISON")
+  379:     print("=" * 78)
+  380:     print("Timestamp:", datetime.now().astimezone().isoformat())
+  381:     print("Project:", project)
+  382:     print("Dataset:", data_dir)
+  383:     print("Pack:", args.pack)
+  384:     print("Held-out worker hash:", args.heldout_worker_hash)
+  385:     print("Original Reg_Model checkpoint:", reg_ckpt)
+  386:     print("TCN TestDev checkpoint:", tcn_ckpt)
+  387:     print("Cla_Model checkpoint:", cla_ckpt)
+  388:     print("CPU INT8 TFLite reference:", cpu_tflite)
+  389:     print("Output:", out_dir)
+  390:     print("No training/build/flash operations will be performed.")
+  391: 
+  392:     # Check hashes and load the pre-generated five-input OSPI records.
+  393:     pack_records, embedded_vela_sha = parse_pack(args.pack)
+  394:     if len(pack_records) != 449:
+  395:         raise RuntimeError(f"Expected 449 OSPI records, got {len(pack_records)}")
+  396:     print(f"OSPI pack validation: PASS ({len(pack_records)} records; Vela SHA={embedded_vela_sha})")
+  397:     infer_tflite, tflite_info = create_tflite_runner(cpu_tflite)
+  398:     print("CPU TFLite model SHA256:", tflite_info["sha256"])
+  399:     print("CPU TFLite interface validation: PASS")
+  400: 
+  401:     base = import_helper(helper_path)
+  402:     base.set_seed(args.seed)
+  403:     project_run = base.import_project(project)
+  404:     dataset = base.ImputationDataset(project_run, data_dir, "test", args.seed, args.group_column)
+  405:     dataset.set_epoch(0)
+  406:     if len(dataset) != len(pack_records):
+  407:         raise RuntimeError(f"Dataset/pack length mismatch: {len(dataset)} vs {len(pack_records)}")
+  408:     if not hasattr(dataset, "group_ids") or len(dataset.group_ids) != len(dataset):
+  409:         raise RuntimeError("ImputationDataset.group_ids is missing or has the wrong length")
+  410: 
+  411:     # Resolve the exact held-out worker used by Fold-2; never select by row index.
+  412:     worker_hashes = [hashlib.sha256(str(g).encode()).hexdigest()[:12] for g in dataset.group_ids]
+  413:     selected = [i for i, value in enumerate(worker_hashes) if value == args.heldout_worker_hash]
+  414:     if not selected:
+  415:         available = sorted(set(worker_hashes))
+  416:         raise RuntimeError(
+  417:             f"Held-out hash {args.heldout_worker_hash} not found. Available hashes: {available}"
+  418:         )
+  419:     print("Dataset length:", len(dataset), "unique worker groups:", len(set(worker_hashes)))
+  420:     print("Held-out samples:", len(selected), "of", len(dataset))
+  421: 
+  422:     # Load all PyTorch models using the already-installed project helper.
+  423:     device = torch.device("cpu")
+  424:     original_reg = project_run.Reg_Model().cpu().eval()
+  425:     original_state = base.load_checkpoint(reg_ckpt)
+  426:     incompatible = original_reg.load_state_dict(original_state, strict=True)
+  427:     if incompatible.missing_keys or incompatible.unexpected_keys:
+  428:         raise RuntimeError(f"Original Reg_Model checkpoint mismatch: {incompatible}")
+  429: 
+  430:     classifier = project_run.Cla_Model().cpu().eval()
+  431:     classifier_state = base.load_checkpoint(cla_ckpt)
+  432:     incompatible = classifier.load_state_dict(classifier_state, strict=True)
+  433:     if incompatible.missing_keys or incompatible.unexpected_keys:
+  434:         raise RuntimeError(f"Cla_Model checkpoint mismatch: {incompatible}")
+  435: 
+  436:     tcn_reg = base.TCNRegModel(project_run, channels=32, kernel_size=31).cpu().eval()
+  437:     tcn_state = base.load_checkpoint(tcn_ckpt)
+  438:     incompatible = tcn_reg.load_state_dict(tcn_state, strict=True)
+  439:     if incompatible.missing_keys or incompatible.unexpected_keys:
+  440:         raise RuntimeError(f"TCN Fold-2 checkpoint mismatch: {incompatible}")
+  441:     print("PyTorch checkpoint/model loading: PASS")
+  442:     print("Original checkpoint SHA256:", sha256_file(reg_ckpt))
+  443:     print("TCN checkpoint SHA256:", sha256_file(tcn_ckpt))
+  444:     print("Classifier checkpoint SHA256:", sha256_file(cla_ckpt))
+  445: 
+  446:     names = ("original_pth", "tcn_fold2_pth", "int8_tflite_cpu")
+  447:     preds = {name: {"rpe": [], "psi": []} for name in names}
+  448:     y_rpe: list[int] = []
+  449:     y_psi: list[int] = []
+  450:     reconstruction_errors: dict[str, list[dict[str, Any]]] = {name: [] for name in names}
+  451:     output_deltas: dict[str, list[float]] = {
+  452:         "tcn_vs_original": [], "int8_cpu_vs_original": [], "int8_cpu_vs_tcn": [],
+  453:         "int8_cpu_vs_pack_reference": [],
+  454:     }
+  455:     per_sample_rows: list[dict[str, Any]] = []
+  456:     input_verified = 0
+  457:     t0 = time.time()
+  458: 
+  459:     with torch.inference_mode():
+  460:         for count, index in enumerate(selected, start=1):
+  461:             item = dataset[index]
+  462:             if len(item) != 6:
+  463:                 raise RuntimeError(f"Dataset item {index} did not return six fields")
+  464:             corrupted, target, artificial_mask, marks, worker, labels = item
+  465:             x = corrupted.detach().cpu().to(torch.float32).unsqueeze(0).contiguous()
+  466:             target_t = target.detach().cpu().to(torch.float32)
+  467:             mask_t = artificial_mask.detach().cpu()
+  468:             marks_t = marks.detach().cpu().to(torch.float32).unsqueeze(0).contiguous()
+  469:             worker_t = worker.detach().cpu().to(torch.float32).unsqueeze(0).contiguous()
+  470:             label_np = labels.detach().cpu().numpy().reshape(-1).astype(np.int64)
+  471:             if label_np.size != 2:
+  472:                 raise RuntimeError(f"Sample {index}: expected [RPE, PSI] labels, got {label_np}")
+  473: 
+  474:             record = pack_records[index]
+  475:             if record["sample_id"] != index:
+  476:                 raise RuntimeError(f"Dataset/pack sample index mismatch at {index}")
+  477:             # Verify the key inputs against the independently reconstructed dataset tensors.
+  478:             if not np.array_equal(record["x_values"], x.numpy()):
+  479:                 raise RuntimeError(f"Sample {index}: pack x_values differ from ImputationDataset")
+  480:             if not np.array_equal(record["x_mark"], marks_t.numpy()):
+  481:                 raise RuntimeError(f"Sample {index}: pack x_mark differ from ImputationDataset")
+  482:             if not np.array_equal(record["worker_features_18"], worker_t[:, :18].numpy()):
+  483:                 raise RuntimeError(f"Sample {index}: pack worker_features_18 mismatch")
+  484:             missing = (x == -9997) | (x == -9998) | (x == -9999)
+  485:             expected_mask = missing.to(torch.int8).numpy()
+  486:             if not np.array_equal(record["missing_mask"], expected_mask):
+  487:                 raise RuntimeError(f"Sample {index}: pack missing_mask does not match sentinels")
+  488:             input_verified += 1
+  489: 
+  490:             original_out = original_reg(
+  491:                 x, x_mark_enc=marks_t, one_hot_x=worker_t[:, :18], device=device
+  492:             ).detach().cpu()
+  493:             tcn_out = tcn_reg(
+  494:                 x, x_mark_enc=marks_t, one_hot_x=worker_t[:, :18], device=device
+  495:             ).detach().cpu()
+  496:             int8_out_np = infer_tflite(record)
+  497:             int8_out = torch.from_numpy(int8_out_np).to(torch.float32)
+  498: 
+  499:             for model_name, output in (
+  500:                 ("original_pth", original_out),
+  501:                 ("tcn_fold2_pth", tcn_out),
+  502:                 ("int8_tflite_cpu", int8_out),
+  503:             ):
+  504:                 if tuple(output.shape) != (1, 900, 6) or not torch.isfinite(output).all():
+  505:                     raise RuntimeError(f"Sample {index}: invalid/non-finite output from {model_name}")
+  506:                 imputed = torch.where(missing, output, x)
+  507:                 logits_rpe, logits_psi = classifier(
+  508:                     imputed, x_mark_enc=marks_t, one_hot_x=worker_t[:, :30], device=device
+  509:                 )
+  510:                 preds[model_name]["rpe"].append(int(logits_rpe.argmax(dim=1).item()))
+  511:                 preds[model_name]["psi"].append(int(logits_psi.argmax(dim=1).item()))
+  512:                 reconstruction_errors[model_name].append(
+  513:                     error_metrics(output[0].numpy(), target_t.numpy(), mask_t.numpy())
+  514:                 )
+  515: 
+  516:             y_rpe.append(int(label_np[0]))
+  517:             y_psi.append(int(label_np[1]))
+  518:             a = original_out.numpy()
+  519:             b = tcn_out.numpy()
+  520:             c = int8_out.numpy()
+  521:             output_deltas["tcn_vs_original"].append(float(np.mean(np.abs(b - a))))
+  522:             output_deltas["int8_cpu_vs_original"].append(float(np.mean(np.abs(c - a))))
+  523:             output_deltas["int8_cpu_vs_tcn"].append(float(np.mean(np.abs(c - b))))
+  524:             output_deltas["int8_cpu_vs_pack_reference"].append(
+  525:                 float(np.mean(np.abs(c - record["reference_output"])))
+  526:             )
+  527:             per_sample_rows.append({
+  528:                 "dataset_index": index,
+  529:                 "sample_id": record["sample_id"],
+  530:                 "worker_hash": worker_hashes[index],
+  531:                 "y_rpe": y_rpe[-1],
+  532:                 "y_psi": y_psi[-1],
+  533:                 "original_pth_rpe": preds["original_pth"]["rpe"][-1],
+  534:                 "tcn_fold2_pth_rpe": preds["tcn_fold2_pth"]["rpe"][-1],
+  535:                 "int8_tflite_cpu_rpe": preds["int8_tflite_cpu"]["rpe"][-1],
+  536:                 "original_pth_psi": preds["original_pth"]["psi"][-1],
+  537:                 "tcn_fold2_pth_psi": preds["tcn_fold2_pth"]["psi"][-1],
+  538:                 "int8_tflite_cpu_psi": preds["int8_tflite_cpu"]["psi"][-1],
+  539:                 "tcn_vs_original_output_mae": output_deltas["tcn_vs_original"][-1],
+  540:                 "int8_cpu_vs_original_output_mae": output_deltas["int8_cpu_vs_original"][-1],
+  541:                 "int8_cpu_vs_tcn_output_mae": output_deltas["int8_cpu_vs_tcn"][-1],
+  542:                 "int8_cpu_vs_pack_reference_mae": output_deltas["int8_cpu_vs_pack_reference"][-1],
+  543:             })
+  544:             if count % args.batch_progress == 0 or count == len(selected):
+  545:                 print(f"PROGRESS: {count}/{len(selected)} held-out samples; "
+
+============================================================================
+3. HELPER DATASET AND CORRUPTION SOURCE
+============================================================================
+SOURCE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py
+TOTAL_LINES=800
+REQUESTED_LINES=293-458
+  293: class ImputationDataset(Dataset):
+  294:     """Build the same 900-second windows as run.py and inject known-value masks.
+  295: 
+  296:     Training targets are only artificially hidden values that were observed in
+  297:     the original data. Naturally missing values (-9999) are never used as labels.
+  298:     """
+  299:     def __init__(self, project_run, split_dir: Path, flag: str, seed: int,
+  300:                  requested_group_column: str = "auto"):
+  301:         self.run = project_run
+  302:         self.split_dir = split_dir
+  303:         self.flag = flag
+  304:         self.seed = seed
+  305:         self.epoch = 0
+  306:         seq_path = split_dir / f"{flag}_seq.feather"
+  307:         nonseq_path = split_dir / f"{flag}_non_seq.csv"
+  308:         if not seq_path.is_file() or not nonseq_path.is_file():
+  309:             raise FileNotFoundError(
+  310:                 f"Missing {flag} split files: expected {seq_path.name} and {nonseq_path.name} in {split_dir}"
+  311:             )
+  312:         self.df_seq = pd.read_feather(seq_path)
+  313:         self.df_non = pd.read_csv(nonseq_path)
+  314:         self.df_seq["time"] = pd.to_datetime(self.df_seq["time"])
+  315:         self.df_non["time"] = pd.to_datetime(self.df_non["time"])
+  316:         self.group_column = resolve_group_column(self.df_non.columns, requested_group_column)
+  317:         print(f"Subject-level split column: {self.group_column}")
+  318:         for col in SEQ_COLS:
+  319:             if col not in self.df_seq:
+  320:                 raise KeyError(f"Missing sequence column {col} in {seq_path}")
+  321:         for col in NON_SEQ_COLS + ["sample_index", "time", "missing_col", "rpe", "psi", self.group_column]:
+  322:             if col not in self.df_non:
+  323:                 raise KeyError(f"Missing metadata column {col} in {nonseq_path}")
+  324: 
+  325:         self.seq_groups = {
+  326:             key: group.sort_values("time").reset_index(drop=True)
+  327:             for key, group in self.df_seq.groupby("sample_index", sort=False)
+  328:         }
+  329:         self.meta_groups = {
+  330:             key: group.sort_values("time").reset_index(drop=True)
+  331:             for key, group in self.df_non.groupby("sample_index", sort=False)
+  332:         }
+  333:         self.samples: List[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+  334:         self.sample_ids: List[str] = []
+  335:         self.group_ids: List[str] = []
+  336:         skipped = 0
+  337:         for sample_id, meta in self.meta_groups.items():
+  338:             if sample_id not in self.seq_groups or len(meta) == 0:
+  339:                 skipped += 1
+  340:                 continue
+  341:             target_time = pd.to_datetime(meta["time"].iloc[0])
+  342:             start_time = target_time - pd.Timedelta(seconds=SEQ_LEN)
+  343:             end_time = target_time - pd.Timedelta(seconds=1)
+  344:             seq = self.seq_groups[sample_id]
+  345:             window = seq[(seq["time"] >= start_time) & (seq["time"] <= end_time)].copy()
+  346:             window = window.sort_values("time").reset_index(drop=True)
+  347:             if len(window) != SEQ_LEN:
+  348:                 skipped += 1
+  349:                 continue
+  350: 
+  351:             missing_cols = meta["missing_col"].iloc[0]
+  352:             if pd.notna(missing_cols) and str(missing_cols).strip():
+  353:                 for col in str(missing_cols).split(";"):
+  354:                     if col in window.columns:
+  355:                         window.loc[:, col] = np.nan
+  356: 
+  357:             clean = window[SEQ_COLS].to_numpy(dtype=np.float32, copy=True)
+  358:             marks = project_run.time_features(pd.to_datetime(window["time"].values)).T.astype(np.float32)
+  359:             worker = self._worker_vector(meta.iloc[-1], project_run)
+  360:             labels = self._labels(meta.iloc[-1], project_run)
+  361:             group_values = meta[self.group_column].dropna().astype(str).str.strip().unique()
+  362:             if len(group_values) != 1 or not group_values[0]:
+  363:                 raise ValueError(
+  364:                     f"sample_index={sample_id!r} has invalid/inconsistent subject IDs "
+  365:                     f"in {self.group_column!r}: {group_values.tolist()}"
+  366:                 )
+  367:             self.samples.append((clean, marks, worker, labels))
+  368:             self.sample_ids.append(str(sample_id))
+  369:             self.group_ids.append(str(group_values[0]))
+  370: 
+  371:         print(f"[{flag}] loaded samples={len(self.samples)}, skipped_incomplete={skipped}")
+  372:         print(f"[{flag}] distinct subject groups={len(set(self.group_ids))}")
+  373:         if not self.samples:
+  374:             raise RuntimeError(
+  375:                 f"No complete {flag} samples with exactly {SEQ_LEN} sequence rows. "
+  376:                 "Check sample_index/time alignment in the available split_byid test files."
+  377:             )
+  378: 
+  379:     @staticmethod
+  380:     def _worker_vector(row: pd.Series, project_run) -> np.ndarray:
+  381:         values: List[float] = []
+  382:         for col in NON_SEQ_COLS:
+  383:             value = row[col]
+  384:             if col in ONE_HOT_COLS:
+  385:                 key = "prev_rpe_rpt" if col.startswith("prev_rpe_") else col
+  386:                 if pd.isna(value):
+  387:                     raise ValueError(f"NaN one-hot worker feature {col}")
+  388:                 map_key = float(value)
+  389:                 try:
+  390:                     values.extend(project_run.ONE_HOT_MAP[key][map_key])
+  391:                 except KeyError as exc:
+  392:                     raise ValueError(f"Unexpected {col}={value!r} for one-hot map {key}") from exc
+  393:             else:
+  394:                 values.append(float(value))
+  395:         arr = np.asarray(values, dtype=np.float32)
+  396:         if arr.shape != (30,) or not np.isfinite(arr).all():
+  397:             raise ValueError(f"Invalid worker feature vector: shape={arr.shape}")
+  398:         return arr
+  399: 
+  400:     @staticmethod
+  401:     def _labels(row: pd.Series, project_run) -> np.ndarray:
+  402:         rpe = row["rpe"]
+  403:         psi = row["psi"]
+  404:         rpe = -1 if pd.isna(rpe) else project_run.RPE_MAP.get(int(rpe), -1)
+  405:         psi = -1 if pd.isna(psi) else project_run.PSI_MAP.get(int(psi), -1)
+  406:         return np.asarray([rpe, psi], dtype=np.int64)
+  407: 
+  408:     def set_epoch(self, epoch: int) -> None:
+  409:         self.epoch = int(epoch)
+  410: 
+  411:     def __len__(self) -> int:
+  412:         return len(self.samples)
+  413: 
+  414:     def _corrupt(self, clean: np.ndarray, index: int) -> Tuple[np.ndarray, np.ndarray]:
+  415:         rng = np.random.default_rng(self.seed + self.epoch * 100003 + index * 97)
+  416:         corrupted = clean.copy()
+  417:         original_missing = ~np.isfinite(clean)
+  418:         artificial = np.zeros_like(original_missing, dtype=bool)
+  419:         # Match run.py: 10% chance of last-300s block masking; otherwise each
+  420:         # channel gets 30% random masking or one 270s contiguous patch.
+  421:         if rng.random() < 0.1:
+  422:             mask = np.zeros(SEQ_LEN, dtype=bool)
+  423:             mask[SEQ_LEN - 300:] = True
+  424:             for c in range(clean.shape[1]):
+  425:                 if np.isnan(clean[:, c]).mean() == 0.0:
+  426:                     artificial[:, c] = mask & ~original_missing[:, c]
+  427:                     corrupted[artificial[:, c], c] = -9998.0
+  428:         else:
+  429:             for c in range(clean.shape[1]):
+  430:                 if rng.random() < 0.5:
+  431:                     m = rng.choice(np.asarray([True, False]), size=SEQ_LEN, p=[0.3, 0.7])
+  432:                     code = -9998.0
+  433:                 else:
+  434:                     m = np.zeros(SEQ_LEN, dtype=bool)
+  435:                     start = int(rng.integers(10, SEQ_LEN - 270))
+  436:                     m[start:start + 270] = True
+  437:                     code = -9997.0
+  438:                 artificial[:, c] = m & ~original_missing[:, c]
+  439:                 corrupted[artificial[:, c], c] = code
+  440:         corrupted[original_missing] = -9999.0
+  441:         # Any unmasked naturally missing values use the original sentinel.
+  442:         corrupted[~np.isfinite(corrupted)] = -9999.0
+  443:         target = np.nan_to_num(clean, nan=0.0, posinf=0.0, neginf=0.0)
+  444:         return corrupted.astype(np.float32), artificial.astype(bool), target.astype(np.float32)
+  445: 
+  446:     def __getitem__(self, index: int):
+  447:         clean, marks, worker, labels = self.samples[index]
+  448:         corrupted, artificial, target = self._corrupt(clean, index)
+  449:         return (
+  450:             torch.from_numpy(corrupted),
+  451:             torch.from_numpy(target),
+  452:             torch.from_numpy(artificial),
+  453:             torch.from_numpy(marks),
+  454:             torch.from_numpy(worker),
+  455:             torch.from_numpy(labels),
+  456:         )
+  457: 
+  458: 
+
+============================================================================
+4. MODEL CLASS AND FORWARD INTERFACES IN run.py
+============================================================================
+AST_SOURCE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/run.py
+CLASS=Reg_Model lines=87-201
+  METHOD=__init__(self) lines=88-145
+  METHOD=forward(self, x, x_mark_enc, one_hot_x, device) lines=147-201
+      147:     def forward(self, x, x_mark_enc=None, one_hot_x=None, device='cpu'):
+      148:         B, L, N = x.shape
+      149:         missing_mask = (x == -9997) | (x == -9998) | (x == -9999)
+      150:         if self.non_seq_len > 0:
+      151:             non_seq_enc_out = self.non_seq_enc(one_hot_x)
+      152:         else:
+      153:             non_seq_enc_out = None
+      154:         if x_mark_enc is not None and non_seq_enc_out is not None:
+      155:             x_mark_enc = torch.cat((x_mark_enc, non_seq_enc_out.view(B, -1, 1)), dim=2)
+      156: 
+      157:         # single variate feature
+      158:         a = []
+      159:         svf_out = []
+      160:         for b in range(B):
+      161:             aa = []
+      162:             for n in range(N):
+      163:                 bnx = x[b: b + 1, :, n: n + 1]
+      164:                 non_missing_mask = (bnx != -9997) & (bnx != -9998) & (bnx != -9999)
+      165:                 bnx = bnx[non_missing_mask]
+      166:                 if len(bnx) > 0:
+      167:                     aa.append(nn.functional.adaptive_avg_pool1d(bnx.reshape(1, 1, -1), self.compact_seq_len).reshape(
+      168:                         self.compact_seq_len))
+      169:                 else:
+      170:                     aa.append(torch.zeros((self.compact_seq_len,)).to(device))
+      171:             a.append(torch.stack(aa, dim=1))
+      172:         a = torch.stack(a, dim=0)
+      173:         for i, l in enumerate(self.svf):
+      174:             svf_out.append(l(a[:, :, i]))
+      175:         svf_enc = torch.stack(svf_out, dim=2)
+      176:         svf_enc[~missing_mask] = 0.0
+      177: 
+      178:         # cross-variate features
+      179:         b = x.clone()
+      180:         b[missing_mask] = np.nan
+      181:         means = torch.tile(torch.nanmean(b, dim=1).unsqueeze(1), (1, self.seq_len, 1))
+      182:         b[missing_mask] = means[missing_mask]
+      183:         b = torch.nan_to_num(b, nan=0.0)
+      184:         cvf_enc = self.cvf(b.permute(0, 2, 1)).permute(0, 2, 1)
+      185:         cvf_enc[~missing_mask] = 0.0
+      186: 
+      187:         # rnn features
+      188:         c = x.clone()
+      189:         c[missing_mask] = 0.0
+      190:         emb = torch.cat(((svf_enc + cvf_enc) / 2, c), dim=2)
+      191:         if x_mark_enc is not None:
+      192:             emb = torch.cat((emb, x_mark_enc), dim=2)
+      193:         enc, _ = self.rnn(emb)
+      194: 
+      195:         # projector
+      196:         out = []
+      197:         for i, l in enumerate(self.proj):
+      198:             out.append(l(enc).reshape(B, L))
+      199:         out = torch.stack(out, dim=2)
+      200: 
+      201:         return out
+CLASS=Cla_Model lines=204-301
+  METHOD=__init__(self) lines=205-269
+  METHOD=forward(self, x, x_mark_enc, one_hot_x, device) lines=271-301
+      271:     def forward(self, x, x_mark_enc=None, one_hot_x=None, device='cpu'):
+      272:         B, L, N = x.shape  # batch, seq_len, feature_num
+      273: 
+      274:         # conv features
+      275:         conv_feats = self.conv_feats(x.permute(0, 2, 1)).permute(0, 2, 1).reshape(B, -1)
+      276:         conv_feats = self.ffn1(conv_feats)
+      277: 
+      278:         # rnn features
+      279:         if self.seq_len > 60:
+      280:             x = torch.adaptive_avg_pool1d(x.permute(0, 2, 1), int(self.seq_len / 60)).permute(0, 2, 1)
+      281:         rnn_feats = self.rnn(x)[0][:, -1, :]
+      282:         rnn_feats = self.ffn2(rnn_feats)
+      283: 
+      284:         # combined features
+      285:         if self.non_seq_len > 0 and one_hot_x is not None:
+      286:             comb_feats = torch.cat((conv_feats, rnn_feats, one_hot_x), dim=1)
+      287:         else:
+      288:             comb_feats = torch.cat((conv_feats, rnn_feats), dim=1)
+      289: 
+      290:         # classification
+      291:         if self.pred_head2 is None:
+      292:             cla = self.pred_head1(comb_feats)
+      293:             if self.target == 'rpe' or 'psi' not in self.target:
+      294:                 return cla, None
+      295:             else:
+      296:                 return None, cla
+      297:         else:
+      298:             psi_out = self.pred_head1(comb_feats)
+      299:             psi_cla = self.soft_max(psi_out)
+      300:             rpe_out = self.pred_head2(torch.cat((comb_feats, psi_cla), dim=1))
+      301:             return rpe_out, psi_out
+AST_INTERFACE_SCAN_COMPLETE
+
+============================================================================
+5. MODEL CLASS AND FORWARD INTERFACES IN TCN HELPER
+============================================================================
+AST_SOURCE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py
+CLASS=TCNRegModel lines=129-235
+  METHOD=__init__(self, project_run, channels, kernel_size) lines=136-178
+  METHOD=forward(self, x, x_mark_enc, one_hot_x, device) lines=180-235
+      180:     def forward(self, x, x_mark_enc=None, one_hot_x=None, device=None):
+      181:         batch, length, features = x.shape
+      182:         if length != self.seq_len or features != self.seq_feature_num:
+      183:             raise ValueError(f"Expected [B,{self.seq_len},{self.seq_feature_num}], got {tuple(x.shape)}")
+      184:         device = x.device if device is None else device
+      185:         missing_mask = (x == -9997) | (x == -9998) | (x == -9999)
+      186: 
+      187:         if one_hot_x is None:
+      188:             raise ValueError("one_hot_x (first 18 worker features) is required")
+      189:         non_seq_enc_out = self.non_seq_enc(one_hot_x)
+      190:         if x_mark_enc is None:
+      191:             raise ValueError("x_mark_enc is required")
+      192:         time_and_worker = torch.cat((x_mark_enc, non_seq_enc_out.view(batch, -1, 1)), dim=2)
+      193: 
+      194:         # Original single-variate feature path.
+      195:         per_feature = []
+      196:         for b in range(batch):
+      197:             batch_features = []
+      198:             for n in range(features):
+      199:                 channel = x[b:b + 1, :, n:n + 1]
+      200:                 valid = (channel != -9997) & (channel != -9998) & (channel != -9999)
+      201:                 values = channel[valid]
+      202:                 if values.numel() > 0:
+      203:                     pooled = F.adaptive_avg_pool1d(
+      204:                         values.reshape(1, 1, -1), self.compact_seq_len
+      205:                     ).reshape(self.compact_seq_len)
+      206:                 else:
+      207:                     pooled = torch.zeros(self.compact_seq_len, device=device, dtype=x.dtype)
+      208:                 batch_features.append(pooled)
+      209:             per_feature.append(torch.stack(batch_features, dim=1))
+      210:         compact = torch.stack(per_feature, dim=0)
+      211:         svf_out = [layer(compact[:, :, i]) for i, layer in enumerate(self.svf)]
+      212:         svf_enc = torch.stack(svf_out, dim=2)
+      213:         svf_enc = torch.where(missing_mask, svf_enc, torch.zeros_like(svf_enc))
+      214: 
+      215:         # Original cross-variate feature path.
+      216:         b = x.clone()
+      217:         b[missing_mask] = float("nan")
+      218:         means = torch.nanmean(b, dim=1, keepdim=True).expand(-1, self.seq_len, -1)
+      219:         b[missing_mask] = means[missing_mask]
+      220:         b = torch.nan_to_num(b, nan=0.0, posinf=0.0, neginf=0.0)
+      221:         cvf_enc = self.cvf(b.permute(0, 2, 1)).permute(0, 2, 1)
+      222:         cvf_enc = torch.where(missing_mask, cvf_enc, torch.zeros_like(cvf_enc))
+      223: 
+      224:         observed_zeroed = torch.where(missing_mask, torch.zeros_like(x), x)
+      225:         embedding = torch.cat(((svf_enc + cvf_enc) / 2.0, observed_zeroed), dim=2)
+      226:         embedding = torch.cat((embedding, time_and_worker), dim=2)
+      227: 
+      228:         # TCN temporal encoder. Shape: [B,16,900] -> [B,48,900].
+      229:         encoded = self.tcn_in(embedding.transpose(1, 2))
+      230:         encoded = F.relu(self.tcn_in_bn(encoded), inplace=False)
+      231:         for block in self.tcn_blocks:
+      232:             encoded = block(encoded)
+      233:         # Direct six-channel sequence reconstruction; no wide FC/projector
+      234:         # head is needed after the temporal encoder.
+      235:         return self.tcn_out(encoded).transpose(1, 2)
+CLASS=ImputationDataset lines=293-456
+  METHOD=__init__(self, project_run, split_dir, flag, seed, requested_group_column) lines=299-377
+  METHOD=_corrupt(self, clean, index) lines=414-444
+  METHOD=__getitem__(self, index) lines=446-456
+AST_INTERFACE_SCAN_COMPLETE
+
+============================================================================
+6. IMPORT HELPER AND INSPECT RUNTIME DATA STRUCTURES
+============================================================================
+Subject-level split column: worker_id
+[test] loaded samples=449, skipped_incomplete=0
+[test] distinct subject groups=3
+DATASET_COUNT=449
+DATASET_GROUP_COUNT=3
+SAMPLE_0_CLEAN_SHAPE=(900, 6)
+SAMPLE_0_MARKS_SHAPE=(900, 3)
+SAMPLE_0_WORKER_SHAPE=(30,)
+SAMPLE_0_LABELS=[1, 0]
+SAMPLE_1_CLEAN_SHAPE=(900, 6)
+SAMPLE_1_MARKS_SHAPE=(900, 3)
+SAMPLE_1_WORKER_SHAPE=(30,)
+SAMPLE_1_LABELS=[1, 0]
+SAMPLE_8_CLEAN_SHAPE=(900, 6)
+SAMPLE_8_MARKS_SHAPE=(900, 3)
+SAMPLE_8_WORKER_SHAPE=(30,)
+SAMPLE_8_LABELS=[3, 0]
+SAMPLE_50_CLEAN_SHAPE=(900, 6)
+SAMPLE_50_MARKS_SHAPE=(900, 3)
+SAMPLE_50_WORKER_SHAPE=(30,)
+SAMPLE_50_LABELS=[1, -1]
+SAMPLE_100_CLEAN_SHAPE=(900, 6)
+SAMPLE_100_MARKS_SHAPE=(900, 3)
+SAMPLE_100_WORKER_SHAPE=(30,)
+SAMPLE_100_LABELS=[3, -1]
+SAMPLE_150_CLEAN_SHAPE=(900, 6)
+SAMPLE_150_MARKS_SHAPE=(900, 3)
+SAMPLE_150_WORKER_SHAPE=(30,)
+SAMPLE_150_LABELS=[1, -1]
+SAMPLE_200_CLEAN_SHAPE=(900, 6)
+SAMPLE_200_MARKS_SHAPE=(900, 3)
+SAMPLE_200_WORKER_SHAPE=(30,)
+SAMPLE_200_LABELS=[2, 1]
+SAMPLE_250_CLEAN_SHAPE=(900, 6)
+SAMPLE_250_MARKS_SHAPE=(900, 3)
+SAMPLE_250_WORKER_SHAPE=(30,)
+SAMPLE_250_LABELS=[2, -1]
+SAMPLE_300_CLEAN_SHAPE=(900, 6)
+SAMPLE_300_MARKS_SHAPE=(900, 3)
+SAMPLE_300_WORKER_SHAPE=(30,)
+SAMPLE_300_LABELS=[2, -1]
+SAMPLE_317_CLEAN_SHAPE=(900, 6)
+SAMPLE_317_MARKS_SHAPE=(900, 3)
+SAMPLE_317_WORKER_SHAPE=(30,)
+SAMPLE_317_LABELS=[2, 1]
+SAMPLE_400_CLEAN_SHAPE=(900, 6)
+SAMPLE_400_MARKS_SHAPE=(900, 3)
+SAMPLE_400_WORKER_SHAPE=(30,)
+SAMPLE_400_LABELS=[1, -1]
+SAMPLE_448_CLEAN_SHAPE=(900, 6)
+SAMPLE_448_MARKS_SHAPE=(900, 3)
+SAMPLE_448_WORKER_SHAPE=(30,)
+SAMPLE_448_LABELS=[1, 0]
+
+============================================================================
+7. PACK INPUT TENSOR DETAILS
+============================================================================
+PACK_BYTES=46135712
+PACK_SHA256=cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+PACK_SAMPLES_READ=12
+SAMPLE=0 seed=20261210 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=270
+  X_SENTINEL_-9998=1385
+  X_SENTINEL_-9999=0
+  MASK_NONZERO=1655
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=1 seed=20261211 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=1080
+  X_SENTINEL_-9998=537
+  X_SENTINEL_-9999=0
+  MASK_NONZERO=1617
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=8 seed=20261218 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=0
+  X_SENTINEL_-9998=1800
+  X_SENTINEL_-9999=0
+  MASK_NONZERO=1800
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=50 seed=20261260 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=540
+  X_SENTINEL_-9998=1129
+  X_SENTINEL_-9999=20
+  MASK_NONZERO=1689
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=100 seed=20261310 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=270
+  X_SENTINEL_-9998=1106
+  X_SENTINEL_-9999=900
+  MASK_NONZERO=2276
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=150 seed=20261360 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=270
+  X_SENTINEL_-9998=555
+  X_SENTINEL_-9999=2700
+  MASK_NONZERO=3525
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=200 seed=20261410 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=810
+  X_SENTINEL_-9998=0
+  X_SENTINEL_-9999=2720
+  MASK_NONZERO=3530
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=250 seed=20261460 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=1080
+  X_SENTINEL_-9998=530
+  X_SENTINEL_-9999=0
+  MASK_NONZERO=1610
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=300 seed=20261510 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=270
+  X_SENTINEL_-9998=1082
+  X_SENTINEL_-9999=900
+  MASK_NONZERO=2252
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=317 seed=20261527 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=540
+  X_SENTINEL_-9998=243
+  X_SENTINEL_-9999=2700
+  MASK_NONZERO=3483
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=400 seed=20261610 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=810
+  X_SENTINEL_-9998=0
+  X_SENTINEL_-9999=2720
+  MASK_NONZERO=3530
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+SAMPLE=448 seed=20261658 x_shape=(1, 900, 6) mask_shape=(1, 900, 6)
+  X_SENTINEL_-9997=540
+  X_SENTINEL_-9998=289
+  X_SENTINEL_-9999=2700
+  MASK_NONZERO=3529
+  MASK_BINARY=True
+  MARK_SHAPE=(1, 900, 3)
+  WORKER_SHAPE=(1, 18)
+  COMPACT_SHAPE=(1, 1800, 6)
+  REFERENCE_SHAPE=(1, 900, 6)
+
+============================================================================
+8. RUNTIME MODULE MODEL OBJECTS
+============================================================================
+PROJECT_CLASS=Cla_Model module=run
+  INIT=(self)
+  FORWARD=(self, x, x_mark_enc=None, one_hot_x=None, device='cpu')
+PROJECT_CLASS=Reg_Model module=run
+  INIT=(self)
+  FORWARD=(self, x, x_mark_enc=None, one_hot_x=None, device='cpu')
+
+============================================================================
+9. AUDIT SUMMARY
+============================================================================
+PACK_INPUTS_AVAILABLE_AS_AUTHORITATIVE_COMMON_TENSORS=YES
+CLEAN_WINDOWS_AVAILABLE_FOR_TARGET_AND_LABEL_ALIGNMENT=YES
+HELPER_CORRUPTION_REPRODUCES_PACK_MASK=NO
+EVALUATOR_SOURCE_AND_MODEL_INTERFACES_DUMPED=YES
+NO_FILES_MODIFIED=YES
+NO_MODEL_WEIGHTS_LOADED=YES
+NO_MODEL_INFERENCE=YES
+AUDIT_RESULT=COMPLETE
+PYTHON_EXIT_CODE=0

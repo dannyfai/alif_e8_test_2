@@ -1,0 +1,1534 @@
+HEAT-STRESS TESTDEV -> MATCHED INT8 CONVERSION PREFLIGHT
+ROOT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514
+EXPECTED_CHECKPOINT=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/testdev/best_tcn_reg_testdev_model.pth
+EXPECTED_CHECKPOINT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+READ_ONLY=YES
+NO_MODEL_EXPORT=YES
+NO_QUANTIZATION=YES
+NO_SOURCE_MODIFICATION=YES
+
+--- CHECKPOINT SEARCH ---
+CHECKPOINT_PATH=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+CHECKPOINT_SIZE=39620769
+CHECKPOINT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+EXPECTED_HASH_MATCH=True
+
+--- PYTHON / PACKAGE VERSIONS ---
+PYTHON_EXECUTABLE=/home/user/onnx2tflite_env/bin/python
+PYTHON_VERSION=3.12.16 (main, Oct 26 2026, 15:28:01) [GCC 15.2.0]
+torch VERSION=2.15.0+cu132
+torch FILE=/home/user/onnx2tflite_env/lib/python3.12/site-packages/torch/__init__.py
+onnx VERSION=1.20.1
+onnx FILE=/home/user/onnx2tflite_env/lib/python3.12/site-packages/onnx/__init__.py
+onnxruntime VERSION=1.24.4
+onnxruntime FILE=/home/user/onnx2tflite_env/lib/python3.12/site-packages/onnxruntime/__init__.py
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796957371.628875  678173 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796957371.663768  678173 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796957372.469266  678173 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796957372.469572  678173 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+tensorflow VERSION=2.21.0
+tensorflow FILE=/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/__init__.py
+ai_edge_litert NOT_IMPORTABLE: ModuleNotFoundError: No module named 'ai_edge_litert'
+eiq_onnx2tflite NOT_IMPORTABLE: ModuleNotFoundError: No module named 'eiq_onnx2tflite'
+numpy VERSION=2.5.4
+numpy FILE=/home/user/onnx2tflite_env/lib/python3.12/site-packages/numpy/__init__.py
+flatbuffers VERSION=25.12.19
+flatbuffers FILE=/home/user/onnx2tflite_env/lib/python3.12/site-packages/flatbuffers/__init__.py
+tflite NOT_IMPORTABLE: ModuleNotFoundError: No module named 'tflite'
+
+--- RELEVANT SOURCE FILE DISCOVERY ---
+DISCOVERED_SOURCE_COUNT=9
+DISCOVERED=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx.py
+DISCOVERED=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v2.py
+DISCOVERED=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v3_finite_inputs.py
+DISCOVERED=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v4_manual_ln.py
+DISCOVERED=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.py
+DISCOVERED=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_conv_only_20261121_184158.py
+DISCOVERED=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_gemm_only_20261121_184158.py
+DISCOVERED=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_static_qdq.py
+DISCOVERED=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/venv/lib/python3.14/site-packages/tensorflow/lite/python/tflite_convert.py
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py
+====================================================================================================
+TOTAL_LINES=800
+...
+    8: sample_index when no subject/worker ID column can be identified.
+    9: 
+   10: Reads original project files/checkpoints and writes separate experiment files.
+   11: Never modifies original model checkpoints, source, dataset, or firmware.
+   12: """
+   13: from __future__ import annotations
+   14: 
+   15: import argparse
+   16: import copy
+   17: import hashlib
+   18: import json
+...
+   78: 
+   79: 
+   80: def load_checkpoint(path: Path) -> Dict[str, torch.Tensor]:
+   81:     try:
+   82:         obj = torch.load(path, map_location="cpu", weights_only=True)
+   83:     except TypeError:
+   84:         obj = torch.load(path, map_location="cpu")
+   85:     if isinstance(obj, dict) and "state_dict" in obj:
+   86:         obj = obj["state_dict"]
+   87:     elif isinstance(obj, dict) and "model_state_dict" in obj:
+   88:         obj = obj["model_state_dict"]
+   89:     if not isinstance(obj, dict):
+   90:         raise TypeError(f"Checkpoint is not a state_dict: {path}")
+   91:     return obj
+   92: 
+   93: 
+...
+  534: 
+  535: def main() -> int:
+  536:     parser = argparse.ArgumentParser(
+  537:         description="Exploratory TCN training using a grouped split of split_byid/test"
+  538:     )
+  539:     parser.add_argument("--project", type=Path,
+  540:                         default=Path(__file__).resolve().parents[1])
+  541:     parser.add_argument("--group-column", default="auto",
+  542:                         help="Worker/subject ID column in test_non_seq.csv; auto-detect by default")
+  543:     parser.add_argument("--val-fraction", type=float, default=0.20)
+  544:     parser.add_argument("--epochs", type=int, default=60)
+  545:     parser.add_argument("--batch-size", type=int, default=2)
+  546:     parser.add_argument("--workers", type=int, default=0)
+  547:     parser.add_argument("--channels", type=int, default=48)
+  548:     parser.add_argument("--kernel-size", type=int, default=31)
+  549:     parser.add_argument("--lr-tcn", type=float, default=8e-4)
+  550:     parser.add_argument("--lr-shared", type=float, default=2e-4)
+  551:     parser.add_argument("--patience", type=int, default=10)
+  552:     parser.add_argument("--seed", type=int, default=20261121)
+  553:     parser.add_argument("--preflight-only", action="store_true",
+  554:                         help="Load data/checkpoints, create group split, run one forward check, then exit")
+  555:     args = parser.parse_args()
+  556: 
+  557:     project = args.project.resolve()
+...
+  577:     print(f"Data:    {data_dir}")
+  578:     print(f"Output:  {exp_dir}")
+  579:     print("Original run.py/checkpoints/data/firmware are read-only inputs.")
+  580:     print("=" * 76)
+  581: 
+  582:     dataset = ImputationDataset(
+...
+  626: 
+  627:     ref_reg = project_run.Reg_Model().cpu()
+  628:     ref_reg.load_state_dict(load_checkpoint(reg_ckpt), strict=True)
+  629:     cla_model = project_run.Cla_Model().cpu()
+  630:     cla_model.load_state_dict(load_checkpoint(cla_ckpt), strict=True)
+  631:     tcn_reg = TCNRegModel(project_run, args.channels, args.kernel_size).cpu()
+  632:     original_state = load_checkpoint(reg_ckpt)
+  633:     target_state = tcn_reg.state_dict()
+  634:     compatible = {
+  635:         key: value for key, value in original_state.items()
+  636:         if key in target_state and target_state[key].shape == value.shape
+  637:     }
+  638:     missing_keys, unexpected_keys = tcn_reg.load_state_dict(compatible, strict=False)
+  639:     print(f"Warm-started tensors from original Reg_Model: {len(compatible)}")
+  640:     print(f"New/missing TCN tensors: {len(missing_keys)}; unexpected: {len(unexpected_keys)}")
+  641:     if any(key.startswith("rnn.") for key in tcn_reg.state_dict()):
+...
+  664:         raise FloatingPointError("TCN preflight forward produced NaN/Inf")
+  665:     print(f"Reference forward: {tuple(ref_probe.shape)}; TCN forward: {tuple(tcn_probe.shape)}")
+  666:     print("Checkpoint load and CPU forward checks: PASS")
+  667: 
+  668:     if args.preflight_only:
+  669:         print("PRE-FLIGHT ONLY: no training or checkpoint write was performed.")
+  670:         print("No original source/checkpoint/data/firmware was modified.")
+  671:         return 0
+  672: 
+  673:     tcn_reg.to(device)
+...
+  692:     stale = 0
+  693:     history = []
+  694:     best_path = exp_dir / "best_tcn_reg_testdev_model.pth"
+  695:     last_path = exp_dir / "last_tcn_reg_testdev_model.pth"
+  696:     config = vars(args).copy()
+  697:     config["project"] = str(project)
+...
+  772:             break
+  773: 
+  774:     best_state = load_checkpoint(best_path)
+  775:     tcn_reg.load_state_dict(best_state, strict=True)
+  776:     tcn_reg.to(device).eval()
+  777:     dataset.set_epoch(0)
+  778:     end_to_end = evaluate_end_to_end(
+...
+  783:         "best_validation_masked_smooth_l1": best_val,
+  784:         "end_to_end_validation": end_to_end,
+  785:         "best_checkpoint": str(best_path),
+  786:         "data_source": "split_byid/test",
+  787:         "group_column": dataset.group_column,
+  788:         "train_group_count": len(train_groups),
+  789:         "validation_group_count": len(val_groups),
+  790:         "warning": "Exploratory only: both train and validation groups originate from split_byid/test. This is not an independent final benchmark. Not yet exported, quantized, Vela-compiled, or validated on E8 DK.",
+  791:     }
+  792:     (exp_dir / "testdev_validation_results.json").write_text(json.dumps(result, indent=2))
+  793:     print("\n===== EXPLORATORY TCN VALIDATION SUMMARY =====")
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx.py
+====================================================================================================
+TOTAL_LINES=332
+...
+    1: #!/usr/bin/env python3
+    2: """Export the Fold-2 TCNRegModel checkpoint to a fixed-shape FP32 ONNX graph.
+    3: 
+    4: Read-only inputs:
+    5:   * original PolyU project run.py and data/split_byid/test
+    6:   * original Reg_Model/Cla_Model checkpoints
+    7:   * Fold-2 TCN checkpoint
+    8: 
+    9: Writes only under experiments/tcn_reg_20261120/onnx_fp32_fold2_20261121/.
+   10: No classifier, quantization, Vela build, firmware, or flash operations are done.
+   11: """
+   12: from __future__ import annotations
+   13: 
+   14: import argparse
+   15: import hashlib
+   16: import importlib.util
+   17: import json
+...
+   88: 
+   89: def main() -> int:
+   90:     ap = argparse.ArgumentParser()
+   91:     ap.add_argument("--project", type=Path, required=True)
+   92:     ap.add_argument("--seed", type=int, default=20261121)
+   93:     ap.add_argument("--group-column", default="worker_id")
+   94:     ap.add_argument("--atol", type=float, default=2e-4)
+   95:     ap.add_argument("--rtol", type=float, default=2e-4)
+   96:     args = ap.parse_args()
+   97: 
+   98:     project = args.project.resolve()
+   99:     exp = project / "experiments" / "tcn_reg_20261120"
+  100:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  101:     checkpoint = (
+  102:         exp / "leave_one_worker_out_20261121" /
+  103:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  104:     )
+  105:     data_dir = project / "data" / "split_byid"
+  106:     run_py = project / "run.py"
+...
+  116:     print("Project:", project)
+  117:     print("Helper:", helper_path)
+  118:     print("Checkpoint:", checkpoint)
+  119:     print("Output directory:", out_dir)
+  120: 
+  121:     for required in (helper_path, checkpoint, data_dir / "test_seq.feather",
+  122:                      data_dir / "test_non_seq.csv", run_py):
+  123:         if not required.exists():
+  124:             raise FileNotFoundError(f"Required input missing: {required}")
+...
+  151: 
+  152:     model = helper.TCNRegModel(project_run, channels=32, kernel_size=31).cpu()
+  153:     state = helper.load_checkpoint(checkpoint)
+  154:     incompat = model.load_state_dict(state, strict=True)
+  155:     if incompat.missing_keys or incompat.unexpected_keys:
+  156:         raise RuntimeError(f"Checkpoint mismatch: {incompat}")
+  157:     model.eval()
+  158:     wrapper = TCNExportWrapper(model).eval()
+  159: 
+  160:     print("Checkpoint SHA256:", sha256_file(checkpoint))
+  161:     print("Helper SHA256:", sha256_file(helper_path))
+  162:     print("State tensors:", len(state))
+  163:     print("Parameter count:", sum(p.numel() for p in model.parameters()))
+...
+  179:     if trace_index is None:
+  180:         raise RuntimeError(
+  181:             "None of the representative samples has at least one observed value "
+  182:             "in every sensor channel; safe tracing of the model's empty-sensor "
+  183:             "branch requires a different export strategy."
+  184:         )
+...
+  194:     export_kwargs = dict(
+  195:         export_params=True,
+  196:         opset_version=18,
+  197:         do_constant_folding=True,
+  198:         input_names=["x_values", "x_mark", "worker_features_18"],
+  199:         output_names=["reconstructed_values"],
+  200:         dynamic_axes=None,
+  201:         verbose=False,
+  202:     )
+  203:     # Retain the established TorchScript exporter where supported.
+  204:     import inspect
+  205:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  206:         export_kwargs["dynamo"] = False
+  207: 
+  208:     print("\nExporting fixed-shape FP32 ONNX...")
+  209:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  210:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  211:         raise RuntimeError("ONNX export did not create a non-empty model")
+  212:     print("ONNX file:", onnx_path)
+...
+  214:     print("ONNX SHA256:", sha256_file(onnx_path))
+  215: 
+  216:     graph = onnx.load(str(onnx_path))
+  217:     onnx.checker.check_model(graph)
+  218:     opset_imports = {x.domain or "ai.onnx": x.version for x in graph.opset_import}
+  219:     op_counts = Counter(node.op_type for node in graph.graph.node)
+  220:     print("ONNX checker: PASS")
+  221:     print("Opset imports:", opset_imports)
+  222:     print("Graph nodes:", len(graph.graph.node))
+  223:     print("Operator counts:", json.dumps(dict(sorted(op_counts.items())), indent=2))
+  224:     print("Has LSTM op:", op_counts.get("LSTM", 0) > 0)
+...
+  277:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  278:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  279:         "checkpoint": str(checkpoint),
+  280:         "checkpoint_sha256": sha256_file(checkpoint),
+  281:         "helper": str(helper_path),
+  282:         "helper_sha256": sha256_file(helper_path),
+  283:         "onnx_file": str(onnx_path),
+  284:         "onnx_sha256": sha256_file(onnx_path),
+  285:         "onnx_bytes": onnx_path.stat().st_size,
+  286:         "opset_imports": opset_imports,
+  287:         "operator_counts": dict(sorted(op_counts.items())),
+  288:         "input_specs": {
+  289:             "x_values": [1, 900, 6],
+...
+  304:         "scope_note": (
+  305:             "This is not the full RPE/PSI classifier graph. The existing Cla_Model "
+  306:             "is intentionally not included. No quantization, Vela compilation, "
+  307:             "firmware build/programming, or flash writes were performed."
+  308:         ),
+  309:     }
+...
+  320:     print("\n<EXPORT_RESULT> PASS </EXPORT_RESULT>")
+  321:     print("FP32 ONNX export and PyTorch/ONNX Runtime numerical checks: PASS")
+  322:     print("No classifier, quantization, Vela, firmware, or flash actions performed.")
+  323:     return 0
+  324: 
+  325: 
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v2.py
+====================================================================================================
+TOTAL_LINES=425
+...
+   18: formula and include its runtime/memory cost in the SRAM assessment.
+   19: 
+   20: No source project files, checkpoints, dataset files, firmware, or flash are
+   21: modified. Output is written only under experiments/tcn_reg_20261120/.
+   22: """
+   23: from __future__ import annotations
+   24: 
+   25: import argparse
+   26: import hashlib
+   27: import importlib.util
+   28: import inspect
+...
+  182: 
+  183: def main() -> int:
+  184:     ap = argparse.ArgumentParser()
+  185:     ap.add_argument("--project", type=Path, required=True)
+  186:     ap.add_argument("--seed", type=int, default=20261121)
+  187:     ap.add_argument("--group-column", default="worker_id")
+  188:     ap.add_argument("--atol", type=float, default=2e-4)
+  189:     ap.add_argument("--rtol", type=float, default=2e-4)
+  190:     ap.add_argument("--precheck-atol", type=float, default=2e-5)
+  191:     ap.add_argument("--precheck-rtol", type=float, default=2e-5)
+  192:     args = ap.parse_args()
+  193: 
+  194:     project = args.project.resolve()
+  195:     exp = project / "experiments" / "tcn_reg_20261120"
+  196:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  197:     checkpoint = (
+  198:         exp / "leave_one_worker_out_20261121" /
+  199:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  200:     )
+  201:     data_dir = project / "data" / "split_byid"
+  202:     run_py = project / "run.py"
+...
+  212:     print("Project:", project)
+  213:     print("Helper:", helper_path)
+  214:     print("Checkpoint:", checkpoint)
+  215:     print("Output directory:", out_dir)
+  216: 
+  217:     for required in (helper_path, checkpoint, data_dir / "test_seq.feather",
+  218:                      data_dir / "test_non_seq.csv", run_py):
+  219:         if not required.exists():
+  220:             raise FileNotFoundError(f"Required input missing: {required}")
+...
+  240: 
+  241:     model = helper.TCNRegModel(project_run, channels=32, kernel_size=31).cpu()
+  242:     state = helper.load_checkpoint(checkpoint)
+  243:     incompat = model.load_state_dict(state, strict=True)
+  244:     if incompat.missing_keys or incompat.unexpected_keys:
+  245:         raise RuntimeError(f"Checkpoint mismatch: {incompat}")
+  246:     model.eval()
+  247:     wrapper = TCNExportWrapper(model).eval()
+  248: 
+  249:     print("Checkpoint SHA256:", sha256_file(checkpoint))
+  250:     print("Helper SHA256:", sha256_file(helper_path))
+  251:     print("State tensors:", len(state))
+  252:     print("Parameter count:", sum(p.numel() for p in model.parameters()))
+...
+  286:     export_kwargs = dict(
+  287:         export_params=True,
+  288:         opset_version=18,
+  289:         do_constant_folding=True,
+  290:         input_names=["x_values", "x_mark", "worker_features_18", "compact_values"],
+  291:         output_names=["reconstructed_values"],
+  292:         dynamic_axes=None,
+  293:         verbose=False,
+  294:     )
+  295:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  296:         export_kwargs["dynamo"] = False
+  297: 
+  298:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  299:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  300:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  301:         raise RuntimeError("ONNX export did not create a non-empty model")
+  302:     print("ONNX file:", onnx_path)
+...
+  304:     print("ONNX SHA256:", sha256_file(onnx_path))
+  305: 
+  306:     graph = onnx.load(str(onnx_path))
+  307:     onnx.checker.check_model(graph)
+  308:     opset_imports = {x.domain or "ai.onnx": x.version for x in graph.opset_import}
+  309:     op_counts = Counter(node.op_type for node in graph.graph.node)
+  310:     print("ONNX checker: PASS")
+  311:     print("Opset imports:", opset_imports)
+  312:     print("Graph nodes:", len(graph.graph.node))
+  313:     print("Operator counts:", json.dumps(dict(sorted(op_counts.items())), indent=2))
+  314:     print("Has LSTM op:", op_counts.get("LSTM", 0) > 0)
+...
+  358:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  359:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  360:         "checkpoint": str(checkpoint),
+  361:         "checkpoint_sha256": sha256_file(checkpoint),
+  362:         "helper": str(helper_path),
+  363:         "helper_sha256": sha256_file(helper_path),
+  364:         "onnx_file": str(onnx_path),
+  365:         "onnx_sha256": sha256_file(onnx_path),
+  366:         "onnx_bytes": onnx_path.stat().st_size,
+  367:         "opset_imports": opset_imports,
+  368:         "operator_counts": dict(sorted(op_counts.items())),
+  369:         "input_specs": {
+  370:             "x_values": [1, 900, 6],
+...
+  397:         "scope_note": (
+  398:             "Regression/imputation stage only; existing Cla_Model is not included. "
+  399:             "No quantization, Vela compilation, firmware build/programming, or flash writes were performed."
+  400:         ),
+  401:     }
+  402:     manifest_path = out_dir / "export_manifest.json"
+...
+  413:     print("FP32 ONNX export and PyTorch/ONNX Runtime numerical checks: PASS")
+  414:     print("IMPORTANT: compact_values is a fourth model input and needs a firmware preprocessor.")
+  415:     print("No classifier, quantization, Vela, firmware, or flash actions performed.")
+  416:     return 0
+  417: 
+  418: 
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v3_finite_inputs.py
+====================================================================================================
+TOTAL_LINES=473
+...
+   18: formula and include its runtime/memory cost in the SRAM assessment.
+   19: 
+   20: No source project files, checkpoints, dataset files, firmware, or flash are
+   21: modified. Output is written only under experiments/tcn_reg_20261120/.
+   22: """
+   23: from __future__ import annotations
+   24: 
+   25: import argparse
+   26: import hashlib
+   27: import importlib.util
+   28: import inspect
+...
+  223: 
+  224: def main() -> int:
+  225:     ap = argparse.ArgumentParser()
+  226:     ap.add_argument("--project", type=Path, required=True)
+  227:     ap.add_argument("--seed", type=int, default=20261121)
+  228:     ap.add_argument("--group-column", default="worker_id")
+  229:     ap.add_argument("--atol", type=float, default=2e-4)
+  230:     ap.add_argument("--rtol", type=float, default=2e-4)
+  231:     ap.add_argument("--precheck-atol", type=float, default=2e-5)
+  232:     ap.add_argument("--precheck-rtol", type=float, default=2e-5)
+  233:     args = ap.parse_args()
+  234: 
+  235:     project = args.project.resolve()
+  236:     exp = project / "experiments" / "tcn_reg_20261120"
+  237:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  238:     checkpoint = (
+  239:         exp / "leave_one_worker_out_20261121" /
+  240:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  241:     )
+  242:     data_dir = project / "data" / "split_byid"
+  243:     run_py = project / "run.py"
+...
+  253:     print("Project:", project)
+  254:     print("Helper:", helper_path)
+  255:     print("Checkpoint:", checkpoint)
+  256:     print("Output directory:", out_dir)
+  257: 
+  258:     for required in (helper_path, checkpoint, data_dir / "test_seq.feather",
+  259:                      data_dir / "test_non_seq.csv", run_py):
+  260:         if not required.exists():
+  261:             raise FileNotFoundError(f"Required input missing: {required}")
+...
+  282: 
+  283:     model = helper.TCNRegModel(project_run, channels=32, kernel_size=31).cpu()
+  284:     state = helper.load_checkpoint(checkpoint)
+  285:     incompat = model.load_state_dict(state, strict=True)
+  286:     if incompat.missing_keys or incompat.unexpected_keys:
+  287:         raise RuntimeError(f"Checkpoint mismatch: {incompat}")
+  288:     model.eval()
+  289:     wrapper = TCNExportWrapper(model).eval()
+  290: 
+  291:     print("Checkpoint SHA256:", sha256_file(checkpoint))
+  292:     print("Helper SHA256:", sha256_file(helper_path))
+  293:     print("State tensors:", len(state))
+  294:     print("Parameter count:", sum(p.numel() for p in model.parameters()))
+...
+  328:     export_kwargs = dict(
+  329:         export_params=True,
+  330:         opset_version=18,
+  331:         do_constant_folding=True,
+  332:         input_names=["x_values", "x_mark", "worker_features_18", "compact_values"],
+  333:         output_names=["reconstructed_values"],
+  334:         dynamic_axes=None,
+  335:         verbose=False,
+  336:     )
+  337:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  338:         export_kwargs["dynamo"] = False
+  339: 
+  340:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  341:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  342:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  343:         raise RuntimeError("ONNX export did not create a non-empty model")
+  344:     print("ONNX file:", onnx_path)
+...
+  346:     print("ONNX SHA256:", sha256_file(onnx_path))
+  347: 
+  348:     graph = onnx.load(str(onnx_path))
+  349:     onnx.checker.check_model(graph)
+  350:     opset_imports = {x.domain or "ai.onnx": x.version for x in graph.opset_import}
+  351:     op_counts = Counter(node.op_type for node in graph.graph.node)
+  352:     print("ONNX checker: PASS")
+  353: 
+...
+  357:         )
+  358:     print("ONNX IsInf operator check: PASS (zero IsInf nodes)")
+  359:     print("Opset imports:", opset_imports)
+  360:     print("Graph nodes:", len(graph.graph.node))
+  361:     print("Operator counts:", json.dumps(dict(sorted(op_counts.items())), indent=2))
+  362:     print("Has LSTM op:", op_counts.get("LSTM", 0) > 0)
+...
+  406:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  407:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  408:         "checkpoint": str(checkpoint),
+  409:         "checkpoint_sha256": sha256_file(checkpoint),
+  410:         "helper": str(helper_path),
+  411:         "helper_sha256": sha256_file(helper_path),
+  412:         "onnx_file": str(onnx_path),
+  413:         "onnx_sha256": sha256_file(onnx_path),
+  414:         "onnx_bytes": onnx_path.stat().st_size,
+  415:         "opset_imports": opset_imports,
+  416:         "operator_counts": dict(sorted(op_counts.items())),
+  417:         "input_specs": {
+  418:             "x_values": [1, 900, 6],
+...
+  445:         "scope_note": (
+  446:             "Regression/imputation stage only; existing Cla_Model is not included. "
+  447:             "No quantization, Vela compilation, firmware build/programming, or flash writes were performed."
+  448:         ),
+  449:     }
+  450:     manifest_path = out_dir / "export_manifest.json"
+...
+  461:     print("FP32 ONNX export and PyTorch/ONNX Runtime numerical checks: PASS")
+  462:     print("IMPORTANT: compact_values is a fourth model input and needs a firmware preprocessor.")
+  463:     print("No classifier, quantization, Vela, firmware, or flash actions performed.")
+  464:     return 0
+  465: 
+  466: 
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v4_manual_ln.py
+====================================================================================================
+TOTAL_LINES=554
+...
+   18: formula and include its runtime/memory cost in the SRAM assessment.
+   19: 
+   20: No source project files, checkpoints, dataset files, firmware, or flash are
+   21: modified. Output is written only under experiments/tcn_reg_20261120/.
+   22: """
+   23: from __future__ import annotations
+   24: 
+   25: import argparse
+   26: import copy
+   27: import hashlib
+   28: import importlib.util
+...
+  265: 
+  266: def main() -> int:
+  267:     ap = argparse.ArgumentParser()
+  268:     ap.add_argument("--project", type=Path, required=True)
+  269:     ap.add_argument("--seed", type=int, default=20261121)
+  270:     ap.add_argument("--group-column", default="worker_id")
+  271:     ap.add_argument("--atol", type=float, default=2e-4)
+  272:     ap.add_argument("--rtol", type=float, default=2e-4)
+  273:     ap.add_argument("--precheck-atol", type=float, default=2e-5)
+  274:     ap.add_argument("--precheck-rtol", type=float, default=2e-5)
+  275:     args = ap.parse_args()
+  276: 
+  277:     project = args.project.resolve()
+  278:     exp = project / "experiments" / "tcn_reg_20261120"
+  279:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  280:     checkpoint = (
+  281:         exp / "leave_one_worker_out_20261121" /
+  282:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  283:     )
+  284:     data_dir = project / "data" / "split_byid"
+  285:     run_py = project / "run.py"
+...
+  295:     print("Project:", project)
+  296:     print("Helper:", helper_path)
+  297:     print("Checkpoint:", checkpoint)
+  298:     print("Output directory:", out_dir)
+  299: 
+  300:     for required in (helper_path, checkpoint, data_dir / "test_seq.feather",
+  301:                      data_dir / "test_non_seq.csv", run_py):
+  302:         if not required.exists():
+  303:             raise FileNotFoundError(f"Required input missing: {required}")
+...
+  324: 
+  325:     model = helper.TCNRegModel(project_run, channels=32, kernel_size=31).cpu()
+  326:     state = helper.load_checkpoint(checkpoint)
+  327:     incompat = model.load_state_dict(state, strict=True)
+  328:     if incompat.missing_keys or incompat.unexpected_keys:
+  329:         raise RuntimeError(f"Checkpoint mismatch: {incompat}")
+  330:     model.eval()
+  331: 
+  332:     # Preserve the original trained model for reference comparisons.
+...
+  356:     wrapper = TCNExportWrapper(export_model).eval()
+  357: 
+  358:     print("Checkpoint SHA256:", sha256_file(checkpoint))
+  359:     print("Helper SHA256:", sha256_file(helper_path))
+  360:     print("State tensors:", len(state))
+  361:     print("Parameter count:", sum(p.numel() for p in model.parameters()))
+...
+  395:     export_kwargs = dict(
+  396:         export_params=True,
+  397:         opset_version=18,
+  398:         do_constant_folding=True,
+  399:         input_names=["x_values", "x_mark", "worker_features_18", "compact_values"],
+  400:         output_names=["reconstructed_values"],
+  401:         dynamic_axes=None,
+  402:         verbose=False,
+  403:     )
+  404:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  405:         export_kwargs["dynamo"] = False
+  406: 
+  407:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  408:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  409:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  410:         raise RuntimeError("ONNX export did not create a non-empty model")
+  411:     print("ONNX file:", onnx_path)
+...
+  413:     print("ONNX SHA256:", sha256_file(onnx_path))
+  414: 
+  415:     graph = onnx.load(str(onnx_path))
+  416:     onnx.checker.check_model(graph)
+  417:     opset_imports = {x.domain or "ai.onnx": x.version for x in graph.opset_import}
+  418:     op_counts = Counter(node.op_type for node in graph.graph.node)
+  419:     print("ONNX checker: PASS")
+  420: 
+...
+  438:         },
+  439:     )
+  440:     print("Opset imports:", opset_imports)
+  441:     print("Graph nodes:", len(graph.graph.node))
+  442:     print("Operator counts:", json.dumps(dict(sorted(op_counts.items())), indent=2))
+  443:     print("Has LSTM op:", op_counts.get("LSTM", 0) > 0)
+...
+  487:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  488:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  489:         "checkpoint": str(checkpoint),
+  490:         "checkpoint_sha256": sha256_file(checkpoint),
+  491:         "helper": str(helper_path),
+  492:         "helper_sha256": sha256_file(helper_path),
+  493:         "onnx_file": str(onnx_path),
+  494:         "onnx_sha256": sha256_file(onnx_path),
+  495:         "onnx_bytes": onnx_path.stat().st_size,
+  496:         "opset_imports": opset_imports,
+  497:         "operator_counts": dict(sorted(op_counts.items())),
+  498:         "input_specs": {
+  499:             "x_values": [1, 900, 6],
+...
+  526:         "scope_note": (
+  527:             "Regression/imputation stage only; existing Cla_Model is not included. "
+  528:             "No quantization, Vela compilation, firmware build/programming, or flash writes were performed."
+  529:         ),
+  530:     }
+  531:     manifest_path = out_dir / "export_manifest.json"
+...
+  542:     print("FP32 ONNX export and PyTorch/ONNX Runtime numerical checks: PASS")
+  543:     print("IMPORTANT: compact_values is a fourth model input and needs a firmware preprocessor.")
+  544:     print("No classifier, quantization, Vela, firmware, or flash actions performed.")
+  545:     return 0
+  546: 
+  547: 
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.py
+====================================================================================================
+TOTAL_LINES=611
+...
+   18: formula and include its runtime/memory cost in the SRAM assessment.
+   19: 
+   20: No source project files, checkpoints, dataset files, firmware, or flash are
+   21: modified. Output is written only under experiments/tcn_reg_20261120/.
+   22: """
+   23: from __future__ import annotations
+   24: 
+   25: import argparse
+   26: import copy
+   27: import hashlib
+   28: import importlib.util
+...
+  288: 
+  289: def main() -> int:
+  290:     ap = argparse.ArgumentParser()
+  291:     ap.add_argument("--project", type=Path, required=True)
+  292:     ap.add_argument("--seed", type=int, default=20261121)
+  293:     ap.add_argument("--group-column", default="worker_id")
+  294:     ap.add_argument("--atol", type=float, default=2e-4)
+  295:     ap.add_argument("--rtol", type=float, default=2e-4)
+  296:     ap.add_argument("--precheck-atol", type=float, default=2e-5)
+  297:     ap.add_argument("--precheck-rtol", type=float, default=2e-5)
+  298:     args = ap.parse_args()
+  299: 
+  300:     project = args.project.resolve()
+  301:     exp = project / "experiments" / "tcn_reg_20261120"
+  302:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  303:     checkpoint = (
+  304:         exp / "leave_one_worker_out_20261121" /
+  305:         "fold_02_heldout_2c624232cdd2" / "best_tcn_reg.pth"
+  306:     )
+  307:     data_dir = project / "data" / "split_byid"
+  308:     run_py = project / "run.py"
+...
+  318:     print("Project:", project)
+  319:     print("Helper:", helper_path)
+  320:     print("Checkpoint:", checkpoint)
+  321:     print("Output directory:", out_dir)
+  322: 
+  323:     for required in (helper_path, checkpoint, data_dir / "test_seq.feather",
+  324:                      data_dir / "test_non_seq.csv", run_py):
+  325:         if not required.exists():
+  326:             raise FileNotFoundError(f"Required input missing: {required}")
+...
+  347: 
+  348:     model = helper.TCNRegModel(project_run, channels=32, kernel_size=31).cpu()
+  349:     state = helper.load_checkpoint(checkpoint)
+  350:     incompat = model.load_state_dict(state, strict=True)
+  351:     if incompat.missing_keys or incompat.unexpected_keys:
+  352:         raise RuntimeError(f"Checkpoint mismatch: {incompat}")
+  353:     model.eval()
+  354: 
+  355:     # Preserve the original trained model for reference comparisons.
+...
+  396:     wrapper = TCNExportWrapper(export_model).eval()
+  397: 
+  398:     print("Checkpoint SHA256:", sha256_file(checkpoint))
+  399:     print("Helper SHA256:", sha256_file(helper_path))
+  400:     print("State tensors:", len(state))
+  401:     print("Parameter count:", sum(p.numel() for p in model.parameters()))
+...
+  435:     export_kwargs = dict(
+  436:         export_params=True,
+  437:         opset_version=18,
+  438:         do_constant_folding=True,
+  439:         input_names=["x_values", "x_mark", "worker_features_18", "compact_values"],
+  440:         output_names=["reconstructed_values"],
+  441:         dynamic_axes=None,
+  442:         verbose=False,
+  443:     )
+  444:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  445:         export_kwargs["dynamo"] = False
+  446: 
+  447:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  448:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  449:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  450:         raise RuntimeError("ONNX export did not create a non-empty model")
+  451:     print("ONNX file:", onnx_path)
+...
+  453:     print("ONNX SHA256:", sha256_file(onnx_path))
+  454: 
+  455:     graph = onnx.load(str(onnx_path))
+  456:     onnx.checker.check_model(graph)
+  457:     opset_imports = {x.domain or "ai.onnx": x.version for x in graph.opset_import}
+  458:     op_counts = Counter(node.op_type for node in graph.graph.node)
+  459:     print("ONNX checker: PASS")
+  460: 
+...
+  495:         },
+  496:     )
+  497:     print("Opset imports:", opset_imports)
+  498:     print("Graph nodes:", len(graph.graph.node))
+  499:     print("Operator counts:", json.dumps(dict(sorted(op_counts.items())), indent=2))
+  500:     print("Has LSTM op:", op_counts.get("LSTM", 0) > 0)
+...
+  544:         "model": "TCNRegModel Fold-2 FP32 regression/imputation stage only",
+  545:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  546:         "checkpoint": str(checkpoint),
+  547:         "checkpoint_sha256": sha256_file(checkpoint),
+  548:         "helper": str(helper_path),
+  549:         "helper_sha256": sha256_file(helper_path),
+  550:         "onnx_file": str(onnx_path),
+  551:         "onnx_sha256": sha256_file(onnx_path),
+  552:         "onnx_bytes": onnx_path.stat().st_size,
+  553:         "opset_imports": opset_imports,
+  554:         "operator_counts": dict(sorted(op_counts.items())),
+  555:         "input_specs": {
+  556:             "x_values": [1, 900, 6],
+...
+  583:         "scope_note": (
+  584:             "Regression/imputation stage only; existing Cla_Model is not included. "
+  585:             "No quantization, Vela compilation, firmware build/programming, or flash writes were performed."
+  586:         ),
+  587:     }
+  588:     manifest_path = out_dir / "export_manifest.json"
+...
+  599:     print("FP32 ONNX export and PyTorch/ONNX Runtime numerical checks: PASS")
+  600:     print("IMPORTANT: compact_values is a fourth model input and needs a firmware preprocessor.")
+  601:     print("No classifier, quantization, Vela, firmware, or flash actions performed.")
+  602:     return 0
+  603: 
+  604: 
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_conv_only_20261121_184158.py
+====================================================================================================
+TOTAL_LINES=656
+...
+    3: from collections import Counter
+    4: from datetime import datetime
+    5: import argparse
+    6: import hashlib
+    7: import importlib.util
+    8: import json
+...
+   19:     QuantFormat,
+   20:     QuantType,
+   21:     quantize_static,
+   22: )
+   23: 
+   24: 
+...
+   53: SENTINELS = (-9997.0, -9998.0, -9999.0)
+   54: 
+   55: INPUT_NAMES = [
+   56:     "x_values",
+   57:     "missing_mask",
+   58:     "x_mark",
+...
+  177:                 )
+  178: 
+  179:         for name in INPUT_NAMES:
+  180:             if name != "missing_mask" and not np.isfinite(feed[name]).all():
+  181:                 raise RuntimeError(
+  182:                     f"Sample {index}: non-finite values in {name}"
+...
+  248: 
+  249:     direct_input_quantizers = {
+  250:         name: [] for name in INPUT_NAMES
+  251:     }
+  252: 
+  253:     for node in model.graph.node:
+...
+  266: 
+  267:         if node.op_type == "QuantizeLinear" and node.input:
+  268:             for name in INPUT_NAMES:
+  269:                 if node.input[0] == name:
+  270:                     direct_input_quantizers[name].append({
+  271:                         "node_name": node.name,
+...
+  292: 
+  293: def main():
+  294:     ap = argparse.ArgumentParser()
+  295:     ap.add_argument("--out-dir", required=True)
+  296:     ap.add_argument("--seed", type=int, default=20261121)
+  297:     args = ap.parse_args()
+  298: 
+  299:     out_dir = Path(args.out_dir).resolve()
+...
+  334:     # 1. Verify original FP32 ONNX inputs and operations.
+  335:     # ------------------------------------------------------------
+  336:     original = onnx.load(str(FP32_ONNX))
+  337:     onnx.checker.check_model(original)
+  338: 
+  339:     original_inputs = [
+...
+  341:     ]
+  342: 
+  343:     if original_inputs != INPUT_NAMES:
+  344:         raise RuntimeError(
+  345:             f"Unexpected FP32 input interface: {original_inputs}"
+  346:         )
+...
+  408:     print(json.dumps(config, indent=2))
+  409: 
+  410:     quantize_static(
+  411:         model_input=str(FP32_ONNX),
+  412:         model_output=str(qdq_path),
+  413:         calibration_data_reader=reader,
+...
+  436:     # 4. Validate QDQ graph and inspect actual quantization.
+  437:     # ------------------------------------------------------------
+  438:     qdq_model = onnx.load(str(qdq_path))
+  439:     onnx.checker.check_model(qdq_model)
+  440: 
+  441:     qdq_ops = summarize_qdq(qdq_model)
+...
+  476:     qdq_output_name = qdq_session.get_outputs()[0].name
+  477: 
+  478:     fp32_input_names = [
+  479:         item.name for item in fp32_session.get_inputs()
+  480:     ]
+  481:     qdq_input_names = [
+  482:         item.name for item in qdq_session.get_inputs()
+  483:     ]
+  484: 
+  485:     print("FP32 input names:", fp32_input_names)
+  486:     print("QDQ input names:", qdq_input_names)
+  487:     print("FP32 output:", fp32_session.get_outputs()[0].name)
+  488:     print("QDQ output:", qdq_session.get_outputs()[0].name)
+  489: 
+  490:     if fp32_input_names != INPUT_NAMES:
+  491:         raise RuntimeError(
+  492:             f"FP32 ORT input mismatch: {fp32_input_names}"
+  493:         )
+  494: 
+  495:     if qdq_input_names != INPUT_NAMES:
+  496:         raise RuntimeError(
+  497:             f"QDQ ORT input mismatch: {qdq_input_names}"
+  498:         )
+  499: 
+  500:     global_max = 0.0
+...
+  637:     print("\n<TCN_V6_STATIC_INT8_QDQ> PASS </TCN_V6_STATIC_INT8_QDQ>")
+  638:     print("QDQ model created and all 449 ORT outputs are finite.")
+  639:     print("No TFLite conversion, Vela, firmware, or flash actions performed.")
+  640: 
+  641:     return 0
+  642: 
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_gemm_only_20261121_184158.py
+====================================================================================================
+TOTAL_LINES=656
+...
+    3: from collections import Counter
+    4: from datetime import datetime
+    5: import argparse
+    6: import hashlib
+    7: import importlib.util
+    8: import json
+...
+   19:     QuantFormat,
+   20:     QuantType,
+   21:     quantize_static,
+   22: )
+   23: 
+   24: 
+...
+   53: SENTINELS = (-9997.0, -9998.0, -9999.0)
+   54: 
+   55: INPUT_NAMES = [
+   56:     "x_values",
+   57:     "missing_mask",
+   58:     "x_mark",
+...
+  177:                 )
+  178: 
+  179:         for name in INPUT_NAMES:
+  180:             if name != "missing_mask" and not np.isfinite(feed[name]).all():
+  181:                 raise RuntimeError(
+  182:                     f"Sample {index}: non-finite values in {name}"
+...
+  248: 
+  249:     direct_input_quantizers = {
+  250:         name: [] for name in INPUT_NAMES
+  251:     }
+  252: 
+  253:     for node in model.graph.node:
+...
+  266: 
+  267:         if node.op_type == "QuantizeLinear" and node.input:
+  268:             for name in INPUT_NAMES:
+  269:                 if node.input[0] == name:
+  270:                     direct_input_quantizers[name].append({
+  271:                         "node_name": node.name,
+...
+  292: 
+  293: def main():
+  294:     ap = argparse.ArgumentParser()
+  295:     ap.add_argument("--out-dir", required=True)
+  296:     ap.add_argument("--seed", type=int, default=20261121)
+  297:     args = ap.parse_args()
+  298: 
+  299:     out_dir = Path(args.out_dir).resolve()
+...
+  334:     # 1. Verify original FP32 ONNX inputs and operations.
+  335:     # ------------------------------------------------------------
+  336:     original = onnx.load(str(FP32_ONNX))
+  337:     onnx.checker.check_model(original)
+  338: 
+  339:     original_inputs = [
+...
+  341:     ]
+  342: 
+  343:     if original_inputs != INPUT_NAMES:
+  344:         raise RuntimeError(
+  345:             f"Unexpected FP32 input interface: {original_inputs}"
+  346:         )
+...
+  408:     print(json.dumps(config, indent=2))
+  409: 
+  410:     quantize_static(
+  411:         model_input=str(FP32_ONNX),
+  412:         model_output=str(qdq_path),
+  413:         calibration_data_reader=reader,
+...
+  436:     # 4. Validate QDQ graph and inspect actual quantization.
+  437:     # ------------------------------------------------------------
+  438:     qdq_model = onnx.load(str(qdq_path))
+  439:     onnx.checker.check_model(qdq_model)
+  440: 
+  441:     qdq_ops = summarize_qdq(qdq_model)
+...
+  476:     qdq_output_name = qdq_session.get_outputs()[0].name
+  477: 
+  478:     fp32_input_names = [
+  479:         item.name for item in fp32_session.get_inputs()
+  480:     ]
+  481:     qdq_input_names = [
+  482:         item.name for item in qdq_session.get_inputs()
+  483:     ]
+  484: 
+  485:     print("FP32 input names:", fp32_input_names)
+  486:     print("QDQ input names:", qdq_input_names)
+  487:     print("FP32 output:", fp32_session.get_outputs()[0].name)
+  488:     print("QDQ output:", qdq_session.get_outputs()[0].name)
+  489: 
+  490:     if fp32_input_names != INPUT_NAMES:
+  491:         raise RuntimeError(
+  492:             f"FP32 ORT input mismatch: {fp32_input_names}"
+  493:         )
+  494: 
+  495:     if qdq_input_names != INPUT_NAMES:
+  496:         raise RuntimeError(
+  497:             f"QDQ ORT input mismatch: {qdq_input_names}"
+  498:         )
+  499: 
+  500:     global_max = 0.0
+...
+  637:     print("\n<TCN_V6_STATIC_INT8_QDQ> PASS </TCN_V6_STATIC_INT8_QDQ>")
+  638:     print("QDQ model created and all 449 ORT outputs are finite.")
+  639:     print("No TFLite conversion, Vela, firmware, or flash actions performed.")
+  640: 
+  641:     return 0
+  642: 
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_static_qdq.py
+====================================================================================================
+TOTAL_LINES=656
+...
+    3: from collections import Counter
+    4: from datetime import datetime
+    5: import argparse
+    6: import hashlib
+    7: import importlib.util
+    8: import json
+...
+   19:     QuantFormat,
+   20:     QuantType,
+   21:     quantize_static,
+   22: )
+   23: 
+   24: 
+...
+   53: SENTINELS = (-9997.0, -9998.0, -9999.0)
+   54: 
+   55: INPUT_NAMES = [
+   56:     "x_values",
+   57:     "missing_mask",
+   58:     "x_mark",
+...
+  177:                 )
+  178: 
+  179:         for name in INPUT_NAMES:
+  180:             if name != "missing_mask" and not np.isfinite(feed[name]).all():
+  181:                 raise RuntimeError(
+  182:                     f"Sample {index}: non-finite values in {name}"
+...
+  248: 
+  249:     direct_input_quantizers = {
+  250:         name: [] for name in INPUT_NAMES
+  251:     }
+  252: 
+  253:     for node in model.graph.node:
+...
+  266: 
+  267:         if node.op_type == "QuantizeLinear" and node.input:
+  268:             for name in INPUT_NAMES:
+  269:                 if node.input[0] == name:
+  270:                     direct_input_quantizers[name].append({
+  271:                         "node_name": node.name,
+...
+  292: 
+  293: def main():
+  294:     ap = argparse.ArgumentParser()
+  295:     ap.add_argument("--out-dir", required=True)
+  296:     ap.add_argument("--seed", type=int, default=20261121)
+  297:     args = ap.parse_args()
+  298: 
+  299:     out_dir = Path(args.out_dir).resolve()
+...
+  334:     # 1. Verify original FP32 ONNX inputs and operations.
+  335:     # ------------------------------------------------------------
+  336:     original = onnx.load(str(FP32_ONNX))
+  337:     onnx.checker.check_model(original)
+  338: 
+  339:     original_inputs = [
+...
+  341:     ]
+  342: 
+  343:     if original_inputs != INPUT_NAMES:
+  344:         raise RuntimeError(
+  345:             f"Unexpected FP32 input interface: {original_inputs}"
+  346:         )
+...
+  408:     print(json.dumps(config, indent=2))
+  409: 
+  410:     quantize_static(
+  411:         model_input=str(FP32_ONNX),
+  412:         model_output=str(qdq_path),
+  413:         calibration_data_reader=reader,
+...
+  436:     # 4. Validate QDQ graph and inspect actual quantization.
+  437:     # ------------------------------------------------------------
+  438:     qdq_model = onnx.load(str(qdq_path))
+  439:     onnx.checker.check_model(qdq_model)
+  440: 
+  441:     qdq_ops = summarize_qdq(qdq_model)
+...
+  476:     qdq_output_name = qdq_session.get_outputs()[0].name
+  477: 
+  478:     fp32_input_names = [
+  479:         item.name for item in fp32_session.get_inputs()
+  480:     ]
+  481:     qdq_input_names = [
+  482:         item.name for item in qdq_session.get_inputs()
+  483:     ]
+  484: 
+  485:     print("FP32 input names:", fp32_input_names)
+  486:     print("QDQ input names:", qdq_input_names)
+  487:     print("FP32 output:", fp32_session.get_outputs()[0].name)
+  488:     print("QDQ output:", qdq_session.get_outputs()[0].name)
+  489: 
+  490:     if fp32_input_names != INPUT_NAMES:
+  491:         raise RuntimeError(
+  492:             f"FP32 ORT input mismatch: {fp32_input_names}"
+  493:         )
+  494: 
+  495:     if qdq_input_names != INPUT_NAMES:
+  496:         raise RuntimeError(
+  497:             f"QDQ ORT input mismatch: {qdq_input_names}"
+  498:         )
+  499: 
+  500:     global_max = 0.0
+...
+  637:     print("\n<TCN_V6_STATIC_INT8_QDQ> PASS </TCN_V6_STATIC_INT8_QDQ>")
+  638:     print("QDQ model created and all 449 ORT outputs are finite.")
+  639:     print("No TFLite conversion, Vela, firmware, or flash actions performed.")
+  640: 
+  641:     return 0
+  642: 
+
+====================================================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/venv/lib/python3.14/site-packages/tensorflow/lite/python/tflite_convert.py
+====================================================================================================
+TOTAL_LINES=696
+...
+   15: """Python command line interface for converting TF models to TFLite models."""
+   16: 
+   17: import argparse
+   18: import os
+   19: import sys
+   20: import warnings
+...
+   73: 
+   74: 
+   75: class _ParseBooleanFlag(argparse.Action):
+   76:   """Helper class to parse boolean flag that optionally accepts truth value."""
+   77: 
+   78:   def __init__(self, option_strings, dest, nargs=None, **kwargs):
+...
+  105: 
+  106: def _get_tflite_converter(flags):
+  107:   """Makes a TFLiteConverter object based on the flags provided.
+  108: 
+  109:   Args:
+  110:     flags: argparse.Namespace object containing TFLite flags.
+  111: 
+  112:   Returns:
+  113:     TFLiteConverter object.
+  114: 
+  115:   Raises:
+  116:     ValueError: Invalid flags.
+...
+  133:   }
+  134: 
+  135:   # Create TFLiteConverter.
+  136:   if flags.graph_def_file:
+  137:     converter_fn = lite.TFLiteConverter.from_frozen_graph
+  138:     converter_kwargs["graph_def_file"] = flags.graph_def_file
+  139:   elif flags.saved_model_dir:
+  140:     converter_fn = lite.TFLiteConverter.from_saved_model
+  141:     converter_kwargs["saved_model_dir"] = flags.saved_model_dir
+  142:     converter_kwargs["tag_set"] = _parse_set(flags.saved_model_tag_set)
+  143:     converter_kwargs["signature_key"] = flags.saved_model_signature_key
+  144:   elif flags.keras_model_file:
+  145:     converter_fn = lite.TFLiteConverter.from_keras_model_file
+  146:     converter_kwargs["model_file"] = flags.keras_model_file
+  147:   else:
+  148:     raise ValueError("--graph_def_file, --saved_model_dir, or "
+...
+  156: 
+  157:   Args:
+  158:     flags: argparse.Namespace object.
+  159: 
+  160:   Raises:
+  161:     ValueError: Invalid flags.
+...
+  267: 
+  268:   Args:
+  269:     flags: argparse.Namespace object.
+  270: 
+  271:   Raises:
+  272:     ValueError: Unsupported file format.
+...
+  274:   # Load the model.
+  275:   if flags.saved_model_dir:
+  276:     converter = lite.TFLiteConverterV2.from_saved_model(
+  277:         flags.saved_model_dir,
+  278:         signature_keys=_parse_array(flags.saved_model_signature_key),
+  279:         tags=_parse_set(flags.saved_model_tag_set))
+  280:   elif flags.keras_model_file:
+  281:     model = keras_deps.get_load_model_function()(flags.keras_model_file)
+  282:     converter = lite.TFLiteConverterV2.from_keras_model(model)
+  283: 
+  284:   converter.experimental_new_converter = flags.experimental_new_converter
+  285: 
+...
+  300: 
+  301:   Args:
+  302:     flags: argparse.Namespace object containing TFLite flags.
+  303:     unparsed: List of unparsed flags.
+  304: 
+  305:   Raises:
+...
+  370: 
+  371:   Args:
+  372:     flags: argparse.Namespace object containing TFLite flags.
+  373: 
+  374:   Raises:
+  375:     ValueError: Invalid flags.
+...
+  381: 
+  382: def _get_tf1_flags(parser):
+  383:   """Returns ArgumentParser for tflite_convert for TensorFlow 1.X.
+  384: 
+  385:   Args:
+  386:     parser: ArgumentParser
+  387:   """
+  388:   # Input file flags.
+  389:   input_file_group = parser.add_mutually_exclusive_group(required=True)
+  390:   input_file_group.add_argument(
+  391:       "--graph_def_file",
+  392:       type=str,
+  393:       help="Full filepath of file containing frozen TensorFlow GraphDef.")
+  394:   input_file_group.add_argument(
+  395:       "--saved_model_dir",
+  396:       type=str,
+  397:       help="Full filepath of directory containing the SavedModel.")
+  398:   input_file_group.add_argument(
+  399:       "--keras_model_file",
+  400:       type=str,
+  401:       help="Full filepath of HDF5 file containing tf.Keras model.")
+  402: 
+  403:   # Model format flags.
+  404:   parser.add_argument(
+  405:       "--output_format",
+  406:       type=str.upper,
+  407:       choices=["TFLITE", "GRAPHVIZ_DOT"],
+  408:       help="Output file format.")
+  409:   parser.add_argument(
+  410:       "--inference_type",
+  411:       type=str.upper,
+  412:       default="FLOAT",
+  413:       help=("Target data type of real-number arrays in the output file. "
+  414:             "Must be either FLOAT, INT8 or UINT8."))
+  415:   parser.add_argument(
+  416:       "--inference_input_type",
+  417:       type=str.upper,
+  418:       help=("Target data type of real-number input arrays. Allows for a "
+...
+  421: 
+  422:   # Input and output arrays flags.
+  423:   parser.add_argument(
+  424:       "--input_arrays",
+  425:       type=str,
+  426:       help="Names of the input arrays, comma-separated.")
+  427:   parser.add_argument(
+  428:       "--input_shapes",
+  429:       type=str,
+  430:       help="Shapes corresponding to --input_arrays, colon-separated.")
+  431:   parser.add_argument(
+  432:       "--output_arrays",
+  433:       type=str,
+  434:       help="Names of the output arrays, comma-separated.")
+  435: 
+  436:   # SavedModel related flags.
+  437:   parser.add_argument(
+  438:       "--saved_model_tag_set",
+  439:       type=str,
+  440:       help=("Comma-separated set of tags identifying the MetaGraphDef within "
+  441:             "the SavedModel to analyze. All tags must be present. In order to "
+  442:             "pass in an empty tag set, pass in \"\". (default \"serve\")"))
+  443:   parser.add_argument(
+  444:       "--saved_model_signature_key",
+  445:       type=str,
+  446:       help=("Key identifying the SignatureDef containing inputs and outputs. "
+...
+  448: 
+  449:   # Quantization flags.
+  450:   parser.add_argument(
+  451:       "--std_dev_values",
+  452:       type=str,
+  453:       help=("Standard deviation of training data for each input tensor, "
+  454:             "comma-separated floats. Used for quantized input tensors. "
+  455:             "(default None)"))
+  456:   parser.add_argument(
+  457:       "--mean_values",
+  458:       type=str,
+  459:       help=("Mean of training data for each input tensor, comma-separated "
+  460:             "floats. Used for quantized input tensors. (default None)"))
+  461:   parser.add_argument(
+  462:       "--default_ranges_min",
+  463:       type=float,
+  464:       help=("Default value for min bound of min/max range values used for all "
+  465:             "arrays without a specified range, Intended for experimenting with "
+  466:             "quantization via \"dummy quantization\". (default None)"))
+  467:   parser.add_argument(
+  468:       "--default_ranges_max",
+  469:       type=float,
+  470:       help=("Default value for max bound of min/max range values used for all "
+...
+  472:             "quantization via \"dummy quantization\". (default None)"))
+  473:   # quantize_weights is DEPRECATED.
+  474:   parser.add_argument(
+  475:       "--quantize_weights",
+  476:       dest="post_training_quantize",
+  477:       action="store_true",
+  478:       help=argparse.SUPPRESS)
+  479:   parser.add_argument(
+  480:       "--post_training_quantize",
+  481:       dest="post_training_quantize",
+  482:       action="store_true",
+...
+  485:           "converted float model. Model size will be reduced and there will "
+  486:           "be latency improvements (at the cost of accuracy). (default False)"))
+  487:   parser.add_argument(
+  488:       "--quantize_to_float16",
+  489:       dest="quantize_to_float16",
+  490:       action="store_true",
+...
+  493:             "(--post_training_quantize) is enabled. (default False)"))
+  494:   # Graph manipulation flags.
+  495:   parser.add_argument(
+  496:       "--drop_control_dependency",
+  497:       action="store_true",
+  498:       help=("Boolean indicating whether to drop control dependencies silently. "
+  499:             "This is due to TensorFlow not supporting control dependencies. "
+  500:             "(default True)"))
+  501:   parser.add_argument(
+  502:       "--reorder_across_fake_quant",
+  503:       action="store_true",
+  504:       help=("Boolean indicating whether to reorder FakeQuant nodes in "
+...
+  512:   # is set to. This keeps the usage consistent with other usages of the flag
+  513:   # where the default is different. The default value here is False.
+  514:   parser.add_argument(
+  515:       "--change_concat_input_ranges",
+  516:       type=str.upper,
+  517:       choices=["TRUE", "FALSE"],
+...
+  521: 
+  522:   # Permitted ops flags.
+  523:   parser.add_argument(
+  524:       "--allow_custom_ops",
+  525:       action=_ParseBooleanFlag,
+  526:       nargs="?",
+...
+  530:             "provide these to the TensorFlow Lite runtime with a custom "
+  531:             "resolver. (default False)"))
+  532:   parser.add_argument(
+  533:       "--custom_opdefs",
+  534:       type=str,
+  535:       help=("String representing a list of custom ops OpDefs delineated with "
+  536:             "commas that are included in the GraphDef. Required when using "
+  537:             "custom operations with --experimental_new_converter."))
+  538:   parser.add_argument(
+  539:       "--target_ops",
+  540:       type=str,
+  541:       help=("Experimental flag, subject to change. Set of OpsSet options "
+...
+  543:             "option may be specified. (default set([OpsSet.TFLITE_BUILTINS]))"
+  544:             "".format(",".join(lite.OpsSet.get_options()))))
+  545:   parser.add_argument(
+  546:       "--experimental_select_user_tf_ops",
+  547:       type=str,
+  548:       help=("Experimental flag, subject to change. Comma separated list of "
+...
+  550: 
+  551:   # Logging flags.
+  552:   parser.add_argument(
+  553:       "--dump_graphviz_dir",
+  554:       type=str,
+  555:       help=("Full filepath of folder to dump the graphs at various stages of "
+...
+  557:             "GRAPHVIZ_DOT in order to keep the requirements of the output "
+  558:             "file."))
+  559:   parser.add_argument(
+  560:       "--dump_graphviz_video",
+  561:       action="store_true",
+  562:       help=("Boolean indicating whether to dump the graph after every graph "
+  563:             "transformation"))
+  564:   parser.add_argument(
+  565:       "--conversion_summary_dir",
+  566:       type=str,
+  567:       help=("Full filepath to store the conversion logs, which includes "
+...
+  572: 
+  573: def _get_tf2_flags(parser):
+  574:   """Returns ArgumentParser for tflite_convert for TensorFlow 2.0.
+  575: 
+  576:   Args:
+  577:     parser: ArgumentParser
+  578:   """
+  579:   # Input file flags.
+  580:   input_file_group = parser.add_mutually_exclusive_group()
+  581:   input_file_group.add_argument(
+  582:       "--saved_model_dir",
+  583:       type=str,
+  584:       help="Full path of the directory containing the SavedModel.")
+  585:   input_file_group.add_argument(
+  586:       "--keras_model_file",
+  587:       type=str,
+  588:       help="Full filepath of HDF5 file containing tf.Keras model.")
+  589:   # SavedModel related flags.
+  590:   parser.add_argument(
+  591:       "--saved_model_tag_set",
+  592:       type=str,
+  593:       help=("Comma-separated set of tags identifying the MetaGraphDef within "
+  594:             "the SavedModel to analyze. All tags must be present. In order to "
+  595:             "pass in an empty tag set, pass in \"\". (default \"serve\")"))
+  596:   parser.add_argument(
+  597:       "--saved_model_signature_key",
+  598:       type=str,
+  599:       help=("Key identifying the SignatureDef containing inputs and outputs. "
+...
+  601: 
+  602:   # Enables 1.X converter in 2.X.
+  603:   parser.add_argument(
+  604:       "--enable_v1_converter",
+  605:       action="store_true",
+  606:       help=("Enables the TensorFlow V1 converter in 2.0"))
+...
+  608: 
+  609: def _get_parser(use_v2_converter):
+  610:   """Returns an ArgumentParser for tflite_convert.
+  611: 
+  612:   Args:
+  613:     use_v2_converter: Indicates which converter to return.
+  614:   Return: ArgumentParser.
+  615:   """
+  616:   parser = argparse.ArgumentParser(
+  617:       description=("Command line tool to run TensorFlow Lite Converter."))
+  618: 
+  619:   # Output file flag.
+  620:   parser.add_argument(
+  621:       "--output_file",
+  622:       type=str,
+  623:       help="Full filepath of the output file.",
+...
+  629:     _get_tf1_flags(parser)
+  630: 
+  631:   parser.add_argument(
+  632:       "--experimental_new_converter",
+  633:       action=_ParseBooleanFlag,
+  634:       nargs="?",
+...
+  637:             "conversion instead of TOCO conversion. (default True)"))
+  638: 
+  639:   parser.add_argument(
+  640:       "--experimental_new_quantizer",
+  641:       action=_ParseBooleanFlag,
+  642:       nargs="?",
+
+--- EXISTING MODEL ARTIFACT INVENTORY ---
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_symmetric394.onnx SIZE=10290701 SHA256=02130d03df4a9a2eff4ca8bedc06e42eec9fb3560fa886f41a46767dfab03584
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/heatstroke_tcn_v6_cvf_svf_asymmetric394.onnx SIZE=10290827 SHA256=7ba1b4dbc1e23ff17cdb20f3a25d163a4f2e62c69bdca6fd4ca5e9f795faabd0
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/heatstroke_tcn_v6_cvf_svf_hybrid_int8_qdq.onnx SIZE=10290701 SHA256=4ad1fdbd7a5b79b6891e7658a26e5131987d44075a22c5d585dc7599ae1a276b
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/source_tcn_qdq_prepared.onnx SIZE=39640603 SHA256=4cdca76e885c0333abdb8a31d4b9e00cc1c716291a038f3e0e81f31ce373bfc8
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_tcn_dw_qdqpair_dup_20261122_221133/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup.onnx SIZE=39640603 SHA256=4cdca76e885c0333abdb8a31d4b9e00cc1c716291a038f3e0e81f31ce373bfc8
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.onnx SIZE=10297988 SHA256=0e56db47d578a062c882776211679e8be1b80a371f341d161144fd1c910c26ef
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/layer_sensitivity_debug/source_intermediate_outputs.onnx SIZE=39658650 SHA256=50c2392df6062a01b632260fe73ee767a9bc5c69ac670791a5bacdc145da5da3
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_ptq_balanced256_20261123_230945/layer_sensitivity_debug/hybrid_intermediate_outputs.onnx SIZE=10298021 SHA256=756811f319c25569cc164ebcf0472c18c962d7ee7e23b2805b68b67a995c8844
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_v5_2_0_retest_20261202_u55_128_regor_performance/symmetric394_int8mask_cast_vela.tflite SIZE=9685696 SHA256=9722a7a348ce29a522f55ff004cc822c2b1c9a5a194b63b4a96673336237395b
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_tcn_dw_qdqpair_dup_20261122_221133/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup.tflite SIZE=39612056 SHA256=5ac26bfe71f7d01c382736b0261cc1a41b6334daf54667dcab0882d4d0e719c0
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_tcn_dw_qdqpair_dup_legacy_u55_128_size_20261122_223746/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup_vela.tflite SIZE=39586336 SHA256=f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite SIZE=10321144 SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_int8mask_cast_gather_audit_20261124_151459/symmetric394_int8mask_cast.tflite SIZE=10317408 SHA256=8f0560876be0deb8511cb200e5971eeefc57cab329534c457e742958cf45d048
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.tflite SIZE=10301952 SHA256=12a42a22b8997fa6eee38cb9970f91602e3689340cd67fcf8a10caa45d00b6ce
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/vela_internal_schedule_audit_20261126_230826/vela/symmetric394_int8mask_cast_vela.tflite SIZE=9684208 SHA256=0cd9abb79a559017dfebaf75b11c597f9af10fc97cf8f41385d60dbcf6c1cf1d
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_arithmetic_regor_20261124_144126/tflite_patched/symmetric394_floatmask.tflite SIZE=10316720 SHA256=d251d7b907c3779fd42c00ad581eb32f08d99354369061f082e9fb9c18c036ca
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_arithmetic_regor_20261124_144126/tflite_patched/asymmetric394_floatmask.tflite SIZE=10316720 SHA256=fd161e9dfa5856909ea584243ab133bd729a0aaf0aa7c70cfe4bc25c48bd90d7
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_not_elimination_regor_20261124_143512/tflite_patched/symmetric394_no_logical_not.tflite SIZE=10294672 SHA256=ebd9efe2cef45c312d432f5e3fba51b4540dac437d3dc38e6dd6328f3f2221dd
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_not_elimination_regor_20261124_143512/tflite_patched/asymmetric394_no_logical_not.tflite SIZE=10294672 SHA256=a7cacede3a5b9898557975a382848db4d8b2fb6e7f3152aeee0ef43fb29ec331
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_vela.tflite SIZE=9689984 SHA256=4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite SIZE=9690576 SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_int8mask_cast_gather_audit_20261124_151459/vela/symmetric394_int8mask_cast_vela.tflite SIZE=9684208 SHA256=0cd9abb79a559017dfebaf75b11c597f9af10fc97cf8f41385d60dbcf6c1cf1d
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_identity_elimination_regor_20261124_142604/tflite_patched/asymmetric394_boolmask_identity_fixed.tflite SIZE=10294512 SHA256=e96333de799decf82aa9436a84ece7f2b7ef49a69741dd35561b05809174a8f0
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_boolmask_identity_elimination_regor_20261124_142604/tflite_patched/symmetric394_boolmask_identity_fixed.tflite SIZE=10294512 SHA256=221ec8d94e88d7f6e13d9d5995e1c7a8523a75fe1a70a8cf695a2c2fdfdf8b01
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_arithmetic_regor_20261124_144111/tflite_patched/symmetric394_floatmask.tflite SIZE=10316720 SHA256=d251d7b907c3779fd42c00ad581eb32f08d99354369061f082e9fb9c18c036ca
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_arithmetic_regor_20261124_144111/tflite_patched/asymmetric394_floatmask.tflite SIZE=10316720 SHA256=fd161e9dfa5856909ea584243ab133bd729a0aaf0aa7c70cfe4bc25c48bd90d7
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_sameinput_regor_20261124_144341/vela/asymmetric394/asymmetric394_floatmask_vela.tflite SIZE=9684112 SHA256=d576a36f6f4590c3ac9684b2f6248f21cb0c2cc1abfc386c2b5032fb693eb0c0
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_sameinput_regor_20261124_144341/vela/symmetric394/symmetric394_floatmask_vela.tflite SIZE=9684048 SHA256=5323549da9613c321b382486d596e3186ab9702493d7e8a7da03ff6725960da7
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_vela_performance_20261124_140104_12321/asymmetric394/tflite/asymmetric394.tflite SIZE=10294736 SHA256=84766da01046b31a635b0f50f25394443d6c5512b46de6adca1bd13dd0f432b5
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_vela_performance_20261124_140104_12321/symmetric394/tflite/symmetric394.tflite SIZE=10294736 SHA256=aa339b9fc10eb4bd9e627d84ac8dfb969ed2d4f99811b079d25d333c60da61d5
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth SIZE=39620769 SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+ARTIFACT /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/last_tcn_reg_testdev_model.pth SIZE=39620769 SHA256=b8713f099d0915dbbf7dde1a73a8df7acdbc1951c6ec45b98abaf8de026e6735
+
+--- CHECKPOINT METADATA (SAFE LOAD) ---
+EXPECTED_CHECKPOINT_PATH_MISSING
+
+--- PREFLIGHT DECISION ---
+CHECKPOINT_IDENTITY=FAIL_NOT_FOUND
+NEXT_STEP=Review exporter and quantizer interfaces before running conversion.
+PREFLIGHT_COMPLETE

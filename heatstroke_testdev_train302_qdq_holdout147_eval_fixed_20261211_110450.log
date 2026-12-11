@@ -1,0 +1,311 @@
+PATCH_RESULT=PASS
+PATCHED_SCRIPT: /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_testdev_train302_qdq_holdout147_eval.py
+PATCHED_EMPTY_MASK_POLICY=ALLOW_AND_EXCLUDE_FROM_MASKED_METRICS
+ALL_INPUT_SAMPLES_RETAINED=YES
+HELDOUT_ZERO_VALID_MASKED_POSITIONS=FATAL
+
+Starting corrected split-safe QDQ experiment...
+================================================================================
+
+========================================================================================
+1. SOURCE AND ARTIFACT IDENTITY
+========================================================================================
+CHECKPOINT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+HELPER_SHA256=2c82c7b4e9a464724b19ba01552a046cb79da134afe44667cda23015f1361b0e
+EXPORTER_SHA256=3e38f071b888c2109e9a825f19d56949f212da104c930f582d9e30d1062bfb32
+FP32_ONNX_SHA256=f749bd205f630d3afe061038db13197c8028c94c66f3f9fb62bff27d40d871b4
+FP32_INPUTS: ['x_values', 'x_mark', 'worker_features_18', 'compact_values']
+FP32_OUTPUTS: ['reconstructed_values']
+
+========================================================================================
+2. LOAD THE ORIGINAL TESTDEV DATASET
+========================================================================================
+Subject-level split column: worker_id
+[test] loaded samples=449, skipped_incomplete=0
+[test] distinct subject groups=3
+DATASET_LENGTH: 449
+DATASET_EPOCH: 0
+DATASET_SEED: 20261121
+GROUP_COLUMN: worker_id
+
+========================================================================================
+3. VERIFY THE ORIGINAL 302 / 147 WORKER SPLIT
+========================================================================================
+GROUP_VECTOR_CANDIDATES: 2
+{"group_counts": {"5": 84, "8": 147, "9": 218}, "heldout_hash_matches": ["8"], "source": "dataset.df_non.worker_id"}
+{"group_counts": {"0": 147, "1": 84, "2": 218}, "heldout_hash_matches": [], "source": "dataset.df_non.worker_type1"}
+GROUP_VECTOR_SOURCE_CANDIDATES: ['dataset.df_non.worker_id']
+HELDOUT_WORKER_HASH: 2c624232cdd2
+TRAIN_SAMPLE_COUNT: 302
+HELDOUT_SAMPLE_COUNT: 147
+TOTAL_SAMPLE_COUNT: 449
+SPLIT_VERIFICATION=PASS
+
+========================================================================================
+4. BUILD FOUR-INPUT DATASET FEEDS
+========================================================================================
+Prepared sample inputs and masked targets: 1/449
+Prepared sample inputs and masked targets: 51/449
+Prepared sample inputs and masked targets: 101/449
+Prepared sample inputs and masked targets: 151/449
+Prepared sample inputs and masked targets: 201/449
+Prepared sample inputs and masked targets: 251/449
+Prepared sample inputs and masked targets: 301/449
+Prepared sample inputs and masked targets: 351/449
+Prepared sample inputs and masked targets: 401/449
+Prepared sample inputs and masked targets: 449/449
+FEED_COUNT: 449
+CALIBRATION_FEED_COUNT: 302
+HELDOUT_EVAL_FEED_COUNT: 147
+CALIBRATION_ARTIFICIAL_MASKED_POSITIONS: 394060
+TRAIN_ARTIFICIAL_MASKED_POSITIONS: 394060
+HELDOUT_ARTIFICIAL_MASKED_POSITIONS: 139972
+SAMPLES_WITH_NO_VALID_ARTIFICIAL_MASK: 10
+EMPTY_MASK_DATASET_INDICES: [366, 367, 368, 369, 370, 371, 372, 373, 374, 375]
+
+========================================================================================
+5. FP32 BASELINE ON HELD-OUT WORKER
+========================================================================================
+FP32 baseline: 25/147
+FP32 baseline: 50/147
+FP32 baseline: 75/147
+FP32 baseline: 100/147
+FP32 baseline: 125/147
+FP32 baseline: 147/147
+FP32_HELDOUT_BASELINE=PASS
+
+========================================================================================
+6. PREPARE CALIBRATION SET ONLY FROM TRAINING WORKERS
+========================================================================================
+CALIBRATION_SAMPLE_COUNT: 302
+HELDOUT_SAMPLES_EXCLUDED_FROM_CALIBRATION: 147
+CALIBRATION_SPLIT_POLICY=TRAIN_WORKER_GROUPS_ONLY
+
+========================================================================================
+7. STATIC INT8 QDQ OPERATOR-FAMILY SWEEP
+========================================================================================
+
+========================================================================================
+VARIANT: CONV_GEMM (Conv, Gemm)
+========================================================================================
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+QUANTIZING_OPERATORS: ['Conv', 'Gemm']
+CALIBRATION_SAMPLES: 302
+OUTPUT: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_testdev_train302_holdout147_20261211_110451/heatstroke_tcn_reg_testdev_conv_gemm_train302_qdq.onnx
+QDQ_GRAPH_SUMMARY:
+{
+  "bytes": 10232940,
+  "dequantize_linear_nodes": 176,
+  "int8_initializer_bytes": 9876584,
+  "int8_initializer_count": 196,
+  "node_count": 610,
+  "operator_counts": {
+    "Abs": 2,
+    "Add": 23,
+    "Cast": 6,
+    "Clip": 1,
+    "Concat": 7,
+    "Constant": 97,
+    "ConstantOfShape": 7,
+    "Conv": 47,
+    "DequantizeLinear": 176,
+    "Div": 4,
+    "Equal": 4,
+    "Exp": 2,
+    "Expand": 1,
+    "Gather": 6,
+    "Gemm": 7,
+    "GreaterOrEqual": 2,
+    "Mul": 29,
+    "Neg": 4,
+    "Not": 1,
+    "Or": 2,
+    "Pad": 5,
+    "QuantizeLinear": 88,
+    "Reciprocal": 2,
+    "ReduceMean": 4,
+    "ReduceSum": 2,
+    "Relu": 31,
+    "Reshape": 11,
+    "Shape": 1,
+    "Slice": 5,
+    "Sqrt": 2,
+    "Sub": 8,
+    "Transpose": 9,
+    "Unsqueeze": 6,
+    "Where": 8
+  },
+  "quantize_linear_nodes": 88,
+  "sha256": "7f980ae9843ccd4fcda9432fb533a6c9aea9238c97d933343a55c888c5db250b"
+}
+  Evaluation progress: 25/147
+  Evaluation progress: 50/147
+  Evaluation progress: 75/147
+  Evaluation progress: 100/147
+  Evaluation progress: 125/147
+  Evaluation progress: 147/147
+CONV_GEMM_QDQ_SHA256: 7f980ae9843ccd4fcda9432fb533a6c9aea9238c97d933343a55c888c5db250b
+CONV_GEMM_HELDOUT_OUTPUT_MAE: 0.15928088838151008
+CONV_GEMM_HELDOUT_MASKED_FP32_MAE: 0.5703347332248219
+CONV_GEMM_HELDOUT_MASKED_QDQ_MAE: 0.6082354777804619
+CONV_GEMM_MASKED_MAE_CHANGE: 0.037900744555640076
+CONV_GEMM_EVALUATION=COMPLETE
+
+========================================================================================
+VARIANT: CONV_ONLY (Conv)
+========================================================================================
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+QUANTIZING_OPERATORS: ['Conv']
+CALIBRATION_SAMPLES: 302
+OUTPUT: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_testdev_train302_holdout147_20261211_110451/heatstroke_tcn_reg_testdev_conv_only_train302_qdq.onnx
+QDQ_GRAPH_SUMMARY:
+{
+  "bytes": 39348489,
+  "dequantize_linear_nodes": 148,
+  "int8_initializer_bytes": 140384,
+  "int8_initializer_count": 168,
+  "node_count": 568,
+  "operator_counts": {
+    "Abs": 2,
+    "Add": 23,
+    "Cast": 6,
+    "Clip": 1,
+    "Concat": 7,
+    "Constant": 97,
+    "ConstantOfShape": 7,
+    "Conv": 47,
+    "DequantizeLinear": 148,
+    "Div": 4,
+    "Equal": 4,
+    "Exp": 2,
+    "Expand": 1,
+    "Gather": 6,
+    "Gemm": 7,
+    "GreaterOrEqual": 2,
+    "Mul": 29,
+    "Neg": 4,
+    "Not": 1,
+    "Or": 2,
+    "Pad": 5,
+    "QuantizeLinear": 74,
+    "Reciprocal": 2,
+    "ReduceMean": 4,
+    "ReduceSum": 2,
+    "Relu": 31,
+    "Reshape": 11,
+    "Shape": 1,
+    "Slice": 5,
+    "Sqrt": 2,
+    "Sub": 8,
+    "Transpose": 9,
+    "Unsqueeze": 6,
+    "Where": 8
+  },
+  "quantize_linear_nodes": 74,
+  "sha256": "08c1fb41572f69f01f6ef1d50e135cde6b5ecd26837be66e0a36bf20ee8f70bb"
+}
+  Evaluation progress: 25/147
+  Evaluation progress: 50/147
+  Evaluation progress: 75/147
+  Evaluation progress: 100/147
+  Evaluation progress: 125/147
+  Evaluation progress: 147/147
+CONV_ONLY_QDQ_SHA256: 08c1fb41572f69f01f6ef1d50e135cde6b5ecd26837be66e0a36bf20ee8f70bb
+CONV_ONLY_HELDOUT_OUTPUT_MAE: 0.15737599623303425
+CONV_ONLY_HELDOUT_MASKED_FP32_MAE: 0.5703347332248219
+CONV_ONLY_HELDOUT_MASKED_QDQ_MAE: 0.6073004632997627
+CONV_ONLY_MASKED_MAE_CHANGE: 0.03696573007494086
+CONV_ONLY_EVALUATION=COMPLETE
+
+========================================================================================
+VARIANT: GEMM_ONLY (Gemm)
+========================================================================================
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+QUANTIZING_OPERATORS: ['Gemm']
+CALIBRATION_SAMPLES: 302
+OUTPUT: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_testdev_train302_holdout147_20261211_110451/heatstroke_tcn_reg_testdev_gemm_only_train302_qdq.onnx
+QDQ_GRAPH_SUMMARY:
+{
+  "bytes": 10562454,
+  "dequantize_linear_nodes": 28,
+  "int8_initializer_bytes": 9736200,
+  "int8_initializer_count": 28,
+  "node_count": 388,
+  "operator_counts": {
+    "Abs": 2,
+    "Add": 23,
+    "Cast": 6,
+    "Clip": 1,
+    "Concat": 7,
+    "Constant": 97,
+    "ConstantOfShape": 7,
+    "Conv": 47,
+    "DequantizeLinear": 28,
+    "Div": 4,
+    "Equal": 4,
+    "Exp": 2,
+    "Expand": 1,
+    "Gather": 6,
+    "Gemm": 7,
+    "GreaterOrEqual": 2,
+    "Mul": 29,
+    "Neg": 4,
+    "Not": 1,
+    "Or": 2,
+    "Pad": 5,
+    "QuantizeLinear": 14,
+    "Reciprocal": 2,
+    "ReduceMean": 4,
+    "ReduceSum": 2,
+    "Relu": 31,
+    "Reshape": 11,
+    "Shape": 1,
+    "Slice": 5,
+    "Sqrt": 2,
+    "Sub": 8,
+    "Transpose": 9,
+    "Unsqueeze": 6,
+    "Where": 8
+  },
+  "quantize_linear_nodes": 14,
+  "sha256": "eaf6452fee787d73a563c250ba9fb796dfea54dbdf8347066e7803cc76bd2b09"
+}
+  Evaluation progress: 25/147
+  Evaluation progress: 50/147
+  Evaluation progress: 75/147
+  Evaluation progress: 100/147
+  Evaluation progress: 125/147
+  Evaluation progress: 147/147
+GEMM_ONLY_QDQ_SHA256: eaf6452fee787d73a563c250ba9fb796dfea54dbdf8347066e7803cc76bd2b09
+GEMM_ONLY_HELDOUT_OUTPUT_MAE: 0.006192053007339727
+GEMM_ONLY_HELDOUT_MASKED_FP32_MAE: 0.5703347332248219
+GEMM_ONLY_HELDOUT_MASKED_QDQ_MAE: 0.5712504918001691
+GEMM_ONLY_MASKED_MAE_CHANGE: 0.0009157585753472031
+GEMM_ONLY_EVALUATION=COMPLETE
+
+========================================================================================
+8. FINAL COMPARISON
+========================================================================================
+{"int8_initializer_count": 196, "masked_fp32_mae": 0.5703347332248219, "masked_mae_change": 0.037900744555640076, "masked_qdq_mae": 0.6082354777804619, "model_bytes": 10232940, "operators": ["Conv", "Gemm"], "output_delta_mae": 0.15928088838151008, "output_delta_max_abs": 2.9117367267608643, "output_delta_rmse": 0.21700840739773425, "variant": "conv_gemm"}
+{"int8_initializer_count": 168, "masked_fp32_mae": 0.5703347332248219, "masked_mae_change": 0.03696573007494086, "masked_qdq_mae": 0.6073004632997627, "model_bytes": 39348489, "operators": ["Conv"], "output_delta_mae": 0.15737599623303425, "output_delta_max_abs": 2.8760284185409546, "output_delta_rmse": 0.21417969459472352, "variant": "conv_only"}
+{"int8_initializer_count": 28, "masked_fp32_mae": 0.5703347332248219, "masked_mae_change": 0.0009157585753472031, "masked_qdq_mae": 0.5712504918001691, "model_bytes": 10562454, "operators": ["Gemm"], "output_delta_mae": 0.006192053007339727, "output_delta_max_abs": 0.8131625652313232, "output_delta_rmse": 0.03513470211375951, "variant": "gemm_only"}
+
+OUTPUT_DIRECTORY: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_testdev_train302_holdout147_20261211_110451
+SUMMARY_JSON: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_testdev_train302_holdout147_20261211_110451/summary.json
+PER_SAMPLE_CSV: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_testdev_train302_holdout147_20261211_110451/per_sample_heldout_metrics.csv
+SPLIT_VERIFICATION=PASS
+CALIBRATION_USED_HELDOUT_SAMPLES=NO
+QDQ_GRAPH_CHECKS=PASS
+QDQ_HELDOUT_RUNTIME=PASS
+ACCURACY_ACCEPTANCE=REQUIRES_ENGINEERING_REVIEW
+TFLITE_CONVERSION=NOT_PERFORMED
+VELA_COMPILATION=NOT_PERFORMED
+FIRMWARE_OR_FLASH=NOT_MODIFIED
+TESTDEV_SPLIT_SAFE_QDQ_EXPERIMENT=COMPLETE
+ELAPSED_SECONDS_TOTAL: 15.62
+================================================================================
+CHILD_EXPERIMENT_EXIT_CODE: 0
+PATCH_AND_RERUN_COMPLETE

@@ -1,0 +1,112 @@
+============================================================
+THREE-MODEL EVALUATOR PACK PARSER INSPECTION
+Date: Fri Dec 11 10:15:56 AM HKT 2026
+============================================================
+
+========== 1. EVALUATOR FILE ==========
+-rw-rw-r-- 1 user user 29K Dec 11 09:47 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py
+d247d150e7257388737df6a5f012937ba4cfc2df1fff18fbc000d461af64303a  /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_same_fold_eval.py
+
+========== 2. PARSER SOURCE AROUND FAILURE ==========
+    75	    sys.modules[spec.name] = mod
+    76	    spec.loader.exec_module(mod)
+    77	    return mod
+    78	
+    79	
+    80	def parse_pack(path: Path) -> tuple[list[dict[str, Any]], str]:
+    81	    raw = path.read_bytes()
+    82	    if len(raw) < 64 or raw[:8] != MAGIC:
+    83	        raise RuntimeError(f"Invalid OSPI pack magic/header: {path}")
+    84	    version, sample_count, record_bytes, table_offset, payload_offset = struct.unpack_from(
+    85	        "<5I", raw, 8
+    86	    )
+    87	    embedded_vela_sha = raw[32:64].hex()
+    88	    if version != 1 or record_bytes != 64 or table_offset != 64:
+    89	        raise RuntimeError(
+    90	            f"Unexpected pack header: version={version}, record_bytes={record_bytes}, "
+    91	            f"table_offset={table_offset}"
+    92	        )
+    93	    if payload_offset != table_offset + sample_count * record_bytes:
+    94	        raise RuntimeError("Pack directory/payload boundary is inconsistent")
+    95	    if embedded_vela_sha != EXPECTED_VELA_SHA256:
+    96	        raise RuntimeError(
+    97	            "Pack refers to an unexpected Vela model: "
+    98	            f"{embedded_vela_sha} != {EXPECTED_VELA_SHA256}"
+    99	        )
+   100	
+   101	    records: list[dict[str, Any]] = []
+   102	    required_payload = FIELD_LAYOUT[0][4] + FIELD_LAYOUT[1][4] + FIELD_LAYOUT[2][4] + \
+   103	        FIELD_LAYOUT[3][4] + FIELD_LAYOUT[4][4] + FIELD_LAYOUT[5][4]
+   104	    for i in range(sample_count):
+   105	        pos = table_offset + i * record_bytes
+   106	        rec = raw[pos:pos + record_bytes]
+   107	        sample_id = struct.unpack_from("<I", rec, 0)[0]
+   108	        offsets = struct.unpack_from("<6I", rec, 32)
+   109	        payload_crc, payload_bytes = struct.unpack_from("<2I", rec, 56)
+   110	        if sample_id != i:
+   111	            raise RuntimeError(f"Non-sequential pack record: index={i}, id={sample_id}")
+   112	        if payload_bytes != required_payload:
+   113	            raise RuntimeError(
+   114	                f"Sample {i}: payload bytes {payload_bytes}, expected {required_payload}"
+   115	            )
+   116	        payload_start = offsets[0]
+   117	        payload_end = payload_start + payload_bytes
+   118	        if payload_start < payload_offset or payload_end > len(raw):
+   119	            raise RuntimeError(f"Sample {i}: payload outside pack bounds")
+   120	        payload_view = memoryview(raw)[payload_start:payload_end]
+   121	        if (zlib.crc32(payload_view) & 0xFFFFFFFF) != payload_crc:
+   122	            raise RuntimeError(f"Sample {i}: payload CRC mismatch")
+   123	
+   124	        previous_end = payload_start
+   125	        sample: dict[str, Any] = {"sample_id": sample_id}
+   126	        for field, (name, count, dtype, shape, nbytes) in enumerate(FIELD_LAYOUT):
+   127	            offset = offsets[field]
+   128	            if offset % 16 != 0 or offset < previous_end:
+   129	                raise RuntimeError(f"Sample {i}: invalid/alignment field offset for {name}")
+   130	            if offset + nbytes > payload_end:
+   131	                raise RuntimeError(f"Sample {i}: field {name} exceeds payload")
+   132	            arr = np.frombuffer(raw, dtype=dtype, count=count, offset=offset).reshape(shape)
+   133	            sample[name] = arr
+   134	            previous_end = offset + nbytes
+   135	        if previous_end != payload_end:
+   136	            raise RuntimeError(f"Sample {i}: packed field lengths do not fill payload")
+   137	        records.append(sample)
+   138	
+   139	    return records, embedded_vela_sha
+   140	
+   141	
+   142	def normalize_input_name(name: str) -> str:
+   143	    value = name.split(":", 1)[0].rstrip("/").split("/")[-1]
+   144	    for prefix in ("serving_default_", "input_", "args_"):
+   145	        if value.startswith(prefix):
+
+========== 3. ALL PAYLOAD / ALIGNMENT REFERENCES ==========
+84:    version, sample_count, record_bytes, table_offset, payload_offset = struct.unpack_from(
+93:    if payload_offset != table_offset + sample_count * record_bytes:
+109:        payload_crc, payload_bytes = struct.unpack_from("<2I", rec, 56)
+112:        if payload_bytes != required_payload:
+114:                f"Sample {i}: payload bytes {payload_bytes}, expected {required_payload}"
+117:        payload_end = payload_start + payload_bytes
+118:        if payload_start < payload_offset or payload_end > len(raw):
+129:                raise RuntimeError(f"Sample {i}: invalid/alignment field offset for {name}")
+
+========== 4. PACK FILE IDENTITY ==========
+-rw-rw-r-- 1 user user 44M Dec 10 14:30 /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4  /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+
+========== 5. EXPECTED 16-BYTE-ALIGNED FIELD OFFSETS ==========
+x_values                 offset=     0 bytes= 21600 padding_before=0
+missing_mask             offset= 21600 bytes=  5400 padding_before=0
+x_mark                   offset= 27008 bytes= 10800 padding_before=8
+worker_features_18       offset= 37808 bytes=    72 padding_before=0
+compact_values           offset= 37888 bytes= 43200 padding_before=8
+reference_output         offset= 81088 bytes= 21600 padding_before=0
+
+EXPECTED_STORED_PAYLOAD_BYTES=102688
+RAW_FIELD_BYTES=102672
+ALIGNMENT_PADDING_BYTES=16
+
+============================================================
+INSPECTION COMPLETE
+No files modified. No inference performed.
+============================================================

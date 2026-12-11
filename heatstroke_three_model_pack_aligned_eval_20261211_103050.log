@@ -1,0 +1,133 @@
+==============================================================================
+HEAT-STRESS THREE-MODEL PACK-ALIGNED EVALUATION
+==============================================================================
+Timestamp: 2026-12-11T10:30:50.973516+08:00
+No training, build, firmware flash, or OSPI modification.
+Common regression input source: audited all-449 OSPI pack.
+TCN checkpoint identity: TestDev, NOT Fold-2.
+Evaluation scope: exploratory split_byid/test worker cohort.
+
+============================================================================
+1. FILE IDENTITIES
+============================================================================
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+SIZE=46135712
+SHA256=cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/reg_model.pth
+SIZE=40801320
+SHA256=7f9298b5911b38f944f0109aefe85f9351c13f0eb1add794a3e5d062e52b8408
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/models/trained_by_data_split_byid/rpe_psi_cla_model.pth
+SIZE=2515022
+SHA256=59406e0aebee447d7f07d10f725752e3175214f6f0f88c055c6f9513d5a3d265
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+SIZE=39620769
+SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+SIZE=10321144
+SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+
+============================================================================
+2. IMPORT AUDITED EVALUATOR UTILITIES AND PARSE PACK
+============================================================================
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796956251.232990  677534 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796956251.266370  677534 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796956252.029594  677534 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796956252.029816  677534 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+PACK_ALIGNMENT_VALIDATION=PASS samples=449 payload_bytes=102688 field_offsets=[0, 21600, 27008, 37808, 37888, 81088]
+PACK_SHA256=cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+PACK_RECORDS=449
+PACK_EMBEDDED_VELA_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+PACK_SEED_SEQUENCE_FIRST=20261210
+PACK_SEED_SEQUENCE_LAST=20261658
+
+============================================================================
+3. LOAD DATASET METADATA AND LABELS
+============================================================================
+Subject-level split column: worker_id
+[test] loaded samples=449, skipped_incomplete=0
+[test] distinct subject groups=3
+DATASET_COUNT=449
+DATASET_WORKER_GROUPS=3
+TARGET_WORKER_HASH=2c624232cdd2
+TARGET_WORKER_SAMPLE_COUNT=147
+
+============================================================================
+ALL-449 DATASET / PACK MAPPING VALIDATION
+============================================================================
+MAPPING_PROGRESS=50/449 x=50 marks=50 worker=50 mask=50
+MAPPING_PROGRESS=100/449 x=100 marks=100 worker=100 mask=100
+MAPPING_PROGRESS=150/449 x=150 marks=150 worker=150 mask=150
+MAPPING_PROGRESS=200/449 x=200 marks=200 worker=200 mask=200
+MAPPING_PROGRESS=250/449 x=250 marks=250 worker=250 mask=250
+MAPPING_PROGRESS=300/449 x=300 marks=300 worker=300 mask=300
+MAPPING_PROGRESS=350/449 x=350 marks=350 worker=350 mask=350
+MAPPING_PROGRESS=400/449 x=400 marks=400 worker=400 mask=400
+MAPPING_PROGRESS=449/449 x=449 marks=449 worker=449 mask=449
+DATASET_PACK_X_VALUES_MATCH=449/449
+DATASET_PACK_X_MARK_MATCH=449/449
+DATASET_PACK_WORKER18_MATCH=449/449
+DATASET_PACK_MASK_MATCH=449/449
+NATURALLY_MISSING_POSITIONS=645494
+ARTIFICIALLY_MASKED_OBSERVED_POSITIONS=535737
+ALL449_DATASET_PACK_MAPPING=PASS
+
+
+============================================================================
+PRE-INFERENCE COMPACT INPUT VALIDATION
+============================================================================
+COMPACT_PROGRESS=50/449 exact_samples=50 max_abs=0
+COMPACT_PROGRESS=100/449 exact_samples=100 max_abs=0
+COMPACT_PROGRESS=150/449 exact_samples=150 max_abs=0
+COMPACT_PROGRESS=200/449 exact_samples=200 max_abs=0
+COMPACT_PROGRESS=250/449 exact_samples=250 max_abs=0
+COMPACT_PROGRESS=300/449 exact_samples=300 max_abs=0
+COMPACT_PROGRESS=350/449 exact_samples=350 max_abs=0
+COMPACT_PROGRESS=400/449 exact_samples=400 max_abs=0
+COMPACT_PROGRESS=449/449 exact_samples=449 max_abs=0
+COMPACT_EXACT_SAMPLES=449/449
+COMPACT_ELEMENTS=4849200
+COMPACT_ELEMENTS_ABS_DIFF_GT_1E-6=0
+COMPACT_MAX_ABS_DIFF=0
+COMPACT_INPUT_VALIDATION=PASS
+
+============================================================================
+4. INITIALIZE CPU INT8 TFLITE RUNNER
+============================================================================
+/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+CPU_TFLITE_SHA256=086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+CPU_TFLITE_INPUT_INTERFACE=PASS
+CPU_TFLITE_OUTPUT_INTERFACE=PASS
+
+============================================================================
+5. LOAD PYTORCH CHECKPOINTS
+============================================================================
+ORIGINAL_REG_MODEL_LOAD=PASS
+TCN_TESTDEV_MODEL_LOAD=PASS
+SHARED_CLASSIFIER_LOAD=PASS
+REG_CHECKPOINT_SHA256=7f9298b5911b38f944f0109aefe85f9351c13f0eb1add794a3e5d062e52b8408
+TCN_TESTDEV_CHECKPOINT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+CLASSIFIER_CHECKPOINT_SHA256=59406e0aebee447d7f07d10f725752e3175214f6f0f88c055c6f9513d5a3d265
+
+============================================================================
+6. RUN THREE-MODEL COMPARISON ON COMMON PACK INPUTS
+============================================================================
+/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_pack_aligned_eval.py:551: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  x = torch.from_numpy(
+RESULT=FAIL: RuntimeError: Sample 8: unexpected classifier output shapes (1, 4) / (1, 4)
+Traceback (most recent call last):
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_pack_aligned_eval.py", line 924, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_three_model_pack_aligned_eval.py", line 637, in main
+    raise RuntimeError(
+RuntimeError: Sample 8: unexpected classifier output shapes (1, 4) / (1, 4)
+PYTHON_EXIT_CODE=1

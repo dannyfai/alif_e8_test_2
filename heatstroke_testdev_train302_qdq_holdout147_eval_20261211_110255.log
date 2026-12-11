@@ -1,0 +1,58 @@
+
+========================================================================================
+1. SOURCE AND ARTIFACT IDENTITY
+========================================================================================
+CHECKPOINT_SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+HELPER_SHA256=2c82c7b4e9a464724b19ba01552a046cb79da134afe44667cda23015f1361b0e
+EXPORTER_SHA256=3e38f071b888c2109e9a825f19d56949f212da104c930f582d9e30d1062bfb32
+FP32_ONNX_SHA256=f749bd205f630d3afe061038db13197c8028c94c66f3f9fb62bff27d40d871b4
+FP32_INPUTS: ['x_values', 'x_mark', 'worker_features_18', 'compact_values']
+FP32_OUTPUTS: ['reconstructed_values']
+
+========================================================================================
+2. LOAD THE ORIGINAL TESTDEV DATASET
+========================================================================================
+Subject-level split column: worker_id
+[test] loaded samples=449, skipped_incomplete=0
+[test] distinct subject groups=3
+DATASET_LENGTH: 449
+DATASET_EPOCH: 0
+DATASET_SEED: 20261121
+GROUP_COLUMN: worker_id
+
+========================================================================================
+3. VERIFY THE ORIGINAL 302 / 147 WORKER SPLIT
+========================================================================================
+GROUP_VECTOR_CANDIDATES: 2
+{"group_counts": {"5": 84, "8": 147, "9": 218}, "heldout_hash_matches": ["8"], "source": "dataset.df_non.worker_id"}
+{"group_counts": {"0": 147, "1": 84, "2": 218}, "heldout_hash_matches": [], "source": "dataset.df_non.worker_type1"}
+GROUP_VECTOR_SOURCE_CANDIDATES: ['dataset.df_non.worker_id']
+HELDOUT_WORKER_HASH: 2c624232cdd2
+TRAIN_SAMPLE_COUNT: 302
+HELDOUT_SAMPLE_COUNT: 147
+TOTAL_SAMPLE_COUNT: 449
+SPLIT_VERIFICATION=PASS
+
+========================================================================================
+4. BUILD FOUR-INPUT DATASET FEEDS
+========================================================================================
+Prepared sample inputs and masked targets: 1/449
+Prepared sample inputs and masked targets: 51/449
+Prepared sample inputs and masked targets: 101/449
+Prepared sample inputs and masked targets: 151/449
+Prepared sample inputs and masked targets: 201/449
+Prepared sample inputs and masked targets: 251/449
+Prepared sample inputs and masked targets: 301/449
+Prepared sample inputs and masked targets: 351/449
+
+TESTDEV_SPLIT_SAFE_QDQ_EXPERIMENT=FAIL
+ERROR: RuntimeError: No valid artificially masked target positions for this sample.
+Traceback (most recent call last):
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_testdev_train302_qdq_holdout147_eval.py", line 1129, in <module>
+    main()
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_testdev_train302_qdq_holdout147_eval.py", line 824, in main
+    target, valid_mask = normalize_target_mask(sample)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_testdev_train302_qdq_holdout147_eval.py", line 440, in normalize_target_mask
+    raise RuntimeError(
+RuntimeError: No valid artificially masked target positions for this sample.

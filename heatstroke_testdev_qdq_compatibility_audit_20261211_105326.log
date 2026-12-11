@@ -1,0 +1,1453 @@
+
+========================================================================================
+A. ARTIFACT IDENTITY
+========================================================================================
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth
+EXISTS=True
+BYTES=39620769
+SHA256=74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b
+FILE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_export_testdev_fp32_onnx.py
+EXISTS=True
+BYTES=25119
+SHA256=3e38f071b888c2109e9a825f19d56949f212da104c930f582d9e30d1062bfb32
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_static_qdq.py
+EXISTS=True
+BYTES=20110
+SHA256=fc958354744bfb948e023e076964eb91ba4f1fde5779661f5a4d14207a005877
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_fp32_testdev_manual_ln_no_erf_20261211_105209/heatstroke_tcn_reg_testdev_fp32_manual_ln_no_erf.onnx
+EXISTS=True
+BYTES=39660396
+SHA256=f749bd205f630d3afe061038db13197c8028c94c66f3f9fb62bff27d40d871b4
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_fp32_testdev_manual_ln_no_erf_20261211_105209/export_manifest.json
+EXISTS=True
+BYTES=8432
+SHA256=371221ef79071cd39d2927e44459791d14a5a1c5617b6a37cac61093534b3bfd
+
+========================================================================================
+B. EXPORT MANIFEST
+========================================================================================
+{
+  "checkpoint": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/best_tcn_reg_testdev_model.pth",
+  "checkpoint_sha256": "74111b6eea9b1a6193804d73f01ce7abbe5c2d0eca24fae5441d78dfc302e51b",
+  "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  "external_preprocessing": {
+    "empty_sensor_result": "all zeros",
+    "note": "Firmware must generate compact_values with PyTorch adaptive_avg_pool1d-equivalent bin boundaries.",
+    "operation": "per-sensor removal of -9997/-9998/-9999 values followed by adaptive_avg_pool1d to 1800"
+  },
+  "helper": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/train_tcn_reg_testdev_experiment.py",
+  "helper_sha256": "2c82c7b4e9a464724b19ba01552a046cb79da134afe44667cda23015f1361b0e",
+  "input_specs": {
+    "compact_values": [
+      1,
+      1800,
+      6
+    ],
+    "worker_features_18": [
+      1,
+      18
+    ],
+    "x_mark": [
+      1,
+      900,
+      3
+    ],
+    "x_values": [
+      1,
+      900,
+      6
+    ]
+  },
+  "model": "TCNRegModel TestDev FP32 regression/imputation stage only",
+  "onnx_bytes": 39660396,
+  "onnx_file": "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_fp32_testdev_manual_ln_no_erf_20261211_105209/heatstroke_tcn_reg_testdev_fp32_manual_ln_no_erf.onnx",
+  "onnx_sha256": "f749bd205f630d3afe061038db13197c8028c94c66f3f9fb62bff27d40d871b4",
+  "operator_counts": {
+    "Abs": 2,
+    "Add": 23,
+    "Cast": 6,
+    "Clip": 1,
+    "Concat": 7,
+    "Constant": 97,
+    "ConstantOfShape": 7,
+    "Conv": 47,
+    "Div": 4,
+    "Equal": 4,
+    "Exp": 2,
+    "Expand": 1,
+    "Gather": 6,
+    "Gemm": 7,
+    "GreaterOrEqual": 2,
+    "Mul": 29,
+    "Neg": 4,
+    "Not": 1,
+    "Or": 2,
+    "Pad": 5,
+    "Reciprocal": 2,
+    "ReduceMean": 4,
+    "ReduceSum": 2,
+    "Relu": 31,
+    "Reshape": 11,
+    "Shape": 1,
+    "Slice": 5,
+    "Sqrt": 2,
+    "Sub": 8,
+    "Transpose": 9,
+    "Unsqueeze": 6,
+    "Where": 8
+  },
+  "opset_imports": {
+    "ai.onnx": 18
+  },
+  "output_spec": {
+    "reconstructed_values": [
+      1,
+      900,
+      6
+    ]
+  },
+  "pre_export_equivalence": {
+    "all_samples_pass": true,
+    "atol": 2e-05,
+    "rtol": 2e-05,
+    "samples": [
+      {
+        "allclose": true,
+        "dataset_index": 0,
+        "finite": true,
+        "max_abs_error": 1.7285346984863281e-06,
+        "mean_abs_error": 1.344034927797111e-07,
+        "rmse": 2.140239985237713e-07,
+        "valid_sensor_value_counts": [
+          [
+            630,
+            630,
+            630,
+            630,
+            630,
+            630
+          ]
+        ]
+      },
+      {
+        "allclose": true,
+        "dataset_index": 112,
+        "finite": true,
+        "max_abs_error": 1.2516975402832031e-06,
+        "mean_abs_error": 1.1868753091448525e-07,
+        "rmse": 1.7466734902882308e-07,
+        "valid_sensor_value_counts": [
+          [
+            630,
+            0,
+            0,
+            630,
+            617,
+            630
+          ]
+        ]
+      },
+      {
+        "allclose": true,
+        "dataset_index": 224,
+        "finite": true,
+        "max_abs_error": 2.333894371986389e-06,
+        "mean_abs_error": 1.9383030291919567e-07,
+        "rmse": 3.1340934469881176e-07,
+        "valid_sensor_value_counts": [
+          [
+            628,
+            662,
+            610,
+            630,
+            610,
+            616
+          ]
+        ]
+      },
+      {
+        "allclose": true,
+        "dataset_index": 336,
+        "finite": true,
+        "max_abs_error": 2.5033950805664062e-06,
+        "mean_abs_error": 1.2086246670151013e-07,
+        "rmse": 2.1329519483970216e-07,
+        "valid_sensor_value_counts": [
+          [
+            623,
+            617,
+            630,
+            647,
+            630,
+            630
+          ]
+        ]
+      },
+      {
+        "allclose": true,
+        "dataset_index": 448,
+        "finite": true,
+        "max_abs_error": 7.3909759521484375e-06,
+        "mean_abs_error": 1.9430646602813795e-07,
+        "rmse": 4.1501391478959704e-07,
+        "valid_sensor_value_counts": [
+          [
+            630,
+            651,
+            630,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "scope_note": "Regression/imputation stage only; existing Cla_Model is not included. No quantization, Vela compilation, firmware build/programming, or flash writes were performed.",
+  "tcn": {
+    "channels": 32,
+    "dilations": [
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
+      1,
+      2
+    ],
+    "kernel_size": 31,
+    "theoretical_receptive_field": 901
+  },
+  "verification": {
+    "all_samples_pass": true,
+    "atol": 0.0002,
+    "rtol": 0.0002,
+    "runtime": "ONNX Runtime CPUExecutionProvider",
+    "samples": [
+      {
+        "allclose": true,
+        "dataset_index": 0,
+        "finite": true,
+        "max_abs_error": 2.5779008865356445e-06,
+        "mean_abs_error": 2.7103888555757294e-07,
+        "onnx_output_max": 0.7898129224777222,
+        "onnx_output_min": -1.8445982933044434,
+        "output_shape": [
+          1,
+          900,
+          6
+        ],
+        "pass": true,
+        "rmse": 4.1610894641053164e-07,
+        "torch_output_max": 0.7898129820823669,
+        "torch_output_min": -1.844598412513733,
+        "valid_sensor_value_counts": [
+          [
+            630,
+            630,
+            630,
+            630,
+            630,
+            630
+          ]
+        ]
+      },
+      {
+        "allclose": true,
+        "dataset_index": 112,
+        "finite": true,
+        "max_abs_error": 1.7285346984863281e-06,
+        "mean_abs_error": 1.814283194789823e-07,
+        "onnx_output_max": 1.4118248224258423,
+        "onnx_output_min": -1.2366864681243896,
+        "output_shape": [
+          1,
+          900,
+          6
+        ],
+        "pass": true,
+        "rmse": 2.6407357722746383e-07,
+        "torch_output_max": 1.411824345588684,
+        "torch_output_min": -1.2366862297058105,
+        "valid_sensor_value_counts": [
+          [
+            630,
+            0,
+            0,
+            630,
+            617,
+            630
+          ]
+        ]
+      },
+      {
+        "allclose": true,
+        "dataset_index": 224,
+        "finite": true,
+        "max_abs_error": 2.9355287551879883e-06,
+        "mean_abs_error": 2.6090694404956594e-07,
+        "onnx_output_max": 1.3649377822875977,
+        "onnx_output_min": -2.3263845443725586,
+        "output_shape": [
+          1,
+          900,
+          6
+        ],
+        "pass": true,
+        "rmse": 4.017541073153552e-07,
+        "torch_output_max": 1.3649386167526245,
+        "torch_output_min": -2.326385259628296,
+        "valid_sensor_value_counts": [
+          [
+            628,
+            662,
+            610,
+            630,
+            610,
+            616
+          ]
+        ]
+      },
+      {
+        "allclose": true,
+        "dataset_index": 336,
+        "finite": true,
+        "max_abs_error": 3.244727849960327e-06,
+        "mean_abs_error": 1.702740775044731e-07,
+        "onnx_output_max": 1.0762131214141846,
+        "onnx_output_min": -1.9879261255264282,
+        "output_shape": [
+          1,
+          900,
+          6
+        ],
+        "pass": true,
+        "rmse": 2.786936477150448e-07,
+        "torch_output_max": 1.0762132406234741,
+        "torch_output_min": -1.9879268407821655,
+        "valid_sensor_value_counts": [
+          [
+            623,
+            617,
+            630,
+            647,
+            630,
+            630
+          ]
+        ]
+      },
+      {
+        "allclose": true,
+        "dataset_index": 448,
+        "finite": true,
+        "max_abs_error": 1.9311904907226562e-05,
+        "mean_abs_error": 2.7639814561553067e-06,
+        "onnx_output_max": 1.2344903945922852,
+        "onnx_output_min": -4.296038627624512,
+        "output_shape": [
+          1,
+          900,
+          6
+        ],
+        "pass": true,
+        "rmse": 3.971945261582732e-06,
+        "torch_output_max": 1.2345024347305298,
+        "torch_output_min": -4.296055793762207,
+        "valid_sensor_value_counts": [
+          [
+            630,
+            651,
+            630,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "trace_dataset_index": 0
+  }
+}
+
+========================================================================================
+C. ONNX GRAPH INPUT / OUTPUT CONTRACT
+========================================================================================
+ONNX_CHECKER=PASS
+GRAPH_NODE_COUNT= 346
+GRAPH_INITIALIZER_COUNT= 92
+GRAPH_OP_COUNTS= {"Abs": 2, "Add": 23, "Cast": 6, "Clip": 1, "Concat": 7, "Constant": 97, "ConstantOfShape": 7, "Conv": 47, "Div": 4, "Equal": 4, "Exp": 2, "Expand": 1, "Gather": 6, "Gemm": 7, "GreaterOrEqual": 2, "Mul": 29, "Neg": 4, "Not": 1, "Or": 2, "Pad": 5, "Reciprocal": 2, "ReduceMean": 4, "ReduceSum": 2, "Relu": 31, "Reshape": 11, "Shape": 1, "Slice": 5, "Sqrt": 2, "Sub": 8, "Transpose": 9, "Unsqueeze": 6, "Where": 8}
+GRAPH_INPUTS=
+{"name": "x_values", "dtype": "FLOAT", "shape": [1, 900, 6]}
+{"name": "x_mark", "dtype": "FLOAT", "shape": [1, 900, 3]}
+{"name": "worker_features_18", "dtype": "FLOAT", "shape": [1, 18]}
+{"name": "compact_values", "dtype": "FLOAT", "shape": [1, 1800, 6]}
+GRAPH_OUTPUTS=
+{"name": "reconstructed_values", "dtype": "FLOAT", "shape": [1, 900, 6]}
+QUANTIZE_LINEAR_NODES= 0
+DEQUANTIZE_LINEAR_NODES= 0
+
+========================================================================================
+D. TESTDEV EXPORTER: WRAPPER AND INPUT CONSTRUCTION
+========================================================================================
+SOURCE_FILE: /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_export_testdev_fp32_onnx.py
+
+--- lines 1-45 ---
+    1: #!/usr/bin/env python3
+    2: """Export TestDev TCNRegModel to FP32 ONNX with explicit compacted-sensor input.
+    3: 
+    4: Why v2 exists:
+    5:   The training model compacts non-sentinel sensor values with boolean indexing
+    6:   and adaptive_avg_pool1d(variable_length, 1800). The legacy ONNX exporter cannot
+    7:   export that variable-length adaptive pool reliably, and a traced Python
+    8:   empty-channel branch is unsafe for channels that may be entirely missing.
+    9: 
+   10:   This exporter moves ONLY that variable-length compaction step outside ONNX.
+   11:   It adds a fixed-shape input compact_values [1,1800,6]. All learned model
+   12:   weights, including the six SVF Linear layers, remain in the ONNX graph.
+   13:   The same compact_values are computed for every PyTorch/ORT test case using
+   14:   the exact PyTorch adaptive_avg_pool1d reference operation.
+   15: 
+   16: The resulting ONNX graph therefore requires an upstream preprocessor to build
+   17: compact_values. A later firmware implementation must reproduce the pooling
+   18: formula and include its runtime/memory cost in the SRAM assessment.
+   19: 
+   20: No source project files, checkpoints, dataset files, firmware, or flash are
+   21: modified. Output is written only under experiments/tcn_reg_20261120/.
+   22: """
+   23: from __future__ import annotations
+   24: 
+   25: import argparse
+   26: import copy
+   27: import hashlib
+   28: import importlib.util
+   29: import inspect
+   30: import json
+   31: import platform
+   32: import sys
+   33: from collections import Counter
+   34: from datetime import datetime
+   35: from pathlib import Path
+   36: from typing import Any
+   37: 
+   38: import numpy as np
+   39: import torch
+   40: import torch.nn as nn
+   41: import torch.nn.functional as F
+   42: 
+   43: 
+   44: def sha256_file(path: Path) -> str:
+   45:     h = hashlib.sha256()
+
+--- lines 139-269 ---
+  139:                 raise RuntimeError(
+  140:                     f"Non-finite {name} in dataset sample {index}: "
+  141:                     f"{bad_count} invalid values. Refusing to export."
+  142:                 )
+  143: 
+  144:         checked += 1
+  145: 
+  146:     print(
+  147:         "FINITE INPUT AUDIT: PASS "
+  148:         f"({checked} dataset samples; x_values, x_mark, worker_features_18)"
+  149:     )
+  150: 
+  151: 
+  152: 
+  153: class ManualLayerNorm1D(nn.Module):
+  154:     """Export-friendly equivalent of nn.LayerNorm((900,)) for [B,C,900]."""
+  155:     def __init__(self, source: nn.LayerNorm):
+  156:         super().__init__()
+  157: 
+  158:         if not isinstance(source, nn.LayerNorm):
+  159:             raise TypeError(f"Expected nn.LayerNorm, got {type(source)}")
+  160: 
+  161:         self.normalized_shape = tuple(source.normalized_shape)
+  162:         if self.normalized_shape != (900,):
+  163:             raise ValueError(
+  164:                 f"Expected LayerNorm normalized_shape=(900,), got "
+  165:                 f"{self.normalized_shape}"
+  166:             )
+  167: 
+  168:         if source.weight is None or source.bias is None:
+  169:             raise ValueError("Expected affine LayerNorm weight and bias")
+  170: 
+  171:         self.eps = float(source.eps)
+  172:         self.weight = nn.Parameter(
+  173:             source.weight.detach().clone(),
+  174:             requires_grad=source.weight.requires_grad,
+  175:         )
+  176:         self.bias = nn.Parameter(
+  177:             source.bias.detach().clone(),
+  178:             requires_grad=source.bias.requires_grad,
+  179:         )
+  180: 
+  181:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+  182:         # These two CVF layers receive [B,C,900].
+  183:         # Normalize only over the final 900-sample dimension.
+  184:         mean = torch.mean(x, dim=-1, keepdim=True)
+  185:         centered = x - mean
+  186:         variance = torch.mean(centered * centered, dim=-1, keepdim=True)
+  187:         normalized = centered / torch.sqrt(variance + self.eps)
+  188: 
+  189:         # [900] weight and bias broadcast over [B,C,900].
+  190:         return normalized * self.weight + self.bias
+  191: 
+  192: 
+  193: 
+  194: class ApproxErfGELU(nn.Module):
+  195:     """High-accuracy arithmetic approximation of exact GELU.
+  196: 
+  197:     Abramowitz-Stegun 7.1.26 approximation to erf, avoiding ONNX Erf
+  198:     and TFLite FlexErf. No learned parameters are introduced.
+  199:     """
+  200:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+  201:         z = torch.abs(x * 0.7071067811865476)
+  202:         t = 1.0 / (1.0 + 0.3275911 * z)
+  203: 
+  204:         polynomial = (
+  205:             ((((1.061405429 * t - 1.453152027) * t
+  206:                 + 1.421413741) * t - 0.284496736) * t
+  207:                 + 0.254829592) * t
+  208:         )
+  209: 
+  210:         erf_abs = 1.0 - polynomial * torch.exp(-(z * z))
+  211:         erf_value = torch.where(x >= 0.0, erf_abs, -erf_abs)
+  212: 
+  213:         return (0.5 * x) * (1.0 + erf_value)
+  214: 
+  215: 
+  216: class TCNExportWrapper(nn.Module):
+  217:     """Export-safe model path; variable-length compaction is supplied as input."""
+  218:     def __init__(self, model: nn.Module):
+  219:         super().__init__()
+  220:         self.model = model
+  221: 
+  222:     def forward(
+  223:         self,
+  224:         x_values: torch.Tensor,
+  225:         x_mark: torch.Tensor,
+  226:         worker_features_18: torch.Tensor,
+  227:         compact_values: torch.Tensor,
+  228:     ) -> torch.Tensor:
+  229:         model = self.model
+  230:         batch = x_values.shape[0]
+  231:         missing_mask = (
+  232:             (x_values == -9997) | (x_values == -9998) | (x_values == -9999)
+  233:         )
+  234: 
+  235:         non_seq_enc_out = model.non_seq_enc(worker_features_18)
+  236:         time_and_worker = torch.cat(
+  237:             (x_mark, non_seq_enc_out.reshape(batch, -1, 1)), dim=2
+  238:         )
+  239: 
+  240:         # SVF branch: identical learned Linear layers, fixed-shape input.
+  241:         svf_out = [layer(compact_values[:, :, i]) for i, layer in enumerate(model.svf)]
+  242:         svf_enc = torch.stack(svf_out, dim=2)
+  243:         svf_enc = torch.where(missing_mask, svf_enc, torch.zeros_like(svf_enc))
+  244: 
+  245:         # CVF branch rewritten without NaN assignment/nanmean. For a channel
+  246:         # with no valid samples, its mean is defined as zero, matching the
+  247:         # original nanmean -> nan_to_num behaviour.
+  248:         valid_mask = ~missing_mask
+  249:         valid_values = torch.where(valid_mask, x_values, torch.zeros_like(x_values))
+  250:         valid_count = valid_mask.to(x_values.dtype).sum(dim=1, keepdim=True)
+  251:         safe_count = torch.clamp(valid_count, min=1.0)
+  252:         channel_means = (valid_values.sum(dim=1, keepdim=True) / safe_count)
+  253:         imputed = torch.where(
+  254:             missing_mask,
+  255:             channel_means.expand(-1, x_values.shape[1], -1),
+  256:             x_values,
+  257:         )
+  258:         # The complete dataset input audit below requires finite x_values.
+  259:         # Missing sensor readings are represented by finite sentinels and
+  260:         # handled by missing_mask. With finite inputs and safe_count >= 1,
+  261:         # this mean-imputation result is finite. The original nan_to_num
+  262:         # would therefore be an identity, but would emit ONNX IsInf nodes
+  263:         # unsupported by the installed ONNX-to-TFLite converter.
+  264:         cvf_enc = model.cvf(imputed.permute(0, 2, 1)).permute(0, 2, 1)
+  265:         cvf_enc = torch.where(missing_mask, cvf_enc, torch.zeros_like(cvf_enc))
+  266: 
+  267:         observed_zeroed = torch.where(missing_mask, torch.zeros_like(x_values), x_values)
+  268:         embedding = torch.cat(((svf_enc + cvf_enc) / 2.0, observed_zeroed), dim=2)
+  269:         embedding = torch.cat((embedding, time_and_worker), dim=2)
+
+--- lines 289-608 ---
+  289: def main() -> int:
+  290:     ap = argparse.ArgumentParser()
+  291:     ap.add_argument("--project", type=Path, required=True)
+  292:     ap.add_argument("--seed", type=int, default=20261121)
+  293:     ap.add_argument("--group-column", default="worker_id")
+  294:     ap.add_argument("--atol", type=float, default=2e-4)
+  295:     ap.add_argument("--rtol", type=float, default=2e-4)
+  296:     ap.add_argument("--precheck-atol", type=float, default=2e-5)
+  297:     ap.add_argument("--precheck-rtol", type=float, default=2e-5)
+  298:     args = ap.parse_args()
+  299: 
+  300:     project = args.project.resolve()
+  301:     exp = project / "experiments" / "tcn_reg_20261120"
+  302:     helper_path = exp / "train_tcn_reg_testdev_experiment.py"
+  303:     checkpoint = exp / "best_tcn_reg_testdev_model.pth"
+  304:     data_dir = project / "data" / "split_byid"
+  305:     run_py = project / "run.py"
+  306:     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+  307:     out_dir = exp / f"onnx_fp32_testdev_manual_ln_no_erf_{run_tag}"
+  308:     onnx_path = out_dir / "heatstroke_tcn_reg_testdev_fp32_manual_ln_no_erf.onnx"
+  309: 
+  310:     print("===== FOLD-2 TCN FP32 ONNX EXPORT V5 (MANUAL LAYERNORM AND GELU; FINITE INPUTS) =====")
+  311:     print("Timestamp:", datetime.now().astimezone().isoformat())
+  312:     print("Python:", sys.version.replace("\n", " "))
+  313:     print("Platform:", platform.platform())
+  314:     print("PyTorch:", torch.__version__)
+  315:     print("Project:", project)
+  316:     print("Helper:", helper_path)
+  317:     print("Checkpoint:", checkpoint)
+  318:     print("Output directory:", out_dir)
+  319: 
+  320:     for required in (helper_path, checkpoint, data_dir / "test_seq.feather",
+  321:                      data_dir / "test_non_seq.csv", run_py):
+  322:         if not required.exists():
+  323:             raise FileNotFoundError(f"Required input missing: {required}")
+  324:     if out_dir.exists():
+  325:         raise FileExistsError(f"Refusing to overwrite existing export directory: {out_dir}")
+  326: 
+  327:     import onnx
+  328:     import onnxruntime as ort
+  329:     print("ONNX:", onnx.__version__)
+  330:     print("ONNX Runtime:", ort.__version__)
+  331: 
+  332:     out_dir.mkdir(parents=True, exist_ok=False)
+  333:     helper = import_helper(helper_path)
+  334:     project_run = helper.import_project(project)
+  335:     dataset = helper.ImputationDataset(project_run, data_dir, "test", args.seed, args.group_column)
+  336:     if len(dataset) < 1:
+  337:         raise RuntimeError("The split_byid/test dataset is empty")
+  338:     dataset.set_epoch(0)
+  339:     validate_dataset_inputs_finite(dataset)
+  340:     indices = sorted(set([0, len(dataset)//4, len(dataset)//2,
+  341:                           (3*len(dataset))//4, len(dataset)-1]))
+  342:     print("Dataset samples:", len(dataset))
+  343:     print("Deterministic verification indices:", indices)
+  344: 
+  345:     model = helper.TCNRegModel(project_run, channels=32, kernel_size=31).cpu()
+  346:     state = helper.load_checkpoint(checkpoint)
+  347:     incompat = model.load_state_dict(state, strict=True)
+  348:     if incompat.missing_keys or incompat.unexpected_keys:
+  349:         raise RuntimeError(f"Checkpoint mismatch: {incompat}")
+  350:     model.eval()
+  351: 
+  352:     # Preserve the original trained model for reference comparisons.
+  353:     # Export from a separate copy in which only the two CVF LayerNorm
+  354:     # modules are decomposed into ReduceMean/Sub/Mul/Sqrt/Div arithmetic.
+  355:     export_model = copy.deepcopy(model)
+  356:     replaced_layernorm_indices = []
+  357: 
+  358:     for index in (2, 6):
+  359:         original_norm = export_model.cvf[index]
+  360:         if not isinstance(original_norm, nn.LayerNorm):
+  361:             raise TypeError(
+  362:                 f"Expected nn.LayerNorm at model.cvf[{index}], "
+  363:                 f"found {type(original_norm)}"
+  364:             )
+  365: 
+  366:         export_model.cvf[index] = ManualLayerNorm1D(original_norm)
+  367:         replaced_layernorm_indices.append(index)
+  368: 
+  369:     replaced_gelu_indices = []
+  370:     for index in (3, 7):
+  371:         original_gelu = export_model.cvf[index]
+  372:         if not isinstance(original_gelu, nn.GELU):
+  373:             raise TypeError(
+  374:                 f"Expected nn.GELU at model.cvf[{index}], "
+  375:                 f"found {type(original_gelu)}"
+  376:             )
+  377: 
+  378:         export_model.cvf[index] = ApproxErfGELU()
+  379:         replaced_gelu_indices.append(index)
+  380: 
+  381:     export_model.eval()
+  382:     print(
+  383:         "MANUAL LAYERNORM REPLACEMENTS:",
+  384:         replaced_layernorm_indices,
+  385:         "(trained weights and eps preserved)",
+  386:     )
+  387:     print(
+  388:         "APPROXIMATE GELU REPLACEMENTS:",
+  389:         replaced_gelu_indices,
+  390:         "(Abramowitz-Stegun erf arithmetic; no learned weights changed)",
+  391:     )
+  392: 
+  393:     wrapper = TCNExportWrapper(export_model).eval()
+  394: 
+  395:     print("Checkpoint SHA256:", sha256_file(checkpoint))
+  396:     print("Helper SHA256:", sha256_file(helper_path))
+  397:     print("State tensors:", len(state))
+  398:     print("Parameter count:", sum(p.numel() for p in model.parameters()))
+  399:     print("Model architecture: channels=32, kernel=31, dilations=[1,2]*5")
+  400: 
+  401:     sample_inputs = {index: make_sample_inputs(dataset, index) for index in indices}
+  402:     print("Valid sensor-value counts:")
+  403:     for index in indices:
+  404:         print(f"  sample {index}: {sensor_valid_counts(sample_inputs[index][0])}")
+  405: 
+  406:     # First prove that the export-safe graph path matches the training model.
+  407:     print("\n===== PRE-EXPORT CHECK: ORIGINAL PYTORCH VS EXTERNAL-COMPACT WRAPPER =====")
+  408:     precheck_rows = []
+  409:     for index in indices:
+  410:         x, m, w, compact = sample_inputs[index]
+  411:         with torch.no_grad():
+  412:             ref = model(x, x_mark_enc=m, one_hot_x=w).cpu().numpy()
+  413:             got = wrapper(x, m, w, compact).cpu().numpy()
+  414:         metrics = compare_arrays(ref, got, args.precheck_atol, args.precheck_rtol)
+  415:         metrics.update({"dataset_index": int(index), "valid_sensor_value_counts": sensor_valid_counts(x)})
+  416:         precheck_rows.append(metrics)
+  417:         print("PRECHECK:", json.dumps(metrics, sort_keys=True))
+  418:         if not metrics["allclose"] or not metrics["finite"]:
+  419:             raise RuntimeError(
+  420:                 f"External-compaction wrapper does not reproduce the original PyTorch model at sample {index}; "
+  421:                 "do not export this graph."
+  422:             )
+  423: 
+  424:     trace_index = indices[0]
+  425:     first_inputs = sample_inputs[trace_index]
+  426:     with torch.no_grad():
+  427:         eager_probe = wrapper(*first_inputs)
+  428:     if tuple(eager_probe.shape) != (1, 900, 6) or not torch.isfinite(eager_probe).all():
+  429:         raise RuntimeError(f"Invalid wrapper probe: shape={tuple(eager_probe.shape)}")
+  430:     print("ONNX trace sample index:", trace_index)
+  431: 
+  432:     export_kwargs = dict(
+  433:         export_params=True,
+  434:         opset_version=18,
+  435:         do_constant_folding=True,
+  436:         input_names=["x_values", "x_mark", "worker_features_18", "compact_values"],
+  437:         output_names=["reconstructed_values"],
+  438:         dynamic_axes=None,
+  439:         verbose=False,
+  440:     )
+  441:     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+  442:         export_kwargs["dynamo"] = False
+  443: 
+  444:     print("\nExporting fixed-shape FP32 ONNX with compact_values as explicit input...")
+  445:     torch.onnx.export(wrapper, first_inputs, str(onnx_path), **export_kwargs)
+  446:     if not onnx_path.is_file() or onnx_path.stat().st_size == 0:
+  447:         raise RuntimeError("ONNX export did not create a non-empty model")
+  448:     print("ONNX file:", onnx_path)
+  449:     print("ONNX bytes:", onnx_path.stat().st_size)
+  450:     print("ONNX SHA256:", sha256_file(onnx_path))
+  451: 
+  452:     graph = onnx.load(str(onnx_path))
+  453:     onnx.checker.check_model(graph)
+  454:     opset_imports = {x.domain or "ai.onnx": x.version for x in graph.opset_import}
+  455:     op_counts = Counter(node.op_type for node in graph.graph.node)
+  456:     print("ONNX checker: PASS")
+  457: 
+  458:     if op_counts.get("IsInf", 0) != 0:
+  459:         raise RuntimeError(
+  460:             f"ONNX graph still contains {op_counts['IsInf']} IsInf operators."
+  461:         )
+  462:     print("ONNX IsInf operator check: PASS (zero IsInf nodes)")
+  463:     if op_counts.get("LayerNormalization", 0) != 0:
+  464:         raise RuntimeError(
+  465:             "ONNX graph still contains LayerNormalization operators: "
+  466:             f"{op_counts['LayerNormalization']}"
+  467:         )
+  468:     print("ONNX LayerNormalization operator check: PASS (zero nodes)")
+  469:     if op_counts.get("Erf", 0) != 0:
+  470:         raise RuntimeError(
+  471:             f"ONNX graph still contains {op_counts['Erf']} Erf operators."
+  472:         )
+  473:     if op_counts.get("Gelu", 0) != 0:
+  474:         raise RuntimeError(
+  475:             f"ONNX graph still contains {op_counts['Gelu']} Gelu operators."
+  476:         )
+  477:     print("ONNX Erf/Gelu operator check: PASS (zero nodes)")
+  478:     print(
+  479:         "Approximate GELU arithmetic operators:",
+  480:         {
+  481:             "Abs": op_counts.get("Abs", 0),
+  482:             "Exp": op_counts.get("Exp", 0),
+  483:             "Where": op_counts.get("Where", 0),
+  484:         },
+  485:     )
+  486:     print(
+  487:         "ONNX decomposed normalization operators:",
+  488:         {
+  489:             "ReduceMean": op_counts.get("ReduceMean", 0),
+  490:             "Sqrt": op_counts.get("Sqrt", 0),
+  491:             "Div": op_counts.get("Div", 0),
+  492:         },
+  493:     )
+  494:     print("Opset imports:", opset_imports)
+  495:     print("Graph nodes:", len(graph.graph.node))
+  496:     print("Operator counts:", json.dumps(dict(sorted(op_counts.items())), indent=2))
+  497:     print("Has LSTM op:", op_counts.get("LSTM", 0) > 0)
+  498:     for value in list(graph.graph.input) + list(graph.graph.output):
+  499:         dims = [d.dim_value if d.dim_value else (d.dim_param or "?")
+  500:                 for d in value.type.tensor_type.shape.dim]
+  501:         print(f"Graph tensor {value.name}: dtype={value.type.tensor_type.elem_type}, shape={dims}")
+  502: 
+  503:     print("\nCreating ONNX Runtime CPU session...")
+  504:     session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+  505:     print("ORT inputs:", [(v.name, v.shape, v.type) for v in session.get_inputs()])
+  506:     print("ORT outputs:", [(v.name, v.shape, v.type) for v in session.get_outputs()])
+  507: 
+  508:     sample_metrics = []
+  509:     all_pass = True
+  510:     for index in indices:
+  511:         x, m, w, compact = sample_inputs[index]
+  512:         with torch.no_grad():
+  513:             torch_out = model(x, x_mark_enc=m, one_hot_x=w).cpu().numpy()
+  514:         feed = {
+  515:             "x_values": x.numpy(),
+  516:             "x_mark": m.numpy(),
+  517:             "worker_features_18": w.numpy(),
+  518:             "compact_values": compact.numpy(),
+  519:         }
+  520:         ort_out = session.run(["reconstructed_values"], feed)[0]
+  521:         if torch_out.shape != ort_out.shape:
+  522:             raise RuntimeError(
+  523:                 f"Output shape mismatch at sample {index}: PyTorch={torch_out.shape}, ONNX={ort_out.shape}"
+  524:             )
+  525:         metrics = compare_arrays(torch_out, ort_out, args.atol, args.rtol)
+  526:         metrics.update({
+  527:             "dataset_index": int(index),
+  528:             "valid_sensor_value_counts": sensor_valid_counts(x),
+  529:             "output_shape": list(ort_out.shape),
+  530:             "torch_output_min": float(torch_out.min()),
+  531:             "torch_output_max": float(torch_out.max()),
+  532:             "onnx_output_min": float(ort_out.min()),
+  533:             "onnx_output_max": float(ort_out.max()),
+  534:             "pass": bool(metrics["allclose"] and metrics["finite"]),
+  535:         })
+  536:         sample_metrics.append(metrics)
+  537:         all_pass = all_pass and metrics["pass"]
+  538:         print("COMPARE:", json.dumps(metrics, sort_keys=True))
+  539: 
+  540:     manifest = {
+  541:         "model": "TCNRegModel TestDev FP32 regression/imputation stage only",
+  542:         "data_source_for_trace_and_checks": "split_byid/test (diagnostic samples only)",
+  543:         "checkpoint": str(checkpoint),
+  544:         "checkpoint_sha256": sha256_file(checkpoint),
+  545:         "helper": str(helper_path),
+  546:         "helper_sha256": sha256_file(helper_path),
+  547:         "onnx_file": str(onnx_path),
+  548:         "onnx_sha256": sha256_file(onnx_path),
+  549:         "onnx_bytes": onnx_path.stat().st_size,
+  550:         "opset_imports": opset_imports,
+  551:         "operator_counts": dict(sorted(op_counts.items())),
+  552:         "input_specs": {
+  553:             "x_values": [1, 900, 6],
+  554:             "x_mark": [1, 900, 3],
+  555:             "worker_features_18": [1, 18],
+  556:             "compact_values": [1, 1800, 6],
+  557:         },
+  558:         "output_spec": {"reconstructed_values": [1, 900, 6]},
+  559:         "external_preprocessing": {
+  560:             "operation": "per-sensor removal of -9997/-9998/-9999 values followed by adaptive_avg_pool1d to 1800",
+  561:             "empty_sensor_result": "all zeros",
+  562:             "note": "Firmware must generate compact_values with PyTorch adaptive_avg_pool1d-equivalent bin boundaries.",
+  563:         },
+  564:         "tcn": {"channels": 32, "kernel_size": 31, "dilations": [1, 2] * 5,
+  565:                 "theoretical_receptive_field": 901},
+  566:         "pre_export_equivalence": {
+  567:             "atol": args.precheck_atol,
+  568:             "rtol": args.precheck_rtol,
+  569:             "all_samples_pass": all(r["allclose"] and r["finite"] for r in precheck_rows),
+  570:             "samples": precheck_rows,
+  571:         },
+  572:         "verification": {
+  573:             "runtime": "ONNX Runtime CPUExecutionProvider",
+  574:             "trace_dataset_index": int(trace_index),
+  575:             "atol": args.atol,
+  576:             "rtol": args.rtol,
+  577:             "all_samples_pass": all_pass,
+  578:             "samples": sample_metrics,
+  579:         },
+  580:         "scope_note": (
+  581:             "Regression/imputation stage only; existing Cla_Model is not included. "
+  582:             "No quantization, Vela compilation, firmware build/programming, or flash writes were performed."
+  583:         ),
+  584:     }
+  585:     manifest_path = out_dir / "export_manifest.json"
+  586:     manifest_path.write_text(json.dumps(manifest, indent=2))
+  587:     print("Manifest:", manifest_path)
+  588: 
+  589:     if not all_pass:
+  590:         raise RuntimeError(
+  591:             "ONNX export succeeded but one or more PyTorch-vs-ONNX checks failed. "
+  592:             "Do not proceed to TFLite/quantization until the discrepancy is resolved."
+  593:         )
+  594: 
+  595:     print("\n<EXPORT_RESULT> PASS </EXPORT_RESULT>")
+  596:     print("FP32 ONNX export and PyTorch/ONNX Runtime numerical checks: PASS")
+  597:     print("IMPORTANT: compact_values is a fourth model input and needs a firmware preprocessor.")
+  598:     print("No classifier, quantization, Vela, firmware, or flash actions performed.")
+  599:     return 0
+  600: 
+  601: 
+  602: if __name__ == "__main__":
+  603:     try:
+  604:         raise SystemExit(main())
+  605:     except Exception as exc:
+  606:         print("\n<EXPORT_RESULT> FAIL </EXPORT_RESULT>", file=sys.stderr)
+  607:         print(f"ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+  608:         raise
+
+========================================================================================
+E. EXISTING QDQ QUANTIZER: IMPORTS, CONSTANTS AND CALIBRATION READER
+========================================================================================
+SOURCE_FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_static_qdq.py
+SOURCE_SHA256: fc958354744bfb948e023e076964eb91ba4f1fde5779661f5a4d14207a005877
+TOTAL_LINES: 656
+
+--- quantize_tcn_fold2_v6_static_qdq.py: lines 1-220 ---
+    1: #!/usr/bin/env python3
+    2: from pathlib import Path
+    3: from collections import Counter
+    4: from datetime import datetime
+    5: import argparse
+    6: import hashlib
+    7: import importlib.util
+    8: import json
+    9: import sys
+   10: 
+   11: import numpy as np
+   12: import onnx
+   13: from onnx import numpy_helper
+   14: import onnxruntime as ort
+   15: 
+   16: from onnxruntime.quantization import (
+   17:     CalibrationDataReader,
+   18:     CalibrationMethod,
+   19:     QuantFormat,
+   20:     QuantType,
+   21:     quantize_static,
+   22: )
+   23: 
+   24: 
+   25: PROJECT = Path(
+   26:     "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514"
+   27: )
+   28: 
+   29: EXP = PROJECT / "experiments" / "tcn_reg_20261120"
+   30: 
+   31: MODEL_DIR = (
+   32:     EXP / "onnx_fp32_fold2_manual_ln_no_erf_20261121_175710"
+   33: )
+   34: 
+   35: FP32_ONNX = (
+   36:     MODEL_DIR /
+   37:     "heatstroke_tcn_reg_fold2_fp32_sanitized_mask_v6.onnx"
+   38: )
+   39: 
+   40: EXPECTED_FP32_SHA256 = (
+   41:     "1679ccd65d37834014c22f9306241e72"
+   42:     "d57a6ee1e0996584747e8b30f8c0588a"
+   43: )
+   44: 
+   45: EXPORTER_PATH = (
+   46:     EXP / "export_tcn_reg_fold2_fp32_onnx_v5_manual_erf_gelu.py"
+   47: )
+   48: 
+   49: HELPER_PATH = EXP / "train_tcn_reg_testdev_experiment.py"
+   50: 
+   51: DATA_DIR = PROJECT / "data" / "split_byid"
+   52: 
+   53: SENTINELS = (-9997.0, -9998.0, -9999.0)
+   54: 
+   55: INPUT_NAMES = [
+   56:     "x_values",
+   57:     "missing_mask",
+   58:     "x_mark",
+   59:     "worker_features_18",
+   60:     "compact_values",
+   61: ]
+   62: 
+   63: 
+   64: def sha256(path):
+   65:     h = hashlib.sha256()
+   66:     with path.open("rb") as f:
+   67:         for chunk in iter(lambda: f.read(1024 * 1024), b""):
+   68:             h.update(chunk)
+   69:     return h.hexdigest()
+   70: 
+   71: 
+   72: def import_module(path, name):
+   73:     spec = importlib.util.spec_from_file_location(name, str(path))
+   74:     if spec is None or spec.loader is None:
+   75:         raise RuntimeError(f"Cannot import module: {path}")
+   76: 
+   77:     module = importlib.util.module_from_spec(spec)
+   78:     spec.loader.exec_module(module)
+   79:     return module
+   80: 
+   81: 
+   82: def json_default(value):
+   83:     if isinstance(value, np.generic):
+   84:         return value.item()
+   85: 
+   86:     if isinstance(value, np.ndarray):
+   87:         return value.tolist()
+   88: 
+   89:     if isinstance(value, Path):
+   90:         return str(value)
+   91: 
+   92:     raise TypeError(f"Cannot serialize {type(value).__name__}")
+   93: 
+   94: 
+   95: class DatasetCalibrationReader(CalibrationDataReader):
+   96:     """Feeds deterministic five-input samples to ONNX Runtime calibration."""
+   97: 
+   98:     def __init__(self, samples):
+   99:         super().__init__()
+  100:         self.samples = samples
+  101:         self.index = 0
+  102: 
+  103:     def get_next(self):
+  104:         if self.index >= len(self.samples):
+  105:             return None
+  106: 
+  107:         sample = self.samples[self.index]
+  108:         self.index += 1
+  109:         return sample
+  110: 
+  111:     def rewind(self):
+  112:         self.index = 0
+  113: 
+  114: 
+  115: def collect_dataset_samples(exporter, helper, seed=20261121):
+  116:     project_run = helper.import_project(PROJECT)
+  117: 
+  118:     dataset = helper.ImputationDataset(
+  119:         project_run,
+  120:         DATA_DIR,
+  121:         "test",
+  122:         seed,
+  123:         "worker_id",
+  124:     )
+  125: 
+  126:     dataset.set_epoch(0)
+  127: 
+  128:     if len(dataset) != 449:
+  129:         raise RuntimeError(
+  130:             f"Expected 449 samples, found {len(dataset)}"
+  131:         )
+  132: 
+  133:     samples = []
+  134:     missing_entries = 0
+  135:     total_entries = 0
+  136: 
+  137:     print("\n===== BUILDING CALIBRATION INPUTS =====")
+  138: 
+  139:     for index in range(len(dataset)):
+  140:         x, mark, worker, compact = exporter.make_sample_inputs(
+  141:             dataset, index
+  142:         )
+  143: 
+  144:         mask = (
+  145:             (x == SENTINELS[0]) |
+  146:             (x == SENTINELS[1]) |
+  147:             (x == SENTINELS[2])
+  148:         )
+  149: 
+  150:         sanitized = np.where(
+  151:             mask.numpy(),
+  152:             0.0,
+  153:             x.numpy(),
+  154:         ).astype(np.float32)
+  155: 
+  156:         feed = {
+  157:             "x_values": sanitized,
+  158:             "missing_mask": mask.cpu().numpy().astype(np.bool_),
+  159:             "x_mark": mark.cpu().numpy().astype(np.float32),
+  160:             "worker_features_18": worker.cpu().numpy().astype(np.float32),
+  161:             "compact_values": compact.cpu().numpy().astype(np.float32),
+  162:         }
+  163: 
+  164:         expected_shapes = {
+  165:             "x_values": (1, 900, 6),
+  166:             "missing_mask": (1, 900, 6),
+  167:             "x_mark": (1, 900, 3),
+  168:             "worker_features_18": (1, 18),
+  169:             "compact_values": (1, 1800, 6),
+  170:         }
+  171: 
+  172:         for name, shape in expected_shapes.items():
+  173:             if feed[name].shape != shape:
+  174:                 raise RuntimeError(
+  175:                     f"Sample {index}, {name}: "
+  176:                     f"expected {shape}, got {feed[name].shape}"
+  177:                 )
+  178: 
+  179:         for name in INPUT_NAMES:
+  180:             if name != "missing_mask" and not np.isfinite(feed[name]).all():
+  181:                 raise RuntimeError(
+  182:                     f"Sample {index}: non-finite values in {name}"
+  183:                 )
+  184: 
+  185:         if np.any(feed["x_values"] == -9997):
+  186:             raise RuntimeError("Sentinel -9997 remains after sanitization")
+  187:         if np.any(feed["x_values"] == -9998):
+  188:             raise RuntimeError("Sentinel -9998 remains after sanitization")
+  189:         if np.any(feed["x_values"] == -9999):
+  190:             raise RuntimeError("Sentinel -9999 remains after sanitization")
+  191: 
+  192:         missing_entries += int(feed["missing_mask"].sum())
+  193:         total_entries += int(feed["missing_mask"].size)
+  194: 
+  195:         samples.append(feed)
+  196: 
+  197:         if index % 100 == 0 or index == len(dataset) - 1:
+  198:             print(
+  199:                 f"Prepared {index + 1}/{len(dataset)} samples"
+  200:             )
+  201: 
+  202:     print("Calibration samples:", len(samples))
+  203:     print("Missing sensor entries:", missing_entries)
+  204:     print("Total sensor entries:", total_entries)
+  205:     print(
+  206:         "Missing sensor percentage:",
+  207:         100.0 * missing_entries / max(total_entries, 1),
+  208:     )
+  209: 
+  210:     return samples
+  211: 
+  212: 
+  213: def summarize_initializers(model):
+  214:     counts = Counter()
+  215:     total_bytes = Counter()
+  216:     int8_names = []
+  217: 
+  218:     for initializer in model.graph.initializer:
+  219:         array = numpy_helper.to_array(initializer)
+  220:         dtype = str(array.dtype)
+
+========================================================================================
+F. EXISTING QDQ QUANTIZER: MAIN, MODEL INPUT CHECKS AND QUANTIZE CONFIG
+========================================================================================
+SOURCE_FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_static_qdq.py
+SOURCE_SHA256: fc958354744bfb948e023e076964eb91ba4f1fde5779661f5a4d14207a005877
+TOTAL_LINES: 656
+
+--- quantize_tcn_fold2_v6_static_qdq.py: lines 293-435 ---
+  293: def main():
+  294:     ap = argparse.ArgumentParser()
+  295:     ap.add_argument("--out-dir", required=True)
+  296:     ap.add_argument("--seed", type=int, default=20261121)
+  297:     args = ap.parse_args()
+  298: 
+  299:     out_dir = Path(args.out_dir).resolve()
+  300:     out_dir.mkdir(parents=True, exist_ok=True)
+  301: 
+  302:     qdq_path = (
+  303:         out_dir / "heatstroke_tcn_reg_fold2_v6_int8_qdq.onnx"
+  304:     )
+  305: 
+  306:     print("===== TCN FOLD-2 V6 STATIC INT8 QDQ EXPERIMENT =====")
+  307:     print("Timestamp:", datetime.now().astimezone().isoformat())
+  308:     print("Python:", sys.version.replace("\n", " "))
+  309:     print("NumPy:", np.__version__)
+  310:     print("ONNX:", onnx.__version__)
+  311:     print("ONNX Runtime:", ort.__version__)
+  312:     print("FP32 ONNX:", FP32_ONNX)
+  313:     print("QDQ output:", qdq_path)
+  314: 
+  315:     for path in (
+  316:         FP32_ONNX,
+  317:         EXPORTER_PATH,
+  318:         HELPER_PATH,
+  319:         DATA_DIR / "test_seq.feather",
+  320:         DATA_DIR / "test_non_seq.csv",
+  321:     ):
+  322:         if not path.is_file():
+  323:             raise FileNotFoundError(path)
+  324: 
+  325:     fp32_sha = sha256(FP32_ONNX)
+  326:     print("FP32 ONNX SHA256:", fp32_sha)
+  327: 
+  328:     if fp32_sha != EXPECTED_FP32_SHA256:
+  329:         raise RuntimeError(
+  330:             "FP32 ONNX SHA256 mismatch; refusing to quantize."
+  331:         )
+  332: 
+  333:     # ------------------------------------------------------------
+  334:     # 1. Verify original FP32 ONNX inputs and operations.
+  335:     # ------------------------------------------------------------
+  336:     original = onnx.load(str(FP32_ONNX))
+  337:     onnx.checker.check_model(original)
+  338: 
+  339:     original_inputs = [
+  340:         item.name for item in original.graph.input
+  341:     ]
+  342: 
+  343:     if original_inputs != INPUT_NAMES:
+  344:         raise RuntimeError(
+  345:             f"Unexpected FP32 input interface: {original_inputs}"
+  346:         )
+  347: 
+  348:     original_ops = Counter(
+  349:         node.op_type for node in original.graph.node
+  350:     )
+  351: 
+  352:     print("\nOriginal graph node count:", len(original.graph.node))
+  353:     print("Original Conv count:", original_ops.get("Conv", 0))
+  354:     print("Original Gemm count:", original_ops.get("Gemm", 0))
+  355:     print("Original operator histogram:")
+  356:     print(json.dumps(dict(sorted(original_ops.items())), indent=2))
+  357: 
+  358:     if original_ops.get("Conv", 0) == 0:
+  359:         raise RuntimeError("No Conv operators found.")
+  360:     if original_ops.get("Gemm", 0) == 0:
+  361:         raise RuntimeError("No Gemm operators found.")
+  362: 
+  363:     # ------------------------------------------------------------
+  364:     # 2. Load 449 calibration and validation inputs.
+  365:     # ------------------------------------------------------------
+  366:     exporter = import_module(
+  367:         EXPORTER_PATH,
+  368:         "tcn_v6_static_qdq_exporter",
+  369:     )
+  370:     helper = exporter.import_helper(HELPER_PATH)
+  371: 
+  372:     samples = collect_dataset_samples(
+  373:         exporter,
+  374:         helper,
+  375:         seed=args.seed,
+  376:     )
+  377: 
+  378:     # ------------------------------------------------------------
+  379:     # 3. Static QDQ quantization.
+  380:     #
+  381:     # Quantize only Conv and Gemm initially:
+  382:     # - INT8 activations
+  383:     # - INT8 weights
+  384:     # - Per-channel weights
+  385:     # - Symmetric activation and weight quantization
+  386:     # - MinMax activation calibration
+  387:     #
+  388:     # Boolean missing_mask remains Boolean.
+  389:     # ------------------------------------------------------------
+  390:     reader = DatasetCalibrationReader(samples)
+  391: 
+  392:     print("\n===== STATIC QDQ QUANTIZATION CONFIGURATION =====")
+  393:     config = {
+  394:         "quant_format": "QDQ",
+  395:         "op_types_to_quantize": ["Conv", "Gemm"],
+  396:         "activation_type": "QInt8",
+  397:         "weight_type": "QInt8",
+  398:         "per_channel": True,
+  399:         "calibrate_method": "MinMax",
+  400:         "ActivationSymmetric": True,
+  401:         "WeightSymmetric": True,
+  402:         "calibration_sample_count": len(samples),
+  403:         "excluded_operator_policy": (
+  404:             "All other operators left in their original representation"
+  405:         ),
+  406:         "missing_mask": "Boolean input; not treated as an INT8 activation",
+  407:     }
+  408:     print(json.dumps(config, indent=2))
+  409: 
+  410:     quantize_static(
+  411:         model_input=str(FP32_ONNX),
+  412:         model_output=str(qdq_path),
+  413:         calibration_data_reader=reader,
+  414:         quant_format=QuantFormat.QDQ,
+  415:         op_types_to_quantize=["Conv", "Gemm"],
+  416:         per_channel=True,
+  417:         activation_type=QuantType.QInt8,
+  418:         weight_type=QuantType.QInt8,
+  419:         calibrate_method=CalibrationMethod.MinMax,
+  420:         extra_options={
+  421:             "ActivationSymmetric": True,
+  422:             "WeightSymmetric": True,
+  423:         },
+  424:     )
+  425: 
+  426:     if not qdq_path.is_file() or qdq_path.stat().st_size == 0:
+  427:         raise RuntimeError("QDQ quantizer did not create an output model.")
+  428: 
+  429:     qdq_sha = sha256(qdq_path)
+  430: 
+  431:     print("\nQDQ ONNX file:", qdq_path)
+  432:     print("QDQ file bytes:", qdq_path.stat().st_size)
+  433:     print("QDQ SHA256:", qdq_sha)
+  434: 
+  435:     # ------------------------------------------------------------
+
+========================================================================================
+G. EXISTING QDQ QUANTIZER: QDQ VALIDATION AND OUTPUT COMPARISON
+========================================================================================
+SOURCE_FILE: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/quantize_tcn_fold2_v6_static_qdq.py
+SOURCE_SHA256: fc958354744bfb948e023e076964eb91ba4f1fde5779661f5a4d14207a005877
+TOTAL_LINES: 656
+
+--- quantize_tcn_fold2_v6_static_qdq.py: lines 436-530 ---
+  436:     # 4. Validate QDQ graph and inspect actual quantization.
+  437:     # ------------------------------------------------------------
+  438:     qdq_model = onnx.load(str(qdq_path))
+  439:     onnx.checker.check_model(qdq_model)
+  440: 
+  441:     qdq_ops = summarize_qdq(qdq_model)
+  442:     initializer_summary = summarize_initializers(qdq_model)
+  443: 
+  444:     print("\nQDQ ONNX checker: PASS")
+  445:     print("QDQ operator summary:")
+  446:     print(json.dumps(qdq_ops, indent=2))
+  447:     print("Initializer summary:")
+  448:     print(json.dumps(initializer_summary, indent=2))
+  449: 
+  450:     if qdq_ops["quantize_linear_nodes"] == 0:
+  451:         raise RuntimeError("No QuantizeLinear nodes found.")
+  452:     if qdq_ops["dequantize_linear_nodes"] == 0:
+  453:         raise RuntimeError("No DequantizeLinear nodes found.")
+  454:     if initializer_summary["int8_initializer_count"] == 0:
+  455:         raise RuntimeError("No INT8 initializers were generated.")
+  456: 
+  457:     # ------------------------------------------------------------
+  458:     # 5. Run FP32 ONNX and QDQ ONNX on all 449 samples.
+  459:     #
+  460:     # This is a diagnostic comparison, not an independent
+  461:     # generalization benchmark: the same samples were calibrated.
+  462:     # ------------------------------------------------------------
+  463:     print("\n===== ONNX RUNTIME QDQ VALIDATION: ALL 449 SAMPLES =====")
+  464: 
+  465:     fp32_session = ort.InferenceSession(
+  466:         str(FP32_ONNX),
+  467:         providers=["CPUExecutionProvider"],
+  468:     )
+  469: 
+  470:     qdq_session = ort.InferenceSession(
+  471:         str(qdq_path),
+  472:         providers=["CPUExecutionProvider"],
+  473:     )
+  474: 
+  475:     fp32_output_name = fp32_session.get_outputs()[0].name
+  476:     qdq_output_name = qdq_session.get_outputs()[0].name
+  477: 
+  478:     fp32_input_names = [
+  479:         item.name for item in fp32_session.get_inputs()
+  480:     ]
+  481:     qdq_input_names = [
+  482:         item.name for item in qdq_session.get_inputs()
+  483:     ]
+  484: 
+  485:     print("FP32 input names:", fp32_input_names)
+  486:     print("QDQ input names:", qdq_input_names)
+  487:     print("FP32 output:", fp32_session.get_outputs()[0].name)
+  488:     print("QDQ output:", qdq_session.get_outputs()[0].name)
+  489: 
+  490:     if fp32_input_names != INPUT_NAMES:
+  491:         raise RuntimeError(
+  492:             f"FP32 ORT input mismatch: {fp32_input_names}"
+  493:         )
+  494: 
+  495:     if qdq_input_names != INPUT_NAMES:
+  496:         raise RuntimeError(
+  497:             f"QDQ ORT input mismatch: {qdq_input_names}"
+  498:         )
+  499: 
+  500:     global_max = 0.0
+  501:     total_abs = 0.0
+  502:     total_sq = 0.0
+  503:     total_values = 0
+  504:     worst_sample = -1
+  505:     sample_max_errors = []
+  506:     nonfinite_samples = []
+  507:     per_channel = {
+  508:         str(channel): {
+  509:             "max_abs": 0.0,
+  510:             "sum_abs": 0.0,
+  511:             "sum_sq": 0.0,
+  512:             "count": 0,
+  513:         }
+  514:         for channel in range(6)
+  515:     }
+  516: 
+  517:     for index, feed in enumerate(samples):
+  518:         reference = fp32_session.run(
+  519:             [fp32_output_name], feed
+  520:         )[0]
+  521: 
+  522:         candidate = qdq_session.run(
+  523:             [qdq_output_name], feed
+  524:         )[0]
+  525: 
+  526:         if reference.shape != candidate.shape:
+  527:             raise RuntimeError(
+  528:                 f"Sample {index}: output shape mismatch "
+  529:                 f"{reference.shape} vs {candidate.shape}"
+  530:             )
+
+--- quantize_tcn_fold2_v6_static_qdq.py: lines 600-656 ---
+  600:         "nonfinite_samples": nonfinite_samples,
+  601:         "global_max_abs_error": float(global_max),
+  602:         "global_mean_abs_error": float(
+  603:             total_abs / max(total_values, 1)
+  604:         ),
+  605:         "global_rmse": float(
+  606:             np.sqrt(total_sq / max(total_values, 1))
+  607:         ),
+  608:         "worst_sample_index": int(worst_sample),
+  609:         "median_sample_max_abs_error": float(
+  610:             np.median(sample_max_errors)
+  611:         ) if sample_max_errors else None,
+  612:         "p99_sample_max_abs_error": float(
+  613:             np.percentile(sample_max_errors, 99)
+  614:         ) if sample_max_errors else None,
+  615:         "per_channel_error": per_channel_result,
+  616:         "qdq_graph": qdq_ops,
+  617:         "initializer_summary": initializer_summary,
+  618:         "qdq_operator_counts": dict(
+  619:             sorted(Counter(n.op_type for n in qdq_model.graph.node).items())
+  620:         ),
+  621:     }
+  622: 
+  623:     report_path = out_dir / "qdq_ort_all449_report.json"
+  624:     report_path.write_text(
+  625:         json.dumps(metrics, indent=2, default=json_default)
+  626:     )
+  627: 
+  628:     print("\n===== STATIC QDQ SUMMARY =====")
+  629:     print(json.dumps(metrics, indent=2, default=json_default))
+  630:     print("JSON report:", report_path)
+  631: 
+  632:     if nonfinite_samples:
+  633:         raise RuntimeError(
+  634:             f"QDQ produced non-finite outputs on {len(nonfinite_samples)} samples."
+  635:         )
+  636: 
+  637:     print("\n<TCN_V6_STATIC_INT8_QDQ> PASS </TCN_V6_STATIC_INT8_QDQ>")
+  638:     print("QDQ model created and all 449 ORT outputs are finite.")
+  639:     print("No TFLite conversion, Vela, firmware, or flash actions performed.")
+  640: 
+  641:     return 0
+  642: 
+  643: 
+  644: if __name__ == "__main__":
+  645:     try:
+  646:         raise SystemExit(main())
+  647:     except Exception as exc:
+  648:         print(
+  649:             "\n<TCN_V6_STATIC_INT8_QDQ> FAIL </TCN_V6_STATIC_INT8_QDQ>",
+  650:             file=sys.stderr,
+  651:         )
+  652:         print(
+  653:             f"ERROR: {type(exc).__name__}: {exc}",
+  654:             file=sys.stderr,
+  655:         )
+  656:         raise
+
+========================================================================================
+H. AUDIT SUMMARY
+========================================================================================
+TESTDEV_CHECKPOINT_IDENTITY=PASS
+TESTDEV_FP32_ONNX_IDENTITY=PASS
+FP32_ONNX_CHECKER=PASS
+READ_ONLY=YES
+NO_QUANTIZATION=YES
+NO_SOURCE_MODIFICATION=YES
+NO_FIRMWARE_OR_FLASH_OPERATION=YES
+AUDIT_COMPLETE

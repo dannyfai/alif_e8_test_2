@@ -1,0 +1,6445 @@
+============================================================
+V7D / V7E EXACT PATCH SOURCE EXTRACTION
+START=2026-12-12T14:43:31+08:00
+MODE=READ_ONLY
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7_exact_patch_source_extraction_20261212_144331.log
+============================================================
+
+============================================================================
+SOURCE_LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_div_scalar_broadcast_fastpath_quiet_uart_v7d_20261206_165353.log
+SIZE_BYTES: 321680
+LINE_COUNT: 5795
+SHA256: 248ddca34a678006bb02161e1938639ad076ef48d7b5356a21b932cf34cf4075
+PATCH_SOURCE_MATCHES: 13
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT
+ORIGINAL_LINE_RANGE=1898-2137
+----------------------------------------------------------------------------
+001898:       break;
+001899: 
+001900:     }"""
+001901: 
+001902: 
+001903: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+001904: 
+001905: 
+001906: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+001907: 
+001908:     raise RuntimeError("MIRROR_PAD marker verification failed")
+001909: 
+001910: 
+001911: if "GetFlatIndex(" not in src:
+001912: 
+001913:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+001914: 
+001915: 
+001916: mirror_path.write_text(src)
+001917: 
+001918: print("[PASS] V6 temporal MIRROR_PAD fast path applied.")
+001919: 
+001920: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+001921: 
+001922: 
+001923: # ============================================================
+001924: 
+001925: # C. V7D scalar-broadcast DIV fast path.
+001926: 
+001927: # ============================================================
+001928: 
+001929: 
+001930: src = div_path.read_text()
+001931: 
+001932: 
+001933: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+001934: 
+001935:     raise RuntimeError("V7 DIV marker already exists")
+001936: 
+001937: 
+001938: signature = """template <typename T, int N = 5>
+001939: 
+001940: void BroadcastDivSlow(const ArithmeticParams& params,"""
+001941: 
+001942: 
+001943: start = src.find(signature)
+001944: 
+001945: if start < 0:
+001946: 
+001947:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+001948: 
+001949: 
+001950: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+001951: 
+001952: 
+001953:   NdArrayDesc<N> desc1;"""
+001954: 
+001955: 
+001956: pos = src.find(anchor, start)
+001957: 
+001958: if pos < 0:
+001959: 
+001960:     raise RuntimeError("DIV insertion point not found")
+001961: 
+001962: 
+001963: div_patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N); 
+001964: 
+001965: 
+001966:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+001967: 
+001968:   // Linear traversal when one input is scalar and the other fills output.
+001969: 
+001970:   // Preserve ordinary division and the original activation clamp.
+001971: 
+001972:   const int output_flat_size = unextended_output_shape.FlatSize();
+001973: 
+001974:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+001975: 
+001976:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+001977: 
+001978: 
+001979:   if (output_flat_size > 0 &&
+001980: 
+001981:       input1_flat_size == 1 &&
+001982: 
+001983:       input2_flat_size == output_flat_size) {
+001984: 
+001985:     const T scalar = input1_data[0];
+001986: 
+001987: 
+001988:     for (int i = 0; i < output_flat_size; ++i) {
+001989: 
+001990:       output_data[i] = ActivationFunctionWithMinMax(
+001991: 
+001992:           scalar / input2_data[i], output_activation_min,
+001993: 
+001994:           output_activation_max);
+001995: 
+001996:     }
+001997: 
+001998:     return;
+001999: 
+002000:   }
+002001: 
+002002: 
+002003:   if (output_flat_size > 0 &&
+002004: 
+002005:       input2_flat_size == 1 &&
+002006: 
+002007:       input1_flat_size == output_flat_size) {
+002008: 
+002009:     const T scalar = input2_data[0];
+002010: 
+002011: 
+002012:     for (int i = 0; i < output_flat_size; ++i) {
+002013: 
+002014:       output_data[i] = ActivationFunctionWithMinMax(
+002015: 
+002016:           input1_data[i] / scalar, output_activation_min,
+002017: 
+002018:           output_activation_max);
+002019: 
+002020:     }
+002021: 
+002022:     return;
+002023: 
+002024:   }
+002025: 
+002026: 
+002027:   NdArrayDesc<N> desc1;"""
+002028: 
+002029: 
+002030: src = src[:pos] + src[pos:].replace(anchor, div_patch, 1)
+002031: 
+002032: 
+002033: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+002034: 
+002035:     raise RuntimeError("DIV fast-path marker verification failed")
+002036: 
+002037: 
+002038: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+002039: 
+002040:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+002041: 
+002042: 
+002043: div_path.write_text(src)
+002044: 
+002045: print("[PASS] V7D scalar DIV paths applied.")
+002046: 
+002047: print("[PASS] Original generic DIV broadcast fallback retained.")
+002048: 
+002049: 
+002050: # ============================================================
+002051: 
+002052: # D. V7E scalar-broadcast comparison fast path.
+002053: 
+002054: # ============================================================
+002055: 
+002056: 
+002057: src = comparisons_path.read_text()
+002058: 
+002059: 
+002060: if "TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH" in src:
+002061: 
+002062:     raise RuntimeError("V7E comparison marker already exists")
+002063: 
+002064: 
+002065: signature = "inline void BroadcastComparison4DSlowImpl("
+002066: 
+002067: _, open_brace, close_brace, compare_body = function_body(
+002068: 
+002069:     src, signature, "BroadcastComparison4DSlowImpl"
+002070: 
+002071: )
+002072: 
+002073: 
+002074: comparison_patch = """
+002075: 
+002076:   // TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH
+002077: 
+002078:   // Avoid multidimensional index reconstruction when one operand is scalar
+002079: 
+002080:   // and the other occupies the complete contiguous output buffer.
+002081: 
+002082:   // F() is the original comparison function, preserving comparison semantics.
+002083: 
+002084:   const int output_flat_size = unextended_output_shape.FlatSize();
+002085: 
+002086:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+002087: 
+002088:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+002089: 
+002090: 
+002091:   if (output_flat_size > 0 &&
+002092: 
+002093:       input1_flat_size == 1 &&
+002094: 
+002095:       input2_flat_size == output_flat_size) {
+002096: 
+002097:     const T scalar = input1_data[0];
+002098: 
+002099: 
+002100:     for (int i = 0; i < output_flat_size; ++i) {
+002101: 
+002102:       output_data[i] = F(scalar, input2_data[i]);
+002103: 
+002104:     }
+002105: 
+002106:     return;
+002107: 
+002108:   }
+002109: 
+002110: 
+002111:   if (output_flat_size > 0 &&
+002112: 
+002113:       input2_flat_size == 1 &&
+002114: 
+002115:       input1_flat_size == output_flat_size) {
+002116: 
+002117:     const T scalar = input2_data[0];
+002118: 
+002119: 
+002120:     for (int i = 0; i < output_flat_size; ++i) {
+002121: 
+002122:       output_data[i] = F(input1_data[i], scalar);
+002123: 
+002124:     }
+002125: 
+002126:     return;
+002127: 
+002128:   }
+002129: 
+002130: 
+002131: """
+002132: 
+002133: 
+002134: # Insert before BroadcastComparison4DSlowPreprocess so the scalar path
+002135: 
+002136: # also avoids building multidimensional broadcast descriptors.
+002137: 
+
+============================================================================
+SOURCE_LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_div_scalar_broadcast_fastpath_quiet_uart_v7c_20261206_165045.log
+SIZE_BYTES: 356698
+LINE_COUNT: 7534
+SHA256: a28127a04424e9ce4bc33fc770f572a4748befc552f9d47133692e92e97471a9
+PATCH_SOURCE_MATCHES: 18
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=1000-1239
+----------------------------------------------------------------------------
+001000: 
+001001:     }"""
+001002: 
+001003: 
+001004: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+001005: 
+001006: 
+001007: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+001008: 
+001009:     raise RuntimeError("MIRROR_PAD marker validation failed")
+001010: 
+001011: 
+001012: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+001013: 
+001014:     raise RuntimeError("Generic MIRROR_PAD fallback is missing")
+001015: 
+001016: 
+001017: mirror_path.write_text(src)
+001018: 
+001019: 
+001020: print("[PASS] Temporal MIRROR_PAD specialization inserted.")
+001021: 
+001022: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+001023: 
+001024: 
+001025: # ------------------------------------------------------------
+001026: 
+001027: # C. V7 scalar-broadcast DIV fast path.
+001028: 
+001029: # ------------------------------------------------------------
+001030: 
+001031: 
+001032: src = div_path.read_text()
+001033: 
+001034: 
+001035: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+001036: 
+001037:     raise RuntimeError("V7 DIV marker already exists")
+001038: 
+001039: 
+001040: signature = """template <typename T, int N = 5>
+001041: 
+001042: void BroadcastDivSlow(const ArithmeticParams& params,"""
+001043: 
+001044: 
+001045: start = src.find(signature)
+001046: 
+001047: if start < 0:
+001048: 
+001049:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+001050: 
+001051: 
+001052: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+001053: 
+001054: 
+001055:   NdArrayDesc<N> desc1;"""
+001056: 
+001057: 
+001058: pos = src.find(anchor, start)
+001059: 
+001060: if pos < 0:
+001061: 
+001062:     raise RuntimeError("DIV insertion point not found")
+001063: 
+001064: 
+001065: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+001066: 
+001067: 
+001068:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+001069: 
+001070:   // Linear traversal when one input is scalar and the other fills output.
+001071: 
+001072:   // Preserve ordinary division and the original activation clamp.
+001073: 
+001074:   const int output_flat_size = unextended_output_shape.FlatSize();
+001075: 
+001076:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+001077: 
+001078:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+001079: 
+001080: 
+001081:   if (output_flat_size > 0 &&
+001082: 
+001083:       input1_flat_size == 1 &&
+001084: 
+001085:       input2_flat_size == output_flat_size) {
+001086: 
+001087:     const T scalar = input1_data[0];
+001088: 
+001089:     for (int i = 0; i < output_flat_size; ++i) {
+001090: 
+001091:       output_data[i] = ActivationFunctionWithMinMax(
+001092: 
+001093:           scalar / input2_data[i], output_activation_min,
+001094: 
+001095:           output_activation_max);
+001096: 
+001097:     }
+001098: 
+001099:     return;
+001100: 
+001101:   }
+001102: 
+001103: 
+001104:   if (output_flat_size > 0 &&
+001105: 
+001106:       input2_flat_size == 1 &&
+001107: 
+001108:       input1_flat_size == output_flat_size) {
+001109: 
+001110:     const T scalar = input2_data[0];
+001111: 
+001112:     for (int i = 0; i < output_flat_size; ++i) {
+001113: 
+001114:       output_data[i] = ActivationFunctionWithMinMax(
+001115: 
+001116:           input1_data[i] / scalar, output_activation_min,
+001117: 
+001118:           output_activation_max);
+001119: 
+001120:     }
+001121: 
+001122:     return;
+001123: 
+001124:   }
+001125: 
+001126: 
+001127:   NdArrayDesc<N> desc1;"""
+001128: 
+001129: 
+001130: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+001131: 
+001132: 
+001133: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+001134: 
+001135:     raise RuntimeError("DIV marker validation failed")
+001136: 
+001137: 
+001138: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+001139: 
+001140:     raise RuntimeError("Generic DIV broadcast fallback is missing")
+001141: 
+001142: 
+001143: div_path.write_text(src)
+001144: 
+001145: 
+001146: print("[PASS] Scalar-numerator DIV path inserted.")
+001147: 
+001148: print("[PASS] Scalar-denominator DIV path inserted.")
+001149: 
+001150: print("[PASS] Generic DIV broadcast fallback retained.")
+001151: 
+001152: 
+001153: # ------------------------------------------------------------
+001154: 
+001155: # D. Suppress only the repetitive Ethos-U per-invocation printk.
+001156: 
+001157: #    Do not modify WRAP capture or validation source.
+001158: 
+001159: # ------------------------------------------------------------
+001160: 
+001161: 
+001162: src = ethosu_path.read_text()
+001163: 
+001164: 
+001165: pattern = re.compile(
+001166: 
+001167:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+001168: 
+001169: )
+001170: 
+001171: 
+001172: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+001173: 
+001174: 
+001175: if n != 1:
+001176: 
+001177:     raise RuntimeError(
+001178: 
+001179:         f"Could not uniquely suppress Ethos-U profile printk: {n}"
+001180: 
+001181:     )
+001182: 
+001183: 
+001184: ethosu_path.write_text(src)
+001185: 
+001186: 
+001187: print("[PASS] Repetitive NPU per-invocation profile printk suppressed.")
+001188: 
+001189: print("[PASS] WRAP capture/validation source was not modified.")
+001190: 
+001191: print("[PASS] All functional patches applied.")
+001192: 
+001193: PY
+001194: 
+001195: 
+001196: PATCH_RC=$?
+001197: 
+001198: if [ "$PATCH_RC" -ne 0 ]; then
+001199: 
+001200:     fail "Source patcher failed. No build will be started."
+001201: 
+001202: fi
+001203: 
+001204: 
+001205: echo
+001206: 
+001207: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+001208: 
+001209: 
+001210: for check in \
+001211: 
+001212:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+001213: 
+001214:     "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH:$MIRROR_CC" \
+001215: 
+001216:     "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH:$DIV_H"; do
+001217: 
+001218: 
+001219:     marker="${check%%:*}"
+001220: 
+001221:     file="${check#*:}"
+001222: 
+001223:     count="$(grep -c "$marker" "$file")"
+001224: 
+001225: 
+001226:     echo "$marker count: $count"
+001227: 
+001228: 
+001229:     if [ "$count" -ne 1 ]; then
+001230: 
+001231:         fail "Patch marker missing or duplicated: $marker"
+001232: 
+001233:     fi
+001234: 
+001235: done
+001236: 
+001237: 
+001238: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+001239: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT
+ORIGINAL_LINE_RANGE=3637-3876
+----------------------------------------------------------------------------
+003637:       break;
+003638: 
+003639:     }"""
+003640: 
+003641: 
+003642: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+003643: 
+003644: 
+003645: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+003646: 
+003647:     raise RuntimeError("MIRROR_PAD marker verification failed")
+003648: 
+003649: 
+003650: if "GetFlatIndex(" not in src:
+003651: 
+003652:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+003653: 
+003654: 
+003655: mirror_path.write_text(src)
+003656: 
+003657: print("[PASS] V6 temporal MIRROR_PAD fast path applied.")
+003658: 
+003659: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+003660: 
+003661: 
+003662: # ============================================================
+003663: 
+003664: # C. V7D scalar-broadcast DIV fast path.
+003665: 
+003666: # ============================================================
+003667: 
+003668: 
+003669: src = div_path.read_text()
+003670: 
+003671: 
+003672: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+003673: 
+003674:     raise RuntimeError("V7 DIV marker already exists")
+003675: 
+003676: 
+003677: signature = """template <typename T, int N = 5>
+003678: 
+003679: void BroadcastDivSlow(const ArithmeticParams& params,"""
+003680: 
+003681: 
+003682: start = src.find(signature)
+003683: 
+003684: if start < 0:
+003685: 
+003686:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+003687: 
+003688: 
+003689: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+003690: 
+003691: 
+003692:   NdArrayDesc<N> desc1;"""
+003693: 
+003694: 
+003695: pos = src.find(anchor, start)
+003696: 
+003697: if pos < 0:
+003698: 
+003699:     raise RuntimeError("DIV insertion point not found")
+003700: 
+003701: 
+003702: div_patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N); 
+003703: 
+003704: 
+003705:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+003706: 
+003707:   // Linear traversal when one input is scalar and the other fills output.
+003708: 
+003709:   // Preserve ordinary division and the original activation clamp.
+003710: 
+003711:   const int output_flat_size = unextended_output_shape.FlatSize();
+003712: 
+003713:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+003714: 
+003715:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+003716: 
+003717: 
+003718:   if (output_flat_size > 0 &&
+003719: 
+003720:       input1_flat_size == 1 &&
+003721: 
+003722:       input2_flat_size == output_flat_size) {
+003723: 
+003724:     const T scalar = input1_data[0];
+003725: 
+003726: 
+003727:     for (int i = 0; i < output_flat_size; ++i) {
+003728: 
+003729:       output_data[i] = ActivationFunctionWithMinMax(
+003730: 
+003731:           scalar / input2_data[i], output_activation_min,
+003732: 
+003733:           output_activation_max);
+003734: 
+003735:     }
+003736: 
+003737:     return;
+003738: 
+003739:   }
+003740: 
+003741: 
+003742:   if (output_flat_size > 0 &&
+003743: 
+003744:       input2_flat_size == 1 &&
+003745: 
+003746:       input1_flat_size == output_flat_size) {
+003747: 
+003748:     const T scalar = input2_data[0];
+003749: 
+003750: 
+003751:     for (int i = 0; i < output_flat_size; ++i) {
+003752: 
+003753:       output_data[i] = ActivationFunctionWithMinMax(
+003754: 
+003755:           input1_data[i] / scalar, output_activation_min,
+003756: 
+003757:           output_activation_max);
+003758: 
+003759:     }
+003760: 
+003761:     return;
+003762: 
+003763:   }
+003764: 
+003765: 
+003766:   NdArrayDesc<N> desc1;"""
+003767: 
+003768: 
+003769: src = src[:pos] + src[pos:].replace(anchor, div_patch, 1)
+003770: 
+003771: 
+003772: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+003773: 
+003774:     raise RuntimeError("DIV fast-path marker verification failed")
+003775: 
+003776: 
+003777: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+003778: 
+003779:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+003780: 
+003781: 
+003782: div_path.write_text(src)
+003783: 
+003784: print("[PASS] V7D scalar DIV paths applied.")
+003785: 
+003786: print("[PASS] Original generic DIV broadcast fallback retained.")
+003787: 
+003788: 
+003789: # ============================================================
+003790: 
+003791: # D. V7E scalar-broadcast comparison fast path.
+003792: 
+003793: # ============================================================
+003794: 
+003795: 
+003796: src = comparisons_path.read_text()
+003797: 
+003798: 
+003799: if "TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH" in src:
+003800: 
+003801:     raise RuntimeError("V7E comparison marker already exists")
+003802: 
+003803: 
+003804: signature = "inline void BroadcastComparison4DSlowImpl("
+003805: 
+003806: _, open_brace, close_brace, compare_body = function_body(
+003807: 
+003808:     src, signature, "BroadcastComparison4DSlowImpl"
+003809: 
+003810: )
+003811: 
+003812: 
+003813: comparison_patch = """
+003814: 
+003815:   // TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH
+003816: 
+003817:   // Avoid multidimensional index reconstruction when one operand is scalar
+003818: 
+003819:   // and the other occupies the complete contiguous output buffer.
+003820: 
+003821:   // F() is the original comparison function, preserving comparison semantics.
+003822: 
+003823:   const int output_flat_size = unextended_output_shape.FlatSize();
+003824: 
+003825:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+003826: 
+003827:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+003828: 
+003829: 
+003830:   if (output_flat_size > 0 &&
+003831: 
+003832:       input1_flat_size == 1 &&
+003833: 
+003834:       input2_flat_size == output_flat_size) {
+003835: 
+003836:     const T scalar = input1_data[0];
+003837: 
+003838: 
+003839:     for (int i = 0; i < output_flat_size; ++i) {
+003840: 
+003841:       output_data[i] = F(scalar, input2_data[i]);
+003842: 
+003843:     }
+003844: 
+003845:     return;
+003846: 
+003847:   }
+003848: 
+003849: 
+003850:   if (output_flat_size > 0 &&
+003851: 
+003852:       input2_flat_size == 1 &&
+003853: 
+003854:       input1_flat_size == output_flat_size) {
+003855: 
+003856:     const T scalar = input2_data[0];
+003857: 
+003858: 
+003859:     for (int i = 0; i < output_flat_size; ++i) {
+003860: 
+003861:       output_data[i] = F(input1_data[i], scalar);
+003862: 
+003863:     }
+003864: 
+003865:     return;
+003866: 
+003867:   }
+003868: 
+003869: 
+003870: """
+003871: 
+003872: 
+003873: # Insert before BroadcastComparison4DSlowPreprocess so the scalar path
+003874: 
+003875: # also avoids building multidimensional broadcast descriptors.
+003876: 
+
+============================================================================
+SOURCE_LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_div_scalar_broadcast_fastpath_quiet_uart_v7b_20261206_164532.log
+SIZE_BYTES: 391680
+LINE_COUNT: 9285
+SHA256: 7e96a385c608b274b0c24c7dd3427d7e61e8cb862688df4b948b2917aaacf41e
+PATCH_SOURCE_MATCHES: 23
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=999-1238
+----------------------------------------------------------------------------
+000999:       break;
+001000: 
+001001:     }"""
+001002: 
+001003: 
+001004: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+001005: 
+001006: 
+001007: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+001008: 
+001009:     raise RuntimeError("MIRROR_PAD marker validation failed")
+001010: 
+001011: 
+001012: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+001013: 
+001014:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+001015: 
+001016: 
+001017: mirror_path.write_text(src)
+001018: 
+001019: print("[PASS] Guarded temporal MIRROR_PAD path applied.")
+001020: 
+001021: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+001022: 
+001023: 
+001024: # ============================================================
+001025: 
+001026: # C. V7 scalar-broadcast DIV fast path.
+001027: 
+001028: # ============================================================
+001029: 
+001030: 
+001031: src = div_path.read_text()
+001032: 
+001033: 
+001034: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+001035: 
+001036:     raise RuntimeError("V7 DIV marker already exists")
+001037: 
+001038: 
+001039: signature = """template <typename T, int N = 5>
+001040: 
+001041: void BroadcastDivSlow(const ArithmeticParams& params,"""
+001042: 
+001043: 
+001044: start = src.find(signature)
+001045: 
+001046: if start < 0:
+001047: 
+001048:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+001049: 
+001050: 
+001051: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+001052: 
+001053: 
+001054:   NdArrayDesc<N> desc1;"""
+001055: 
+001056: 
+001057: pos = src.find(anchor, start)
+001058: 
+001059: if pos < 0:
+001060: 
+001061:     raise RuntimeError("DIV insertion point not found")
+001062: 
+001063: 
+001064: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+001065: 
+001066: 
+001067:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+001068: 
+001069:   // Linear traversal when one input is scalar and the other fills output.
+001070: 
+001071:   // Preserve ordinary division and the original activation clamp.
+001072: 
+001073:   const int output_flat_size = unextended_output_shape.FlatSize();
+001074: 
+001075:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+001076: 
+001077:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+001078: 
+001079: 
+001080:   if (output_flat_size > 0 &&
+001081: 
+001082:       input1_flat_size == 1 &&
+001083: 
+001084:       input2_flat_size == output_flat_size) {
+001085: 
+001086:     const T scalar = input1_data[0];
+001087: 
+001088:     for (int i = 0; i < output_flat_size; ++i) {
+001089: 
+001090:       output_data[i] = ActivationFunctionWithMinMax(
+001091: 
+001092:           scalar / input2_data[i], output_activation_min,
+001093: 
+001094:           output_activation_max);
+001095: 
+001096:     }
+001097: 
+001098:     return;
+001099: 
+001100:   }
+001101: 
+001102: 
+001103:   if (output_flat_size > 0 &&
+001104: 
+001105:       input2_flat_size == 1 &&
+001106: 
+001107:       input1_flat_size == output_flat_size) {
+001108: 
+001109:     const T scalar = input2_data[0];
+001110: 
+001111:     for (int i = 0; i < output_flat_size; ++i) {
+001112: 
+001113:       output_data[i] = ActivationFunctionWithMinMax(
+001114: 
+001115:           input1_data[i] / scalar, output_activation_min,
+001116: 
+001117:           output_activation_max);
+001118: 
+001119:     }
+001120: 
+001121:     return;
+001122: 
+001123:   }
+001124: 
+001125: 
+001126:   NdArrayDesc<N> desc1;"""
+001127: 
+001128: 
+001129: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+001130: 
+001131: 
+001132: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+001133: 
+001134:     raise RuntimeError("DIV marker validation failed")
+001135: 
+001136: 
+001137: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+001138: 
+001139:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+001140: 
+001141: 
+001142: div_path.write_text(src)
+001143: 
+001144: print("[PASS] Scalar-numerator DIV path applied.")
+001145: 
+001146: print("[PASS] Scalar-denominator DIV path applied.")
+001147: 
+001148: print("[PASS] Original generic broadcast fallback retained.")
+001149: 
+001150: 
+001151: # ============================================================
+001152: 
+001153: # D. Quiet the repeated NPU profile and WRAP capture lines.
+001154: 
+001155: # ============================================================
+001156: 
+001157: 
+001158: src = ethosu_path.read_text()
+001159: 
+001160: 
+001161: pattern = re.compile(
+001162: 
+001163:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+001164: 
+001165: )
+001166: 
+001167: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+001168: 
+001169: 
+001170: if n != 1:
+001171: 
+001172:     raise RuntimeError(f"Could not suppress NPU profile printk: {n}")
+001173: 
+001174: 
+001175: ethosu_path.write_text(src)
+001176: 
+001177: print("[PASS] Repetitive per-invocation NPU profile printk suppressed.")
+001178: 
+001179: 
+001180: src = wrap_path.read_text()
+001181: 
+001182: 
+001183: for prefix in (
+001184: 
+001185:     "TCN_V6_WRAP5_INPUT_CRC:",
+001186: 
+001187:     "TCN_V6_WRAP5_OUTPUT_CRC:",
+001188: 
+001189:     "TCN_V6_WRAP5_MAP:",
+001190: 
+001191:     "TCN_V6_WRAP6_MAP:",
+001192: 
+001193: ):
+001194: 
+001195:     pattern = re.compile(
+001196: 
+001197:         r'(?m)^([ \t]*)printk\((?=[ \t]*"' + re.escape(prefix) + r')'
+001198: 
+001199:     )
+001200: 
+001201:     src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+001202: 
+001203: 
+001204:     if n != 1:
+001205: 
+001206:         raise RuntimeError(f"Could not suppress {prefix}: {n}")
+001207: 
+001208: 
+001209:     print(f"[QUIET] {prefix}")
+001210: 
+001211: 
+001212: wrap_path.write_text(src)
+001213: 
+001214: 
+001215: print("[PASS] Key WRAP summaries and WRAP6 CRC output retained.")
+001216: 
+001217: print("[PASS] All source patches applied.")
+001218: 
+001219: PY
+001220: 
+001221: 
+001222: PATCH_RC=$?
+001223: 
+001224: if [ "$PATCH_RC" -ne 0 ]; then
+001225: 
+001226:     fail "Source patcher failed. No build will be started."
+001227: 
+001228: fi
+001229: 
+001230: 
+001231: echo
+001232: 
+001233: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+001234: 
+001235: 
+001236: for check in \
+001237: 
+001238:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=2752-2991
+----------------------------------------------------------------------------
+002752: 
+002753:     }"""
+002754: 
+002755: 
+002756: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+002757: 
+002758: 
+002759: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+002760: 
+002761:     raise RuntimeError("MIRROR_PAD marker validation failed")
+002762: 
+002763: 
+002764: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+002765: 
+002766:     raise RuntimeError("Generic MIRROR_PAD fallback is missing")
+002767: 
+002768: 
+002769: mirror_path.write_text(src)
+002770: 
+002771: 
+002772: print("[PASS] Temporal MIRROR_PAD specialization inserted.")
+002773: 
+002774: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+002775: 
+002776: 
+002777: # ------------------------------------------------------------
+002778: 
+002779: # C. V7 scalar-broadcast DIV fast path.
+002780: 
+002781: # ------------------------------------------------------------
+002782: 
+002783: 
+002784: src = div_path.read_text()
+002785: 
+002786: 
+002787: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+002788: 
+002789:     raise RuntimeError("V7 DIV marker already exists")
+002790: 
+002791: 
+002792: signature = """template <typename T, int N = 5>
+002793: 
+002794: void BroadcastDivSlow(const ArithmeticParams& params,"""
+002795: 
+002796: 
+002797: start = src.find(signature)
+002798: 
+002799: if start < 0:
+002800: 
+002801:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+002802: 
+002803: 
+002804: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+002805: 
+002806: 
+002807:   NdArrayDesc<N> desc1;"""
+002808: 
+002809: 
+002810: pos = src.find(anchor, start)
+002811: 
+002812: if pos < 0:
+002813: 
+002814:     raise RuntimeError("DIV insertion point not found")
+002815: 
+002816: 
+002817: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+002818: 
+002819: 
+002820:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+002821: 
+002822:   // Linear traversal when one input is scalar and the other fills output.
+002823: 
+002824:   // Preserve ordinary division and the original activation clamp.
+002825: 
+002826:   const int output_flat_size = unextended_output_shape.FlatSize();
+002827: 
+002828:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+002829: 
+002830:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+002831: 
+002832: 
+002833:   if (output_flat_size > 0 &&
+002834: 
+002835:       input1_flat_size == 1 &&
+002836: 
+002837:       input2_flat_size == output_flat_size) {
+002838: 
+002839:     const T scalar = input1_data[0];
+002840: 
+002841:     for (int i = 0; i < output_flat_size; ++i) {
+002842: 
+002843:       output_data[i] = ActivationFunctionWithMinMax(
+002844: 
+002845:           scalar / input2_data[i], output_activation_min,
+002846: 
+002847:           output_activation_max);
+002848: 
+002849:     }
+002850: 
+002851:     return;
+002852: 
+002853:   }
+002854: 
+002855: 
+002856:   if (output_flat_size > 0 &&
+002857: 
+002858:       input2_flat_size == 1 &&
+002859: 
+002860:       input1_flat_size == output_flat_size) {
+002861: 
+002862:     const T scalar = input2_data[0];
+002863: 
+002864:     for (int i = 0; i < output_flat_size; ++i) {
+002865: 
+002866:       output_data[i] = ActivationFunctionWithMinMax(
+002867: 
+002868:           input1_data[i] / scalar, output_activation_min,
+002869: 
+002870:           output_activation_max);
+002871: 
+002872:     }
+002873: 
+002874:     return;
+002875: 
+002876:   }
+002877: 
+002878: 
+002879:   NdArrayDesc<N> desc1;"""
+002880: 
+002881: 
+002882: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+002883: 
+002884: 
+002885: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+002886: 
+002887:     raise RuntimeError("DIV marker validation failed")
+002888: 
+002889: 
+002890: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+002891: 
+002892:     raise RuntimeError("Generic DIV broadcast fallback is missing")
+002893: 
+002894: 
+002895: div_path.write_text(src)
+002896: 
+002897: 
+002898: print("[PASS] Scalar-numerator DIV path inserted.")
+002899: 
+002900: print("[PASS] Scalar-denominator DIV path inserted.")
+002901: 
+002902: print("[PASS] Generic DIV broadcast fallback retained.")
+002903: 
+002904: 
+002905: # ------------------------------------------------------------
+002906: 
+002907: # D. Suppress only the repetitive Ethos-U per-invocation printk.
+002908: 
+002909: #    Do not modify WRAP capture or validation source.
+002910: 
+002911: # ------------------------------------------------------------
+002912: 
+002913: 
+002914: src = ethosu_path.read_text()
+002915: 
+002916: 
+002917: pattern = re.compile(
+002918: 
+002919:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+002920: 
+002921: )
+002922: 
+002923: 
+002924: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+002925: 
+002926: 
+002927: if n != 1:
+002928: 
+002929:     raise RuntimeError(
+002930: 
+002931:         f"Could not uniquely suppress Ethos-U profile printk: {n}"
+002932: 
+002933:     )
+002934: 
+002935: 
+002936: ethosu_path.write_text(src)
+002937: 
+002938: 
+002939: print("[PASS] Repetitive NPU per-invocation profile printk suppressed.")
+002940: 
+002941: print("[PASS] WRAP capture/validation source was not modified.")
+002942: 
+002943: print("[PASS] All functional patches applied.")
+002944: 
+002945: PY
+002946: 
+002947: 
+002948: PATCH_RC=$?
+002949: 
+002950: if [ "$PATCH_RC" -ne 0 ]; then
+002951: 
+002952:     fail "Source patcher failed. No build will be started."
+002953: 
+002954: fi
+002955: 
+002956: 
+002957: echo
+002958: 
+002959: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+002960: 
+002961: 
+002962: for check in \
+002963: 
+002964:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+002965: 
+002966:     "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH:$MIRROR_CC" \
+002967: 
+002968:     "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH:$DIV_H"; do
+002969: 
+002970: 
+002971:     marker="${check%%:*}"
+002972: 
+002973:     file="${check#*:}"
+002974: 
+002975:     count="$(grep -c "$marker" "$file")"
+002976: 
+002977: 
+002978:     echo "$marker count: $count"
+002979: 
+002980: 
+002981:     if [ "$count" -ne 1 ]; then
+002982: 
+002983:         fail "Patch marker missing or duplicated: $marker"
+002984: 
+002985:     fi
+002986: 
+002987: done
+002988: 
+002989: 
+002990: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+002991: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT
+ORIGINAL_LINE_RANGE=5389-5628
+----------------------------------------------------------------------------
+005389:       break;
+005390: 
+005391:     }"""
+005392: 
+005393: 
+005394: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+005395: 
+005396: 
+005397: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+005398: 
+005399:     raise RuntimeError("MIRROR_PAD marker verification failed")
+005400: 
+005401: 
+005402: if "GetFlatIndex(" not in src:
+005403: 
+005404:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+005405: 
+005406: 
+005407: mirror_path.write_text(src)
+005408: 
+005409: print("[PASS] V6 temporal MIRROR_PAD fast path applied.")
+005410: 
+005411: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+005412: 
+005413: 
+005414: # ============================================================
+005415: 
+005416: # C. V7D scalar-broadcast DIV fast path.
+005417: 
+005418: # ============================================================
+005419: 
+005420: 
+005421: src = div_path.read_text()
+005422: 
+005423: 
+005424: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+005425: 
+005426:     raise RuntimeError("V7 DIV marker already exists")
+005427: 
+005428: 
+005429: signature = """template <typename T, int N = 5>
+005430: 
+005431: void BroadcastDivSlow(const ArithmeticParams& params,"""
+005432: 
+005433: 
+005434: start = src.find(signature)
+005435: 
+005436: if start < 0:
+005437: 
+005438:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+005439: 
+005440: 
+005441: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+005442: 
+005443: 
+005444:   NdArrayDesc<N> desc1;"""
+005445: 
+005446: 
+005447: pos = src.find(anchor, start)
+005448: 
+005449: if pos < 0:
+005450: 
+005451:     raise RuntimeError("DIV insertion point not found")
+005452: 
+005453: 
+005454: div_patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N); 
+005455: 
+005456: 
+005457:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+005458: 
+005459:   // Linear traversal when one input is scalar and the other fills output.
+005460: 
+005461:   // Preserve ordinary division and the original activation clamp.
+005462: 
+005463:   const int output_flat_size = unextended_output_shape.FlatSize();
+005464: 
+005465:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+005466: 
+005467:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+005468: 
+005469: 
+005470:   if (output_flat_size > 0 &&
+005471: 
+005472:       input1_flat_size == 1 &&
+005473: 
+005474:       input2_flat_size == output_flat_size) {
+005475: 
+005476:     const T scalar = input1_data[0];
+005477: 
+005478: 
+005479:     for (int i = 0; i < output_flat_size; ++i) {
+005480: 
+005481:       output_data[i] = ActivationFunctionWithMinMax(
+005482: 
+005483:           scalar / input2_data[i], output_activation_min,
+005484: 
+005485:           output_activation_max);
+005486: 
+005487:     }
+005488: 
+005489:     return;
+005490: 
+005491:   }
+005492: 
+005493: 
+005494:   if (output_flat_size > 0 &&
+005495: 
+005496:       input2_flat_size == 1 &&
+005497: 
+005498:       input1_flat_size == output_flat_size) {
+005499: 
+005500:     const T scalar = input2_data[0];
+005501: 
+005502: 
+005503:     for (int i = 0; i < output_flat_size; ++i) {
+005504: 
+005505:       output_data[i] = ActivationFunctionWithMinMax(
+005506: 
+005507:           input1_data[i] / scalar, output_activation_min,
+005508: 
+005509:           output_activation_max);
+005510: 
+005511:     }
+005512: 
+005513:     return;
+005514: 
+005515:   }
+005516: 
+005517: 
+005518:   NdArrayDesc<N> desc1;"""
+005519: 
+005520: 
+005521: src = src[:pos] + src[pos:].replace(anchor, div_patch, 1)
+005522: 
+005523: 
+005524: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+005525: 
+005526:     raise RuntimeError("DIV fast-path marker verification failed")
+005527: 
+005528: 
+005529: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+005530: 
+005531:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+005532: 
+005533: 
+005534: div_path.write_text(src)
+005535: 
+005536: print("[PASS] V7D scalar DIV paths applied.")
+005537: 
+005538: print("[PASS] Original generic DIV broadcast fallback retained.")
+005539: 
+005540: 
+005541: # ============================================================
+005542: 
+005543: # D. V7E scalar-broadcast comparison fast path.
+005544: 
+005545: # ============================================================
+005546: 
+005547: 
+005548: src = comparisons_path.read_text()
+005549: 
+005550: 
+005551: if "TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH" in src:
+005552: 
+005553:     raise RuntimeError("V7E comparison marker already exists")
+005554: 
+005555: 
+005556: signature = "inline void BroadcastComparison4DSlowImpl("
+005557: 
+005558: _, open_brace, close_brace, compare_body = function_body(
+005559: 
+005560:     src, signature, "BroadcastComparison4DSlowImpl"
+005561: 
+005562: )
+005563: 
+005564: 
+005565: comparison_patch = """
+005566: 
+005567:   // TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH
+005568: 
+005569:   // Avoid multidimensional index reconstruction when one operand is scalar
+005570: 
+005571:   // and the other occupies the complete contiguous output buffer.
+005572: 
+005573:   // F() is the original comparison function, preserving comparison semantics.
+005574: 
+005575:   const int output_flat_size = unextended_output_shape.FlatSize();
+005576: 
+005577:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+005578: 
+005579:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+005580: 
+005581: 
+005582:   if (output_flat_size > 0 &&
+005583: 
+005584:       input1_flat_size == 1 &&
+005585: 
+005586:       input2_flat_size == output_flat_size) {
+005587: 
+005588:     const T scalar = input1_data[0];
+005589: 
+005590: 
+005591:     for (int i = 0; i < output_flat_size; ++i) {
+005592: 
+005593:       output_data[i] = F(scalar, input2_data[i]);
+005594: 
+005595:     }
+005596: 
+005597:     return;
+005598: 
+005599:   }
+005600: 
+005601: 
+005602:   if (output_flat_size > 0 &&
+005603: 
+005604:       input2_flat_size == 1 &&
+005605: 
+005606:       input1_flat_size == output_flat_size) {
+005607: 
+005608:     const T scalar = input2_data[0];
+005609: 
+005610: 
+005611:     for (int i = 0; i < output_flat_size; ++i) {
+005612: 
+005613:       output_data[i] = F(input1_data[i], scalar);
+005614: 
+005615:     }
+005616: 
+005617:     return;
+005618: 
+005619:   }
+005620: 
+005621: 
+005622: """
+005623: 
+005624: 
+005625: # Insert before BroadcastComparison4DSlowPreprocess so the scalar path
+005626: 
+005627: # also avoids building multidimensional broadcast descriptors.
+005628: 
+
+============================================================================
+SOURCE_LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_elementwise_source_audit_20261206_162636.log
+SIZE_BYTES: 529358
+LINE_COUNT: 13302
+SHA256: 52487285825b96bb035172e6c0fdcbf3e783d2841288a4c07e3e8934c293d02d
+PATCH_SOURCE_MATCHES: 30
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=1984-2223
+----------------------------------------------------------------------------
+001984: 
+001985: cp -a "$DIV_H" "$BACKUP"
+001986: 
+001987: 
+001988: if [ ! -s "$BACKUP" ]; then
+001989: 
+001990:     fail_restore "DIV source backup failed."
+001991: 
+001992: fi
+001993: 
+001994: 
+001995: echo "Backup: $BACKUP"
+001996: 
+001997: sha256sum "$BACKUP"
+001998: 
+001999: 
+002000: echo
+002001: 
+002002: echo "========== 3. APPLY SCALAR-BROADCAST FAST PATH =========="
+002003: 
+002004: 
+002005: python3 - "$DIV_H" <<'PY'
+002006: 
+002007: import pathlib
+002008: 
+002009: import sys
+002010: 
+002011: 
+002012: path = pathlib.Path(sys.argv[1])
+002013: 
+002014: src = path.read_text()
+002015: 
+002016: 
+002017: marker = "TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7"
+002018: 
+002019: if marker in src:
+002020: 
+002021:     raise SystemExit("ERROR: V7 marker already exists")
+002022: 
+002023: 
+002024: signature = """template <typename T, int N = 5>
+002025: 
+002026: void BroadcastDivSlow(const ArithmeticParams& params,"""
+002027: 
+002028: 
+002029: start = src.find(signature)
+002030: 
+002031: if start < 0:
+002032: 
+002033:     raise SystemExit("ERROR: Generic BroadcastDivSlow template not found")
+002034: 
+002035: 
+002036: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+002037: 
+002038: 
+002039:   NdArrayDesc<N> desc1;"""
+002040: 
+002041: 
+002042: pos = src.find(anchor, start)
+002043: 
+002044: if pos < 0:
+002045: 
+002046:     raise SystemExit("ERROR: Expected insertion point not found")
+002047: 
+002048: 
+002049: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+002050: 
+002051: 
+002052:   // TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7
+002053: 
+002054:   // A scalar operand broadcast against a full-size tensor can be traversed
+002055: 
+002056:   // linearly. Keep the original division and activation operations unchanged.
+002057: 
+002058:   const int output_flat_size = unextended_output_shape.FlatSize();
+002059: 
+002060:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+002061: 
+002062:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+002063: 
+002064: 
+002065:   if (input1_flat_size == 1 && input2_flat_size == output_flat_size) {
+002066: 
+002067:     const T scalar = input1_data[0];
+002068: 
+002069:     for (int i = 0; i < output_flat_size; ++i) {
+002070: 
+002071:       output_data[i] = ActivationFunctionWithMinMax(
+002072: 
+002073:           scalar / input2_data[i], output_activation_min,
+002074: 
+002075:           output_activation_max);
+002076: 
+002077:     }
+002078: 
+002079:     return;
+002080: 
+002081:   }
+002082: 
+002083: 
+002084:   if (input2_flat_size == 1 && input1_flat_size == output_flat_size) {
+002085: 
+002086:     const T scalar = input2_data[0];
+002087: 
+002088:     for (int i = 0; i < output_flat_size; ++i) {
+002089: 
+002090:       output_data[i] = ActivationFunctionWithMinMax(
+002091: 
+002092:           input1_data[i] / scalar, output_activation_min,
+002093: 
+002094:           output_activation_max);
+002095: 
+002096:     }
+002097: 
+002098:     return;
+002099: 
+002100:   }
+002101: 
+002102: 
+002103:   NdArrayDesc<N> desc1;"""
+002104: 
+002105: 
+002106: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+002107: 
+002108: 
+002109: if src.count(marker) != 1:
+002110: 
+002111:     raise SystemExit("ERROR: Fast-path marker count is not exactly one")
+002112: 
+002113: 
+002114: # Retain the original multidimensional fallback.
+002115: 
+002116: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+002117: 
+002118:     raise SystemExit("ERROR: Original NDOpsHelper fallback missing")
+002119: 
+002120: 
+002121: path.write_text(src)
+002122: 
+002123: print("[PASS] Scalar-numerator and scalar-denominator fast paths inserted.")
+002124: 
+002125: print("[PASS] Original multidimensional broadcast fallback retained.")
+002126: 
+002127: PY
+002128: 
+002129: 
+002130: PATCH_RC=$?
+002131: 
+002132: if [ "$PATCH_RC" -ne 0 ]; then
+002133: 
+002134:     fail_restore "Source patch failed."
+002135: 
+002136: fi
+002137: 
+002138: 
+002139: echo
+002140: 
+002141: echo "========== 4. VERIFY PATCH =========="
+002142: 
+002143: 
+002144: if [ "$(grep -c "TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7" "$DIV_H")" -ne 1 ]; then 
+002145: 
+002146:     fail_restore "V7 marker verification failed."
+002147: 
+002148: fi
+002149: 
+002150: 
+002151: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+002152: 
+002153:     fail_restore "Original generic broadcast fallback was not retained."
+002154: 
+002155: fi
+002156: 
+002157: 
+002158: DIV_SHA_AFTER="$(sha256sum "$DIV_H" | awk '{print $1}')"
+002159: 
+002160: echo "DIV source SHA after patch: $DIV_SHA_AFTER"
+002161: 
+002162: echo "[PASS] Exactly one V7 specialization is present."
+002163: 
+002164: echo "[PASS] Generic broadcast fallback is intact."
+002165: 
+002166: 
+002167: echo
+002168: 
+002169: echo "========== 5. ACTIVATE BUILD ENVIRONMENT =========="
+002170: 
+002171: 
+002172: source "$HOME/zephyrproject/.py3.12_venv/bin/activate"
+002173: 
+002174: if [ $? -ne 0 ]; then
+002175: 
+002176:     fail_restore "Could not activate Zephyr Python environment."
+002177: 
+002178: fi
+002179: 
+002180: 
+002181: echo "Python: $(python3 --version)"
+002182: 
+002183: echo "West:   $(command -v west)"
+002184: 
+002185: echo "Board:  $BOARD"
+002186: 
+002187: echo "Build:  $BUILD"
+002188: 
+002189: 
+002190: if [ ! -x "$(command -v west)" ]; then
+002191: 
+002192:     fail_restore "west command not found."
+002193: 
+002194: fi
+002195: 
+002196: 
+002197: echo
+002198: 
+002199: echo "========== 6. FOREGROUND WEST BUILD =========="
+002200: 
+002201: 
+002202: west build -p always \
+002203: 
+002204:     -b "$BOARD" \
+002205: 
+002206:     -S ospi-flash \
+002207: 
+002208:     -d "$BUILD" \
+002209: 
+002210:     "$APP"
+002211: 
+002212: 
+002213: BUILD_RC=$?
+002214: 
+002215: echo "West build return code: $BUILD_RC"
+002216: 
+002217: 
+002218: if [ "$BUILD_RC" -ne 0 ]; then
+002219: 
+002220:     fail_restore "West build failed. Source will be restored."
+002221: 
+002222: fi
+002223: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=3265-3504
+----------------------------------------------------------------------------
+003265: 
+003266: 
+003267: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+003268: 
+003269: 
+003270: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+003271: 
+003272:     raise RuntimeError("MIRROR_PAD marker validation failed")
+003273: 
+003274: if "GetFlatIndex(" not in src or "output_data[i] = input_data[GetFlatIndex(" not in src: 
+003275: 
+003276:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+003277: 
+003278: 
+003279: mirror_path.write_text(src)
+003280: 
+003281: print("[PASS] Guarded 3D temporal MIRROR_PAD row-copy path applied.")
+003282: 
+003283: print("[PASS] Existing GetInputDimension mapping reused.")
+003284: 
+003285: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+003286: 
+003287: 
+003288: # ------------------------------------------------------------
+003289: 
+003290: # C. V7 scalar-broadcast DIV fast path.
+003291: 
+003292: #    Only the generic unquantized BroadcastDivSlow is modified.
+003293: 
+003294: # ------------------------------------------------------------
+003295: 
+003296: 
+003297: src = div_path.read_text()
+003298: 
+003299: 
+003300: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+003301: 
+003302:     raise RuntimeError("V7 DIV marker already exists")
+003303: 
+003304: 
+003305: signature = """template <typename T, int N = 5>
+003306: 
+003307: void BroadcastDivSlow(const ArithmeticParams& params,"""
+003308: 
+003309: 
+003310: start = src.find(signature)
+003311: 
+003312: if start < 0:
+003313: 
+003314:     raise RuntimeError("Generic unquantized BroadcastDivSlow not found")
+003315: 
+003316: 
+003317: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+003318: 
+003319: 
+003320:   NdArrayDesc<N> desc1;"""
+003321: 
+003322: 
+003323: pos = src.find(anchor, start)
+003324: 
+003325: if pos < 0:
+003326: 
+003327:     raise RuntimeError("DIV insertion point not found")
+003328: 
+003329: 
+003330: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+003331: 
+003332: 
+003333:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+003334: 
+003335:   // Linear traversal is valid when one input is scalar and the other
+003336: 
+003337:   // occupies the complete contiguous output buffer. Division and activation
+003338: 
+003339:   // semantics are unchanged. The general broadcast path remains below.
+003340: 
+003341:   const int output_flat_size = unextended_output_shape.FlatSize();
+003342: 
+003343:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+003344: 
+003345:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+003346: 
+003347: 
+003348:   if (output_flat_size > 0 &&
+003349: 
+003350:       input1_flat_size == 1 &&
+003351: 
+003352:       input2_flat_size == output_flat_size) {
+003353: 
+003354:     const T scalar = input1_data[0];
+003355: 
+003356:     for (int i = 0; i < output_flat_size; ++i) {
+003357: 
+003358:       output_data[i] = ActivationFunctionWithMinMax(
+003359: 
+003360:           scalar / input2_data[i], output_activation_min,
+003361: 
+003362:           output_activation_max);
+003363: 
+003364:     }
+003365: 
+003366:     return;
+003367: 
+003368:   }
+003369: 
+003370: 
+003371:   if (output_flat_size > 0 &&
+003372: 
+003373:       input2_flat_size == 1 &&
+003374: 
+003375:       input1_flat_size == output_flat_size) {
+003376: 
+003377:     const T scalar = input2_data[0];
+003378: 
+003379:     for (int i = 0; i < output_flat_size; ++i) {
+003380: 
+003381:       output_data[i] = ActivationFunctionWithMinMax(
+003382: 
+003383:           input1_data[i] / scalar, output_activation_min,
+003384: 
+003385:           output_activation_max);
+003386: 
+003387:     }
+003388: 
+003389:     return;
+003390: 
+003391:   }
+003392: 
+003393: 
+003394:   NdArrayDesc<N> desc1;"""
+003395: 
+003396: 
+003397: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+003398: 
+003399: 
+003400: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+003401: 
+003402:     raise RuntimeError("V7 DIV marker validation failed")
+003403: 
+003404: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+003405: 
+003406:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+003407: 
+003408: 
+003409: div_path.write_text(src)
+003410: 
+003411: print("[PASS] V7 scalar-numerator DIV fast path applied.")
+003412: 
+003413: print("[PASS] V7 scalar-denominator DIV fast path applied.")
+003414: 
+003415: print("[PASS] Original generic broadcast DIV fallback retained.")
+003416: 
+003417: 
+003418: # ------------------------------------------------------------
+003419: 
+003420: # D. Reduce repetitive hot NPU profile output and WRAP dumps.
+003421: 
+003422: #    Key WRAP summaries and WRAP6 CRC output remain enabled.
+003423: 
+003424: # ------------------------------------------------------------
+003425: 
+003426: 
+003427: src = ethosu_path.read_text()
+003428: 
+003429: pattern = re.compile(
+003430: 
+003431:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+003432: 
+003433: )
+003434: 
+003435: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+003436: 
+003437: if n != 1:
+003438: 
+003439:     raise RuntimeError(f"Could not uniquely suppress NPU profile printk: {n}")
+003440: 
+003441: ethosu_path.write_text(src)
+003442: 
+003443: print("[PASS] Repetitive per-invocation NPU profile printk suppressed.")
+003444: 
+003445: 
+003446: src = wrap_path.read_text()
+003447: 
+003448: 
+003449: for prefix in (
+003450: 
+003451:     "TCN_V6_WRAP5_INPUT_CRC:",
+003452: 
+003453:     "TCN_V6_WRAP5_OUTPUT_CRC:",
+003454: 
+003455:     "TCN_V6_WRAP5_MAP:",
+003456: 
+003457:     "TCN_V6_WRAP6_MAP:",
+003458: 
+003459: ):
+003460: 
+003461:     pattern = re.compile(
+003462: 
+003463:         r'(?m)^([ \t]*)printk\((?=[ \t]*"' + re.escape(prefix) + r')'
+003464: 
+003465:     )
+003466: 
+003467:     src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+003468: 
+003469:     if n != 1:
+003470: 
+003471:         raise RuntimeError(f"Could not uniquely suppress {prefix}: {n}")
+003472: 
+003473:     print(f"[QUIET] {prefix}")
+003474: 
+003475: 
+003476: wrap_path.write_text(src)
+003477: 
+003478: 
+003479: print("[PASS] Key WRAP profile summaries and WRAP6 CRC remain enabled.")
+003480: 
+003481: print("[PASS] Functional source modifications complete.")
+003482: 
+003483: PY
+003484: 
+003485: 
+003486: PATCH_RC=$?
+003487: 
+003488: if [ "$PATCH_RC" -ne 0 ]; then
+003489: 
+003490:     fail "Python source patcher failed."
+003491: 
+003492: fi
+003493: 
+003494: 
+003495: echo
+003496: 
+003497: echo "========== 4. VERIFY ALL PATCH MARKERS =========="
+003498: 
+003499: 
+003500: grep -n "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH" "$REDUCE_H"
+003501: 
+003502: grep -n "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH" "$MIRROR_CC"
+003503: 
+003504: grep -n "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" "$DIV_H"
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=5016-5255
+----------------------------------------------------------------------------
+005016:       break;
+005017: 
+005018:     }"""
+005019: 
+005020: 
+005021: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+005022: 
+005023: 
+005024: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+005025: 
+005026:     raise RuntimeError("MIRROR_PAD marker validation failed")
+005027: 
+005028: 
+005029: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+005030: 
+005031:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+005032: 
+005033: 
+005034: mirror_path.write_text(src)
+005035: 
+005036: print("[PASS] Guarded temporal MIRROR_PAD path applied.")
+005037: 
+005038: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+005039: 
+005040: 
+005041: # ============================================================
+005042: 
+005043: # C. V7 scalar-broadcast DIV fast path.
+005044: 
+005045: # ============================================================
+005046: 
+005047: 
+005048: src = div_path.read_text()
+005049: 
+005050: 
+005051: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+005052: 
+005053:     raise RuntimeError("V7 DIV marker already exists")
+005054: 
+005055: 
+005056: signature = """template <typename T, int N = 5>
+005057: 
+005058: void BroadcastDivSlow(const ArithmeticParams& params,"""
+005059: 
+005060: 
+005061: start = src.find(signature)
+005062: 
+005063: if start < 0:
+005064: 
+005065:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+005066: 
+005067: 
+005068: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+005069: 
+005070: 
+005071:   NdArrayDesc<N> desc1;"""
+005072: 
+005073: 
+005074: pos = src.find(anchor, start)
+005075: 
+005076: if pos < 0:
+005077: 
+005078:     raise RuntimeError("DIV insertion point not found")
+005079: 
+005080: 
+005081: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+005082: 
+005083: 
+005084:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+005085: 
+005086:   // Linear traversal when one input is scalar and the other fills output.
+005087: 
+005088:   // Preserve ordinary division and the original activation clamp.
+005089: 
+005090:   const int output_flat_size = unextended_output_shape.FlatSize();
+005091: 
+005092:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+005093: 
+005094:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+005095: 
+005096: 
+005097:   if (output_flat_size > 0 &&
+005098: 
+005099:       input1_flat_size == 1 &&
+005100: 
+005101:       input2_flat_size == output_flat_size) {
+005102: 
+005103:     const T scalar = input1_data[0];
+005104: 
+005105:     for (int i = 0; i < output_flat_size; ++i) {
+005106: 
+005107:       output_data[i] = ActivationFunctionWithMinMax(
+005108: 
+005109:           scalar / input2_data[i], output_activation_min,
+005110: 
+005111:           output_activation_max);
+005112: 
+005113:     }
+005114: 
+005115:     return;
+005116: 
+005117:   }
+005118: 
+005119: 
+005120:   if (output_flat_size > 0 &&
+005121: 
+005122:       input2_flat_size == 1 &&
+005123: 
+005124:       input1_flat_size == output_flat_size) {
+005125: 
+005126:     const T scalar = input2_data[0];
+005127: 
+005128:     for (int i = 0; i < output_flat_size; ++i) {
+005129: 
+005130:       output_data[i] = ActivationFunctionWithMinMax(
+005131: 
+005132:           input1_data[i] / scalar, output_activation_min,
+005133: 
+005134:           output_activation_max);
+005135: 
+005136:     }
+005137: 
+005138:     return;
+005139: 
+005140:   }
+005141: 
+005142: 
+005143:   NdArrayDesc<N> desc1;"""
+005144: 
+005145: 
+005146: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+005147: 
+005148: 
+005149: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+005150: 
+005151:     raise RuntimeError("DIV marker validation failed")
+005152: 
+005153: 
+005154: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+005155: 
+005156:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+005157: 
+005158: 
+005159: div_path.write_text(src)
+005160: 
+005161: print("[PASS] Scalar-numerator DIV path applied.")
+005162: 
+005163: print("[PASS] Scalar-denominator DIV path applied.")
+005164: 
+005165: print("[PASS] Original generic broadcast fallback retained.")
+005166: 
+005167: 
+005168: # ============================================================
+005169: 
+005170: # D. Quiet the repeated NPU profile and WRAP capture lines.
+005171: 
+005172: # ============================================================
+005173: 
+005174: 
+005175: src = ethosu_path.read_text()
+005176: 
+005177: 
+005178: pattern = re.compile(
+005179: 
+005180:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+005181: 
+005182: )
+005183: 
+005184: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+005185: 
+005186: 
+005187: if n != 1:
+005188: 
+005189:     raise RuntimeError(f"Could not suppress NPU profile printk: {n}")
+005190: 
+005191: 
+005192: ethosu_path.write_text(src)
+005193: 
+005194: print("[PASS] Repetitive per-invocation NPU profile printk suppressed.")
+005195: 
+005196: 
+005197: src = wrap_path.read_text()
+005198: 
+005199: 
+005200: for prefix in (
+005201: 
+005202:     "TCN_V6_WRAP5_INPUT_CRC:",
+005203: 
+005204:     "TCN_V6_WRAP5_OUTPUT_CRC:",
+005205: 
+005206:     "TCN_V6_WRAP5_MAP:",
+005207: 
+005208:     "TCN_V6_WRAP6_MAP:",
+005209: 
+005210: ):
+005211: 
+005212:     pattern = re.compile(
+005213: 
+005214:         r'(?m)^([ \t]*)printk\((?=[ \t]*"' + re.escape(prefix) + r')'
+005215: 
+005216:     )
+005217: 
+005218:     src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+005219: 
+005220: 
+005221:     if n != 1:
+005222: 
+005223:         raise RuntimeError(f"Could not suppress {prefix}: {n}")
+005224: 
+005225: 
+005226:     print(f"[QUIET] {prefix}")
+005227: 
+005228: 
+005229: wrap_path.write_text(src)
+005230: 
+005231: 
+005232: print("[PASS] Key WRAP summaries and WRAP6 CRC output retained.")
+005233: 
+005234: print("[PASS] All source patches applied.")
+005235: 
+005236: PY
+005237: 
+005238: 
+005239: PATCH_RC=$?
+005240: 
+005241: if [ "$PATCH_RC" -ne 0 ]; then
+005242: 
+005243:     fail "Source patcher failed. No build will be started."
+005244: 
+005245: fi
+005246: 
+005247: 
+005248: echo
+005249: 
+005250: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+005251: 
+005252: 
+005253: for check in \
+005254: 
+005255:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=6769-7008
+----------------------------------------------------------------------------
+006769: 
+006770:     }"""
+006771: 
+006772: 
+006773: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+006774: 
+006775: 
+006776: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+006777: 
+006778:     raise RuntimeError("MIRROR_PAD marker validation failed")
+006779: 
+006780: 
+006781: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+006782: 
+006783:     raise RuntimeError("Generic MIRROR_PAD fallback is missing")
+006784: 
+006785: 
+006786: mirror_path.write_text(src)
+006787: 
+006788: 
+006789: print("[PASS] Temporal MIRROR_PAD specialization inserted.")
+006790: 
+006791: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+006792: 
+006793: 
+006794: # ------------------------------------------------------------
+006795: 
+006796: # C. V7 scalar-broadcast DIV fast path.
+006797: 
+006798: # ------------------------------------------------------------
+006799: 
+006800: 
+006801: src = div_path.read_text()
+006802: 
+006803: 
+006804: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+006805: 
+006806:     raise RuntimeError("V7 DIV marker already exists")
+006807: 
+006808: 
+006809: signature = """template <typename T, int N = 5>
+006810: 
+006811: void BroadcastDivSlow(const ArithmeticParams& params,"""
+006812: 
+006813: 
+006814: start = src.find(signature)
+006815: 
+006816: if start < 0:
+006817: 
+006818:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+006819: 
+006820: 
+006821: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+006822: 
+006823: 
+006824:   NdArrayDesc<N> desc1;"""
+006825: 
+006826: 
+006827: pos = src.find(anchor, start)
+006828: 
+006829: if pos < 0:
+006830: 
+006831:     raise RuntimeError("DIV insertion point not found")
+006832: 
+006833: 
+006834: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+006835: 
+006836: 
+006837:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+006838: 
+006839:   // Linear traversal when one input is scalar and the other fills output.
+006840: 
+006841:   // Preserve ordinary division and the original activation clamp.
+006842: 
+006843:   const int output_flat_size = unextended_output_shape.FlatSize();
+006844: 
+006845:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+006846: 
+006847:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+006848: 
+006849: 
+006850:   if (output_flat_size > 0 &&
+006851: 
+006852:       input1_flat_size == 1 &&
+006853: 
+006854:       input2_flat_size == output_flat_size) {
+006855: 
+006856:     const T scalar = input1_data[0];
+006857: 
+006858:     for (int i = 0; i < output_flat_size; ++i) {
+006859: 
+006860:       output_data[i] = ActivationFunctionWithMinMax(
+006861: 
+006862:           scalar / input2_data[i], output_activation_min,
+006863: 
+006864:           output_activation_max);
+006865: 
+006866:     }
+006867: 
+006868:     return;
+006869: 
+006870:   }
+006871: 
+006872: 
+006873:   if (output_flat_size > 0 &&
+006874: 
+006875:       input2_flat_size == 1 &&
+006876: 
+006877:       input1_flat_size == output_flat_size) {
+006878: 
+006879:     const T scalar = input2_data[0];
+006880: 
+006881:     for (int i = 0; i < output_flat_size; ++i) {
+006882: 
+006883:       output_data[i] = ActivationFunctionWithMinMax(
+006884: 
+006885:           input1_data[i] / scalar, output_activation_min,
+006886: 
+006887:           output_activation_max);
+006888: 
+006889:     }
+006890: 
+006891:     return;
+006892: 
+006893:   }
+006894: 
+006895: 
+006896:   NdArrayDesc<N> desc1;"""
+006897: 
+006898: 
+006899: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+006900: 
+006901: 
+006902: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+006903: 
+006904:     raise RuntimeError("DIV marker validation failed")
+006905: 
+006906: 
+006907: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+006908: 
+006909:     raise RuntimeError("Generic DIV broadcast fallback is missing")
+006910: 
+006911: 
+006912: div_path.write_text(src)
+006913: 
+006914: 
+006915: print("[PASS] Scalar-numerator DIV path inserted.")
+006916: 
+006917: print("[PASS] Scalar-denominator DIV path inserted.")
+006918: 
+006919: print("[PASS] Generic DIV broadcast fallback retained.")
+006920: 
+006921: 
+006922: # ------------------------------------------------------------
+006923: 
+006924: # D. Suppress only the repetitive Ethos-U per-invocation printk.
+006925: 
+006926: #    Do not modify WRAP capture or validation source.
+006927: 
+006928: # ------------------------------------------------------------
+006929: 
+006930: 
+006931: src = ethosu_path.read_text()
+006932: 
+006933: 
+006934: pattern = re.compile(
+006935: 
+006936:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+006937: 
+006938: )
+006939: 
+006940: 
+006941: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+006942: 
+006943: 
+006944: if n != 1:
+006945: 
+006946:     raise RuntimeError(
+006947: 
+006948:         f"Could not uniquely suppress Ethos-U profile printk: {n}"
+006949: 
+006950:     )
+006951: 
+006952: 
+006953: ethosu_path.write_text(src)
+006954: 
+006955: 
+006956: print("[PASS] Repetitive NPU per-invocation profile printk suppressed.")
+006957: 
+006958: print("[PASS] WRAP capture/validation source was not modified.")
+006959: 
+006960: print("[PASS] All functional patches applied.")
+006961: 
+006962: PY
+006963: 
+006964: 
+006965: PATCH_RC=$?
+006966: 
+006967: if [ "$PATCH_RC" -ne 0 ]; then
+006968: 
+006969:     fail "Source patcher failed. No build will be started."
+006970: 
+006971: fi
+006972: 
+006973: 
+006974: echo
+006975: 
+006976: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+006977: 
+006978: 
+006979: for check in \
+006980: 
+006981:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+006982: 
+006983:     "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH:$MIRROR_CC" \
+006984: 
+006985:     "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH:$DIV_H"; do
+006986: 
+006987: 
+006988:     marker="${check%%:*}"
+006989: 
+006990:     file="${check#*:}"
+006991: 
+006992:     count="$(grep -c "$marker" "$file")"
+006993: 
+006994: 
+006995:     echo "$marker count: $count"
+006996: 
+006997: 
+006998:     if [ "$count" -ne 1 ]; then
+006999: 
+007000:         fail "Patch marker missing or duplicated: $marker"
+007001: 
+007002:     fi
+007003: 
+007004: done
+007005: 
+007006: 
+007007: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+007008: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT
+ORIGINAL_LINE_RANGE=9406-9645
+----------------------------------------------------------------------------
+009406:       break;
+009407: 
+009408:     }"""
+009409: 
+009410: 
+009411: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+009412: 
+009413: 
+009414: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+009415: 
+009416:     raise RuntimeError("MIRROR_PAD marker verification failed")
+009417: 
+009418: 
+009419: if "GetFlatIndex(" not in src:
+009420: 
+009421:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+009422: 
+009423: 
+009424: mirror_path.write_text(src)
+009425: 
+009426: print("[PASS] V6 temporal MIRROR_PAD fast path applied.")
+009427: 
+009428: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+009429: 
+009430: 
+009431: # ============================================================
+009432: 
+009433: # C. V7D scalar-broadcast DIV fast path.
+009434: 
+009435: # ============================================================
+009436: 
+009437: 
+009438: src = div_path.read_text()
+009439: 
+009440: 
+009441: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+009442: 
+009443:     raise RuntimeError("V7 DIV marker already exists")
+009444: 
+009445: 
+009446: signature = """template <typename T, int N = 5>
+009447: 
+009448: void BroadcastDivSlow(const ArithmeticParams& params,"""
+009449: 
+009450: 
+009451: start = src.find(signature)
+009452: 
+009453: if start < 0:
+009454: 
+009455:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+009456: 
+009457: 
+009458: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+009459: 
+009460: 
+009461:   NdArrayDesc<N> desc1;"""
+009462: 
+009463: 
+009464: pos = src.find(anchor, start)
+009465: 
+009466: if pos < 0:
+009467: 
+009468:     raise RuntimeError("DIV insertion point not found")
+009469: 
+009470: 
+009471: div_patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N); 
+009472: 
+009473: 
+009474:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+009475: 
+009476:   // Linear traversal when one input is scalar and the other fills output.
+009477: 
+009478:   // Preserve ordinary division and the original activation clamp.
+009479: 
+009480:   const int output_flat_size = unextended_output_shape.FlatSize();
+009481: 
+009482:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+009483: 
+009484:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+009485: 
+009486: 
+009487:   if (output_flat_size > 0 &&
+009488: 
+009489:       input1_flat_size == 1 &&
+009490: 
+009491:       input2_flat_size == output_flat_size) {
+009492: 
+009493:     const T scalar = input1_data[0];
+009494: 
+009495: 
+009496:     for (int i = 0; i < output_flat_size; ++i) {
+009497: 
+009498:       output_data[i] = ActivationFunctionWithMinMax(
+009499: 
+009500:           scalar / input2_data[i], output_activation_min,
+009501: 
+009502:           output_activation_max);
+009503: 
+009504:     }
+009505: 
+009506:     return;
+009507: 
+009508:   }
+009509: 
+009510: 
+009511:   if (output_flat_size > 0 &&
+009512: 
+009513:       input2_flat_size == 1 &&
+009514: 
+009515:       input1_flat_size == output_flat_size) {
+009516: 
+009517:     const T scalar = input2_data[0];
+009518: 
+009519: 
+009520:     for (int i = 0; i < output_flat_size; ++i) {
+009521: 
+009522:       output_data[i] = ActivationFunctionWithMinMax(
+009523: 
+009524:           input1_data[i] / scalar, output_activation_min,
+009525: 
+009526:           output_activation_max);
+009527: 
+009528:     }
+009529: 
+009530:     return;
+009531: 
+009532:   }
+009533: 
+009534: 
+009535:   NdArrayDesc<N> desc1;"""
+009536: 
+009537: 
+009538: src = src[:pos] + src[pos:].replace(anchor, div_patch, 1)
+009539: 
+009540: 
+009541: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+009542: 
+009543:     raise RuntimeError("DIV fast-path marker verification failed")
+009544: 
+009545: 
+009546: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+009547: 
+009548:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+009549: 
+009550: 
+009551: div_path.write_text(src)
+009552: 
+009553: print("[PASS] V7D scalar DIV paths applied.")
+009554: 
+009555: print("[PASS] Original generic DIV broadcast fallback retained.")
+009556: 
+009557: 
+009558: # ============================================================
+009559: 
+009560: # D. V7E scalar-broadcast comparison fast path.
+009561: 
+009562: # ============================================================
+009563: 
+009564: 
+009565: src = comparisons_path.read_text()
+009566: 
+009567: 
+009568: if "TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH" in src:
+009569: 
+009570:     raise RuntimeError("V7E comparison marker already exists")
+009571: 
+009572: 
+009573: signature = "inline void BroadcastComparison4DSlowImpl("
+009574: 
+009575: _, open_brace, close_brace, compare_body = function_body(
+009576: 
+009577:     src, signature, "BroadcastComparison4DSlowImpl"
+009578: 
+009579: )
+009580: 
+009581: 
+009582: comparison_patch = """
+009583: 
+009584:   // TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH
+009585: 
+009586:   // Avoid multidimensional index reconstruction when one operand is scalar
+009587: 
+009588:   // and the other occupies the complete contiguous output buffer.
+009589: 
+009590:   // F() is the original comparison function, preserving comparison semantics.
+009591: 
+009592:   const int output_flat_size = unextended_output_shape.FlatSize();
+009593: 
+009594:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+009595: 
+009596:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+009597: 
+009598: 
+009599:   if (output_flat_size > 0 &&
+009600: 
+009601:       input1_flat_size == 1 &&
+009602: 
+009603:       input2_flat_size == output_flat_size) {
+009604: 
+009605:     const T scalar = input1_data[0];
+009606: 
+009607: 
+009608:     for (int i = 0; i < output_flat_size; ++i) {
+009609: 
+009610:       output_data[i] = F(scalar, input2_data[i]);
+009611: 
+009612:     }
+009613: 
+009614:     return;
+009615: 
+009616:   }
+009617: 
+009618: 
+009619:   if (output_flat_size > 0 &&
+009620: 
+009621:       input2_flat_size == 1 &&
+009622: 
+009623:       input1_flat_size == output_flat_size) {
+009624: 
+009625:     const T scalar = input2_data[0];
+009626: 
+009627: 
+009628:     for (int i = 0; i < output_flat_size; ++i) {
+009629: 
+009630:       output_data[i] = F(input1_data[i], scalar);
+009631: 
+009632:     }
+009633: 
+009634:     return;
+009635: 
+009636:   }
+009637: 
+009638: 
+009639: """
+009640: 
+009641: 
+009642: # Insert before BroadcastComparison4DSlowPreprocess so the scalar path
+009643: 
+009644: # also avoids building multidimensional broadcast descriptors.
+009645: 
+
+============================================================================
+SOURCE_LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_mean_lastaxis_fastpath_quiet_uart_v6_20261206_161154.log
+SIZE_BYTES: 655597
+LINE_COUNT: 14746
+SHA256: 8285515053bdaea10a8722f576ca77b6d9648ca0afb55b4b47797f0c747bae3f
+PATCH_SOURCE_MATCHES: 30
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=3428-3667
+----------------------------------------------------------------------------
+003428: 
+003429: cp -a "$DIV_H" "$BACKUP"
+003430: 
+003431: 
+003432: if [ ! -s "$BACKUP" ]; then
+003433: 
+003434:     fail_restore "DIV source backup failed."
+003435: 
+003436: fi
+003437: 
+003438: 
+003439: echo "Backup: $BACKUP"
+003440: 
+003441: sha256sum "$BACKUP"
+003442: 
+003443: 
+003444: echo
+003445: 
+003446: echo "========== 3. APPLY SCALAR-BROADCAST FAST PATH =========="
+003447: 
+003448: 
+003449: python3 - "$DIV_H" <<'PY'
+003450: 
+003451: import pathlib
+003452: 
+003453: import sys
+003454: 
+003455: 
+003456: path = pathlib.Path(sys.argv[1])
+003457: 
+003458: src = path.read_text()
+003459: 
+003460: 
+003461: marker = "TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7"
+003462: 
+003463: if marker in src:
+003464: 
+003465:     raise SystemExit("ERROR: V7 marker already exists")
+003466: 
+003467: 
+003468: signature = """template <typename T, int N = 5>
+003469: 
+003470: void BroadcastDivSlow(const ArithmeticParams& params,"""
+003471: 
+003472: 
+003473: start = src.find(signature)
+003474: 
+003475: if start < 0:
+003476: 
+003477:     raise SystemExit("ERROR: Generic BroadcastDivSlow template not found")
+003478: 
+003479: 
+003480: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+003481: 
+003482: 
+003483:   NdArrayDesc<N> desc1;"""
+003484: 
+003485: 
+003486: pos = src.find(anchor, start)
+003487: 
+003488: if pos < 0:
+003489: 
+003490:     raise SystemExit("ERROR: Expected insertion point not found")
+003491: 
+003492: 
+003493: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+003494: 
+003495: 
+003496:   // TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7
+003497: 
+003498:   // A scalar operand broadcast against a full-size tensor can be traversed
+003499: 
+003500:   // linearly. Keep the original division and activation operations unchanged.
+003501: 
+003502:   const int output_flat_size = unextended_output_shape.FlatSize();
+003503: 
+003504:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+003505: 
+003506:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+003507: 
+003508: 
+003509:   if (input1_flat_size == 1 && input2_flat_size == output_flat_size) {
+003510: 
+003511:     const T scalar = input1_data[0];
+003512: 
+003513:     for (int i = 0; i < output_flat_size; ++i) {
+003514: 
+003515:       output_data[i] = ActivationFunctionWithMinMax(
+003516: 
+003517:           scalar / input2_data[i], output_activation_min,
+003518: 
+003519:           output_activation_max);
+003520: 
+003521:     }
+003522: 
+003523:     return;
+003524: 
+003525:   }
+003526: 
+003527: 
+003528:   if (input2_flat_size == 1 && input1_flat_size == output_flat_size) {
+003529: 
+003530:     const T scalar = input2_data[0];
+003531: 
+003532:     for (int i = 0; i < output_flat_size; ++i) {
+003533: 
+003534:       output_data[i] = ActivationFunctionWithMinMax(
+003535: 
+003536:           input1_data[i] / scalar, output_activation_min,
+003537: 
+003538:           output_activation_max);
+003539: 
+003540:     }
+003541: 
+003542:     return;
+003543: 
+003544:   }
+003545: 
+003546: 
+003547:   NdArrayDesc<N> desc1;"""
+003548: 
+003549: 
+003550: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+003551: 
+003552: 
+003553: if src.count(marker) != 1:
+003554: 
+003555:     raise SystemExit("ERROR: Fast-path marker count is not exactly one")
+003556: 
+003557: 
+003558: # Retain the original multidimensional fallback.
+003559: 
+003560: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+003561: 
+003562:     raise SystemExit("ERROR: Original NDOpsHelper fallback missing")
+003563: 
+003564: 
+003565: path.write_text(src)
+003566: 
+003567: print("[PASS] Scalar-numerator and scalar-denominator fast paths inserted.")
+003568: 
+003569: print("[PASS] Original multidimensional broadcast fallback retained.")
+003570: 
+003571: PY
+003572: 
+003573: 
+003574: PATCH_RC=$?
+003575: 
+003576: if [ "$PATCH_RC" -ne 0 ]; then
+003577: 
+003578:     fail_restore "Source patch failed."
+003579: 
+003580: fi
+003581: 
+003582: 
+003583: echo
+003584: 
+003585: echo "========== 4. VERIFY PATCH =========="
+003586: 
+003587: 
+003588: if [ "$(grep -c "TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7" "$DIV_H")" -ne 1 ]; then 
+003589: 
+003590:     fail_restore "V7 marker verification failed."
+003591: 
+003592: fi
+003593: 
+003594: 
+003595: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+003596: 
+003597:     fail_restore "Original generic broadcast fallback was not retained."
+003598: 
+003599: fi
+003600: 
+003601: 
+003602: DIV_SHA_AFTER="$(sha256sum "$DIV_H" | awk '{print $1}')"
+003603: 
+003604: echo "DIV source SHA after patch: $DIV_SHA_AFTER"
+003605: 
+003606: echo "[PASS] Exactly one V7 specialization is present."
+003607: 
+003608: echo "[PASS] Generic broadcast fallback is intact."
+003609: 
+003610: 
+003611: echo
+003612: 
+003613: echo "========== 5. ACTIVATE BUILD ENVIRONMENT =========="
+003614: 
+003615: 
+003616: source "$HOME/zephyrproject/.py3.12_venv/bin/activate"
+003617: 
+003618: if [ $? -ne 0 ]; then
+003619: 
+003620:     fail_restore "Could not activate Zephyr Python environment."
+003621: 
+003622: fi
+003623: 
+003624: 
+003625: echo "Python: $(python3 --version)"
+003626: 
+003627: echo "West:   $(command -v west)"
+003628: 
+003629: echo "Board:  $BOARD"
+003630: 
+003631: echo "Build:  $BUILD"
+003632: 
+003633: 
+003634: if [ ! -x "$(command -v west)" ]; then
+003635: 
+003636:     fail_restore "west command not found."
+003637: 
+003638: fi
+003639: 
+003640: 
+003641: echo
+003642: 
+003643: echo "========== 6. FOREGROUND WEST BUILD =========="
+003644: 
+003645: 
+003646: west build -p always \
+003647: 
+003648:     -b "$BOARD" \
+003649: 
+003650:     -S ospi-flash \
+003651: 
+003652:     -d "$BUILD" \
+003653: 
+003654:     "$APP"
+003655: 
+003656: 
+003657: BUILD_RC=$?
+003658: 
+003659: echo "West build return code: $BUILD_RC"
+003660: 
+003661: 
+003662: if [ "$BUILD_RC" -ne 0 ]; then
+003663: 
+003664:     fail_restore "West build failed. Source will be restored."
+003665: 
+003666: fi
+003667: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=4709-4948
+----------------------------------------------------------------------------
+004709: 
+004710: 
+004711: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+004712: 
+004713: 
+004714: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+004715: 
+004716:     raise RuntimeError("MIRROR_PAD marker validation failed")
+004717: 
+004718: if "GetFlatIndex(" not in src or "output_data[i] = input_data[GetFlatIndex(" not in src: 
+004719: 
+004720:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+004721: 
+004722: 
+004723: mirror_path.write_text(src)
+004724: 
+004725: print("[PASS] Guarded 3D temporal MIRROR_PAD row-copy path applied.")
+004726: 
+004727: print("[PASS] Existing GetInputDimension mapping reused.")
+004728: 
+004729: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+004730: 
+004731: 
+004732: # ------------------------------------------------------------
+004733: 
+004734: # C. V7 scalar-broadcast DIV fast path.
+004735: 
+004736: #    Only the generic unquantized BroadcastDivSlow is modified.
+004737: 
+004738: # ------------------------------------------------------------
+004739: 
+004740: 
+004741: src = div_path.read_text()
+004742: 
+004743: 
+004744: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+004745: 
+004746:     raise RuntimeError("V7 DIV marker already exists")
+004747: 
+004748: 
+004749: signature = """template <typename T, int N = 5>
+004750: 
+004751: void BroadcastDivSlow(const ArithmeticParams& params,"""
+004752: 
+004753: 
+004754: start = src.find(signature)
+004755: 
+004756: if start < 0:
+004757: 
+004758:     raise RuntimeError("Generic unquantized BroadcastDivSlow not found")
+004759: 
+004760: 
+004761: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+004762: 
+004763: 
+004764:   NdArrayDesc<N> desc1;"""
+004765: 
+004766: 
+004767: pos = src.find(anchor, start)
+004768: 
+004769: if pos < 0:
+004770: 
+004771:     raise RuntimeError("DIV insertion point not found")
+004772: 
+004773: 
+004774: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+004775: 
+004776: 
+004777:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+004778: 
+004779:   // Linear traversal is valid when one input is scalar and the other
+004780: 
+004781:   // occupies the complete contiguous output buffer. Division and activation
+004782: 
+004783:   // semantics are unchanged. The general broadcast path remains below.
+004784: 
+004785:   const int output_flat_size = unextended_output_shape.FlatSize();
+004786: 
+004787:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+004788: 
+004789:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+004790: 
+004791: 
+004792:   if (output_flat_size > 0 &&
+004793: 
+004794:       input1_flat_size == 1 &&
+004795: 
+004796:       input2_flat_size == output_flat_size) {
+004797: 
+004798:     const T scalar = input1_data[0];
+004799: 
+004800:     for (int i = 0; i < output_flat_size; ++i) {
+004801: 
+004802:       output_data[i] = ActivationFunctionWithMinMax(
+004803: 
+004804:           scalar / input2_data[i], output_activation_min,
+004805: 
+004806:           output_activation_max);
+004807: 
+004808:     }
+004809: 
+004810:     return;
+004811: 
+004812:   }
+004813: 
+004814: 
+004815:   if (output_flat_size > 0 &&
+004816: 
+004817:       input2_flat_size == 1 &&
+004818: 
+004819:       input1_flat_size == output_flat_size) {
+004820: 
+004821:     const T scalar = input2_data[0];
+004822: 
+004823:     for (int i = 0; i < output_flat_size; ++i) {
+004824: 
+004825:       output_data[i] = ActivationFunctionWithMinMax(
+004826: 
+004827:           input1_data[i] / scalar, output_activation_min,
+004828: 
+004829:           output_activation_max);
+004830: 
+004831:     }
+004832: 
+004833:     return;
+004834: 
+004835:   }
+004836: 
+004837: 
+004838:   NdArrayDesc<N> desc1;"""
+004839: 
+004840: 
+004841: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+004842: 
+004843: 
+004844: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+004845: 
+004846:     raise RuntimeError("V7 DIV marker validation failed")
+004847: 
+004848: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+004849: 
+004850:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+004851: 
+004852: 
+004853: div_path.write_text(src)
+004854: 
+004855: print("[PASS] V7 scalar-numerator DIV fast path applied.")
+004856: 
+004857: print("[PASS] V7 scalar-denominator DIV fast path applied.")
+004858: 
+004859: print("[PASS] Original generic broadcast DIV fallback retained.")
+004860: 
+004861: 
+004862: # ------------------------------------------------------------
+004863: 
+004864: # D. Reduce repetitive hot NPU profile output and WRAP dumps.
+004865: 
+004866: #    Key WRAP summaries and WRAP6 CRC output remain enabled.
+004867: 
+004868: # ------------------------------------------------------------
+004869: 
+004870: 
+004871: src = ethosu_path.read_text()
+004872: 
+004873: pattern = re.compile(
+004874: 
+004875:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+004876: 
+004877: )
+004878: 
+004879: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+004880: 
+004881: if n != 1:
+004882: 
+004883:     raise RuntimeError(f"Could not uniquely suppress NPU profile printk: {n}")
+004884: 
+004885: ethosu_path.write_text(src)
+004886: 
+004887: print("[PASS] Repetitive per-invocation NPU profile printk suppressed.")
+004888: 
+004889: 
+004890: src = wrap_path.read_text()
+004891: 
+004892: 
+004893: for prefix in (
+004894: 
+004895:     "TCN_V6_WRAP5_INPUT_CRC:",
+004896: 
+004897:     "TCN_V6_WRAP5_OUTPUT_CRC:",
+004898: 
+004899:     "TCN_V6_WRAP5_MAP:",
+004900: 
+004901:     "TCN_V6_WRAP6_MAP:",
+004902: 
+004903: ):
+004904: 
+004905:     pattern = re.compile(
+004906: 
+004907:         r'(?m)^([ \t]*)printk\((?=[ \t]*"' + re.escape(prefix) + r')'
+004908: 
+004909:     )
+004910: 
+004911:     src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+004912: 
+004913:     if n != 1:
+004914: 
+004915:         raise RuntimeError(f"Could not uniquely suppress {prefix}: {n}")
+004916: 
+004917:     print(f"[QUIET] {prefix}")
+004918: 
+004919: 
+004920: wrap_path.write_text(src)
+004921: 
+004922: 
+004923: print("[PASS] Key WRAP profile summaries and WRAP6 CRC remain enabled.")
+004924: 
+004925: print("[PASS] Functional source modifications complete.")
+004926: 
+004927: PY
+004928: 
+004929: 
+004930: PATCH_RC=$?
+004931: 
+004932: if [ "$PATCH_RC" -ne 0 ]; then
+004933: 
+004934:     fail "Python source patcher failed."
+004935: 
+004936: fi
+004937: 
+004938: 
+004939: echo
+004940: 
+004941: echo "========== 4. VERIFY ALL PATCH MARKERS =========="
+004942: 
+004943: 
+004944: grep -n "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH" "$REDUCE_H"
+004945: 
+004946: grep -n "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH" "$MIRROR_CC"
+004947: 
+004948: grep -n "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" "$DIV_H"
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=6460-6699
+----------------------------------------------------------------------------
+006460:       break;
+006461: 
+006462:     }"""
+006463: 
+006464: 
+006465: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+006466: 
+006467: 
+006468: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+006469: 
+006470:     raise RuntimeError("MIRROR_PAD marker validation failed")
+006471: 
+006472: 
+006473: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+006474: 
+006475:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+006476: 
+006477: 
+006478: mirror_path.write_text(src)
+006479: 
+006480: print("[PASS] Guarded temporal MIRROR_PAD path applied.")
+006481: 
+006482: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+006483: 
+006484: 
+006485: # ============================================================
+006486: 
+006487: # C. V7 scalar-broadcast DIV fast path.
+006488: 
+006489: # ============================================================
+006490: 
+006491: 
+006492: src = div_path.read_text()
+006493: 
+006494: 
+006495: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+006496: 
+006497:     raise RuntimeError("V7 DIV marker already exists")
+006498: 
+006499: 
+006500: signature = """template <typename T, int N = 5>
+006501: 
+006502: void BroadcastDivSlow(const ArithmeticParams& params,"""
+006503: 
+006504: 
+006505: start = src.find(signature)
+006506: 
+006507: if start < 0:
+006508: 
+006509:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+006510: 
+006511: 
+006512: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+006513: 
+006514: 
+006515:   NdArrayDesc<N> desc1;"""
+006516: 
+006517: 
+006518: pos = src.find(anchor, start)
+006519: 
+006520: if pos < 0:
+006521: 
+006522:     raise RuntimeError("DIV insertion point not found")
+006523: 
+006524: 
+006525: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+006526: 
+006527: 
+006528:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+006529: 
+006530:   // Linear traversal when one input is scalar and the other fills output.
+006531: 
+006532:   // Preserve ordinary division and the original activation clamp.
+006533: 
+006534:   const int output_flat_size = unextended_output_shape.FlatSize();
+006535: 
+006536:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+006537: 
+006538:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+006539: 
+006540: 
+006541:   if (output_flat_size > 0 &&
+006542: 
+006543:       input1_flat_size == 1 &&
+006544: 
+006545:       input2_flat_size == output_flat_size) {
+006546: 
+006547:     const T scalar = input1_data[0];
+006548: 
+006549:     for (int i = 0; i < output_flat_size; ++i) {
+006550: 
+006551:       output_data[i] = ActivationFunctionWithMinMax(
+006552: 
+006553:           scalar / input2_data[i], output_activation_min,
+006554: 
+006555:           output_activation_max);
+006556: 
+006557:     }
+006558: 
+006559:     return;
+006560: 
+006561:   }
+006562: 
+006563: 
+006564:   if (output_flat_size > 0 &&
+006565: 
+006566:       input2_flat_size == 1 &&
+006567: 
+006568:       input1_flat_size == output_flat_size) {
+006569: 
+006570:     const T scalar = input2_data[0];
+006571: 
+006572:     for (int i = 0; i < output_flat_size; ++i) {
+006573: 
+006574:       output_data[i] = ActivationFunctionWithMinMax(
+006575: 
+006576:           input1_data[i] / scalar, output_activation_min,
+006577: 
+006578:           output_activation_max);
+006579: 
+006580:     }
+006581: 
+006582:     return;
+006583: 
+006584:   }
+006585: 
+006586: 
+006587:   NdArrayDesc<N> desc1;"""
+006588: 
+006589: 
+006590: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+006591: 
+006592: 
+006593: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+006594: 
+006595:     raise RuntimeError("DIV marker validation failed")
+006596: 
+006597: 
+006598: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+006599: 
+006600:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+006601: 
+006602: 
+006603: div_path.write_text(src)
+006604: 
+006605: print("[PASS] Scalar-numerator DIV path applied.")
+006606: 
+006607: print("[PASS] Scalar-denominator DIV path applied.")
+006608: 
+006609: print("[PASS] Original generic broadcast fallback retained.")
+006610: 
+006611: 
+006612: # ============================================================
+006613: 
+006614: # D. Quiet the repeated NPU profile and WRAP capture lines.
+006615: 
+006616: # ============================================================
+006617: 
+006618: 
+006619: src = ethosu_path.read_text()
+006620: 
+006621: 
+006622: pattern = re.compile(
+006623: 
+006624:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+006625: 
+006626: )
+006627: 
+006628: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+006629: 
+006630: 
+006631: if n != 1:
+006632: 
+006633:     raise RuntimeError(f"Could not suppress NPU profile printk: {n}")
+006634: 
+006635: 
+006636: ethosu_path.write_text(src)
+006637: 
+006638: print("[PASS] Repetitive per-invocation NPU profile printk suppressed.")
+006639: 
+006640: 
+006641: src = wrap_path.read_text()
+006642: 
+006643: 
+006644: for prefix in (
+006645: 
+006646:     "TCN_V6_WRAP5_INPUT_CRC:",
+006647: 
+006648:     "TCN_V6_WRAP5_OUTPUT_CRC:",
+006649: 
+006650:     "TCN_V6_WRAP5_MAP:",
+006651: 
+006652:     "TCN_V6_WRAP6_MAP:",
+006653: 
+006654: ):
+006655: 
+006656:     pattern = re.compile(
+006657: 
+006658:         r'(?m)^([ \t]*)printk\((?=[ \t]*"' + re.escape(prefix) + r')'
+006659: 
+006660:     )
+006661: 
+006662:     src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+006663: 
+006664: 
+006665:     if n != 1:
+006666: 
+006667:         raise RuntimeError(f"Could not suppress {prefix}: {n}")
+006668: 
+006669: 
+006670:     print(f"[QUIET] {prefix}")
+006671: 
+006672: 
+006673: wrap_path.write_text(src)
+006674: 
+006675: 
+006676: print("[PASS] Key WRAP summaries and WRAP6 CRC output retained.")
+006677: 
+006678: print("[PASS] All source patches applied.")
+006679: 
+006680: PY
+006681: 
+006682: 
+006683: PATCH_RC=$?
+006684: 
+006685: if [ "$PATCH_RC" -ne 0 ]; then
+006686: 
+006687:     fail "Source patcher failed. No build will be started."
+006688: 
+006689: fi
+006690: 
+006691: 
+006692: echo
+006693: 
+006694: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+006695: 
+006696: 
+006697: for check in \
+006698: 
+006699:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=8213-8452
+----------------------------------------------------------------------------
+008213: 
+008214:     }"""
+008215: 
+008216: 
+008217: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+008218: 
+008219: 
+008220: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+008221: 
+008222:     raise RuntimeError("MIRROR_PAD marker validation failed")
+008223: 
+008224: 
+008225: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+008226: 
+008227:     raise RuntimeError("Generic MIRROR_PAD fallback is missing")
+008228: 
+008229: 
+008230: mirror_path.write_text(src)
+008231: 
+008232: 
+008233: print("[PASS] Temporal MIRROR_PAD specialization inserted.")
+008234: 
+008235: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+008236: 
+008237: 
+008238: # ------------------------------------------------------------
+008239: 
+008240: # C. V7 scalar-broadcast DIV fast path.
+008241: 
+008242: # ------------------------------------------------------------
+008243: 
+008244: 
+008245: src = div_path.read_text()
+008246: 
+008247: 
+008248: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+008249: 
+008250:     raise RuntimeError("V7 DIV marker already exists")
+008251: 
+008252: 
+008253: signature = """template <typename T, int N = 5>
+008254: 
+008255: void BroadcastDivSlow(const ArithmeticParams& params,"""
+008256: 
+008257: 
+008258: start = src.find(signature)
+008259: 
+008260: if start < 0:
+008261: 
+008262:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+008263: 
+008264: 
+008265: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+008266: 
+008267: 
+008268:   NdArrayDesc<N> desc1;"""
+008269: 
+008270: 
+008271: pos = src.find(anchor, start)
+008272: 
+008273: if pos < 0:
+008274: 
+008275:     raise RuntimeError("DIV insertion point not found")
+008276: 
+008277: 
+008278: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+008279: 
+008280: 
+008281:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+008282: 
+008283:   // Linear traversal when one input is scalar and the other fills output.
+008284: 
+008285:   // Preserve ordinary division and the original activation clamp.
+008286: 
+008287:   const int output_flat_size = unextended_output_shape.FlatSize();
+008288: 
+008289:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+008290: 
+008291:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+008292: 
+008293: 
+008294:   if (output_flat_size > 0 &&
+008295: 
+008296:       input1_flat_size == 1 &&
+008297: 
+008298:       input2_flat_size == output_flat_size) {
+008299: 
+008300:     const T scalar = input1_data[0];
+008301: 
+008302:     for (int i = 0; i < output_flat_size; ++i) {
+008303: 
+008304:       output_data[i] = ActivationFunctionWithMinMax(
+008305: 
+008306:           scalar / input2_data[i], output_activation_min,
+008307: 
+008308:           output_activation_max);
+008309: 
+008310:     }
+008311: 
+008312:     return;
+008313: 
+008314:   }
+008315: 
+008316: 
+008317:   if (output_flat_size > 0 &&
+008318: 
+008319:       input2_flat_size == 1 &&
+008320: 
+008321:       input1_flat_size == output_flat_size) {
+008322: 
+008323:     const T scalar = input2_data[0];
+008324: 
+008325:     for (int i = 0; i < output_flat_size; ++i) {
+008326: 
+008327:       output_data[i] = ActivationFunctionWithMinMax(
+008328: 
+008329:           input1_data[i] / scalar, output_activation_min,
+008330: 
+008331:           output_activation_max);
+008332: 
+008333:     }
+008334: 
+008335:     return;
+008336: 
+008337:   }
+008338: 
+008339: 
+008340:   NdArrayDesc<N> desc1;"""
+008341: 
+008342: 
+008343: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+008344: 
+008345: 
+008346: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+008347: 
+008348:     raise RuntimeError("DIV marker validation failed")
+008349: 
+008350: 
+008351: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+008352: 
+008353:     raise RuntimeError("Generic DIV broadcast fallback is missing")
+008354: 
+008355: 
+008356: div_path.write_text(src)
+008357: 
+008358: 
+008359: print("[PASS] Scalar-numerator DIV path inserted.")
+008360: 
+008361: print("[PASS] Scalar-denominator DIV path inserted.")
+008362: 
+008363: print("[PASS] Generic DIV broadcast fallback retained.")
+008364: 
+008365: 
+008366: # ------------------------------------------------------------
+008367: 
+008368: # D. Suppress only the repetitive Ethos-U per-invocation printk.
+008369: 
+008370: #    Do not modify WRAP capture or validation source.
+008371: 
+008372: # ------------------------------------------------------------
+008373: 
+008374: 
+008375: src = ethosu_path.read_text()
+008376: 
+008377: 
+008378: pattern = re.compile(
+008379: 
+008380:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+008381: 
+008382: )
+008383: 
+008384: 
+008385: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+008386: 
+008387: 
+008388: if n != 1:
+008389: 
+008390:     raise RuntimeError(
+008391: 
+008392:         f"Could not uniquely suppress Ethos-U profile printk: {n}"
+008393: 
+008394:     )
+008395: 
+008396: 
+008397: ethosu_path.write_text(src)
+008398: 
+008399: 
+008400: print("[PASS] Repetitive NPU per-invocation profile printk suppressed.")
+008401: 
+008402: print("[PASS] WRAP capture/validation source was not modified.")
+008403: 
+008404: print("[PASS] All functional patches applied.")
+008405: 
+008406: PY
+008407: 
+008408: 
+008409: PATCH_RC=$?
+008410: 
+008411: if [ "$PATCH_RC" -ne 0 ]; then
+008412: 
+008413:     fail "Source patcher failed. No build will be started."
+008414: 
+008415: fi
+008416: 
+008417: 
+008418: echo
+008419: 
+008420: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+008421: 
+008422: 
+008423: for check in \
+008424: 
+008425:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+008426: 
+008427:     "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH:$MIRROR_CC" \
+008428: 
+008429:     "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH:$DIV_H"; do
+008430: 
+008431: 
+008432:     marker="${check%%:*}"
+008433: 
+008434:     file="${check#*:}"
+008435: 
+008436:     count="$(grep -c "$marker" "$file")"
+008437: 
+008438: 
+008439:     echo "$marker count: $count"
+008440: 
+008441: 
+008442:     if [ "$count" -ne 1 ]; then
+008443: 
+008444:         fail "Patch marker missing or duplicated: $marker"
+008445: 
+008446:     fi
+008447: 
+008448: done
+008449: 
+008450: 
+008451: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+008452: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT
+ORIGINAL_LINE_RANGE=10850-11089
+----------------------------------------------------------------------------
+010850:       break;
+010851: 
+010852:     }"""
+010853: 
+010854: 
+010855: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+010856: 
+010857: 
+010858: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+010859: 
+010860:     raise RuntimeError("MIRROR_PAD marker verification failed")
+010861: 
+010862: 
+010863: if "GetFlatIndex(" not in src:
+010864: 
+010865:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+010866: 
+010867: 
+010868: mirror_path.write_text(src)
+010869: 
+010870: print("[PASS] V6 temporal MIRROR_PAD fast path applied.")
+010871: 
+010872: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+010873: 
+010874: 
+010875: # ============================================================
+010876: 
+010877: # C. V7D scalar-broadcast DIV fast path.
+010878: 
+010879: # ============================================================
+010880: 
+010881: 
+010882: src = div_path.read_text()
+010883: 
+010884: 
+010885: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+010886: 
+010887:     raise RuntimeError("V7 DIV marker already exists")
+010888: 
+010889: 
+010890: signature = """template <typename T, int N = 5>
+010891: 
+010892: void BroadcastDivSlow(const ArithmeticParams& params,"""
+010893: 
+010894: 
+010895: start = src.find(signature)
+010896: 
+010897: if start < 0:
+010898: 
+010899:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+010900: 
+010901: 
+010902: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+010903: 
+010904: 
+010905:   NdArrayDesc<N> desc1;"""
+010906: 
+010907: 
+010908: pos = src.find(anchor, start)
+010909: 
+010910: if pos < 0:
+010911: 
+010912:     raise RuntimeError("DIV insertion point not found")
+010913: 
+010914: 
+010915: div_patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N); 
+010916: 
+010917: 
+010918:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+010919: 
+010920:   // Linear traversal when one input is scalar and the other fills output.
+010921: 
+010922:   // Preserve ordinary division and the original activation clamp.
+010923: 
+010924:   const int output_flat_size = unextended_output_shape.FlatSize();
+010925: 
+010926:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+010927: 
+010928:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+010929: 
+010930: 
+010931:   if (output_flat_size > 0 &&
+010932: 
+010933:       input1_flat_size == 1 &&
+010934: 
+010935:       input2_flat_size == output_flat_size) {
+010936: 
+010937:     const T scalar = input1_data[0];
+010938: 
+010939: 
+010940:     for (int i = 0; i < output_flat_size; ++i) {
+010941: 
+010942:       output_data[i] = ActivationFunctionWithMinMax(
+010943: 
+010944:           scalar / input2_data[i], output_activation_min,
+010945: 
+010946:           output_activation_max);
+010947: 
+010948:     }
+010949: 
+010950:     return;
+010951: 
+010952:   }
+010953: 
+010954: 
+010955:   if (output_flat_size > 0 &&
+010956: 
+010957:       input2_flat_size == 1 &&
+010958: 
+010959:       input1_flat_size == output_flat_size) {
+010960: 
+010961:     const T scalar = input2_data[0];
+010962: 
+010963: 
+010964:     for (int i = 0; i < output_flat_size; ++i) {
+010965: 
+010966:       output_data[i] = ActivationFunctionWithMinMax(
+010967: 
+010968:           input1_data[i] / scalar, output_activation_min,
+010969: 
+010970:           output_activation_max);
+010971: 
+010972:     }
+010973: 
+010974:     return;
+010975: 
+010976:   }
+010977: 
+010978: 
+010979:   NdArrayDesc<N> desc1;"""
+010980: 
+010981: 
+010982: src = src[:pos] + src[pos:].replace(anchor, div_patch, 1)
+010983: 
+010984: 
+010985: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+010986: 
+010987:     raise RuntimeError("DIV fast-path marker verification failed")
+010988: 
+010989: 
+010990: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+010991: 
+010992:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+010993: 
+010994: 
+010995: div_path.write_text(src)
+010996: 
+010997: print("[PASS] V7D scalar DIV paths applied.")
+010998: 
+010999: print("[PASS] Original generic DIV broadcast fallback retained.")
+011000: 
+011001: 
+011002: # ============================================================
+011003: 
+011004: # D. V7E scalar-broadcast comparison fast path.
+011005: 
+011006: # ============================================================
+011007: 
+011008: 
+011009: src = comparisons_path.read_text()
+011010: 
+011011: 
+011012: if "TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH" in src:
+011013: 
+011014:     raise RuntimeError("V7E comparison marker already exists")
+011015: 
+011016: 
+011017: signature = "inline void BroadcastComparison4DSlowImpl("
+011018: 
+011019: _, open_brace, close_brace, compare_body = function_body(
+011020: 
+011021:     src, signature, "BroadcastComparison4DSlowImpl"
+011022: 
+011023: )
+011024: 
+011025: 
+011026: comparison_patch = """
+011027: 
+011028:   // TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH
+011029: 
+011030:   // Avoid multidimensional index reconstruction when one operand is scalar
+011031: 
+011032:   // and the other occupies the complete contiguous output buffer.
+011033: 
+011034:   // F() is the original comparison function, preserving comparison semantics.
+011035: 
+011036:   const int output_flat_size = unextended_output_shape.FlatSize();
+011037: 
+011038:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+011039: 
+011040:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+011041: 
+011042: 
+011043:   if (output_flat_size > 0 &&
+011044: 
+011045:       input1_flat_size == 1 &&
+011046: 
+011047:       input2_flat_size == output_flat_size) {
+011048: 
+011049:     const T scalar = input1_data[0];
+011050: 
+011051: 
+011052:     for (int i = 0; i < output_flat_size; ++i) {
+011053: 
+011054:       output_data[i] = F(scalar, input2_data[i]);
+011055: 
+011056:     }
+011057: 
+011058:     return;
+011059: 
+011060:   }
+011061: 
+011062: 
+011063:   if (output_flat_size > 0 &&
+011064: 
+011065:       input2_flat_size == 1 &&
+011066: 
+011067:       input1_flat_size == output_flat_size) {
+011068: 
+011069:     const T scalar = input2_data[0];
+011070: 
+011071: 
+011072:     for (int i = 0; i < output_flat_size; ++i) {
+011073: 
+011074:       output_data[i] = F(input1_data[i], scalar);
+011075: 
+011076:     }
+011077: 
+011078:     return;
+011079: 
+011080:   }
+011081: 
+011082: 
+011083: """
+011084: 
+011085: 
+011086: # Insert before BroadcastComparison4DSlowPreprocess so the scalar path
+011087: 
+011088: # also avoids building multidimensional broadcast descriptors.
+011089: 
+
+============================================================================
+SOURCE_LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_mean_source_audit_20261206_160320.log
+SIZE_BYTES: 799493
+LINE_COUNT: 20867
+SHA256: ea27e01d9fe84468401f1339745dcb20dc33ca0e84254e9c0bf14a8de8a67a7d
+PATCH_SOURCE_MATCHES: 30
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=9549-9788
+----------------------------------------------------------------------------
+009549: 
+009550: cp -a "$DIV_H" "$BACKUP"
+009551: 
+009552: 
+009553: if [ ! -s "$BACKUP" ]; then
+009554: 
+009555:     fail_restore "DIV source backup failed."
+009556: 
+009557: fi
+009558: 
+009559: 
+009560: echo "Backup: $BACKUP"
+009561: 
+009562: sha256sum "$BACKUP"
+009563: 
+009564: 
+009565: echo
+009566: 
+009567: echo "========== 3. APPLY SCALAR-BROADCAST FAST PATH =========="
+009568: 
+009569: 
+009570: python3 - "$DIV_H" <<'PY'
+009571: 
+009572: import pathlib
+009573: 
+009574: import sys
+009575: 
+009576: 
+009577: path = pathlib.Path(sys.argv[1])
+009578: 
+009579: src = path.read_text()
+009580: 
+009581: 
+009582: marker = "TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7"
+009583: 
+009584: if marker in src:
+009585: 
+009586:     raise SystemExit("ERROR: V7 marker already exists")
+009587: 
+009588: 
+009589: signature = """template <typename T, int N = 5>
+009590: 
+009591: void BroadcastDivSlow(const ArithmeticParams& params,"""
+009592: 
+009593: 
+009594: start = src.find(signature)
+009595: 
+009596: if start < 0:
+009597: 
+009598:     raise SystemExit("ERROR: Generic BroadcastDivSlow template not found")
+009599: 
+009600: 
+009601: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+009602: 
+009603: 
+009604:   NdArrayDesc<N> desc1;"""
+009605: 
+009606: 
+009607: pos = src.find(anchor, start)
+009608: 
+009609: if pos < 0:
+009610: 
+009611:     raise SystemExit("ERROR: Expected insertion point not found")
+009612: 
+009613: 
+009614: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+009615: 
+009616: 
+009617:   // TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7
+009618: 
+009619:   // A scalar operand broadcast against a full-size tensor can be traversed
+009620: 
+009621:   // linearly. Keep the original division and activation operations unchanged.
+009622: 
+009623:   const int output_flat_size = unextended_output_shape.FlatSize();
+009624: 
+009625:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+009626: 
+009627:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+009628: 
+009629: 
+009630:   if (input1_flat_size == 1 && input2_flat_size == output_flat_size) {
+009631: 
+009632:     const T scalar = input1_data[0];
+009633: 
+009634:     for (int i = 0; i < output_flat_size; ++i) {
+009635: 
+009636:       output_data[i] = ActivationFunctionWithMinMax(
+009637: 
+009638:           scalar / input2_data[i], output_activation_min,
+009639: 
+009640:           output_activation_max);
+009641: 
+009642:     }
+009643: 
+009644:     return;
+009645: 
+009646:   }
+009647: 
+009648: 
+009649:   if (input2_flat_size == 1 && input1_flat_size == output_flat_size) {
+009650: 
+009651:     const T scalar = input2_data[0];
+009652: 
+009653:     for (int i = 0; i < output_flat_size; ++i) {
+009654: 
+009655:       output_data[i] = ActivationFunctionWithMinMax(
+009656: 
+009657:           input1_data[i] / scalar, output_activation_min,
+009658: 
+009659:           output_activation_max);
+009660: 
+009661:     }
+009662: 
+009663:     return;
+009664: 
+009665:   }
+009666: 
+009667: 
+009668:   NdArrayDesc<N> desc1;"""
+009669: 
+009670: 
+009671: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+009672: 
+009673: 
+009674: if src.count(marker) != 1:
+009675: 
+009676:     raise SystemExit("ERROR: Fast-path marker count is not exactly one")
+009677: 
+009678: 
+009679: # Retain the original multidimensional fallback.
+009680: 
+009681: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+009682: 
+009683:     raise SystemExit("ERROR: Original NDOpsHelper fallback missing")
+009684: 
+009685: 
+009686: path.write_text(src)
+009687: 
+009688: print("[PASS] Scalar-numerator and scalar-denominator fast paths inserted.")
+009689: 
+009690: print("[PASS] Original multidimensional broadcast fallback retained.")
+009691: 
+009692: PY
+009693: 
+009694: 
+009695: PATCH_RC=$?
+009696: 
+009697: if [ "$PATCH_RC" -ne 0 ]; then
+009698: 
+009699:     fail_restore "Source patch failed."
+009700: 
+009701: fi
+009702: 
+009703: 
+009704: echo
+009705: 
+009706: echo "========== 4. VERIFY PATCH =========="
+009707: 
+009708: 
+009709: if [ "$(grep -c "TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7" "$DIV_H")" -ne 1 ]; then 
+009710: 
+009711:     fail_restore "V7 marker verification failed."
+009712: 
+009713: fi
+009714: 
+009715: 
+009716: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+009717: 
+009718:     fail_restore "Original generic broadcast fallback was not retained."
+009719: 
+009720: fi
+009721: 
+009722: 
+009723: DIV_SHA_AFTER="$(sha256sum "$DIV_H" | awk '{print $1}')"
+009724: 
+009725: echo "DIV source SHA after patch: $DIV_SHA_AFTER"
+009726: 
+009727: echo "[PASS] Exactly one V7 specialization is present."
+009728: 
+009729: echo "[PASS] Generic broadcast fallback is intact."
+009730: 
+009731: 
+009732: echo
+009733: 
+009734: echo "========== 5. ACTIVATE BUILD ENVIRONMENT =========="
+009735: 
+009736: 
+009737: source "$HOME/zephyrproject/.py3.12_venv/bin/activate"
+009738: 
+009739: if [ $? -ne 0 ]; then
+009740: 
+009741:     fail_restore "Could not activate Zephyr Python environment."
+009742: 
+009743: fi
+009744: 
+009745: 
+009746: echo "Python: $(python3 --version)"
+009747: 
+009748: echo "West:   $(command -v west)"
+009749: 
+009750: echo "Board:  $BOARD"
+009751: 
+009752: echo "Build:  $BUILD"
+009753: 
+009754: 
+009755: if [ ! -x "$(command -v west)" ]; then
+009756: 
+009757:     fail_restore "west command not found."
+009758: 
+009759: fi
+009760: 
+009761: 
+009762: echo
+009763: 
+009764: echo "========== 6. FOREGROUND WEST BUILD =========="
+009765: 
+009766: 
+009767: west build -p always \
+009768: 
+009769:     -b "$BOARD" \
+009770: 
+009771:     -S ospi-flash \
+009772: 
+009773:     -d "$BUILD" \
+009774: 
+009775:     "$APP"
+009776: 
+009777: 
+009778: BUILD_RC=$?
+009779: 
+009780: echo "West build return code: $BUILD_RC"
+009781: 
+009782: 
+009783: if [ "$BUILD_RC" -ne 0 ]; then
+009784: 
+009785:     fail_restore "West build failed. Source will be restored."
+009786: 
+009787: fi
+009788: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=10830-11069
+----------------------------------------------------------------------------
+010830: 
+010831: 
+010832: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+010833: 
+010834: 
+010835: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+010836: 
+010837:     raise RuntimeError("MIRROR_PAD marker validation failed")
+010838: 
+010839: if "GetFlatIndex(" not in src or "output_data[i] = input_data[GetFlatIndex(" not in src: 
+010840: 
+010841:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+010842: 
+010843: 
+010844: mirror_path.write_text(src)
+010845: 
+010846: print("[PASS] Guarded 3D temporal MIRROR_PAD row-copy path applied.")
+010847: 
+010848: print("[PASS] Existing GetInputDimension mapping reused.")
+010849: 
+010850: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+010851: 
+010852: 
+010853: # ------------------------------------------------------------
+010854: 
+010855: # C. V7 scalar-broadcast DIV fast path.
+010856: 
+010857: #    Only the generic unquantized BroadcastDivSlow is modified.
+010858: 
+010859: # ------------------------------------------------------------
+010860: 
+010861: 
+010862: src = div_path.read_text()
+010863: 
+010864: 
+010865: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+010866: 
+010867:     raise RuntimeError("V7 DIV marker already exists")
+010868: 
+010869: 
+010870: signature = """template <typename T, int N = 5>
+010871: 
+010872: void BroadcastDivSlow(const ArithmeticParams& params,"""
+010873: 
+010874: 
+010875: start = src.find(signature)
+010876: 
+010877: if start < 0:
+010878: 
+010879:     raise RuntimeError("Generic unquantized BroadcastDivSlow not found")
+010880: 
+010881: 
+010882: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+010883: 
+010884: 
+010885:   NdArrayDesc<N> desc1;"""
+010886: 
+010887: 
+010888: pos = src.find(anchor, start)
+010889: 
+010890: if pos < 0:
+010891: 
+010892:     raise RuntimeError("DIV insertion point not found")
+010893: 
+010894: 
+010895: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+010896: 
+010897: 
+010898:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+010899: 
+010900:   // Linear traversal is valid when one input is scalar and the other
+010901: 
+010902:   // occupies the complete contiguous output buffer. Division and activation
+010903: 
+010904:   // semantics are unchanged. The general broadcast path remains below.
+010905: 
+010906:   const int output_flat_size = unextended_output_shape.FlatSize();
+010907: 
+010908:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+010909: 
+010910:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+010911: 
+010912: 
+010913:   if (output_flat_size > 0 &&
+010914: 
+010915:       input1_flat_size == 1 &&
+010916: 
+010917:       input2_flat_size == output_flat_size) {
+010918: 
+010919:     const T scalar = input1_data[0];
+010920: 
+010921:     for (int i = 0; i < output_flat_size; ++i) {
+010922: 
+010923:       output_data[i] = ActivationFunctionWithMinMax(
+010924: 
+010925:           scalar / input2_data[i], output_activation_min,
+010926: 
+010927:           output_activation_max);
+010928: 
+010929:     }
+010930: 
+010931:     return;
+010932: 
+010933:   }
+010934: 
+010935: 
+010936:   if (output_flat_size > 0 &&
+010937: 
+010938:       input2_flat_size == 1 &&
+010939: 
+010940:       input1_flat_size == output_flat_size) {
+010941: 
+010942:     const T scalar = input2_data[0];
+010943: 
+010944:     for (int i = 0; i < output_flat_size; ++i) {
+010945: 
+010946:       output_data[i] = ActivationFunctionWithMinMax(
+010947: 
+010948:           input1_data[i] / scalar, output_activation_min,
+010949: 
+010950:           output_activation_max);
+010951: 
+010952:     }
+010953: 
+010954:     return;
+010955: 
+010956:   }
+010957: 
+010958: 
+010959:   NdArrayDesc<N> desc1;"""
+010960: 
+010961: 
+010962: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+010963: 
+010964: 
+010965: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+010966: 
+010967:     raise RuntimeError("V7 DIV marker validation failed")
+010968: 
+010969: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+010970: 
+010971:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+010972: 
+010973: 
+010974: div_path.write_text(src)
+010975: 
+010976: print("[PASS] V7 scalar-numerator DIV fast path applied.")
+010977: 
+010978: print("[PASS] V7 scalar-denominator DIV fast path applied.")
+010979: 
+010980: print("[PASS] Original generic broadcast DIV fallback retained.")
+010981: 
+010982: 
+010983: # ------------------------------------------------------------
+010984: 
+010985: # D. Reduce repetitive hot NPU profile output and WRAP dumps.
+010986: 
+010987: #    Key WRAP summaries and WRAP6 CRC output remain enabled.
+010988: 
+010989: # ------------------------------------------------------------
+010990: 
+010991: 
+010992: src = ethosu_path.read_text()
+010993: 
+010994: pattern = re.compile(
+010995: 
+010996:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+010997: 
+010998: )
+010999: 
+011000: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+011001: 
+011002: if n != 1:
+011003: 
+011004:     raise RuntimeError(f"Could not uniquely suppress NPU profile printk: {n}")
+011005: 
+011006: ethosu_path.write_text(src)
+011007: 
+011008: print("[PASS] Repetitive per-invocation NPU profile printk suppressed.")
+011009: 
+011010: 
+011011: src = wrap_path.read_text()
+011012: 
+011013: 
+011014: for prefix in (
+011015: 
+011016:     "TCN_V6_WRAP5_INPUT_CRC:",
+011017: 
+011018:     "TCN_V6_WRAP5_OUTPUT_CRC:",
+011019: 
+011020:     "TCN_V6_WRAP5_MAP:",
+011021: 
+011022:     "TCN_V6_WRAP6_MAP:",
+011023: 
+011024: ):
+011025: 
+011026:     pattern = re.compile(
+011027: 
+011028:         r'(?m)^([ \t]*)printk\((?=[ \t]*"' + re.escape(prefix) + r')'
+011029: 
+011030:     )
+011031: 
+011032:     src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+011033: 
+011034:     if n != 1:
+011035: 
+011036:         raise RuntimeError(f"Could not uniquely suppress {prefix}: {n}")
+011037: 
+011038:     print(f"[QUIET] {prefix}")
+011039: 
+011040: 
+011041: wrap_path.write_text(src)
+011042: 
+011043: 
+011044: print("[PASS] Key WRAP profile summaries and WRAP6 CRC remain enabled.")
+011045: 
+011046: print("[PASS] Functional source modifications complete.")
+011047: 
+011048: PY
+011049: 
+011050: 
+011051: PATCH_RC=$?
+011052: 
+011053: if [ "$PATCH_RC" -ne 0 ]; then
+011054: 
+011055:     fail "Python source patcher failed."
+011056: 
+011057: fi
+011058: 
+011059: 
+011060: echo
+011061: 
+011062: echo "========== 4. VERIFY ALL PATCH MARKERS =========="
+011063: 
+011064: 
+011065: grep -n "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH" "$REDUCE_H"
+011066: 
+011067: grep -n "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH" "$MIRROR_CC"
+011068: 
+011069: grep -n "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" "$DIV_H"
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=12581-12820
+----------------------------------------------------------------------------
+012581:       break;
+012582: 
+012583:     }"""
+012584: 
+012585: 
+012586: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+012587: 
+012588: 
+012589: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+012590: 
+012591:     raise RuntimeError("MIRROR_PAD marker validation failed")
+012592: 
+012593: 
+012594: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+012595: 
+012596:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+012597: 
+012598: 
+012599: mirror_path.write_text(src)
+012600: 
+012601: print("[PASS] Guarded temporal MIRROR_PAD path applied.")
+012602: 
+012603: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+012604: 
+012605: 
+012606: # ============================================================
+012607: 
+012608: # C. V7 scalar-broadcast DIV fast path.
+012609: 
+012610: # ============================================================
+012611: 
+012612: 
+012613: src = div_path.read_text()
+012614: 
+012615: 
+012616: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+012617: 
+012618:     raise RuntimeError("V7 DIV marker already exists")
+012619: 
+012620: 
+012621: signature = """template <typename T, int N = 5>
+012622: 
+012623: void BroadcastDivSlow(const ArithmeticParams& params,"""
+012624: 
+012625: 
+012626: start = src.find(signature)
+012627: 
+012628: if start < 0:
+012629: 
+012630:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+012631: 
+012632: 
+012633: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+012634: 
+012635: 
+012636:   NdArrayDesc<N> desc1;"""
+012637: 
+012638: 
+012639: pos = src.find(anchor, start)
+012640: 
+012641: if pos < 0:
+012642: 
+012643:     raise RuntimeError("DIV insertion point not found")
+012644: 
+012645: 
+012646: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+012647: 
+012648: 
+012649:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+012650: 
+012651:   // Linear traversal when one input is scalar and the other fills output.
+012652: 
+012653:   // Preserve ordinary division and the original activation clamp.
+012654: 
+012655:   const int output_flat_size = unextended_output_shape.FlatSize();
+012656: 
+012657:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+012658: 
+012659:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+012660: 
+012661: 
+012662:   if (output_flat_size > 0 &&
+012663: 
+012664:       input1_flat_size == 1 &&
+012665: 
+012666:       input2_flat_size == output_flat_size) {
+012667: 
+012668:     const T scalar = input1_data[0];
+012669: 
+012670:     for (int i = 0; i < output_flat_size; ++i) {
+012671: 
+012672:       output_data[i] = ActivationFunctionWithMinMax(
+012673: 
+012674:           scalar / input2_data[i], output_activation_min,
+012675: 
+012676:           output_activation_max);
+012677: 
+012678:     }
+012679: 
+012680:     return;
+012681: 
+012682:   }
+012683: 
+012684: 
+012685:   if (output_flat_size > 0 &&
+012686: 
+012687:       input2_flat_size == 1 &&
+012688: 
+012689:       input1_flat_size == output_flat_size) {
+012690: 
+012691:     const T scalar = input2_data[0];
+012692: 
+012693:     for (int i = 0; i < output_flat_size; ++i) {
+012694: 
+012695:       output_data[i] = ActivationFunctionWithMinMax(
+012696: 
+012697:           input1_data[i] / scalar, output_activation_min,
+012698: 
+012699:           output_activation_max);
+012700: 
+012701:     }
+012702: 
+012703:     return;
+012704: 
+012705:   }
+012706: 
+012707: 
+012708:   NdArrayDesc<N> desc1;"""
+012709: 
+012710: 
+012711: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+012712: 
+012713: 
+012714: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+012715: 
+012716:     raise RuntimeError("DIV marker validation failed")
+012717: 
+012718: 
+012719: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+012720: 
+012721:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+012722: 
+012723: 
+012724: div_path.write_text(src)
+012725: 
+012726: print("[PASS] Scalar-numerator DIV path applied.")
+012727: 
+012728: print("[PASS] Scalar-denominator DIV path applied.")
+012729: 
+012730: print("[PASS] Original generic broadcast fallback retained.")
+012731: 
+012732: 
+012733: # ============================================================
+012734: 
+012735: # D. Quiet the repeated NPU profile and WRAP capture lines.
+012736: 
+012737: # ============================================================
+012738: 
+012739: 
+012740: src = ethosu_path.read_text()
+012741: 
+012742: 
+012743: pattern = re.compile(
+012744: 
+012745:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+012746: 
+012747: )
+012748: 
+012749: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+012750: 
+012751: 
+012752: if n != 1:
+012753: 
+012754:     raise RuntimeError(f"Could not suppress NPU profile printk: {n}")
+012755: 
+012756: 
+012757: ethosu_path.write_text(src)
+012758: 
+012759: print("[PASS] Repetitive per-invocation NPU profile printk suppressed.")
+012760: 
+012761: 
+012762: src = wrap_path.read_text()
+012763: 
+012764: 
+012765: for prefix in (
+012766: 
+012767:     "TCN_V6_WRAP5_INPUT_CRC:",
+012768: 
+012769:     "TCN_V6_WRAP5_OUTPUT_CRC:",
+012770: 
+012771:     "TCN_V6_WRAP5_MAP:",
+012772: 
+012773:     "TCN_V6_WRAP6_MAP:",
+012774: 
+012775: ):
+012776: 
+012777:     pattern = re.compile(
+012778: 
+012779:         r'(?m)^([ \t]*)printk\((?=[ \t]*"' + re.escape(prefix) + r')'
+012780: 
+012781:     )
+012782: 
+012783:     src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+012784: 
+012785: 
+012786:     if n != 1:
+012787: 
+012788:         raise RuntimeError(f"Could not suppress {prefix}: {n}")
+012789: 
+012790: 
+012791:     print(f"[QUIET] {prefix}")
+012792: 
+012793: 
+012794: wrap_path.write_text(src)
+012795: 
+012796: 
+012797: print("[PASS] Key WRAP summaries and WRAP6 CRC output retained.")
+012798: 
+012799: print("[PASS] All source patches applied.")
+012800: 
+012801: PY
+012802: 
+012803: 
+012804: PATCH_RC=$?
+012805: 
+012806: if [ "$PATCH_RC" -ne 0 ]; then
+012807: 
+012808:     fail "Source patcher failed. No build will be started."
+012809: 
+012810: fi
+012811: 
+012812: 
+012813: echo
+012814: 
+012815: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+012816: 
+012817: 
+012818: for check in \
+012819: 
+012820:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=14334-14573
+----------------------------------------------------------------------------
+014334: 
+014335:     }"""
+014336: 
+014337: 
+014338: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+014339: 
+014340: 
+014341: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+014342: 
+014343:     raise RuntimeError("MIRROR_PAD marker validation failed")
+014344: 
+014345: 
+014346: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+014347: 
+014348:     raise RuntimeError("Generic MIRROR_PAD fallback is missing")
+014349: 
+014350: 
+014351: mirror_path.write_text(src)
+014352: 
+014353: 
+014354: print("[PASS] Temporal MIRROR_PAD specialization inserted.")
+014355: 
+014356: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+014357: 
+014358: 
+014359: # ------------------------------------------------------------
+014360: 
+014361: # C. V7 scalar-broadcast DIV fast path.
+014362: 
+014363: # ------------------------------------------------------------
+014364: 
+014365: 
+014366: src = div_path.read_text()
+014367: 
+014368: 
+014369: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+014370: 
+014371:     raise RuntimeError("V7 DIV marker already exists")
+014372: 
+014373: 
+014374: signature = """template <typename T, int N = 5>
+014375: 
+014376: void BroadcastDivSlow(const ArithmeticParams& params,"""
+014377: 
+014378: 
+014379: start = src.find(signature)
+014380: 
+014381: if start < 0:
+014382: 
+014383:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+014384: 
+014385: 
+014386: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+014387: 
+014388: 
+014389:   NdArrayDesc<N> desc1;"""
+014390: 
+014391: 
+014392: pos = src.find(anchor, start)
+014393: 
+014394: if pos < 0:
+014395: 
+014396:     raise RuntimeError("DIV insertion point not found")
+014397: 
+014398: 
+014399: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+014400: 
+014401: 
+014402:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+014403: 
+014404:   // Linear traversal when one input is scalar and the other fills output.
+014405: 
+014406:   // Preserve ordinary division and the original activation clamp.
+014407: 
+014408:   const int output_flat_size = unextended_output_shape.FlatSize();
+014409: 
+014410:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+014411: 
+014412:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+014413: 
+014414: 
+014415:   if (output_flat_size > 0 &&
+014416: 
+014417:       input1_flat_size == 1 &&
+014418: 
+014419:       input2_flat_size == output_flat_size) {
+014420: 
+014421:     const T scalar = input1_data[0];
+014422: 
+014423:     for (int i = 0; i < output_flat_size; ++i) {
+014424: 
+014425:       output_data[i] = ActivationFunctionWithMinMax(
+014426: 
+014427:           scalar / input2_data[i], output_activation_min,
+014428: 
+014429:           output_activation_max);
+014430: 
+014431:     }
+014432: 
+014433:     return;
+014434: 
+014435:   }
+014436: 
+014437: 
+014438:   if (output_flat_size > 0 &&
+014439: 
+014440:       input2_flat_size == 1 &&
+014441: 
+014442:       input1_flat_size == output_flat_size) {
+014443: 
+014444:     const T scalar = input2_data[0];
+014445: 
+014446:     for (int i = 0; i < output_flat_size; ++i) {
+014447: 
+014448:       output_data[i] = ActivationFunctionWithMinMax(
+014449: 
+014450:           input1_data[i] / scalar, output_activation_min,
+014451: 
+014452:           output_activation_max);
+014453: 
+014454:     }
+014455: 
+014456:     return;
+014457: 
+014458:   }
+014459: 
+014460: 
+014461:   NdArrayDesc<N> desc1;"""
+014462: 
+014463: 
+014464: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+014465: 
+014466: 
+014467: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+014468: 
+014469:     raise RuntimeError("DIV marker validation failed")
+014470: 
+014471: 
+014472: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+014473: 
+014474:     raise RuntimeError("Generic DIV broadcast fallback is missing")
+014475: 
+014476: 
+014477: div_path.write_text(src)
+014478: 
+014479: 
+014480: print("[PASS] Scalar-numerator DIV path inserted.")
+014481: 
+014482: print("[PASS] Scalar-denominator DIV path inserted.")
+014483: 
+014484: print("[PASS] Generic DIV broadcast fallback retained.")
+014485: 
+014486: 
+014487: # ------------------------------------------------------------
+014488: 
+014489: # D. Suppress only the repetitive Ethos-U per-invocation printk.
+014490: 
+014491: #    Do not modify WRAP capture or validation source.
+014492: 
+014493: # ------------------------------------------------------------
+014494: 
+014495: 
+014496: src = ethosu_path.read_text()
+014497: 
+014498: 
+014499: pattern = re.compile(
+014500: 
+014501:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+014502: 
+014503: )
+014504: 
+014505: 
+014506: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+014507: 
+014508: 
+014509: if n != 1:
+014510: 
+014511:     raise RuntimeError(
+014512: 
+014513:         f"Could not uniquely suppress Ethos-U profile printk: {n}"
+014514: 
+014515:     )
+014516: 
+014517: 
+014518: ethosu_path.write_text(src)
+014519: 
+014520: 
+014521: print("[PASS] Repetitive NPU per-invocation profile printk suppressed.")
+014522: 
+014523: print("[PASS] WRAP capture/validation source was not modified.")
+014524: 
+014525: print("[PASS] All functional patches applied.")
+014526: 
+014527: PY
+014528: 
+014529: 
+014530: PATCH_RC=$?
+014531: 
+014532: if [ "$PATCH_RC" -ne 0 ]; then
+014533: 
+014534:     fail "Source patcher failed. No build will be started."
+014535: 
+014536: fi
+014537: 
+014538: 
+014539: echo
+014540: 
+014541: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+014542: 
+014543: 
+014544: for check in \
+014545: 
+014546:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+014547: 
+014548:     "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH:$MIRROR_CC" \
+014549: 
+014550:     "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH:$DIV_H"; do
+014551: 
+014552: 
+014553:     marker="${check%%:*}"
+014554: 
+014555:     file="${check#*:}"
+014556: 
+014557:     count="$(grep -c "$marker" "$file")"
+014558: 
+014559: 
+014560:     echo "$marker count: $count"
+014561: 
+014562: 
+014563:     if [ "$count" -ne 1 ]; then
+014564: 
+014565:         fail "Patch marker missing or duplicated: $marker"
+014566: 
+014567:     fi
+014568: 
+014569: done
+014570: 
+014571: 
+014572: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+014573: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT
+ORIGINAL_LINE_RANGE=16971-17210
+----------------------------------------------------------------------------
+016971:       break;
+016972: 
+016973:     }"""
+016974: 
+016975: 
+016976: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+016977: 
+016978: 
+016979: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+016980: 
+016981:     raise RuntimeError("MIRROR_PAD marker verification failed")
+016982: 
+016983: 
+016984: if "GetFlatIndex(" not in src:
+016985: 
+016986:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+016987: 
+016988: 
+016989: mirror_path.write_text(src)
+016990: 
+016991: print("[PASS] V6 temporal MIRROR_PAD fast path applied.")
+016992: 
+016993: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+016994: 
+016995: 
+016996: # ============================================================
+016997: 
+016998: # C. V7D scalar-broadcast DIV fast path.
+016999: 
+017000: # ============================================================
+017001: 
+017002: 
+017003: src = div_path.read_text()
+017004: 
+017005: 
+017006: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+017007: 
+017008:     raise RuntimeError("V7 DIV marker already exists")
+017009: 
+017010: 
+017011: signature = """template <typename T, int N = 5>
+017012: 
+017013: void BroadcastDivSlow(const ArithmeticParams& params,"""
+017014: 
+017015: 
+017016: start = src.find(signature)
+017017: 
+017018: if start < 0:
+017019: 
+017020:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+017021: 
+017022: 
+017023: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+017024: 
+017025: 
+017026:   NdArrayDesc<N> desc1;"""
+017027: 
+017028: 
+017029: pos = src.find(anchor, start)
+017030: 
+017031: if pos < 0:
+017032: 
+017033:     raise RuntimeError("DIV insertion point not found")
+017034: 
+017035: 
+017036: div_patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N); 
+017037: 
+017038: 
+017039:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+017040: 
+017041:   // Linear traversal when one input is scalar and the other fills output.
+017042: 
+017043:   // Preserve ordinary division and the original activation clamp.
+017044: 
+017045:   const int output_flat_size = unextended_output_shape.FlatSize();
+017046: 
+017047:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+017048: 
+017049:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+017050: 
+017051: 
+017052:   if (output_flat_size > 0 &&
+017053: 
+017054:       input1_flat_size == 1 &&
+017055: 
+017056:       input2_flat_size == output_flat_size) {
+017057: 
+017058:     const T scalar = input1_data[0];
+017059: 
+017060: 
+017061:     for (int i = 0; i < output_flat_size; ++i) {
+017062: 
+017063:       output_data[i] = ActivationFunctionWithMinMax(
+017064: 
+017065:           scalar / input2_data[i], output_activation_min,
+017066: 
+017067:           output_activation_max);
+017068: 
+017069:     }
+017070: 
+017071:     return;
+017072: 
+017073:   }
+017074: 
+017075: 
+017076:   if (output_flat_size > 0 &&
+017077: 
+017078:       input2_flat_size == 1 &&
+017079: 
+017080:       input1_flat_size == output_flat_size) {
+017081: 
+017082:     const T scalar = input2_data[0];
+017083: 
+017084: 
+017085:     for (int i = 0; i < output_flat_size; ++i) {
+017086: 
+017087:       output_data[i] = ActivationFunctionWithMinMax(
+017088: 
+017089:           input1_data[i] / scalar, output_activation_min,
+017090: 
+017091:           output_activation_max);
+017092: 
+017093:     }
+017094: 
+017095:     return;
+017096: 
+017097:   }
+017098: 
+017099: 
+017100:   NdArrayDesc<N> desc1;"""
+017101: 
+017102: 
+017103: src = src[:pos] + src[pos:].replace(anchor, div_patch, 1)
+017104: 
+017105: 
+017106: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+017107: 
+017108:     raise RuntimeError("DIV fast-path marker verification failed")
+017109: 
+017110: 
+017111: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+017112: 
+017113:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+017114: 
+017115: 
+017116: div_path.write_text(src)
+017117: 
+017118: print("[PASS] V7D scalar DIV paths applied.")
+017119: 
+017120: print("[PASS] Original generic DIV broadcast fallback retained.")
+017121: 
+017122: 
+017123: # ============================================================
+017124: 
+017125: # D. V7E scalar-broadcast comparison fast path.
+017126: 
+017127: # ============================================================
+017128: 
+017129: 
+017130: src = comparisons_path.read_text()
+017131: 
+017132: 
+017133: if "TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH" in src:
+017134: 
+017135:     raise RuntimeError("V7E comparison marker already exists")
+017136: 
+017137: 
+017138: signature = "inline void BroadcastComparison4DSlowImpl("
+017139: 
+017140: _, open_brace, close_brace, compare_body = function_body(
+017141: 
+017142:     src, signature, "BroadcastComparison4DSlowImpl"
+017143: 
+017144: )
+017145: 
+017146: 
+017147: comparison_patch = """
+017148: 
+017149:   // TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH
+017150: 
+017151:   // Avoid multidimensional index reconstruction when one operand is scalar
+017152: 
+017153:   // and the other occupies the complete contiguous output buffer.
+017154: 
+017155:   // F() is the original comparison function, preserving comparison semantics.
+017156: 
+017157:   const int output_flat_size = unextended_output_shape.FlatSize();
+017158: 
+017159:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+017160: 
+017161:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+017162: 
+017163: 
+017164:   if (output_flat_size > 0 &&
+017165: 
+017166:       input1_flat_size == 1 &&
+017167: 
+017168:       input2_flat_size == output_flat_size) {
+017169: 
+017170:     const T scalar = input1_data[0];
+017171: 
+017172: 
+017173:     for (int i = 0; i < output_flat_size; ++i) {
+017174: 
+017175:       output_data[i] = F(scalar, input2_data[i]);
+017176: 
+017177:     }
+017178: 
+017179:     return;
+017180: 
+017181:   }
+017182: 
+017183: 
+017184:   if (output_flat_size > 0 &&
+017185: 
+017186:       input2_flat_size == 1 &&
+017187: 
+017188:       input1_flat_size == output_flat_size) {
+017189: 
+017190:     const T scalar = input2_data[0];
+017191: 
+017192: 
+017193:     for (int i = 0; i < output_flat_size; ++i) {
+017194: 
+017195:       output_data[i] = F(input1_data[i], scalar);
+017196: 
+017197:     }
+017198: 
+017199:     return;
+017200: 
+017201:   }
+017202: 
+017203: 
+017204: """
+017205: 
+017206: 
+017207: # Insert before BroadcastComparison4DSlowPreprocess so the scalar path
+017208: 
+017209: # also avoids building multidimensional broadcast descriptors.
+017210: 
+
+============================================================================
+SOURCE_LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_mean_reduction_deep_audit_20261206_160450.log
+SIZE_BYTES: 767771
+LINE_COUNT: 20074
+SHA256: b80498d4135c8390fe27f60da5dca1801127bfdbbba6b1a036d3ed03d1284909
+PATCH_SOURCE_MATCHES: 30
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=8756-8995
+----------------------------------------------------------------------------
+008756: 
+008757: cp -a "$DIV_H" "$BACKUP"
+008758: 
+008759: 
+008760: if [ ! -s "$BACKUP" ]; then
+008761: 
+008762:     fail_restore "DIV source backup failed."
+008763: 
+008764: fi
+008765: 
+008766: 
+008767: echo "Backup: $BACKUP"
+008768: 
+008769: sha256sum "$BACKUP"
+008770: 
+008771: 
+008772: echo
+008773: 
+008774: echo "========== 3. APPLY SCALAR-BROADCAST FAST PATH =========="
+008775: 
+008776: 
+008777: python3 - "$DIV_H" <<'PY'
+008778: 
+008779: import pathlib
+008780: 
+008781: import sys
+008782: 
+008783: 
+008784: path = pathlib.Path(sys.argv[1])
+008785: 
+008786: src = path.read_text()
+008787: 
+008788: 
+008789: marker = "TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7"
+008790: 
+008791: if marker in src:
+008792: 
+008793:     raise SystemExit("ERROR: V7 marker already exists")
+008794: 
+008795: 
+008796: signature = """template <typename T, int N = 5>
+008797: 
+008798: void BroadcastDivSlow(const ArithmeticParams& params,"""
+008799: 
+008800: 
+008801: start = src.find(signature)
+008802: 
+008803: if start < 0:
+008804: 
+008805:     raise SystemExit("ERROR: Generic BroadcastDivSlow template not found")
+008806: 
+008807: 
+008808: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+008809: 
+008810: 
+008811:   NdArrayDesc<N> desc1;"""
+008812: 
+008813: 
+008814: pos = src.find(anchor, start)
+008815: 
+008816: if pos < 0:
+008817: 
+008818:     raise SystemExit("ERROR: Expected insertion point not found")
+008819: 
+008820: 
+008821: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+008822: 
+008823: 
+008824:   // TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7
+008825: 
+008826:   // A scalar operand broadcast against a full-size tensor can be traversed
+008827: 
+008828:   // linearly. Keep the original division and activation operations unchanged.
+008829: 
+008830:   const int output_flat_size = unextended_output_shape.FlatSize();
+008831: 
+008832:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+008833: 
+008834:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+008835: 
+008836: 
+008837:   if (input1_flat_size == 1 && input2_flat_size == output_flat_size) {
+008838: 
+008839:     const T scalar = input1_data[0];
+008840: 
+008841:     for (int i = 0; i < output_flat_size; ++i) {
+008842: 
+008843:       output_data[i] = ActivationFunctionWithMinMax(
+008844: 
+008845:           scalar / input2_data[i], output_activation_min,
+008846: 
+008847:           output_activation_max);
+008848: 
+008849:     }
+008850: 
+008851:     return;
+008852: 
+008853:   }
+008854: 
+008855: 
+008856:   if (input2_flat_size == 1 && input1_flat_size == output_flat_size) {
+008857: 
+008858:     const T scalar = input2_data[0];
+008859: 
+008860:     for (int i = 0; i < output_flat_size; ++i) {
+008861: 
+008862:       output_data[i] = ActivationFunctionWithMinMax(
+008863: 
+008864:           input1_data[i] / scalar, output_activation_min,
+008865: 
+008866:           output_activation_max);
+008867: 
+008868:     }
+008869: 
+008870:     return;
+008871: 
+008872:   }
+008873: 
+008874: 
+008875:   NdArrayDesc<N> desc1;"""
+008876: 
+008877: 
+008878: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+008879: 
+008880: 
+008881: if src.count(marker) != 1:
+008882: 
+008883:     raise SystemExit("ERROR: Fast-path marker count is not exactly one")
+008884: 
+008885: 
+008886: # Retain the original multidimensional fallback.
+008887: 
+008888: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+008889: 
+008890:     raise SystemExit("ERROR: Original NDOpsHelper fallback missing")
+008891: 
+008892: 
+008893: path.write_text(src)
+008894: 
+008895: print("[PASS] Scalar-numerator and scalar-denominator fast paths inserted.")
+008896: 
+008897: print("[PASS] Original multidimensional broadcast fallback retained.")
+008898: 
+008899: PY
+008900: 
+008901: 
+008902: PATCH_RC=$?
+008903: 
+008904: if [ "$PATCH_RC" -ne 0 ]; then
+008905: 
+008906:     fail_restore "Source patch failed."
+008907: 
+008908: fi
+008909: 
+008910: 
+008911: echo
+008912: 
+008913: echo "========== 4. VERIFY PATCH =========="
+008914: 
+008915: 
+008916: if [ "$(grep -c "TCN_V6_DIV_SCALAR_BROADCAST_FASTPATH_V7" "$DIV_H")" -ne 1 ]; then 
+008917: 
+008918:     fail_restore "V7 marker verification failed."
+008919: 
+008920: fi
+008921: 
+008922: 
+008923: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+008924: 
+008925:     fail_restore "Original generic broadcast fallback was not retained."
+008926: 
+008927: fi
+008928: 
+008929: 
+008930: DIV_SHA_AFTER="$(sha256sum "$DIV_H" | awk '{print $1}')"
+008931: 
+008932: echo "DIV source SHA after patch: $DIV_SHA_AFTER"
+008933: 
+008934: echo "[PASS] Exactly one V7 specialization is present."
+008935: 
+008936: echo "[PASS] Generic broadcast fallback is intact."
+008937: 
+008938: 
+008939: echo
+008940: 
+008941: echo "========== 5. ACTIVATE BUILD ENVIRONMENT =========="
+008942: 
+008943: 
+008944: source "$HOME/zephyrproject/.py3.12_venv/bin/activate"
+008945: 
+008946: if [ $? -ne 0 ]; then
+008947: 
+008948:     fail_restore "Could not activate Zephyr Python environment."
+008949: 
+008950: fi
+008951: 
+008952: 
+008953: echo "Python: $(python3 --version)"
+008954: 
+008955: echo "West:   $(command -v west)"
+008956: 
+008957: echo "Board:  $BOARD"
+008958: 
+008959: echo "Build:  $BUILD"
+008960: 
+008961: 
+008962: if [ ! -x "$(command -v west)" ]; then
+008963: 
+008964:     fail_restore "west command not found."
+008965: 
+008966: fi
+008967: 
+008968: 
+008969: echo
+008970: 
+008971: echo "========== 6. FOREGROUND WEST BUILD =========="
+008972: 
+008973: 
+008974: west build -p always \
+008975: 
+008976:     -b "$BOARD" \
+008977: 
+008978:     -S ospi-flash \
+008979: 
+008980:     -d "$BUILD" \
+008981: 
+008982:     "$APP"
+008983: 
+008984: 
+008985: BUILD_RC=$?
+008986: 
+008987: echo "West build return code: $BUILD_RC"
+008988: 
+008989: 
+008990: if [ "$BUILD_RC" -ne 0 ]; then
+008991: 
+008992:     fail_restore "West build failed. Source will be restored."
+008993: 
+008994: fi
+008995: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=10037-10276
+----------------------------------------------------------------------------
+010037: 
+010038: 
+010039: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+010040: 
+010041: 
+010042: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+010043: 
+010044:     raise RuntimeError("MIRROR_PAD marker validation failed")
+010045: 
+010046: if "GetFlatIndex(" not in src or "output_data[i] = input_data[GetFlatIndex(" not in src: 
+010047: 
+010048:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+010049: 
+010050: 
+010051: mirror_path.write_text(src)
+010052: 
+010053: print("[PASS] Guarded 3D temporal MIRROR_PAD row-copy path applied.")
+010054: 
+010055: print("[PASS] Existing GetInputDimension mapping reused.")
+010056: 
+010057: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+010058: 
+010059: 
+010060: # ------------------------------------------------------------
+010061: 
+010062: # C. V7 scalar-broadcast DIV fast path.
+010063: 
+010064: #    Only the generic unquantized BroadcastDivSlow is modified.
+010065: 
+010066: # ------------------------------------------------------------
+010067: 
+010068: 
+010069: src = div_path.read_text()
+010070: 
+010071: 
+010072: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+010073: 
+010074:     raise RuntimeError("V7 DIV marker already exists")
+010075: 
+010076: 
+010077: signature = """template <typename T, int N = 5>
+010078: 
+010079: void BroadcastDivSlow(const ArithmeticParams& params,"""
+010080: 
+010081: 
+010082: start = src.find(signature)
+010083: 
+010084: if start < 0:
+010085: 
+010086:     raise RuntimeError("Generic unquantized BroadcastDivSlow not found")
+010087: 
+010088: 
+010089: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+010090: 
+010091: 
+010092:   NdArrayDesc<N> desc1;"""
+010093: 
+010094: 
+010095: pos = src.find(anchor, start)
+010096: 
+010097: if pos < 0:
+010098: 
+010099:     raise RuntimeError("DIV insertion point not found")
+010100: 
+010101: 
+010102: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+010103: 
+010104: 
+010105:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+010106: 
+010107:   // Linear traversal is valid when one input is scalar and the other
+010108: 
+010109:   // occupies the complete contiguous output buffer. Division and activation
+010110: 
+010111:   // semantics are unchanged. The general broadcast path remains below.
+010112: 
+010113:   const int output_flat_size = unextended_output_shape.FlatSize();
+010114: 
+010115:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+010116: 
+010117:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+010118: 
+010119: 
+010120:   if (output_flat_size > 0 &&
+010121: 
+010122:       input1_flat_size == 1 &&
+010123: 
+010124:       input2_flat_size == output_flat_size) {
+010125: 
+010126:     const T scalar = input1_data[0];
+010127: 
+010128:     for (int i = 0; i < output_flat_size; ++i) {
+010129: 
+010130:       output_data[i] = ActivationFunctionWithMinMax(
+010131: 
+010132:           scalar / input2_data[i], output_activation_min,
+010133: 
+010134:           output_activation_max);
+010135: 
+010136:     }
+010137: 
+010138:     return;
+010139: 
+010140:   }
+010141: 
+010142: 
+010143:   if (output_flat_size > 0 &&
+010144: 
+010145:       input2_flat_size == 1 &&
+010146: 
+010147:       input1_flat_size == output_flat_size) {
+010148: 
+010149:     const T scalar = input2_data[0];
+010150: 
+010151:     for (int i = 0; i < output_flat_size; ++i) {
+010152: 
+010153:       output_data[i] = ActivationFunctionWithMinMax(
+010154: 
+010155:           input1_data[i] / scalar, output_activation_min,
+010156: 
+010157:           output_activation_max);
+010158: 
+010159:     }
+010160: 
+010161:     return;
+010162: 
+010163:   }
+010164: 
+010165: 
+010166:   NdArrayDesc<N> desc1;"""
+010167: 
+010168: 
+010169: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+010170: 
+010171: 
+010172: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+010173: 
+010174:     raise RuntimeError("V7 DIV marker validation failed")
+010175: 
+010176: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+010177: 
+010178:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+010179: 
+010180: 
+010181: div_path.write_text(src)
+010182: 
+010183: print("[PASS] V7 scalar-numerator DIV fast path applied.")
+010184: 
+010185: print("[PASS] V7 scalar-denominator DIV fast path applied.")
+010186: 
+010187: print("[PASS] Original generic broadcast DIV fallback retained.")
+010188: 
+010189: 
+010190: # ------------------------------------------------------------
+010191: 
+010192: # D. Reduce repetitive hot NPU profile output and WRAP dumps.
+010193: 
+010194: #    Key WRAP summaries and WRAP6 CRC output remain enabled.
+010195: 
+010196: # ------------------------------------------------------------
+010197: 
+010198: 
+010199: src = ethosu_path.read_text()
+010200: 
+010201: pattern = re.compile(
+010202: 
+010203:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+010204: 
+010205: )
+010206: 
+010207: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+010208: 
+010209: if n != 1:
+010210: 
+010211:     raise RuntimeError(f"Could not uniquely suppress NPU profile printk: {n}")
+010212: 
+010213: ethosu_path.write_text(src)
+010214: 
+010215: print("[PASS] Repetitive per-invocation NPU profile printk suppressed.")
+010216: 
+010217: 
+010218: src = wrap_path.read_text()
+010219: 
+010220: 
+010221: for prefix in (
+010222: 
+010223:     "TCN_V6_WRAP5_INPUT_CRC:",
+010224: 
+010225:     "TCN_V6_WRAP5_OUTPUT_CRC:",
+010226: 
+010227:     "TCN_V6_WRAP5_MAP:",
+010228: 
+010229:     "TCN_V6_WRAP6_MAP:",
+010230: 
+010231: ):
+010232: 
+010233:     pattern = re.compile(
+010234: 
+010235:         r'(?m)^([ \t]*)printk\((?=[ \t]*"' + re.escape(prefix) + r')'
+010236: 
+010237:     )
+010238: 
+010239:     src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+010240: 
+010241:     if n != 1:
+010242: 
+010243:         raise RuntimeError(f"Could not uniquely suppress {prefix}: {n}")
+010244: 
+010245:     print(f"[QUIET] {prefix}")
+010246: 
+010247: 
+010248: wrap_path.write_text(src)
+010249: 
+010250: 
+010251: print("[PASS] Key WRAP profile summaries and WRAP6 CRC remain enabled.")
+010252: 
+010253: print("[PASS] Functional source modifications complete.")
+010254: 
+010255: PY
+010256: 
+010257: 
+010258: PATCH_RC=$?
+010259: 
+010260: if [ "$PATCH_RC" -ne 0 ]; then
+010261: 
+010262:     fail "Python source patcher failed."
+010263: 
+010264: fi
+010265: 
+010266: 
+010267: echo
+010268: 
+010269: echo "========== 4. VERIFY ALL PATCH MARKERS =========="
+010270: 
+010271: 
+010272: grep -n "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH" "$REDUCE_H"
+010273: 
+010274: grep -n "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH" "$MIRROR_CC"
+010275: 
+010276: grep -n "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" "$DIV_H"
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=11788-12027
+----------------------------------------------------------------------------
+011788:       break;
+011789: 
+011790:     }"""
+011791: 
+011792: 
+011793: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+011794: 
+011795: 
+011796: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+011797: 
+011798:     raise RuntimeError("MIRROR_PAD marker validation failed")
+011799: 
+011800: 
+011801: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+011802: 
+011803:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+011804: 
+011805: 
+011806: mirror_path.write_text(src)
+011807: 
+011808: print("[PASS] Guarded temporal MIRROR_PAD path applied.")
+011809: 
+011810: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+011811: 
+011812: 
+011813: # ============================================================
+011814: 
+011815: # C. V7 scalar-broadcast DIV fast path.
+011816: 
+011817: # ============================================================
+011818: 
+011819: 
+011820: src = div_path.read_text()
+011821: 
+011822: 
+011823: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+011824: 
+011825:     raise RuntimeError("V7 DIV marker already exists")
+011826: 
+011827: 
+011828: signature = """template <typename T, int N = 5>
+011829: 
+011830: void BroadcastDivSlow(const ArithmeticParams& params,"""
+011831: 
+011832: 
+011833: start = src.find(signature)
+011834: 
+011835: if start < 0:
+011836: 
+011837:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+011838: 
+011839: 
+011840: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+011841: 
+011842: 
+011843:   NdArrayDesc<N> desc1;"""
+011844: 
+011845: 
+011846: pos = src.find(anchor, start)
+011847: 
+011848: if pos < 0:
+011849: 
+011850:     raise RuntimeError("DIV insertion point not found")
+011851: 
+011852: 
+011853: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+011854: 
+011855: 
+011856:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+011857: 
+011858:   // Linear traversal when one input is scalar and the other fills output.
+011859: 
+011860:   // Preserve ordinary division and the original activation clamp.
+011861: 
+011862:   const int output_flat_size = unextended_output_shape.FlatSize();
+011863: 
+011864:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+011865: 
+011866:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+011867: 
+011868: 
+011869:   if (output_flat_size > 0 &&
+011870: 
+011871:       input1_flat_size == 1 &&
+011872: 
+011873:       input2_flat_size == output_flat_size) {
+011874: 
+011875:     const T scalar = input1_data[0];
+011876: 
+011877:     for (int i = 0; i < output_flat_size; ++i) {
+011878: 
+011879:       output_data[i] = ActivationFunctionWithMinMax(
+011880: 
+011881:           scalar / input2_data[i], output_activation_min,
+011882: 
+011883:           output_activation_max);
+011884: 
+011885:     }
+011886: 
+011887:     return;
+011888: 
+011889:   }
+011890: 
+011891: 
+011892:   if (output_flat_size > 0 &&
+011893: 
+011894:       input2_flat_size == 1 &&
+011895: 
+011896:       input1_flat_size == output_flat_size) {
+011897: 
+011898:     const T scalar = input2_data[0];
+011899: 
+011900:     for (int i = 0; i < output_flat_size; ++i) {
+011901: 
+011902:       output_data[i] = ActivationFunctionWithMinMax(
+011903: 
+011904:           input1_data[i] / scalar, output_activation_min,
+011905: 
+011906:           output_activation_max);
+011907: 
+011908:     }
+011909: 
+011910:     return;
+011911: 
+011912:   }
+011913: 
+011914: 
+011915:   NdArrayDesc<N> desc1;"""
+011916: 
+011917: 
+011918: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+011919: 
+011920: 
+011921: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+011922: 
+011923:     raise RuntimeError("DIV marker validation failed")
+011924: 
+011925: 
+011926: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+011927: 
+011928:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+011929: 
+011930: 
+011931: div_path.write_text(src)
+011932: 
+011933: print("[PASS] Scalar-numerator DIV path applied.")
+011934: 
+011935: print("[PASS] Scalar-denominator DIV path applied.")
+011936: 
+011937: print("[PASS] Original generic broadcast fallback retained.")
+011938: 
+011939: 
+011940: # ============================================================
+011941: 
+011942: # D. Quiet the repeated NPU profile and WRAP capture lines.
+011943: 
+011944: # ============================================================
+011945: 
+011946: 
+011947: src = ethosu_path.read_text()
+011948: 
+011949: 
+011950: pattern = re.compile(
+011951: 
+011952:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+011953: 
+011954: )
+011955: 
+011956: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+011957: 
+011958: 
+011959: if n != 1:
+011960: 
+011961:     raise RuntimeError(f"Could not suppress NPU profile printk: {n}")
+011962: 
+011963: 
+011964: ethosu_path.write_text(src)
+011965: 
+011966: print("[PASS] Repetitive per-invocation NPU profile printk suppressed.")
+011967: 
+011968: 
+011969: src = wrap_path.read_text()
+011970: 
+011971: 
+011972: for prefix in (
+011973: 
+011974:     "TCN_V6_WRAP5_INPUT_CRC:",
+011975: 
+011976:     "TCN_V6_WRAP5_OUTPUT_CRC:",
+011977: 
+011978:     "TCN_V6_WRAP5_MAP:",
+011979: 
+011980:     "TCN_V6_WRAP6_MAP:",
+011981: 
+011982: ):
+011983: 
+011984:     pattern = re.compile(
+011985: 
+011986:         r'(?m)^([ \t]*)printk\((?=[ \t]*"' + re.escape(prefix) + r')'
+011987: 
+011988:     )
+011989: 
+011990:     src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+011991: 
+011992: 
+011993:     if n != 1:
+011994: 
+011995:         raise RuntimeError(f"Could not suppress {prefix}: {n}")
+011996: 
+011997: 
+011998:     print(f"[QUIET] {prefix}")
+011999: 
+012000: 
+012001: wrap_path.write_text(src)
+012002: 
+012003: 
+012004: print("[PASS] Key WRAP summaries and WRAP6 CRC output retained.")
+012005: 
+012006: print("[PASS] All source patches applied.")
+012007: 
+012008: PY
+012009: 
+012010: 
+012011: PATCH_RC=$?
+012012: 
+012013: if [ "$PATCH_RC" -ne 0 ]; then
+012014: 
+012015:     fail "Source patcher failed. No build will be started."
+012016: 
+012017: fi
+012018: 
+012019: 
+012020: echo
+012021: 
+012022: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+012023: 
+012024: 
+012025: for check in \
+012026: 
+012027:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT_ALT
+ORIGINAL_LINE_RANGE=13541-13780
+----------------------------------------------------------------------------
+013541: 
+013542:     }"""
+013543: 
+013544: 
+013545: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+013546: 
+013547: 
+013548: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+013549: 
+013550:     raise RuntimeError("MIRROR_PAD marker validation failed")
+013551: 
+013552: 
+013553: if "output_data[i] = input_data[GetFlatIndex(" not in src:
+013554: 
+013555:     raise RuntimeError("Generic MIRROR_PAD fallback is missing")
+013556: 
+013557: 
+013558: mirror_path.write_text(src)
+013559: 
+013560: 
+013561: print("[PASS] Temporal MIRROR_PAD specialization inserted.")
+013562: 
+013563: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+013564: 
+013565: 
+013566: # ------------------------------------------------------------
+013567: 
+013568: # C. V7 scalar-broadcast DIV fast path.
+013569: 
+013570: # ------------------------------------------------------------
+013571: 
+013572: 
+013573: src = div_path.read_text()
+013574: 
+013575: 
+013576: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+013577: 
+013578:     raise RuntimeError("V7 DIV marker already exists")
+013579: 
+013580: 
+013581: signature = """template <typename T, int N = 5>
+013582: 
+013583: void BroadcastDivSlow(const ArithmeticParams& params,"""
+013584: 
+013585: 
+013586: start = src.find(signature)
+013587: 
+013588: if start < 0:
+013589: 
+013590:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+013591: 
+013592: 
+013593: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+013594: 
+013595: 
+013596:   NdArrayDesc<N> desc1;"""
+013597: 
+013598: 
+013599: pos = src.find(anchor, start)
+013600: 
+013601: if pos < 0:
+013602: 
+013603:     raise RuntimeError("DIV insertion point not found")
+013604: 
+013605: 
+013606: patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+013607: 
+013608: 
+013609:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+013610: 
+013611:   // Linear traversal when one input is scalar and the other fills output.
+013612: 
+013613:   // Preserve ordinary division and the original activation clamp.
+013614: 
+013615:   const int output_flat_size = unextended_output_shape.FlatSize();
+013616: 
+013617:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+013618: 
+013619:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+013620: 
+013621: 
+013622:   if (output_flat_size > 0 &&
+013623: 
+013624:       input1_flat_size == 1 &&
+013625: 
+013626:       input2_flat_size == output_flat_size) {
+013627: 
+013628:     const T scalar = input1_data[0];
+013629: 
+013630:     for (int i = 0; i < output_flat_size; ++i) {
+013631: 
+013632:       output_data[i] = ActivationFunctionWithMinMax(
+013633: 
+013634:           scalar / input2_data[i], output_activation_min,
+013635: 
+013636:           output_activation_max);
+013637: 
+013638:     }
+013639: 
+013640:     return;
+013641: 
+013642:   }
+013643: 
+013644: 
+013645:   if (output_flat_size > 0 &&
+013646: 
+013647:       input2_flat_size == 1 &&
+013648: 
+013649:       input1_flat_size == output_flat_size) {
+013650: 
+013651:     const T scalar = input2_data[0];
+013652: 
+013653:     for (int i = 0; i < output_flat_size; ++i) {
+013654: 
+013655:       output_data[i] = ActivationFunctionWithMinMax(
+013656: 
+013657:           input1_data[i] / scalar, output_activation_min,
+013658: 
+013659:           output_activation_max);
+013660: 
+013661:     }
+013662: 
+013663:     return;
+013664: 
+013665:   }
+013666: 
+013667: 
+013668:   NdArrayDesc<N> desc1;"""
+013669: 
+013670: 
+013671: src = src[:pos] + src[pos:].replace(anchor, patch, 1)
+013672: 
+013673: 
+013674: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+013675: 
+013676:     raise RuntimeError("DIV marker validation failed")
+013677: 
+013678: 
+013679: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+013680: 
+013681:     raise RuntimeError("Generic DIV broadcast fallback is missing")
+013682: 
+013683: 
+013684: div_path.write_text(src)
+013685: 
+013686: 
+013687: print("[PASS] Scalar-numerator DIV path inserted.")
+013688: 
+013689: print("[PASS] Scalar-denominator DIV path inserted.")
+013690: 
+013691: print("[PASS] Generic DIV broadcast fallback retained.")
+013692: 
+013693: 
+013694: # ------------------------------------------------------------
+013695: 
+013696: # D. Suppress only the repetitive Ethos-U per-invocation printk.
+013697: 
+013698: #    Do not modify WRAP capture or validation source.
+013699: 
+013700: # ------------------------------------------------------------
+013701: 
+013702: 
+013703: src = ethosu_path.read_text()
+013704: 
+013705: 
+013706: pattern = re.compile(
+013707: 
+013708:     r'(?m)^([ \t]*)printk\((?=[ \t]*"TCN_V6_NPU_PROFILE:)'
+013709: 
+013710: )
+013711: 
+013712: 
+013713: src, n = pattern.subn(r'\1if (false) printk(', src, count=1)
+013714: 
+013715: 
+013716: if n != 1:
+013717: 
+013718:     raise RuntimeError(
+013719: 
+013720:         f"Could not uniquely suppress Ethos-U profile printk: {n}"
+013721: 
+013722:     )
+013723: 
+013724: 
+013725: ethosu_path.write_text(src)
+013726: 
+013727: 
+013728: print("[PASS] Repetitive NPU per-invocation profile printk suppressed.")
+013729: 
+013730: print("[PASS] WRAP capture/validation source was not modified.")
+013731: 
+013732: print("[PASS] All functional patches applied.")
+013733: 
+013734: PY
+013735: 
+013736: 
+013737: PATCH_RC=$?
+013738: 
+013739: if [ "$PATCH_RC" -ne 0 ]; then
+013740: 
+013741:     fail "Source patcher failed. No build will be started."
+013742: 
+013743: fi
+013744: 
+013745: 
+013746: echo
+013747: 
+013748: echo "========== 4. VERIFY PATCH MARKERS AND FALLBACKS =========="
+013749: 
+013750: 
+013751: for check in \
+013752: 
+013753:     "TCN_V6_MEAN_LAST_AXIS_900_FASTPATH:$REDUCE_H" \
+013754: 
+013755:     "TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH:$MIRROR_CC" \
+013756: 
+013757:     "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH:$DIV_H"; do
+013758: 
+013759: 
+013760:     marker="${check%%:*}"
+013761: 
+013762:     file="${check#*:}"
+013763: 
+013764:     count="$(grep -c "$marker" "$file")"
+013765: 
+013766: 
+013767:     echo "$marker count: $count"
+013768: 
+013769: 
+013770:     if [ "$count" -ne 1 ]; then
+013771: 
+013772:         fail "Patch marker missing or duplicated: $marker"
+013773: 
+013774:     fi
+013775: 
+013776: done
+013777: 
+013778: 
+013779: if ! grep -q "NDOpsHelper<N>(output_desc, div_func);" "$DIV_H"; then
+013780: 
+
+----------------------------------------------------------------------------
+EXTRACT=DIV_PATCH_ASSIGNMENT
+ORIGINAL_LINE_RANGE=16178-16417
+----------------------------------------------------------------------------
+016178:       break;
+016179: 
+016180:     }"""
+016181: 
+016182: 
+016183: src = replace_once(src, old_int8, new_int8, "INT8 MIRROR_PAD dispatch")
+016184: 
+016185: 
+016186: if src.count("TCN_V6_MIRROR_PAD_TEMPORAL_3D_FASTPATH") != 1:
+016187: 
+016188:     raise RuntimeError("MIRROR_PAD marker verification failed")
+016189: 
+016190: 
+016191: if "GetFlatIndex(" not in src:
+016192: 
+016193:     raise RuntimeError("Original generic MIRROR_PAD fallback is missing")
+016194: 
+016195: 
+016196: mirror_path.write_text(src)
+016197: 
+016198: print("[PASS] V6 temporal MIRROR_PAD fast path applied.")
+016199: 
+016200: print("[PASS] Original generic MIRROR_PAD fallback retained.")
+016201: 
+016202: 
+016203: # ============================================================
+016204: 
+016205: # C. V7D scalar-broadcast DIV fast path.
+016206: 
+016207: # ============================================================
+016208: 
+016209: 
+016210: src = div_path.read_text()
+016211: 
+016212: 
+016213: if "TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH" in src:
+016214: 
+016215:     raise RuntimeError("V7 DIV marker already exists")
+016216: 
+016217: 
+016218: signature = """template <typename T, int N = 5>
+016219: 
+016220: void BroadcastDivSlow(const ArithmeticParams& params,"""
+016221: 
+016222: 
+016223: start = src.find(signature)
+016224: 
+016225: if start < 0:
+016226: 
+016227:     raise RuntimeError("Generic BroadcastDivSlow template not found")
+016228: 
+016229: 
+016230: anchor = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);
+016231: 
+016232: 
+016233:   NdArrayDesc<N> desc1;"""
+016234: 
+016235: 
+016236: pos = src.find(anchor, start)
+016237: 
+016238: if pos < 0:
+016239: 
+016240:     raise RuntimeError("DIV insertion point not found")
+016241: 
+016242: 
+016243: div_patch = """  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N); 
+016244: 
+016245: 
+016246:   // TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH
+016247: 
+016248:   // Linear traversal when one input is scalar and the other fills output.
+016249: 
+016250:   // Preserve ordinary division and the original activation clamp.
+016251: 
+016252:   const int output_flat_size = unextended_output_shape.FlatSize();
+016253: 
+016254:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+016255: 
+016256:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+016257: 
+016258: 
+016259:   if (output_flat_size > 0 &&
+016260: 
+016261:       input1_flat_size == 1 &&
+016262: 
+016263:       input2_flat_size == output_flat_size) {
+016264: 
+016265:     const T scalar = input1_data[0];
+016266: 
+016267: 
+016268:     for (int i = 0; i < output_flat_size; ++i) {
+016269: 
+016270:       output_data[i] = ActivationFunctionWithMinMax(
+016271: 
+016272:           scalar / input2_data[i], output_activation_min,
+016273: 
+016274:           output_activation_max);
+016275: 
+016276:     }
+016277: 
+016278:     return;
+016279: 
+016280:   }
+016281: 
+016282: 
+016283:   if (output_flat_size > 0 &&
+016284: 
+016285:       input2_flat_size == 1 &&
+016286: 
+016287:       input1_flat_size == output_flat_size) {
+016288: 
+016289:     const T scalar = input2_data[0];
+016290: 
+016291: 
+016292:     for (int i = 0; i < output_flat_size; ++i) {
+016293: 
+016294:       output_data[i] = ActivationFunctionWithMinMax(
+016295: 
+016296:           input1_data[i] / scalar, output_activation_min,
+016297: 
+016298:           output_activation_max);
+016299: 
+016300:     }
+016301: 
+016302:     return;
+016303: 
+016304:   }
+016305: 
+016306: 
+016307:   NdArrayDesc<N> desc1;"""
+016308: 
+016309: 
+016310: src = src[:pos] + src[pos:].replace(anchor, div_patch, 1)
+016311: 
+016312: 
+016313: if src.count("TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH") != 1:
+016314: 
+016315:     raise RuntimeError("DIV fast-path marker verification failed")
+016316: 
+016317: 
+016318: if "NDOpsHelper<N>(output_desc, div_func);" not in src:
+016319: 
+016320:     raise RuntimeError("Original generic DIV broadcast fallback is missing")
+016321: 
+016322: 
+016323: div_path.write_text(src)
+016324: 
+016325: print("[PASS] V7D scalar DIV paths applied.")
+016326: 
+016327: print("[PASS] Original generic DIV broadcast fallback retained.")
+016328: 
+016329: 
+016330: # ============================================================
+016331: 
+016332: # D. V7E scalar-broadcast comparison fast path.
+016333: 
+016334: # ============================================================
+016335: 
+016336: 
+016337: src = comparisons_path.read_text()
+016338: 
+016339: 
+016340: if "TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH" in src:
+016341: 
+016342:     raise RuntimeError("V7E comparison marker already exists")
+016343: 
+016344: 
+016345: signature = "inline void BroadcastComparison4DSlowImpl("
+016346: 
+016347: _, open_brace, close_brace, compare_body = function_body(
+016348: 
+016349:     src, signature, "BroadcastComparison4DSlowImpl"
+016350: 
+016351: )
+016352: 
+016353: 
+016354: comparison_patch = """
+016355: 
+016356:   // TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH
+016357: 
+016358:   // Avoid multidimensional index reconstruction when one operand is scalar
+016359: 
+016360:   // and the other occupies the complete contiguous output buffer.
+016361: 
+016362:   // F() is the original comparison function, preserving comparison semantics.
+016363: 
+016364:   const int output_flat_size = unextended_output_shape.FlatSize();
+016365: 
+016366:   const int input1_flat_size = unextended_input1_shape.FlatSize();
+016367: 
+016368:   const int input2_flat_size = unextended_input2_shape.FlatSize();
+016369: 
+016370: 
+016371:   if (output_flat_size > 0 &&
+016372: 
+016373:       input1_flat_size == 1 &&
+016374: 
+016375:       input2_flat_size == output_flat_size) {
+016376: 
+016377:     const T scalar = input1_data[0];
+016378: 
+016379: 
+016380:     for (int i = 0; i < output_flat_size; ++i) {
+016381: 
+016382:       output_data[i] = F(scalar, input2_data[i]);
+016383: 
+016384:     }
+016385: 
+016386:     return;
+016387: 
+016388:   }
+016389: 
+016390: 
+016391:   if (output_flat_size > 0 &&
+016392: 
+016393:       input2_flat_size == 1 &&
+016394: 
+016395:       input1_flat_size == output_flat_size) {
+016396: 
+016397:     const T scalar = input2_data[0];
+016398: 
+016399: 
+016400:     for (int i = 0; i < output_flat_size; ++i) {
+016401: 
+016402:       output_data[i] = F(input1_data[i], scalar);
+016403: 
+016404:     }
+016405: 
+016406:     return;
+016407: 
+016408:   }
+016409: 
+016410: 
+016411: """
+016412: 
+016413: 
+016414: # Insert before BroadcastComparison4DSlowPreprocess so the scalar path
+016415: 
+016416: # also avoids building multidimensional broadcast descriptors.
+016417: 
+
+============================================================================
+CURRENT SDK HEADER INTEGRITY
+============================================================================
+div.h_EXPECTED=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+div.h_ACTUAL=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+div.h_BASELINE=PASS
+comparisons.h_EXPECTED=e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d
+comparisons.h_ACTUAL=e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d
+comparisons.h_BASELINE=PASS
+
+EXTRACTION_COMPLETED=YES
+SOURCE_FILES_MODIFIED=NO
+OBJECTS_COMPILED=NO
+FIRMWARE_BUILT=NO
+FIRMWARE_FLASHED=NO
+OSPI_PROGRAMMED=NO
+
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7_exact_patch_source_extraction_20261212_144331.log
+============================================================

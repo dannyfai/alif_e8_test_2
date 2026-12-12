@@ -1,0 +1,88 @@
+============================================================
+V7D DIV / V7E GE EXACT PATCH RECOVERY AUDIT
+START: 2026-12-12T14:21:30+08:00
+MODE: READ_ONLY
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7_div_ge_exact_patch_recovery_audit_20261212_142130.log
+============================================================
+
+========== 1. VERIFY CURRENT HEADER BASELINE ==========
+66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/div.h
+e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.h
+EXPECTED_DIV_H=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+EXPECTED_CMP_H=e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d
+DIV_H_BASELINE=PASS
+COMPARISONS_H_BASELINE=PASS
+
+========== 2. VERIFY DECEMBER 6 SOURCE BACKUPS ==========
+66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4  /home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7d_20261206_165353/source_2_div.h.original
+SIZE=10942 MTIME=2026-10-30 16:34:34.190527105 +0800 FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7d_20261206_165353/source_2_div.h.original
+66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4  /home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7e_20261206_171518/source_2_div.h.original
+SIZE=10942 MTIME=2026-10-30 16:34:34.190527105 +0800 FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7e_20261206_171518/source_2_div.h.original
+e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d  /home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7e_20261206_171518/source_3_comparisons.h.original
+SIZE=13278 MTIME=2026-10-30 16:34:34.190527105 +0800 FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7e_20261206_171518/source_3_comparisons.h.original
+
+========== 3. SEARCH HISTORICAL SCRIPT / PATCH FILE NAMES ==========
+2026-10-30 16:34:34.1905271050 13278 /home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7e_20261206_171518/source_3_comparisons.h.original
+2026-11-05 16:50:18.6196327830 13147 /home/user/sdk-alif/beeinventor/chatgpt_scripts/create_bidirectional_lstm_patch.py
+2026-11-23 16:20:02.3775946660 569 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162002/prepatch_artifact_sha256.txt
+2026-11-23 16:48:34.9409128410 563 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_ethosu_u55_backup_20261123_164834/prepatch_artifact_sha256.txt
+2026-11-24 17:02:31.6109026770 5610 /home/user/sdk-alif/beeinventor/test_heatstroke/log/apply_mirrorpad_fast_patch_20261124_170231.py
+2026-11-24 22:37:53.8935045810 7925 /home/user/sdk-alif/beeinventor/test_heatstroke/log/mirror_pad.cc.temporal_fastpath_v2_20261206_094255.bak
+2026-12-04 21:37:53.0444834850 6734 /tmp/patch_tcn_v6_cvf5_byte_diff_20261204.py
+2026-12-05 19:40:17.2185180280 1420 /home/user/sdk-alif/beeinventor/test_heatstroke/log/sample317_onnx_cpu_comparison_20261205_194015/onnx_cpu_comparison_summary.txt
+2026-12-07 10:31:49.8549919590 26596 /tmp/build_heatstroke_tcn_v6_add_sub_fastpaths_v12.sh
+2026-12-07 14:10:43.9372149260 3941 /tmp/heatstroke_v14_patch_recovery_audit.sh
+2026-12-07 14:10:44.2622061230 44 /home/user/sdk-alif/beeinventor/test_heatstroke/log/v14_patch_candidates_20261207_141043.txt
+2026-12-07 14:43:54.1101220710 422590 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_patch_recovery_audit_20261207_141043.log
+2026-12-07 17:56:09.8365695150 1614395 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_candidate_disassembly_comparison_20261207_155145.log
+2026-12-07 22:47:57.9414048860 651988 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_fastpath_source_shape_audit_20261207_221047.log
+2026-12-08 07:54:34.0558475580 110101 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_device301_pointer_comparison_20261208_075114.log
+2026-12-08 08:02:32.9606747750 142221 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_irq97_init_dispatch_audit_20261208_080038.log
+2026-12-08 08:02:32.9606747750 58468 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_irq97_sw_isr_and_device_dispatch_20261208_080232.log
+2026-12-08 08:14:02.3019062270 456002 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_irq97_diag_build_comparison_20261208_080428.log
+2026-12-10 13:38:54.0789471990 0 /tmp/heatstroke_multisample_quiet_soak_sdk_patch.lock
+2026-12-11 10:17:21.8739780480 5917 /home/user/sdk-alif/beeinventor/chatgpt_scripts/patch_heatstroke_three_model_pack_parser.py
+2026-12-11 11:04:50.5800818890 4278 /home/user/sdk-alif/beeinventor/chatgpt_scripts/patch_and_rerun_testdev_train302_qdq.py
+2026-12-11 11:46:22.3473948650 14084 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_ospi_cache_isolation_patch.py
+2026-12-11 14:45:09.1297584770 7719 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_cacheproof_source_audit_20261211.sh
+2026-12-11 14:45:09.6027461760 142528 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_cacheproof_source_audit_20261211_144509.log
+2026-12-11 15:02:50.8171596150 21215 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_cacheproof_ospi_repair_build_20261211.sh.before_hash_fix
+2026-12-11 15:03:16.0095047330 1617 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_cacheproof_ospi_repair_build_20261211_150315.log
+2026-12-12 11:34:48.7097065730 21215 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_cacheproof_ospi_repair_build_20261211.sh
+2026-12-12 11:36:58.0323508530 165526 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_cacheproof_ospi_repair_build_20261212_113453.log
+2026-12-12 11:53:52.2078405880 14546 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_cacheproof_relink_fix_quiet_uart_20261212.sh
+2026-12-12 11:53:57.6746976860 2174 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_cacheproof_relink_fix_quiet_20261212_115352.log
+2026-12-12 11:55:38.7070567220 6110 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_archive_path_audit_20261212.sh
+2026-12-12 11:55:38.9400506380 12961 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_archive_path_audit_20261212_115538.log
+2026-12-12 12:58:13.9541429740 4100 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_ninja_dirty_reason_audit_20261212.sh
+2026-12-12 12:58:14.2081363690 65452 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_ninja_dirty_reason_audit_20261212_125813.log
+2026-12-12 13:22:32.3552227940 13107 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_manual_archive_repair_20261212.sh
+2026-12-12 13:22:32.5612174240 2167 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_manual_archive_repair_20261212_132232.log
+2026-12-12 13:26:53.6824279580 14328 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_timestamp_preserving_repair_20261212.sh.before_ar_fix_20261212_133145
+2026-12-12 13:26:53.9224217170 1410 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_timestamp_preserving_repair_20261212_132653.log
+2026-12-12 13:31:45.5374003930 14288 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_timestamp_preserving_repair_20261212.sh
+2026-12-12 13:31:45.9198294330 1868 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_timestamp_preserving_repair_20261212_133145.log
+2026-12-12 13:33:29.0531478320 3761 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_final_target_audit_20261212.sh
+2026-12-12 13:33:29.4611372310 35905 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_final_target_audit_20261212_133329.log
+2026-12-12 13:36:21.9066534370 16687 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_elf_target_repair_20261212.sh
+2026-12-12 13:36:22.3938193840 3085 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_repair_20261212_133621.log
+2026-12-12 13:38:42.8149896630 17601 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_exact_elf_pipeline_repair_20261212.sh.before_linklog_guard_fix_20261212_134037
+2026-12-12 13:38:44.5655298110 14335 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_link_20261212_133842.log
+2026-12-12 13:38:44.7839384570 18004 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_repair_20261212_133842.log
+2026-12-12 13:40:37.1183145530 17722 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_exact_elf_pipeline_repair_20261212.sh
+2026-12-12 13:40:38.8477511340 14335 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_link_20261212_134037.log
+2026-12-12 13:40:38.9499725020 19927 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_repair_20261212_134037.log
+2026-12-12 13:57:20.8299475800 15576 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_operator_provenance_audit_20261212.sh
+2026-12-12 13:57:21.1419394850 22172 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_operator_provenance_audit_20261212_135720.log
+2026-12-12 14:02:07.7594968570 18043 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_operator_provenance_audit_v2_20261212.sh
+2026-12-12 14:02:08.3624811990 33332 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_operator_provenance_audit_v2_20261212_140207.log
+2026-12-12 14:06:10.8571843140 11037 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_operator_provenance_audit_v3_20261212.sh
+2026-12-12 14:06:14.2170970670 334381 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_operator_provenance_audit_v3_20261212_140610.log
+2026-12-12 14:10:18.4637546840 8464 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_v7e_original_elf_mul_provenance_audit_v4_20261212.sh
+2026-12-12 14:10:20.1107119210 290852 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_original_elf_mul_provenance_audit_v4_20261212_141018.log
+2026-12-12 14:12:22.1695423960 10214 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_v7e_original_elf_mul_provenance_audit_v5_20261212.sh
+2026-12-12 14:13:11.7832541060 23031 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_original_elf_mul_provenance_audit_v5_20261212_141222.log
+2026-12-12 14:15:27.1397402790 9248 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_v7e_original_elf_div_ge_comparison_audit_v6_20261212.sh
+2026-12-12 14:15:28.5727030950 186061 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_original_elf_div_ge_comparison_audit_v6_20261212_141527.log
+2026-12-12 14:21:30.1163175200 8416 /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_v7_div_ge_exact_patch_recovery_audit_20261212.sh
+2026-12-12 14:21:30.2033152650 2127 /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7_div_ge_exact_patch_recovery_audit_20261212_142130.log

@@ -1,0 +1,361 @@
+============================================================
+V7D / V7E SHELL HISTORY PATCH RECOVERY
+START=2026-12-12T14:30:20+08:00
+MODE=READ_ONLY
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7_history_patch_recovery_20261212_143020.log
+============================================================
+
+========== HISTORY FILE METADATA ==========
+ 2000 67045 /home/user/.bash_history
+  File: /home/user/.bash_history
+  Size: 67045     	Blocks: 136        IO Block: 4096   regular file
+Device: 259,5	Inode: 2403803     Links: 1
+Access: (0600/-rw-------)  Uid: ( 1000/    user)   Gid: ( 1000/    user)
+Access: 2026-12-12 11:32:55.882680578 +0800
+Modify: 2026-12-11 17:22:19.506839580 +0800
+Change: 2026-12-11 17:22:19.508311511 +0800
+ Birth: 2026-12-11 17:22:19.506839580 +0800
+
+========== RELEVANT HISTORY CONTEXT ==========
+Extracting lines 1620-1870, including the original matched entries.
+  1620	    exit 1
+  1621	fi
+  1622	
+  1623	echo "FIRMWARE_BIN=$FW"
+  1624	echo "FIRMWARE_BYTES=$(stat -c %s "$FW")"
+  1625	echo "FIRMWARE_SHA256=$(sha256sum "$FW" | awk '{print $1}')"
+  1626	echo "MODEL_ONLY_OSPI1=$OSPI"
+  1627	echo "MODEL_ONLY_OSPI1_SHA256=$OSPI_SHA_ACTUAL"
+  1628	echo "SOURCE_RUN_COUNT=14"
+  1629	echo "OSPI_IDENTITY=PASS"
+  1630	
+  1631	echo
+  1632	echo "BUILD_RESULT=PASS"
+  1633	echo "FIRMWARE_FLASHED=NO"
+  1634	echo "OSPI_FLASHED=NO"
+  1635	echo "SCRIPT_LOG=$SCRIPT_LOG"
+  1636	echo "WEST_LOG=$WEST_LOG"
+  1637	echo "============================================================"
+  1638	BASH
+  1639	
+  1640	chmod +x /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_ospi_cache_isolation_run_count_fix_build.sh
+  1641	bash /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_ospi_cache_isolation_run_count_fix_build.sh
+  1642	cd sdk-alif/
+  1643	mkdir -p /home/user/sdk-alif/beeinventor/chatgpt_scripts
+  1644	cat > /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fast_vs_slow_kernel_archive_audit.sh <<'BASH'
+  1645	#!/usr/bin/env bash
+  1646	set -Eeuo pipefail
+  1647	
+  1648	SDK="/home/user/sdk-alif"
+  1649	LOG_DIR="$SDK/beeinventor/test_heatstroke/log"
+  1650	
+  1651	FAST_BUILD="$SDK/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518"
+  1652	SLOW_BUILD="$SDK/build_heatstroke_tcn_v6_ospi_cache_isolation_retry_20261211_114852"
+  1653	
+  1654	FAST_ARCHIVE="$FAST_BUILD/modules/tflite-micro/libmodules__tflite-micro.a"
+  1655	SLOW_ARCHIVE="$SLOW_BUILD/modules/tflite-micro/libmodules__tflite-micro.a"
+  1656	
+  1657	FAST_LOG="$LOG_DIR/heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518.log"
+  1658	SLOW_LOG="$LOG_DIR/heatstroke_ospi_cache_isolation_retry_20261211_114852.log"
+  1659	
+  1660	mkdir -p "$LOG_DIR"
+  1661	
+  1662	STAMP="$(date +%Y%m%d_%H%M%S)"
+  1663	LOG="$LOG_DIR/heatstroke_fast_vs_slow_kernel_archive_audit_${STAMP}.log"
+  1664	TMP="$(mktemp -d /tmp/heatstroke_kernel_archive_audit.XXXXXX)"
+  1665	
+  1666	trap 'rm -rf "$TMP"' EXIT
+  1667	
+  1668	exec > >(tee -a "$LOG") 2>&1
+  1669	
+  1670	echo "============================================================"
+  1671	echo "HEATSTROKE FAST VS SLOW TFLM ARCHIVE AUDIT"
+  1672	echo "============================================================"
+  1673	echo "FAST_BUILD=$FAST_BUILD"
+  1674	echo "SLOW_BUILD=$SLOW_BUILD"
+  1675	echo "LOG=$LOG"
+  1676	
+  1677	echo
+  1678	echo "========== 1. VERIFY ARCHIVE FILES =========="
+  1679	
+  1680	for f in "$FAST_ARCHIVE" "$SLOW_ARCHIVE"; do
+  1681	    if [ ! -s "$f" ]; then
+  1682	        echo "MISSING_ARCHIVE=$f"
+  1683	        echo "AUDIT_RESULT=INCOMPLETE"
+  1684	        exit 1
+  1685	    fi
+  1686	done
+  1687	
+  1688	echo "FAST_ARCHIVE_SHA256:"
+  1689	sha256sum "$FAST_ARCHIVE"
+  1690	
+  1691	echo "SLOW_ARCHIVE_SHA256:"
+  1692	sha256sum "$SLOW_ARCHIVE"
+  1693	
+  1694	FAST_EXPECTED="ab471c1c41141b6ca27ef5f6cc04c14044ab5bced05e51d9e095d8d0a8afe589"
+  1695	FAST_ACTUAL="$(sha256sum "$FAST_ARCHIVE" | awk '{print $1}')"
+  1696	
+  1697	echo "FAST_ARCHIVE_EXPECTED_SHA256=$FAST_EXPECTED"
+  1698	echo "FAST_ARCHIVE_ACTUAL_SHA256=$FAST_ACTUAL"
+  1699	
+  1700	if [ "$FAST_ACTUAL" = "$FAST_EXPECTED" ]; then
+  1701	    echo "FAST_ARCHIVE_IDENTITY=PASS"
+  1702	else
+  1703	    echo "FAST_ARCHIVE_IDENTITY=DIFFERENT_FROM_V22_RECORDED_ARCHIVE"
+  1704	fi
+  1705	
+  1706	echo
+  1707	echo "========== 2. COMPARE SELECTED ARCHIVE MEMBERS =========="
+  1708	
+  1709	compare_member() {
+  1710	    local stem="$1"
+  1711	    local fast_matches slow_matches
+  1712	    local fast_member slow_member
+  1713	    local fast_out="$TMP/fast_${stem}.obj"
+  1714	    local slow_out="$TMP/slow_${stem}.obj"
+  1715	
+  1716	    fast_matches="$(ar t "$FAST_ARCHIVE" | grep -F "$stem" || true)"
+  1717	    slow_matches="$(ar t "$SLOW_ARCHIVE" | grep -F "$stem" || true)"
+  1718	
+  1719	    echo
+  1720	    echo "MEMBER=$stem"
+  1721	
+  1722	    if [ -z "$fast_matches" ] || [ -z "$slow_matches" ]; then
+  1723	        echo "MEMBER_STATUS=MISSING"
+  1724	        echo "FAST_MATCHES=$fast_matches"
+  1725	        echo "SLOW_MATCHES=$slow_matches"
+  1726	        return
+  1727	    fi
+  1728	
+  1729	    if [ "$(printf '%s\n' "$fast_matches" | wc -l)" -ne 1 ] ||
+  1730	       [ "$(printf '%s\n' "$slow_matches" | wc -l)" -ne 1 ]; then
+  1731	        echo "MEMBER_STATUS=AMBIGUOUS"
+  1732	        echo "FAST_MATCHES:"
+  1733	        printf '%s\n' "$fast_matches"
+  1734	        echo "SLOW_MATCHES:"
+  1735	        printf '%s\n' "$slow_matches"
+  1736	        return
+  1737	    fi
+  1738	
+  1739	    fast_member="$fast_matches"
+  1740	    slow_member="$slow_matches"
+  1741	
+  1742	    ar p "$FAST_ARCHIVE" "$fast_member" > "$fast_out"
+  1743	    ar p "$SLOW_ARCHIVE" "$slow_member" > "$slow_out"
+  1744	
+  1745	    echo "FAST_MEMBER=$fast_member"
+  1746	    echo "FAST_OBJECT_SHA256=$(sha256sum "$fast_out" | awk '{print $1}')"
+  1747	    echo "SLOW_MEMBER=$slow_member"
+  1748	    echo "SLOW_OBJECT_SHA256=$(sha256sum "$slow_out" | awk '{print $1}')"
+  1749	
+  1750	    if cmp -s "$fast_out" "$slow_out"; then
+  1751	        echo "OBJECT_COMPARISON=SAME"
+  1752	    else
+  1753	        echo "OBJECT_COMPARISON=DIFFERENT"
+  1754	    fi
+  1755	}
+  1756	
+  1757	compare_member "reduce_common.cc.obj"
+  1758	compare_member "mirror_pad.cc.obj"
+  1759	compare_member "div.cc.obj"
+  1760	compare_member "comparisons.cc.obj"
+  1761	
+  1762	echo
+  1763	echo "========== 3. COMPILER CONFIGURATION =========="
+  1764	
+  1765	for label in FAST SLOW; do
+  1766	    if [ "$label" = FAST ]; then
+  1767	        build="$FAST_BUILD"
+  1768	    else
+  1769	        build="$SLOW_BUILD"
+  1770	    fi
+  1771	
+  1772	    echo
+  1773	    echo "----- $label CMAKE CACHE -----"
+  1774	
+  1775	    if [ -f "$build/CMakeCache.txt" ]; then
+  1776	        grep -E '^(CMAKE_BUILD_TYPE|CMAKE_CXX_FLAGS|CMAKE_CXX_FLAGS_RELEASE|CMAKE_C_FLAGS|CMAKE_C_FLAGS_RELEASE):' \
+  1777	            "$build/CMakeCache.txt" || true
+  1778	    else
+  1779	        echo "CMAKE_CACHE_MISSING"
+  1780	    fi
+  1781	done
+  1782	
+  1783	echo
+  1784	echo "========== 4. VERIFY SOURCE BASELINE =========="
+  1785	
+  1786	REDUCE="$SDK/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/reduce.h"
+  1787	MIRROR="$SDK/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+  1788	
+  1789	sha256sum "$REDUCE" "$MIRROR"
+  1790	
+  1791	echo "Expected restored reduce.h SHA256:"
+  1792	echo "15163a07de448c530e317a63935e987f25403326a13e7d84d67c95cda58f2927"
+  1793	
+  1794	echo "Expected restored mirror_pad.cc SHA256:"
+  1795	echo "789434b43123568a2732cb6964e5bd989204ffff8d3b0ea2b6796f2f16824ed1"
+  1796	
+  1797	echo
+  1798	echo "========== 5. ORIGINAL BUILD LOG MARKERS =========="
+  1799	
+  1800	if [ -f "$FAST_LOG" ]; then
+  1801	    grep -E \
+  1802	        'V6 MEAN specialization included|Temporal MIRROR_PAD specialization included|V7D scalar-broadcast DIV specialization included|V7E scalar-broadcast comparison specialization included|FLAGS:.*-Os' \
+  1803	        "$FAST_LOG" || true
+  1804	else
+  1805	    echo "FAST_BUILD_LOG_MISSING"
+  1806	fi
+  1807	
+  1808	if [ -f "$SLOW_LOG" ]; then
+  1809	    grep -E \
+  1810	        'optimization flag was set to|Building CXX object modules/tflite-micro.*(mirror_pad|reduce_common)' \
+  1811	        "$SLOW_LOG" || true
+  1812	else
+  1813	    echo "SLOW_BUILD_LOG_MISSING"
+  1814	fi
+  1815	
+  1816	echo
+  1817	echo "========== 6. FINAL STATUS =========="
+  1818	
+  1819	echo "FAST_ARCHIVE=$FAST_ARCHIVE"
+  1820	echo "SLOW_ARCHIVE=$SLOW_ARCHIVE"
+  1821	echo "SOURCE_FILES_MODIFIED=NO"
+  1822	echo "BUILD_FILES_MODIFIED=NO"
+  1823	echo "FIRMWARE_BUILT=NO"
+  1824	echo "FIRMWARE_FLASHED=NO"
+  1825	echo "OSPI_FLASHED=NO"
+  1826	echo "AUDIT_RESULT=COMPLETE"
+  1827	echo "LOG=$LOG"
+  1828	
+  1829	echo "============================================================"
+  1830	BASH
+  1831	
+  1832	chmod +x /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fast_vs_slow_kernel_archive_audit.sh
+  1833	bash /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fast_vs_slow_kernel_archive_audit.sh
+  1834	mkdir -p /home/user/sdk-alif/beeinventor/chatgpt_scripts
+  1835	cat > /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_cacheproof_source_audit_20261211.sh <<'BASH'
+  1836	#!/usr/bin/env bash
+  1837	set -Eeuo pipefail
+  1838	umask 077
+  1839	
+  1840	ROOT="/home/user/sdk-alif"
+  1841	SCRIPT_DIR="$ROOT/beeinventor/chatgpt_scripts"
+  1842	LOG_DIR="$ROOT/beeinventor/test_heatstroke/log"
+  1843	APP="$ROOT/beeinventor/heatstroke_tcn_v6_ospi_cache_isolation_20261211_114622"
+  1844	MAIN="$APP/src/MainLoop.cc"
+  1845	FAST_BUILD="$ROOT/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518"
+  1846	SLOW_BUILD="$ROOT/build_heatstroke_tcn_v6_ospi_cache_isolation_retry_20261211_114852"
+  1847	PACK="$ROOT/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin"
+  1848	COMBINED_OSPI="$ROOT/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin"
+  1849	MIRROR_SRC="$ROOT/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+  1850	REDUCE_SRC="$ROOT/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc"
+  1851	FAST_ARCHIVE="$FAST_BUILD/modules/tflite-micro/libmodules__tflite-micro.a"
+  1852	SLOW_ARCHIVE="$SLOW_BUILD/modules/tflite-micro/libmodules__tflite-micro.a"
+  1853	
+  1854	mkdir -p "$SCRIPT_DIR" "$LOG_DIR"
+  1855	TS="$(date +%Y%m%d_%H%M%S)"
+  1856	LOG="$LOG_DIR/heatstroke_fastpath_cacheproof_source_audit_${TS}.log"
+  1857	exec > >(tee -a "$LOG") 2>&1
+  1858	
+  1859	fail() { echo "[FATAL] $*"; exit 1; }
+  1860	
+  1861	printf '\n============================================================\n'
+  1862	printf 'HEAT-STROKE FASTPATH / CACHE-PROOF SOURCE PREFLIGHT\n'
+  1863	printf '============================================================\n'
+  1864	printf 'DATE=%s\n' "$(date -Is)"
+  1865	printf 'APP=%s\nMAINLOOP=%s\n' "$APP" "$MAIN"
+  1866	printf 'FAST_BUILD=%s\nSLOW_BUILD=%s\n' "$FAST_BUILD" "$SLOW_BUILD"
+  1867	printf 'LOG=%s\n' "$LOG"
+  1868	printf '\n[SAFETY] READ-ONLY AUDIT: no source edits, build, firmware flash, or OSPI programming.\n'
+  1869	
+  1870	for f in "$MAIN" "$MIRROR_SRC" "$REDUCE_SRC" "$FAST_ARCHIVE" "$SLOW_ARCHIVE" "$PACK" "$COMBINED_OSPI"; do
+
+========== TARGETED PATCH COMMAND SEARCH ==========
+36:    echo "FlatBuffer audit skipped: ${PATCH_PYTHON} unavailable."
+87:cat > /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_ospi_cache_isolation_build.sh <<'BASH'
+108:PATCH_PYTHON="/home/user/onnx2tflite_env/bin/python"
+118:PATCHER="${SCRIPT_DIR}/heatstroke_ospi_cache_isolation_patch.py"
+121:exec > >(tee -a "${MASTER_LOG}") 2>&1
+152:[ -x "${PATCH_PYTHON}" ] || fail "Patch Python interpreter missing."
+198:echo "========== 3. CREATE SOURCE PATCHER =========="
+200:cat > "${PATCHER}" <<'PY'
+213:print("PATCH_TARGET:", path)
+217:    raise SystemExit("PATCH_ABORT: unexpected original MainLoop source hash")
+220:    raise SystemExit("PATCH_ABORT: expected exactly one MainLoop()")
+223:    raise SystemExit("PATCH_ABORT: sample317 reference vectors are unavailable")
+226:    raise SystemExit("PATCH_ABORT: expected output validation helper unavailable")
+238:            raise SystemExit(f"PATCH_ABORT: missing include anchor {anchor}")
+638:patched = prefix + new_main + "\n"
+639:path.write_text(patched, encoding="utf-8")
+641:new_sha = hashlib.sha256(patched.encode("utf-8")).hexdigest()
+642:print("PATCHED_MAINLOOP_SHA:", new_sha)
+643:print("PATCHED_MAINLOOP_BYTES:", len(patched))
+644:print("PATCH_RESULT=PASS")
+647:"${PATCH_PYTHON}" "${PATCHER}" "${APP_DIR}/src/MainLoop.cc" || \
+648:    fail "MainLoop patch failed."
+685:    "${APP_DIR}" 2>&1 | tee "${LOG_DIR}/heatstroke_ospi_cache_isolation_west_${TIMESTAMP}.log"
+751:cat > /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_ospi_cache_isolation_retry.sh <<'BASH'
+766:PATCH_PY="/home/user/onnx2tflite_env/bin/python"
+787:PATCHER="${SDK}/beeinventor/chatgpt_scripts/heatstroke_ospi_cache_isolation_retry.py"
+804:    exec > >(tee -a "${MASTER_LOG}") 2>&1
+818:    [ -d "${APP}" ] || { fail "Failed-at-patching isolated app not found."; return 1; }
+893:    echo "========== 4. CREATE CORRECTED MAINLOOP PATCHER =========="
+895:    cat > "${PATCHER}" <<'PY'
+911:    raise SystemExit("PATCH_ABORT: copied sample317 header missing")
+915:    raise SystemExit("PATCH_ABORT: copied sample317 header hash mismatch")
+924:    raise SystemExit("PATCH_ABORT: MainLoop is not pristine")
+927:    raise SystemExit("PATCH_ABORT: expected exactly one MainLoop")
+931:    raise SystemExit("PATCH_ABORT: TcnV6Model include anchor missing")
+940:        raise SystemExit("PATCH_ABORT: include insertion anchor missing: " + anchor_text)
+965:        raise SystemExit("PATCH_ABORT: cstdint include anchor missing")
+1360:patched = prefix + new_main + "\n"
+1361:path.write_text(patched, encoding="utf-8")
+1363:print("PATCHED_MAINLOOP_SHA:",
+1364:      hashlib.sha256(patched.encode("utf-8")).hexdigest())
+1365:print("PATCHED_MAINLOOP_BYTES:", len(patched))
+1366:print("PATCH_RESULT=PASS")
+1370:    echo "========== 5. APPLY AND VERIFY SOURCE PATCH =========="
+1372:    "${PATCH_PY}" "${PATCHER}" "${APP}/src/MainLoop.cc" || {
+1373:        fail "Corrected MainLoop patch failed."
+1387:    echo "PATCHED_MAINLOOP_SHA=$(sha "${APP}/src/MainLoop.cc")"
+1389:    echo "SOURCE_PATCH_VALIDATION=PASS"
+1428:        "${APP}" 2>&1 | tee "${WEST_LOG}"
+1507:cat > /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_ospi_cache_isolation_run_count_fix_build.sh <<'BASH'
+1519:exec > >(tee -a "$SCRIPT_LOG") 2>&1
+1536:echo "========== 1. PATCH EXACT RUN COUNT REFERENCES =========="
+1538:python3 - "$MAIN" <<'PY'
+1554:        f"PATCH_ABORT: expected exactly one summary reference; "
+1560:        f"PATCH_ABORT: expected exactly one run-count guard; "
+1568:    raise SystemExit("PATCH_ABORT: old references remain")
+1571:    raise SystemExit("PATCH_ABORT: corrected references not unique")
+1576:print(f"PATCH_RESULT=PASS")
+1587:west build -d "$BUILD" "$APP" 2>&1 | tee "$WEST_LOG"
+1644:cat > /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fast_vs_slow_kernel_archive_audit.sh <<'BASH'
+1651:FAST_BUILD="$SDK/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518"
+1654:FAST_ARCHIVE="$FAST_BUILD/modules/tflite-micro/libmodules__tflite-micro.a"
+1657:FAST_LOG="$LOG_DIR/heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518.log"
+1668:exec > >(tee -a "$LOG") 2>&1
+1673:echo "FAST_BUILD=$FAST_BUILD"
+1767:        build="$FAST_BUILD"
+1800:if [ -f "$FAST_LOG" ]; then
+1802:        'V6 MEAN specialization included|Temporal MIRROR_PAD specialization included|V7D scalar-broadcast DIV specialization included|V7E scalar-broadcast comparison specialization included|FLAGS:.*-Os' \
+1803:        "$FAST_LOG" || true
+1805:    echo "FAST_BUILD_LOG_MISSING"
+1835:cat > /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_cacheproof_source_audit_20261211.sh <<'BASH'
+1845:FAST_BUILD="$ROOT/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518"
+1851:FAST_ARCHIVE="$FAST_BUILD/modules/tflite-micro/libmodules__tflite-micro.a"
+1857:exec > >(tee -a "$LOG") 2>&1
+1866:printf 'FAST_BUILD=%s\nSLOW_BUILD=%s\n' "$FAST_BUILD" "$SLOW_BUILD"
+1893:python3 - "$MAIN" <<'PY'
+1922:python3 - "$FAST_ARCHIVE" "$SLOW_ARCHIVE" <<'PY'
+1957:python3 - "$FAST_BUILD" "$SLOW_BUILD" <<'PY'
+1978:for b in "$FAST_BUILD" "$SLOW_BUILD"; do
+
+========== FINAL STATUS ==========
+SOURCE_FILES_MODIFIED=NO
+OBJECTS_COMPILED=NO
+FIRMWARE_BUILT=NO
+OSPI_PROGRAMMED=NO
+END=2026-12-12T14:30:20+08:00
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7_history_patch_recovery_20261212_143020.log
+============================================================

@@ -1,0 +1,81 @@
+============================================================
+V7D DIV DECLARATION DIAGNOSTIC - READ ONLY
+START=2026-12-12T15:05:21+08:00
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/div.h
+EXPECTED_SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+============================================================
+ACTUAL_SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+
+========== FILE FORMAT ==========
+RAW_BYTES = 10942
+TEXT_CHARS = 10942
+CRLF_COUNT = 0
+LF_COUNT = 247
+BARE_CR_COUNT = 0
+TEXT_SHA256 = 66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+
+========== ORIGINAL EXACT SIGNATURE ==========
+EXACT_SIGNATURE_FOUND = False
+EXACT_SIGNATURE_COUNT = 0
+SIGNATURE_REPR = 'template <typename T, int N = 5>\n\nvoid BroadcastDivSlow(const ArithmeticParams& params,'
+
+PATTERN = flexible_template_whitespace
+MATCH_COUNT = 1
+MATCH_LINE = 184 OFFSET = 8295
+MATCH_TEXT = 'template <typename T, int N = 5>\nvoid BroadcastDivSlow('
+
+PATTERN = template_any_spacing
+MATCH_COUNT = 1
+MATCH_LINE = 184 OFFSET = 8295
+MATCH_TEXT = 'template <typename T, int N = 5>\nvoid BroadcastDivSlow('
+
+========== ALL BroadcastDivSlow OCCURRENCES ==========
+
+FUNCTION_NAME_LINE = 155 OFFSET = 6766
+CONTEXT_REPR = '      params.output_offset +\n        MultiplyByQuantizedMultiplierSmallerThanOneExp(\n            unscaled_quotient, params.output_multiplier, total_shift);\n    const int32_t clamped_output =\n        std::min(params.quantized_activation_max,\n                 std::max(params.quantized_activation_min, unclamped_result));\n    output_data[SubscriptToIndex(output_desc, indexes)] =\n        static_cast<T>(clamped_output);\n  };\n  NDOpsHelper<N>(output_desc, div_func);\n}\n\ntemplate <int N = 5>\ninline void BroadcastDivSlow(const ArithmeticParams& params,\n                             const RuntimeShape& unextended_input1_shape,\n                             const uint8_t* input1_data,\n                             const RuntimeShape& unextended_input2_shape,\n                             const uint8_t* in'
+
+FUNCTION_NAME_LINE = 168 OFFSET = 7416
+CONTEXT_REPR = '  const uint8_t* input1_data,\n                             const RuntimeShape& unextended_input2_shape,\n                             const uint8_t* input2_data,\n                             const RuntimeShape& unextended_output_shape,\n                             uint8_t* output_data) {\n  BroadcastDivSlowQuantized<uint8_t, N>(\n      params, unextended_input1_shape, input1_data, unextended_input2_shape,\n      input2_data, unextended_output_shape, output_data);\n}\n\ntemplate <int N = 5>\ninline void BroadcastDivSlow(const ArithmeticParams& params,\n                             const RuntimeShape& unextended_input1_shape,\n                             const int8_t* input1_data,\n                             const RuntimeShape& unextended_input2_shape,\n                             const int8_t* inpu'
+
+FUNCTION_NAME_LINE = 185 OFFSET = 8333
+CONTEXT_REPR = 't* output_data) {\n  BroadcastDivSlowQuantized<int8_t, N>(\n      params, unextended_input1_shape, input1_data, unextended_input2_shape,\n      input2_data, unextended_output_shape, output_data);\n}\n\n// TODO(jiawen): We can implement BroadcastDiv on buffers of arbitrary\n// dimensionality if the runtime code does a single loop over one dimension\n// that handles broadcasting as the base case. The code generator would then\n// generate max(D1, D2) nested for loops.\ntemplate <typename T, int N = 5>\nvoid BroadcastDivSlow(const ArithmeticParams& params,\n                      const RuntimeShape& unextended_input1_shape,\n                      const T* input1_data,\n                      const RuntimeShape& unextended_input2_shape,\n                      const T* input2_data,\n                      const R'
+
+========== TEMPLATE DECLARATIONS ==========
+
+TEMPLATE_LINE = 102
+TEMPLATE_CONTEXT_REPR = 'template <typename T, int N = 5>\ninline void BroadcastDivSlowQuantized(\n    const ArithmeticParams& params, const RuntimeShape& unextended_input1_shape,\n    const T* input1_data, const RuntimeShape& unextended_input2_shape,\n    const T* input2_data, const RuntimeShape& unextended_output_shape,\n    T* output_data) {\n  TFLITE_DCHECK_LE(unextended_inp'
+
+TEMPLATE_LINE = 154
+TEMPLATE_CONTEXT_REPR = 'template <int N = 5>\ninline void BroadcastDivSlow(const ArithmeticParams& params,\n                             const RuntimeShape& unextended_input1_shape,\n                             const uint8_t* input1_data,\n                             const RuntimeShape& unextended_input2_shape,\n                             const uint8_t* input2_data,\n      '
+
+TEMPLATE_LINE = 167
+TEMPLATE_CONTEXT_REPR = 'template <int N = 5>\ninline void BroadcastDivSlow(const ArithmeticParams& params,\n                             const RuntimeShape& unextended_input1_shape,\n                             const int8_t* input1_data,\n                             const RuntimeShape& unextended_input2_shape,\n                             const int8_t* input2_data,\n        '
+
+TEMPLATE_LINE = 184
+TEMPLATE_CONTEXT_REPR = 'template <typename T, int N = 5>\nvoid BroadcastDivSlow(const ArithmeticParams& params,\n                      const RuntimeShape& unextended_input1_shape,\n                      const T* input1_data,\n                      const RuntimeShape& unextended_input2_shape,\n                      const T* input2_data,\n                      const RuntimeShape&'
+
+========== DIV INSERTION ANCHOR OCCURRENCES ==========
+
+ANCHOR_LINE = 110 OFFSET = 4852
+ANCHOR_CONTEXT_REPR = 'extended_input2_shape,\n    const T* input2_data, const RuntimeShape& unextended_output_shape,\n    T* output_data) {\n  TFLITE_DCHECK_LE(unextended_input1_shape.DimensionsCount(), N);\n  TFLITE_DCHECK_LE(unextended_input2_shape.DimensionsCount(), N);\n  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);\n\n  NdArrayDesc<N> desc1;\n  NdArrayDesc<N> desc2;\n  NdArrayDesc<N> output_desc;\n  NdArrayDescsForElementwiseBroadcast(unextended_input1_shape,\n                                      unextended_input2_shape, &desc1, &desc2);\n  CopyDimsToDesc(RuntimeShape::ExtendedShape(N, unextended_output_shape),\n                 &output_desc);\n\n  DivCheckArithmeticParams<T>(params);\n\n  auto div_func = [&](int indexes[N]) {\n    int32_t input1_val =\n  '
+
+ANCHOR_LINE = 198 OFFSET = 8979
+ANCHOR_CONTEXT_REPR = 'ion_min;\n  T output_activation_max;\n  GetActivationParams(params, &output_activation_min, &output_activation_max);\n\n  TFLITE_DCHECK_LE(unextended_input1_shape.DimensionsCount(), N);\n  TFLITE_DCHECK_LE(unextended_input2_shape.DimensionsCount(), N);\n  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);\n\n  NdArrayDesc<N> desc1;\n  NdArrayDesc<N> desc2;\n  NdArrayDesc<N> output_desc;\n  NdArrayDescsForElementwiseBroadcast(unextended_input1_shape,\n                                      unextended_input2_shape, &desc1, &desc2);\n  CopyDimsToDesc(RuntimeShape::ExtendedShape(N, unextended_output_shape),\n                 &output_desc);\n\n  // In Tensorflow, the dimensions are canonically named (batch_number, row,\n  // col, channel), with exten'
+
+========== NdArrayDesc<N> desc1 OCCURRENCES ==========
+
+DESC1_LINE = 112 OFFSET = 4919
+DESC1_CONTEXT_REPR = 'put1_data, const RuntimeShape& unextended_input2_shape,\n    const T* input2_data, const RuntimeShape& unextended_output_shape,\n    T* output_data) {\n  TFLITE_DCHECK_LE(unextended_input1_shape.DimensionsCount(), N);\n  TFLITE_DCHECK_LE(unextended_input2_shape.DimensionsCount(), N);\n  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);\n\n  NdArrayDesc<N> desc1;\n  NdArrayDesc<N> desc2;\n  NdArrayDesc<N> output_desc;\n  NdArrayDescsForElementwiseBroadcast(unextended_input1_shape,\n                                      une'
+
+DESC1_LINE = 200 OFFSET = 9046
+DESC1_CONTEXT_REPR = 'output_data) {\n  T output_activation_min;\n  T output_activation_max;\n  GetActivationParams(params, &output_activation_min, &output_activation_max);\n\n  TFLITE_DCHECK_LE(unextended_input1_shape.DimensionsCount(), N);\n  TFLITE_DCHECK_LE(unextended_input2_shape.DimensionsCount(), N);\n  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), N);\n\n  NdArrayDesc<N> desc1;\n  NdArrayDesc<N> desc2;\n  NdArrayDesc<N> output_desc;\n  NdArrayDescsForElementwiseBroadcast(unextended_input1_shape,\n                                      une'
+
+DIAGNOSTIC_RESULT=COMPLETE
+
+END=2026-12-12T15:05:21+08:00
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_div_declaration_diagnostic_20261212_150521.log
+SOURCE_MODIFIED=NO
+BUILD_RUN=NO
+FIRMWARE_FLASHED=NO
+OSPI_PROGRAMMED=NO
+============================================================

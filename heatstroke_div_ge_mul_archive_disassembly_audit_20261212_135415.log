@@ -1,0 +1,895 @@
+============================================================
+HEATSTROKE DIV / GREATER_EQUAL / MUL ARCHIVE AUDIT
+2026-12-12T13:54:15+08:00
+MODE=READ_ONLY
+============================================================
+
+========== 1. BUILD IDENTITIES ==========
+CURRENT_ARCHIVE_SHA256=77fa83951500262120ee22f141624ef8f18a61deee567cc8d51e04fc427f68fe
+FAST_ARCHIVE_SHA256=ab471c1c41141b6ca27ef5f6cc04c14044ab5bced05e51d9e095d8d0a8afe589
+CURRENT_ELF_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+CURRENT_BIN_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+CURRENT_OSPI_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+CURRENT_FIRMWARE_BASELINE=PASS
+V7E_REFERENCE_ARCHIVE=PASS
+
+========== 2. RESTORED SOURCE HEADER IDENTITIES ==========
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/div.h
+EXPECTED_SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+ACTUAL_SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.h
+EXPECTED_SHA256=e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d
+ACTUAL_SHA256=e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/reduce.h
+EXPECTED_SHA256=15163a07de448c530e317a63935e987f25403326a13e7d84d67c95cda58f2927
+ACTUAL_SHA256=15163a07de448c530e317a63935e987f25403326a13e7d84d67c95cda58f2927
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc
+EXPECTED_SHA256=789434b43123568a2732cb6964e5bd989204ffff8d3b0ea2b6796f2f16824ed1
+ACTUAL_SHA256=789434b43123568a2732cb6964e5bd989204ffff8d3b0ea2b6796f2f16824ed1
+RESTORED_SOURCE_IDENTITIES=PASS
+
+========== 3. EXACT ARCHIVE MEMBER COUNTS ==========
+
+--- CURRENT ---
+div.cc.obj count=1
+floor_div.cc.obj count=1
+comparisons.cc.obj count=2
+mul.cc.obj count=1
+
+--- V7E_FAST ---
+div.cc.obj count=1
+floor_div.cc.obj count=1
+comparisons.cc.obj count=2
+mul.cc.obj count=1
+
+--- SLOW_REFERENCE ---
+SLOW_ARCHIVE_SHA256=7498dc1cf090b0731925bb2093798baee4a61391b025a6fb4f4d275612d2d064
+SLOW_ARCHIVE_IDENTITY=PASS
+
+========== EXTRACTING CURRENT ==========
+MEMBER=div.cc.obj OCCURRENCES=1
+
+ARCHIVE=CURRENT MEMBER=div.cc.obj OCCURRENCE=1
+OBJECT_SIZE=169504
+OBJECT_SHA256=c1224b39e0accf03f84197436569fc71335ca88698989309aed3f85fd9dcbc58
+DEFINED_SYMBOL_SIGNATURE_SHA256=870dbae6b25b257b01d9ee575f1a6a528da2272a3534d4b03940cb7d0232a0ef
+DISASSEMBLY_SHA256=d1b10f307e05355667f64c28c179b0f9480a425afe3f103ded6286abd7bae27d
+RELEVANT_DEFINED_SYMBOLS:
+00000000 T tflite::Register_DIV()
+00000000 t tflite::(anonymous namespace)::DivPrepare(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::EvalQuantized(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]
+00000000 t tflite::(anonymous namespace)::DivEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::DivInit(TfLiteContext*, char const*, unsigned int)
+00000000 t void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]
+00000000 t void tflite::(anonymous namespace)::EvalDiv<int>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]
+00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)
+00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)
+00000000 W tflite::MultiplyByQuantizedMultiplierSmallerThanOneExp(int, int, int)
+00000000 W int gemmlowp::SaturatingRoundingDoublingHighMul<int>(int, int)
+00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+MEMBER=floor_div.cc.obj OCCURRENCES=1
+
+ARCHIVE=CURRENT MEMBER=floor_div.cc.obj OCCURRENCE=1
+OBJECT_SIZE=67284
+OBJECT_SHA256=de62a8c5590db58d933d5efac03553f57ee2ea99942d24293e307f2ef27ee6b9
+DEFINED_SYMBOL_SIGNATURE_SHA256=e8c8eed3bde561bae79fad1d87e5109bd91d0572ab5ab7cc1fce94af7daaab05
+DISASSEMBLY_SHA256=782c2606b20d092468f8879eef2248800e0ae71ce9a062a8ff82f06fd6c75773
+RELEVANT_DEFINED_SYMBOLS:
+00000000 t tflite::(anonymous namespace)::FloorDivEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::FloorDivInit(TfLiteContext*, char const*, unsigned int)
+00000000 t tflite::(anonymous namespace)::FloorDivPrepare(TfLiteContext*, TfLiteNode*)
+00000000 W float tflite::reference_ops::FloorDiv<float>(float, float)
+00000000 T tflite::Register_FLOOR_DIV()
+MEMBER=comparisons.cc.obj OCCURRENCES=2
+
+ARCHIVE=CURRENT MEMBER=comparisons.cc.obj OCCURRENCE=1
+OBJECT_SIZE=25592
+OBJECT_SHA256=7a53e2573d67b2859f2dbba339b40ff8860b815dd02f806580c4a8ef29291f81
+DEFINED_SYMBOL_SIGNATURE_SHA256=bde8b6da74cb0a1d9f8caaa42730a8d603ef4d05b6a9539cc64a5f191f376dbd
+DISASSEMBLY_SHA256=734f9ddb12c81d608f61e5786f10bfb9245604ae7c3c584644d950024c9b28de
+RELEVANT_DEFINED_SYMBOLS:
+00000000 T tflite::reference_ops::BroadcastComparison4DSlowPreprocess(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+
+ARCHIVE=CURRENT MEMBER=comparisons.cc.obj OCCURRENCE=2
+OBJECT_SIZE=308828
+OBJECT_SHA256=6e256f40ba4b1be2451de1acb8b4aa5fdb3b87c59a6bfbb0684dcb250368e412
+DEFINED_SYMBOL_SIGNATURE_SHA256=0814d1259d33e4a9ae848d4eae03d0f54ae1451bac30559cde0fdf82784d320b
+DISASSEMBLY_SHA256=b61ff56c8b376ef6db1bd0c5c78aea761024e362b7cbf07e469da52760a6004f
+RELEVANT_DEFINED_SYMBOLS:
+00000000 t tflite::(anonymous namespace)::GreaterEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::ComparisonsPrepare(TfLiteContext*, TfLiteNode*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::NotEqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::LessEqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::GreaterEqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::LessFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::EqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::GreaterFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 T tflite::Register_GREATER()
+00000000 T tflite::Register_GREATER_EQUAL()
+00000000 W tflite::MultiplyByQuantizedMultiplierSmallerThanOneExp(int, int, int)
+MEMBER=mul.cc.obj OCCURRENCES=1
+
+ARCHIVE=CURRENT MEMBER=mul.cc.obj OCCURRENCE=1
+OBJECT_SIZE=38312
+OBJECT_SHA256=e1916908a8faeb2e511d0b01cae53d7b288cafe6dc7145d7fab74f22e115e99b
+DEFINED_SYMBOL_SIGNATURE_SHA256=5856d650afd668762969869f268ca78cfa8724158a285117c22a8341ece01e3b
+DISASSEMBLY_SHA256=91685e8f6a8cd43a4f342f9af4948b7b5636edbda603c5766549e1537561793c
+RELEVANT_DEFINED_SYMBOLS:
+00000000 T tflite::Register_MUL()
+00000000 T tflite::MulEval(TfLiteContext*, TfLiteNode*)
+
+EXTRACTION_COMPLETE=CURRENT
+
+========== EXTRACTING V7E_FAST ==========
+MEMBER=div.cc.obj OCCURRENCES=1
+
+ARCHIVE=V7E_FAST MEMBER=div.cc.obj OCCURRENCE=1
+OBJECT_SIZE=177088
+OBJECT_SHA256=bbb452df927143f72cb258c872f22db9d1214a9b19d734b0918c85e112879147
+DEFINED_SYMBOL_SIGNATURE_SHA256=1392aa306e93c60978e1e2bc5304b97bf72c524eed1303f9a650fdd7b8ef6b1e
+DISASSEMBLY_SHA256=a3982c936911864886763d3f2d97b62e73f3bd8a8277953e429acbdae25bd4ff
+RELEVANT_DEFINED_SYMBOLS:
+00000000 T tflite::Register_DIV()
+00000000 t tflite::(anonymous namespace)::DivPrepare(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::DivEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::DivInit(TfLiteContext*, char const*, unsigned int)
+00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)
+00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)
+00000000 W tflite::MultiplyByQuantizedMultiplierSmallerThanOneExp(int, int, int)
+00000000 W int gemmlowp::SaturatingRoundingDoublingHighMul<int>(int, int)
+00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+MEMBER=floor_div.cc.obj OCCURRENCES=1
+
+ARCHIVE=V7E_FAST MEMBER=floor_div.cc.obj OCCURRENCE=1
+OBJECT_SIZE=67292
+OBJECT_SHA256=53929ba4efae989629b15a08238baf2dd742aa90c9780dd4105186e68abd3ded
+DEFINED_SYMBOL_SIGNATURE_SHA256=e8c8eed3bde561bae79fad1d87e5109bd91d0572ab5ab7cc1fce94af7daaab05
+DISASSEMBLY_SHA256=163117ecbd969438a768c968ceeed30b771582195f85d8ff671d6b40c1b6cf7b
+RELEVANT_DEFINED_SYMBOLS:
+00000000 t tflite::(anonymous namespace)::FloorDivEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::FloorDivInit(TfLiteContext*, char const*, unsigned int)
+00000000 t tflite::(anonymous namespace)::FloorDivPrepare(TfLiteContext*, TfLiteNode*)
+00000000 W float tflite::reference_ops::FloorDiv<float>(float, float)
+00000000 T tflite::Register_FLOOR_DIV()
+MEMBER=comparisons.cc.obj OCCURRENCES=2
+
+ARCHIVE=V7E_FAST MEMBER=comparisons.cc.obj OCCURRENCE=1
+OBJECT_SIZE=25600
+OBJECT_SHA256=2c2ea8858f1e6137b3c162c7e03482fb3b91a147fb9467938f5cfffc5a09a9c8
+DEFINED_SYMBOL_SIGNATURE_SHA256=bde8b6da74cb0a1d9f8caaa42730a8d603ef4d05b6a9539cc64a5f191f376dbd
+DISASSEMBLY_SHA256=e00b802414348332c7c17c80d5ddd02e1283316fa6bd40185d9d6247b3f3a6d0
+RELEVANT_DEFINED_SYMBOLS:
+00000000 T tflite::reference_ops::BroadcastComparison4DSlowPreprocess(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+
+ARCHIVE=V7E_FAST MEMBER=comparisons.cc.obj OCCURRENCE=2
+OBJECT_SIZE=322752
+OBJECT_SHA256=786f3c0ec8f83838cc90718c4d0131c2d8c612526f85e737d57ca6655ead8968
+DEFINED_SYMBOL_SIGNATURE_SHA256=0814d1259d33e4a9ae848d4eae03d0f54ae1451bac30559cde0fdf82784d320b
+DISASSEMBLY_SHA256=71a5db79fa628934b955bf5c6b6e6e7b713c9752897113eae70304f18f9eea74
+RELEVANT_DEFINED_SYMBOLS:
+00000000 t tflite::(anonymous namespace)::GreaterEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::ComparisonsPrepare(TfLiteContext*, TfLiteNode*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::NotEqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::LessEqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::GreaterEqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::LessFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::EqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::GreaterFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 T tflite::Register_GREATER()
+00000000 T tflite::Register_GREATER_EQUAL()
+00000000 W tflite::MultiplyByQuantizedMultiplierSmallerThanOneExp(int, int, int)
+MEMBER=mul.cc.obj OCCURRENCES=1
+
+ARCHIVE=V7E_FAST MEMBER=mul.cc.obj OCCURRENCE=1
+OBJECT_SIZE=45392
+OBJECT_SHA256=cee41c2d54a000ab10bc6dda7722240314d4e37f403c3b56accf20628d9e50fc
+DEFINED_SYMBOL_SIGNATURE_SHA256=5856d650afd668762969869f268ca78cfa8724158a285117c22a8341ece01e3b
+DISASSEMBLY_SHA256=ed653ca98ea57053983008d8e315558075a811435de4b474870fcbc4876cd3ee
+RELEVANT_DEFINED_SYMBOLS:
+00000000 T tflite::Register_MUL()
+00000000 T tflite::MulEval(TfLiteContext*, TfLiteNode*)
+
+EXTRACTION_COMPLETE=V7E_FAST
+
+========== EXTRACTING SLOW ==========
+MEMBER=div.cc.obj OCCURRENCES=1
+
+ARCHIVE=SLOW MEMBER=div.cc.obj OCCURRENCE=1
+OBJECT_SIZE=169504
+OBJECT_SHA256=3f8dd194aee49551573d2b43379eb6eabcef39e0e46498851fabe736be66eaa4
+DEFINED_SYMBOL_SIGNATURE_SHA256=870dbae6b25b257b01d9ee575f1a6a528da2272a3534d4b03940cb7d0232a0ef
+DISASSEMBLY_SHA256=4d19f8ed95c889161b70cf14d0b7bce7a4c6117e529c47a23a4f450e6f18e09f
+RELEVANT_DEFINED_SYMBOLS:
+00000000 T tflite::Register_DIV()
+00000000 t tflite::(anonymous namespace)::DivPrepare(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::EvalQuantized(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]
+00000000 t tflite::(anonymous namespace)::DivEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::DivInit(TfLiteContext*, char const*, unsigned int)
+00000000 t void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]
+00000000 t void tflite::(anonymous namespace)::EvalDiv<int>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]
+00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)
+00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)
+00000000 W tflite::MultiplyByQuantizedMultiplierSmallerThanOneExp(int, int, int)
+00000000 W int gemmlowp::SaturatingRoundingDoublingHighMul<int>(int, int)
+00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+MEMBER=floor_div.cc.obj OCCURRENCES=1
+
+ARCHIVE=SLOW MEMBER=floor_div.cc.obj OCCURRENCE=1
+OBJECT_SIZE=67284
+OBJECT_SHA256=3b573c856212cd0b47f14a0fb746bfca1ec433fd50cf70ab28af8a68f5cedcd4
+DEFINED_SYMBOL_SIGNATURE_SHA256=e8c8eed3bde561bae79fad1d87e5109bd91d0572ab5ab7cc1fce94af7daaab05
+DISASSEMBLY_SHA256=ebc106aab3f2d4720e7fa4e8bd42e8746a963ab64f3f09127266e2a4d1481b18
+RELEVANT_DEFINED_SYMBOLS:
+00000000 t tflite::(anonymous namespace)::FloorDivEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::FloorDivInit(TfLiteContext*, char const*, unsigned int)
+00000000 t tflite::(anonymous namespace)::FloorDivPrepare(TfLiteContext*, TfLiteNode*)
+00000000 W float tflite::reference_ops::FloorDiv<float>(float, float)
+00000000 T tflite::Register_FLOOR_DIV()
+MEMBER=comparisons.cc.obj OCCURRENCES=2
+
+ARCHIVE=SLOW MEMBER=comparisons.cc.obj OCCURRENCE=1
+OBJECT_SIZE=25592
+OBJECT_SHA256=4a4f9a19accc3cd8f643f7f411b3646f3db1f0061f4f6218bb1dc323aaa0d7dc
+DEFINED_SYMBOL_SIGNATURE_SHA256=bde8b6da74cb0a1d9f8caaa42730a8d603ef4d05b6a9539cc64a5f191f376dbd
+DISASSEMBLY_SHA256=fc95faed58f99d67baf3f6af184b1d33427dbf3b30996df7d91573b85feb4bd8
+RELEVANT_DEFINED_SYMBOLS:
+00000000 T tflite::reference_ops::BroadcastComparison4DSlowPreprocess(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+
+ARCHIVE=SLOW MEMBER=comparisons.cc.obj OCCURRENCE=2
+OBJECT_SIZE=308832
+OBJECT_SHA256=dda4435c9aa2be0ed6b514f7832e0b6ce9d97304d52b5a11a755fd0dca06724b
+DEFINED_SYMBOL_SIGNATURE_SHA256=0814d1259d33e4a9ae848d4eae03d0f54ae1451bac30559cde0fdf82784d320b
+DISASSEMBLY_SHA256=0f1c11a36dd4a87b5e28f14217200a23f1c1a8e97f398148afbd39c7506fed7d
+RELEVANT_DEFINED_SYMBOLS:
+00000000 t tflite::(anonymous namespace)::GreaterEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::ComparisonsPrepare(TfLiteContext*, TfLiteNode*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::NotEqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::LessEqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::GreaterEqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::LessFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::EqualFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 W void tflite::reference_ops::BroadcastComparison4DSlowWithScaling<signed char, &(bool tflite::reference_ops::GreaterFn<int>(int, int))>(tflite::ComparisonParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, bool*)
+00000000 T tflite::Register_GREATER()
+00000000 T tflite::Register_GREATER_EQUAL()
+00000000 W tflite::MultiplyByQuantizedMultiplierSmallerThanOneExp(int, int, int)
+MEMBER=mul.cc.obj OCCURRENCES=1
+
+ARCHIVE=SLOW MEMBER=mul.cc.obj OCCURRENCE=1
+OBJECT_SIZE=38316
+OBJECT_SHA256=3e99ffe5eb8bf7d9771f4262aebac84b8db5b606d21526793c38fed4a7a14090
+DEFINED_SYMBOL_SIGNATURE_SHA256=5856d650afd668762969869f268ca78cfa8724158a285117c22a8341ece01e3b
+DISASSEMBLY_SHA256=3886e456973f75ef92161c86ea2f1e4c27589d68c5a15cb74305bcd2e627efb8
+RELEVANT_DEFINED_SYMBOLS:
+00000000 T tflite::Register_MUL()
+00000000 T tflite::MulEval(TfLiteContext*, TfLiteNode*)
+
+EXTRACTION_COMPLETE=SLOW
+
+========== 5. COMPARISON: CURRENT vs V7E_FAST ==========
+
+----- MEMBER GROUP: div.cc.obj -----
+
+LEFT=CURRENT MEMBER=div.cc.obj OCCURRENCE=1
+LEFT_OBJECT_SHA256=c1224b39e0accf03f84197436569fc71335ca88698989309aed3f85fd9dcbc58
+LEFT_SYMBOL_SIGNATURE=870dbae6b25b257b01d9ee575f1a6a528da2272a3534d4b03940cb7d0232a0ef
+LEFT_DISASSEMBLY_SHA256=d1b10f307e05355667f64c28c179b0f9480a425afe3f103ded6286abd7bae27d
+PAIRING=NO_MATCHING_DEFINED_SYMBOL_SET
+PAIRING_RESULT=REQUIRES_MANUAL_SYMBOL_REVIEW
+
+----- MEMBER GROUP: floor_div.cc.obj -----
+
+LEFT=CURRENT MEMBER=floor_div.cc.obj OCCURRENCE=1
+LEFT_OBJECT_SHA256=de62a8c5590db58d933d5efac03553f57ee2ea99942d24293e307f2ef27ee6b9
+LEFT_SYMBOL_SIGNATURE=e8c8eed3bde561bae79fad1d87e5109bd91d0572ab5ab7cc1fce94af7daaab05
+LEFT_DISASSEMBLY_SHA256=782c2606b20d092468f8879eef2248800e0ae71ce9a062a8ff82f06fd6c75773
+RIGHT=V7E_FAST MEMBER=floor_div.cc.obj OCCURRENCE=1
+RIGHT_OBJECT_SHA256=53929ba4efae989629b15a08238baf2dd742aa90c9780dd4105186e68abd3ded
+RIGHT_SYMBOL_SIGNATURE=e8c8eed3bde561bae79fad1d87e5109bd91d0572ab5ab7cc1fce94af7daaab05
+RIGHT_DISASSEMBLY_SHA256=163117ecbd969438a768c968ceeed30b771582195f85d8ff671d6b40c1b6cf7b
+MACHINE_CODE_COMPARISON=DIFFERENT
+DISASSEMBLY_DIFF_LINES=9
+DISASSEMBLY_DIFF_BEGIN
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/V7E_FAST/floor_div.cc_occ1/disassembly.txt	2026-12-12 13:54:16.188743233 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/floor_div.cc_occ1/disassembly.txt	2026-12-12 13:54:16.037747156 +0800
+@@ -1,5 +1,5 @@
+ 
+-/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/V7E_FAST/floor_div.cc_occ1/floor_div.cc.obj:     file format elf32-littlearm
++/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/floor_div.cc_occ1/floor_div.cc.obj:     file format elf32-littlearm
+ 
+ 
+ Disassembly of section .text._ZN6tflite12_GLOBAL__N_112FloorDivInitEP13TfLiteContextPKcj:
+DISASSEMBLY_DIFF_END
+
+----- MEMBER GROUP: comparisons.cc.obj -----
+
+LEFT=CURRENT MEMBER=comparisons.cc.obj OCCURRENCE=1
+LEFT_OBJECT_SHA256=7a53e2573d67b2859f2dbba339b40ff8860b815dd02f806580c4a8ef29291f81
+LEFT_SYMBOL_SIGNATURE=bde8b6da74cb0a1d9f8caaa42730a8d603ef4d05b6a9539cc64a5f191f376dbd
+LEFT_DISASSEMBLY_SHA256=734f9ddb12c81d608f61e5786f10bfb9245604ae7c3c584644d950024c9b28de
+RIGHT=V7E_FAST MEMBER=comparisons.cc.obj OCCURRENCE=1
+RIGHT_OBJECT_SHA256=2c2ea8858f1e6137b3c162c7e03482fb3b91a147fb9467938f5cfffc5a09a9c8
+RIGHT_SYMBOL_SIGNATURE=bde8b6da74cb0a1d9f8caaa42730a8d603ef4d05b6a9539cc64a5f191f376dbd
+RIGHT_DISASSEMBLY_SHA256=e00b802414348332c7c17c80d5ddd02e1283316fa6bd40185d9d6247b3f3a6d0
+MACHINE_CODE_COMPARISON=DIFFERENT
+DISASSEMBLY_DIFF_LINES=9
+DISASSEMBLY_DIFF_BEGIN
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/V7E_FAST/comparisons.cc_occ1/disassembly.txt	2026-12-12 13:54:16.215742532 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/comparisons.cc_occ1/disassembly.txt	2026-12-12 13:54:16.068746350 +0800
+@@ -1,5 +1,5 @@
+ 
+-/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/V7E_FAST/comparisons.cc_occ1/comparisons.cc.obj:     file format elf32-littlearm
++/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/comparisons.cc_occ1/comparisons.cc.obj:     file format elf32-littlearm
+ 
+ 
+ Disassembly of section .text._ZN6tflite12RuntimeShapeC2EiRKS0_i:
+DISASSEMBLY_DIFF_END
+
+LEFT=CURRENT MEMBER=comparisons.cc.obj OCCURRENCE=2
+LEFT_OBJECT_SHA256=6e256f40ba4b1be2451de1acb8b4aa5fdb3b87c59a6bfbb0684dcb250368e412
+LEFT_SYMBOL_SIGNATURE=0814d1259d33e4a9ae848d4eae03d0f54ae1451bac30559cde0fdf82784d320b
+LEFT_DISASSEMBLY_SHA256=b61ff56c8b376ef6db1bd0c5c78aea761024e362b7cbf07e469da52760a6004f
+RIGHT=V7E_FAST MEMBER=comparisons.cc.obj OCCURRENCE=2
+RIGHT_OBJECT_SHA256=786f3c0ec8f83838cc90718c4d0131c2d8c612526f85e737d57ca6655ead8968
+RIGHT_SYMBOL_SIGNATURE=0814d1259d33e4a9ae848d4eae03d0f54ae1451bac30559cde0fdf82784d320b
+RIGHT_DISASSEMBLY_SHA256=71a5db79fa628934b955bf5c6b6e6e7b713c9752897113eae70304f18f9eea74
+MACHINE_CODE_COMPARISON=DIFFERENT
+DISASSEMBLY_DIFF_LINES=5738
+DISASSEMBLY_DIFF_BEGIN
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/V7E_FAST/comparisons.cc_occ2/disassembly.txt	2026-12-12 13:54:16.251741597 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/comparisons.cc_occ2/disassembly.txt	2026-12-12 13:54:16.098745571 +0800
+@@ -1,5 +1,5 @@
+ 
+-/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/V7E_FAST/comparisons.cc_occ2/comparisons.cc.obj:     file format elf32-littlearm
++/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/comparisons.cc_occ2/comparisons.cc.obj:     file format elf32-littlearm
+ 
+ 
+ Disassembly of section .text._ZN6tflite12_GLOBAL__N_14InitEP13TfLiteContextPKcj:
+@@ -427,657 +427,458 @@
+   12:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+ 			12: R_ARM_THM_CALL	tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)
+   16:	4621      	mov	r1, r4
+-  18:	4680      	mov	r8, r0
++  18:	4607      	mov	r7, r0
+   1a:	2201      	movs	r2, #1
+   1c:	4628      	mov	r0, r5
+   1e:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+ 			1e: R_ARM_THM_CALL	tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)
+   22:	2200      	movs	r2, #0
+-  24:	4681      	mov	r9, r0
++  24:	4680      	mov	r8, r0
+   26:	4621      	mov	r1, r4
+   28:	4628      	mov	r0, r5
+   2a:	f7ff fffe 	bl	0 <tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)>
+ 			2a: R_ARM_THM_CALL	tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)
+   2e:	4604      	mov	r4, r0
+-  30:	4641      	mov	r1, r8
++  30:	4639      	mov	r1, r7
+   32:	a80c      	add	r0, sp, #48	; 0x30
+   34:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 			34: R_ARM_THM_CALL	tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
+-  38:	af1a      	add	r7, sp, #104	; 0x68
+-  3a:	4649      	mov	r1, r9
+-  3c:	a813      	add	r0, sp, #76	; 0x4c
+-  3e:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+-			3e: R_ARM_THM_CALL	tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
+-  42:	4621      	mov	r1, r4
+-  44:	4638      	mov	r0, r7
+-  46:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+-			46: R_ARM_THM_CALL	tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
+-  4a:	4649      	mov	r1, r9
+-  4c:	4640      	mov	r0, r8
+-  4e:	6825      	ldr	r5, [r4, #0]
+-  50:	f7ff fffe 	bl	0 <tflite::micro::HaveSameShapes(TfLiteEvalTensor const*, TfLiteEvalTensor const*)>
+-			50: R_ARM_THM_CALL	tflite::micro::HaveSameShapes(TfLiteEvalTensor const*, TfLiteEvalTensor const*)
+-  54:	f080 0401 	eor.w	r4, r0, #1
+-  58:	f898 0008 	ldrb.w	r0, [r8, #8]
++  38:	f10d 0b68 	add.w	fp, sp, #104	; 0x68
++  3c:	4641      	mov	r1, r8
++  3e:	a813      	add	r0, sp, #76	; 0x4c
++  40:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
++			40: R_ARM_THM_CALL	tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
++  44:	4621      	mov	r1, r4
++  46:	4658      	mov	r0, fp
++  48:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
++			48: R_ARM_THM_CALL	tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
++  4c:	4641      	mov	r1, r8
++  4e:	4638      	mov	r0, r7
++  50:	6825      	ldr	r5, [r4, #0]
++  52:	f7ff fffe 	bl	0 <tflite::micro::HaveSameShapes(TfLiteEvalTensor const*, TfLiteEvalTensor const*)>
++			52: R_ARM_THM_CALL	tflite::micro::HaveSameShapes(TfLiteEvalTensor const*, TfLiteEvalTensor const*)
++  56:	f080 0401 	eor.w	r4, r0, #1
++  5a:	7a38      	ldrb	r0, [r7, #8]
+   5c:	b2e4      	uxtb	r4, r4
+   5e:	1e43      	subs	r3, r0, #1
+   60:	2b08      	cmp	r3, #8
+-  62:	f200 8310 	bhi.w	686 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x686>
++  62:	f200 8206 	bhi.w	472 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x472>
+   66:	e8df f013 	tbh	[pc, r3, lsl #1]
+-  6a:	00aa      	.short	0x00aa
+-  6c:	030e016a 	.word	0x030e016a
+-  70:	030e0201 	.word	0x030e0201
+-  74:	030e0009 	.word	0x030e0009
+-  78:	02c4030e 	.word	0x02c4030e
+-  7c:	a80c      	add	r0, sp, #48	; 0x30
+-  7e:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)>
+-			7e: R_ARM_THM_CALL	tflite::RuntimeShape::FlatSize() const
+-  82:	f8d9 6000 	ldr.w	r6, [r9]
+-  86:	f8d8 8000 	ldr.w	r8, [r8]
+-  8a:	4681      	mov	r9, r0
+-  8c:	2c00      	cmp	r4, #0
+-  8e:	f000 8082 	beq.w	196 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x196>
+-  92:	4638      	mov	r0, r7
+-  94:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)>
+-			94: R_ARM_THM_CALL	tflite::RuntimeShape::FlatSize() const
+-  98:	4604      	mov	r4, r0
+-  9a:	a813      	add	r0, sp, #76	; 0x4c
+-  9c:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)>
+-			9c: R_ARM_THM_CALL	tflite::RuntimeShape::FlatSize() const
+-  a0:	2c00      	cmp	r4, #0
+-  a2:	dd33      	ble.n	10c <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x10c>
+-  a4:	f1b9 0f01 	cmp.w	r9, #1
+-  a8:	d117      	bne.n	da <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0xda>
+-  aa:	4284      	cmp	r4, r0
+-  ac:	d12a      	bne.n	104 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x104>
+-  ae:	2300      	movs	r3, #0
+-  b0:	f044 e001 	dls	lr, r4
+-  b4:	f898 1000 	ldrb.w	r1, [r8]
+-  b8:	5cf2      	ldrb	r2, [r6, r3]
+-  ba:	eba2 0a01 	sub.w	sl, r2, r1
+-  be:	f1da 0200 	rsbs	r2, sl, #0
+-  c2:	eb42 020a 	adc.w	r2, r2, sl
+-  c6:	54ea      	strb	r2, [r5, r3]
+-  c8:	3301      	adds	r3, #1
+-  ca:	f00f c80b 	le	lr, b8 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0xb8>
+-  ce:	2000      	movs	r0, #0
+-  d0:	b039      	add	sp, #228	; 0xe4
+-  d2:	ecbd 8b02 	vpop	{d8}
+-  d6:	e8bd 8ff0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
+-  da:	2801      	cmp	r0, #1
+-  dc:	d116      	bne.n	10c <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x10c>
+-  de:	454c      	cmp	r4, r9
+-  e0:	d114      	bne.n	10c <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x10c>
+-  e2:	2300      	movs	r3, #0
+-  e4:	f044 e001 	dls	lr, r4
+-  e8:	7831      	ldrb	r1, [r6, #0]
+-  ea:	f818 2003 	ldrb.w	r2, [r8, r3]
+-  ee:	eba2 0901 	sub.w	r9, r2, r1
+-  f2:	f1d9 0200 	rsbs	r2, r9, #0
+-  f6:	eb42 0209 	adc.w	r2, r2, r9
+-  fa:	54ea      	strb	r2, [r5, r3]
+-  fc:	3301      	adds	r3, #1
+-  fe:	f00f c00d 	le	lr, ea <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0xea>
+- 102:	e7e4      	b.n	ce <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0xce>
+- 104:	2801      	cmp	r0, #1
+- 106:	d101      	bne.n	10c <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x10c>
+- 108:	2c01      	cmp	r4, #1
+- 10a:	e7e9      	b.n	e0 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0xe0>
+- 10c:	463b      	mov	r3, r7
+- 10e:	aa13      	add	r2, sp, #76	; 0x4c
+- 110:	a90c      	add	r1, sp, #48	; 0x30
+- 112:	a821      	add	r0, sp, #132	; 0x84
+- 114:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastComparison4DSlowPreprocess(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+-			114: R_ARM_THM_CALL	tflite::reference_ops::BroadcastComparison4DSlowPreprocess(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+- 118:	2400      	movs	r4, #0
+- 11a:	9b22      	ldr	r3, [sp, #136]	; 0x88
+- 11c:	429c      	cmp	r4, r3
+- 11e:	dad6      	bge.n	ce <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0xce>
+- 120:	2700      	movs	r7, #0
+- 122:	e02d      	b.n	180 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x180>
+- 124:	464b      	mov	r3, r9
+- 126:	463a      	mov	r2, r7
+- 128:	4621      	mov	r1, r4
+- 12a:	f8cd a000 	str.w	sl, [sp]
+- 12e:	a828      	add	r0, sp, #160	; 0xa0
+- 130:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)>
+-			130: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<4> const&, int, int, int, int)
+- 134:	464b      	mov	r3, r9
+- 136:	f818 b000 	ldrb.w	fp, [r8, r0]
+- 13a:	463a      	mov	r2, r7
+- 13c:	4621      	mov	r1, r4
+- 13e:	f8cd a000 	str.w	sl, [sp]
+- 142:	a830      	add	r0, sp, #192	; 0xc0
+- 144:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)>
+-			144: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<4> const&, int, int, int, int)
+- 148:	5c33      	ldrb	r3, [r6, r0]
+- 14a:	463a      	mov	r2, r7
+- 14c:	eba3 0e0b 	sub.w	lr, r3, fp
+- 150:	f1de 0b00 	rsbs	fp, lr, #0
+- 154:	f8cd a000 	str.w	sl, [sp]
+- 158:	464b      	mov	r3, r9
+- 15a:	4621      	mov	r1, r4
+- 15c:	a821      	add	r0, sp, #132	; 0x84
+- 15e:	eb4b 0b0e 	adc.w	fp, fp, lr
+- 162:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)>
+-			162: R_ARM_THM_CALL	tflite::Offset(tflite::RuntimeShape const&, int, int, int, int)
+- 166:	f10a 0a01 	add.w	sl, sl, #1
+- 16a:	f805 b000 	strb.w	fp, [r5, r0]
+- 16e:	9b25      	ldr	r3, [sp, #148]	; 0x94
+- 170:	459a      	cmp	sl, r3
+- 172:	dbd7      	blt.n	124 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x124>
+- 174:	f109 0901 	add.w	r9, r9, #1
+- 178:	9b24      	ldr	r3, [sp, #144]	; 0x90
+- 17a:	4599      	cmp	r9, r3
+- 17c:	db05      	blt.n	18a <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x18a>
+- 17e:	3701      	adds	r7, #1
+- 180:	9b23      	ldr	r3, [sp, #140]	; 0x8c
+- 182:	429f      	cmp	r7, r3
+- 184:	db04      	blt.n	190 <tflite::(anonymous namespace)::EqualEval(TfLiteContext*, TfLiteNode*)+0x190>
+DISASSEMBLY_DIFF_TRUNCATED=YES
+DISASSEMBLY_DIFF_END
+
+----- MEMBER GROUP: mul.cc.obj -----
+
+LEFT=CURRENT MEMBER=mul.cc.obj OCCURRENCE=1
+LEFT_OBJECT_SHA256=e1916908a8faeb2e511d0b01cae53d7b288cafe6dc7145d7fab74f22e115e99b
+LEFT_SYMBOL_SIGNATURE=5856d650afd668762969869f268ca78cfa8724158a285117c22a8341ece01e3b
+LEFT_DISASSEMBLY_SHA256=91685e8f6a8cd43a4f342f9af4948b7b5636edbda603c5766549e1537561793c
+RIGHT=V7E_FAST MEMBER=mul.cc.obj OCCURRENCE=1
+RIGHT_OBJECT_SHA256=cee41c2d54a000ab10bc6dda7722240314d4e37f403c3b56accf20628d9e50fc
+RIGHT_SYMBOL_SIGNATURE=5856d650afd668762969869f268ca78cfa8724158a285117c22a8341ece01e3b
+RIGHT_DISASSEMBLY_SHA256=ed653ca98ea57053983008d8e315558075a811435de4b474870fcbc4876cd3ee
+MACHINE_CODE_COMPARISON=DIFFERENT
+DISASSEMBLY_DIFF_LINES=193
+DISASSEMBLY_DIFF_BEGIN
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/V7E_FAST/mul.cc_occ1/disassembly.txt	2026-12-12 13:54:16.279740869 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/mul.cc_occ1/disassembly.txt	2026-12-12 13:54:16.129744766 +0800
+@@ -1,142 +1,76 @@
+ 
+-/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/V7E_FAST/mul.cc_occ1/mul.cc.obj:     file format elf32-littlearm
++/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/mul.cc_occ1/mul.cc.obj:     file format elf32-littlearm
+ 
+ 
+ Disassembly of section .text._ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode:
+ 
+ 00000000 <tflite::MulEval(TfLiteContext*, TfLiteNode*)>:
+-   0:	e92d 47f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, lr}
+-   4:	4b45      	ldr	r3, [pc, #276]	; (11c <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x11c>)
+-   6:	b09a      	sub	sp, #104	; 0x68
++   0:	e92d 43f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, lr}
++   4:	4b20      	ldr	r3, [pc, #128]	; (88 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x88>)
++   6:	b085      	sub	sp, #20
+    8:	681a      	ldr	r2, [r3, #0]
+    a:	4606      	mov	r6, r0
+-   c:	e9d1 a904 	ldrd	sl, r9, [r1, #16]
+-  10:	460d      	mov	r5, r1
++   c:	e9d1 8904 	ldrd	r8, r9, [r1, #16]
++  10:	460c      	mov	r4, r1
+   12:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+ 			12: R_ARM_THM_CALL	tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)
+-  16:	4b42      	ldr	r3, [pc, #264]	; (120 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x120>)
+-  18:	4604      	mov	r4, r0
++  16:	4b1d      	ldr	r3, [pc, #116]	; (8c <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x8c>)
++  18:	4605      	mov	r5, r0
+   1a:	681a      	ldr	r2, [r3, #0]
+-  1c:	4629      	mov	r1, r5
++  1c:	4621      	mov	r1, r4
+   1e:	4630      	mov	r0, r6
+   20:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+ 			20: R_ARM_THM_CALL	tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)
+-  24:	4b3f      	ldr	r3, [pc, #252]	; (124 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x124>)
++  24:	4b1a      	ldr	r3, [pc, #104]	; (90 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x90>)
+   26:	4607      	mov	r7, r0
+   28:	681a      	ldr	r2, [r3, #0]
+-  2a:	4629      	mov	r1, r5
++  2a:	4621      	mov	r1, r4
+   2c:	4630      	mov	r0, r6
+   2e:	f7ff fffe 	bl	0 <tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)>
+ 			2e: R_ARM_THM_CALL	tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)
+-  32:	4680      	mov	r8, r0
+-  34:	7a20      	ldrb	r0, [r4, #8]
+-  36:	1e43      	subs	r3, r0, #1
+-  38:	2b08      	cmp	r3, #8
+-  3a:	d865      	bhi.n	108 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x108>
+-  3c:	e8df f003 	tbb	[pc, r3]
+-  40:	64640511 	.word	0x64640511
+-  44:	64056464 	.word	0x64056464
++  32:	4603      	mov	r3, r0
++  34:	7a28      	ldrb	r0, [r5, #8]
++  36:	1e42      	subs	r2, r0, #1
++  38:	2a08      	cmp	r2, #8
++  3a:	d81c      	bhi.n	76 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x76>
++  3c:	e8df f002 	tbb	[pc, r2]
++  40:	1b1b0511 	.word	0x1b1b0511
++  44:	1b051b1b 	.word	0x1b051b1b
+   48:	05          	.byte	0x05
+   49:	00          	.byte	0x00
+-  4a:	4623      	mov	r3, r4
+-  4c:	4652      	mov	r2, sl
+-  4e:	4629      	mov	r1, r5
+-  50:	4630      	mov	r0, r6
+-  52:	e9cd 7800 	strd	r7, r8, [sp]
++  4a:	e9cd 7300 	strd	r7, r3, [sp]
++  4e:	4642      	mov	r2, r8
++  50:	462b      	mov	r3, r5
++  52:	4621      	mov	r1, r4
++  54:	4630      	mov	r0, r6
+   56:	f7ff fffe 	bl	0 <tflite::EvalMulQuantizedReference(TfLiteContext*, TfLiteNode*, tflite::OpDataMul const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*)>
+ 			56: R_ARM_THM_CALL	tflite::EvalMulQuantizedReference(TfLiteContext*, TfLiteNode*, tflite::OpDataMul const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*)
+   5a:	2000      	movs	r0, #0
+-  5c:	b01a      	add	sp, #104	; 0x68
+-  5e:	e8bd 87f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, pc}
+-  62:	4621      	mov	r1, r4
+-  64:	a805      	add	r0, sp, #20
+-  66:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+-			66: R_ARM_THM_CALL	tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
+-  6a:	4639      	mov	r1, r7
+-  6c:	a80c      	add	r0, sp, #48	; 0x30
+-  6e:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+-			6e: R_ARM_THM_CALL	tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
+-  72:	4641      	mov	r1, r8
+-  74:	a813      	add	r0, sp, #76	; 0x4c
+-  76:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+-			76: R_ARM_THM_CALL	tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
+-  7a:	f899 3000 	ldrb.w	r3, [r9]
+-  7e:	2b00      	cmp	r3, #0
+-  80:	d138      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  82:	9b05      	ldr	r3, [sp, #20]
+-  84:	2b03      	cmp	r3, #3
+-  86:	d135      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  88:	9b0c      	ldr	r3, [sp, #48]	; 0x30
+-  8a:	2b03      	cmp	r3, #3
+-  8c:	d132      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  8e:	9b13      	ldr	r3, [sp, #76]	; 0x4c
+-  90:	2b03      	cmp	r3, #3
+-  92:	d12f      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  94:	9b06      	ldr	r3, [sp, #24]
+-  96:	2b01      	cmp	r3, #1
+-  98:	d12c      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  9a:	9b07      	ldr	r3, [sp, #28]
+-  9c:	f5b3 7f61 	cmp.w	r3, #900	; 0x384
+-  a0:	d128      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  a2:	9b08      	ldr	r3, [sp, #32]
+-  a4:	2b20      	cmp	r3, #32
+-  a6:	d125      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  a8:	9b0d      	ldr	r3, [sp, #52]	; 0x34
+-  aa:	2b01      	cmp	r3, #1
+-  ac:	d122      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  ae:	9b0e      	ldr	r3, [sp, #56]	; 0x38
+-  b0:	f5b3 7f61 	cmp.w	r3, #900	; 0x384
+-  b4:	d11e      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  b6:	9b0f      	ldr	r3, [sp, #60]	; 0x3c
+-  b8:	2b01      	cmp	r3, #1
+-  ba:	d11b      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  bc:	9b14      	ldr	r3, [sp, #80]	; 0x50
+-  be:	2b01      	cmp	r3, #1
+-  c0:	d118      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  c2:	9b15      	ldr	r3, [sp, #84]	; 0x54
+-  c4:	f5b3 7f61 	cmp.w	r3, #900	; 0x384
+-  c8:	d114      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  ca:	9b16      	ldr	r3, [sp, #88]	; 0x58
+-  cc:	2b20      	cmp	r3, #32
+-  ce:	d111      	bne.n	f4 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xf4>
+-  d0:	6826      	ldr	r6, [r4, #0]
+-  d2:	2400      	movs	r4, #0
+-  d4:	f8d8 8000 	ldr.w	r8, [r8]
+-  d8:	683d      	ldr	r5, [r7, #0]
+-  da:	eb08 0104 	add.w	r1, r8, r4
+-  de:	1930      	adds	r0, r6, r4
+-  e0:	2220      	movs	r2, #32
+-  e2:	ecb5 0a01 	vldmia	r5!, {s0}
+-  e6:	3480      	adds	r4, #128	; 0x80
+-  e8:	f7ff fffe 	bl	0 <arm_scale_f32>
+-			e8: R_ARM_THM_CALL	arm_scale_f32
+-  ec:	f5b4 3fe1 	cmp.w	r4, #115200	; 0x1c200
+-  f0:	d1f3      	bne.n	da <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0xda>
+-  f2:	e7b2      	b.n	5a <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x5a>
+-  f4:	4653      	mov	r3, sl
+-  f6:	464a      	mov	r2, r9
+-  f8:	4629      	mov	r1, r5
+-  fa:	4630      	mov	r0, r6
+-  fc:	e9cd 7801 	strd	r7, r8, [sp, #4]
+- 100:	9400      	str	r4, [sp, #0]
+- 102:	f7ff fffe 	bl	0 <tflite::EvalMulFloatReference(TfLiteContext*, TfLiteNode*, TfLiteMulParams*, tflite::OpDataMul const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*)>
+-			102: R_ARM_THM_CALL	tflite::EvalMulFloatReference(TfLiteContext*, TfLiteNode*, TfLiteMulParams*, tflite::OpDataMul const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*)
+- 106:	e7a8      	b.n	5a <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x5a>
+- 108:	f7ff fffe 	bl	0 <TfLiteTypeGetName>
+-			108: R_ARM_THM_CALL	TfLiteTypeGetName
+- 10c:	7a22      	ldrb	r2, [r4, #8]
+- 10e:	4601      	mov	r1, r0
+- 110:	4805      	ldr	r0, [pc, #20]	; (128 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x128>)
+- 112:	f7ff fffe 	bl	0 <MicroPrintf(char const*, ...)>
+-			112: R_ARM_THM_CALL	MicroPrintf(char const*, ...)
+- 116:	2001      	movs	r0, #1
+- 118:	e7a0      	b.n	5c <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x5c>
+- 11a:	bf00      	nop
++  5c:	b005      	add	sp, #20
++  5e:	e8bd 83f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, pc}
++  62:	e9cd 7301 	strd	r7, r3, [sp, #4]
++  66:	464a      	mov	r2, r9
++  68:	4643      	mov	r3, r8
++  6a:	4621      	mov	r1, r4
++  6c:	4630      	mov	r0, r6
++  6e:	9500      	str	r5, [sp, #0]
++  70:	f7ff fffe 	bl	0 <tflite::EvalMulFloatReference(TfLiteContext*, TfLiteNode*, TfLiteMulParams*, tflite::OpDataMul const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*)>
++			70: R_ARM_THM_CALL	tflite::EvalMulFloatReference(TfLiteContext*, TfLiteNode*, TfLiteMulParams*, tflite::OpDataMul const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*)
++  74:	e7f1      	b.n	5a <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x5a>
++  76:	f7ff fffe 	bl	0 <TfLiteTypeGetName>
++			76: R_ARM_THM_CALL	TfLiteTypeGetName
++  7a:	7a2a      	ldrb	r2, [r5, #8]
++  7c:	4601      	mov	r1, r0
++  7e:	4805      	ldr	r0, [pc, #20]	; (94 <tflite::MulEval(TfLiteContext*, TfLiteNode*)+0x94>)
++  80:	f7ff fffe 	bl	0 <MicroPrintf(char const*, ...)>
++			80: R_ARM_THM_CALL	MicroPrintf(char const*, ...)
++  84:	2001      	movs	r0, #1
+DISASSEMBLY_DIFF_TRUNCATED=YES
+DISASSEMBLY_DIFF_END
+
+========== 5. COMPARISON: CURRENT vs SLOW ==========
+
+----- MEMBER GROUP: div.cc.obj -----
+
+LEFT=CURRENT MEMBER=div.cc.obj OCCURRENCE=1
+LEFT_OBJECT_SHA256=c1224b39e0accf03f84197436569fc71335ca88698989309aed3f85fd9dcbc58
+LEFT_SYMBOL_SIGNATURE=870dbae6b25b257b01d9ee575f1a6a528da2272a3534d4b03940cb7d0232a0ef
+LEFT_DISASSEMBLY_SHA256=d1b10f307e05355667f64c28c179b0f9480a425afe3f103ded6286abd7bae27d
+RIGHT=SLOW MEMBER=div.cc.obj OCCURRENCE=1
+RIGHT_OBJECT_SHA256=3f8dd194aee49551573d2b43379eb6eabcef39e0e46498851fabe736be66eaa4
+RIGHT_SYMBOL_SIGNATURE=870dbae6b25b257b01d9ee575f1a6a528da2272a3534d4b03940cb7d0232a0ef
+RIGHT_DISASSEMBLY_SHA256=4d19f8ed95c889161b70cf14d0b7bce7a4c6117e529c47a23a4f450e6f18e09f
+MACHINE_CODE_COMPARISON=DIFFERENT
+DISASSEMBLY_DIFF_LINES=9
+DISASSEMBLY_DIFF_BEGIN
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/div.cc_occ1/disassembly.txt	2026-12-12 13:54:16.312740012 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/div.cc_occ1/disassembly.txt	2026-12-12 13:54:16.006747961 +0800
+@@ -1,5 +1,5 @@
+ 
+-/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/div.cc_occ1/div.cc.obj:     file format elf32-littlearm
++/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/div.cc_occ1/div.cc.obj:     file format elf32-littlearm
+ 
+ 
+ Disassembly of section .text._ZN6tflite12_GLOBAL__N_17DivInitEP13TfLiteContextPKcj:
+DISASSEMBLY_DIFF_END
+
+----- MEMBER GROUP: floor_div.cc.obj -----
+
+LEFT=CURRENT MEMBER=floor_div.cc.obj OCCURRENCE=1
+LEFT_OBJECT_SHA256=de62a8c5590db58d933d5efac03553f57ee2ea99942d24293e307f2ef27ee6b9
+LEFT_SYMBOL_SIGNATURE=e8c8eed3bde561bae79fad1d87e5109bd91d0572ab5ab7cc1fce94af7daaab05
+LEFT_DISASSEMBLY_SHA256=782c2606b20d092468f8879eef2248800e0ae71ce9a062a8ff82f06fd6c75773
+RIGHT=SLOW MEMBER=floor_div.cc.obj OCCURRENCE=1
+RIGHT_OBJECT_SHA256=3b573c856212cd0b47f14a0fb746bfca1ec433fd50cf70ab28af8a68f5cedcd4
+RIGHT_SYMBOL_SIGNATURE=e8c8eed3bde561bae79fad1d87e5109bd91d0572ab5ab7cc1fce94af7daaab05
+RIGHT_DISASSEMBLY_SHA256=ebc106aab3f2d4720e7fa4e8bd42e8746a963ab64f3f09127266e2a4d1481b18
+MACHINE_CODE_COMPARISON=DIFFERENT
+DISASSEMBLY_DIFF_LINES=9
+DISASSEMBLY_DIFF_BEGIN
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/floor_div.cc_occ1/disassembly.txt	2026-12-12 13:54:16.342739233 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/floor_div.cc_occ1/disassembly.txt	2026-12-12 13:54:16.037747156 +0800
+@@ -1,5 +1,5 @@
+ 
+-/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/floor_div.cc_occ1/floor_div.cc.obj:     file format elf32-littlearm
++/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/floor_div.cc_occ1/floor_div.cc.obj:     file format elf32-littlearm
+ 
+ 
+ Disassembly of section .text._ZN6tflite12_GLOBAL__N_112FloorDivInitEP13TfLiteContextPKcj:
+DISASSEMBLY_DIFF_END
+
+----- MEMBER GROUP: comparisons.cc.obj -----
+
+LEFT=CURRENT MEMBER=comparisons.cc.obj OCCURRENCE=1
+LEFT_OBJECT_SHA256=7a53e2573d67b2859f2dbba339b40ff8860b815dd02f806580c4a8ef29291f81
+LEFT_SYMBOL_SIGNATURE=bde8b6da74cb0a1d9f8caaa42730a8d603ef4d05b6a9539cc64a5f191f376dbd
+LEFT_DISASSEMBLY_SHA256=734f9ddb12c81d608f61e5786f10bfb9245604ae7c3c584644d950024c9b28de
+RIGHT=SLOW MEMBER=comparisons.cc.obj OCCURRENCE=1
+RIGHT_OBJECT_SHA256=4a4f9a19accc3cd8f643f7f411b3646f3db1f0061f4f6218bb1dc323aaa0d7dc
+RIGHT_SYMBOL_SIGNATURE=bde8b6da74cb0a1d9f8caaa42730a8d603ef4d05b6a9539cc64a5f191f376dbd
+RIGHT_DISASSEMBLY_SHA256=fc95faed58f99d67baf3f6af184b1d33427dbf3b30996df7d91573b85feb4bd8
+MACHINE_CODE_COMPARISON=DIFFERENT
+DISASSEMBLY_DIFF_LINES=9
+DISASSEMBLY_DIFF_BEGIN
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/comparisons.cc_occ1/disassembly.txt	2026-12-12 13:54:16.370738505 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/comparisons.cc_occ1/disassembly.txt	2026-12-12 13:54:16.068746350 +0800
+@@ -1,5 +1,5 @@
+ 
+-/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/comparisons.cc_occ1/comparisons.cc.obj:     file format elf32-littlearm
++/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/comparisons.cc_occ1/comparisons.cc.obj:     file format elf32-littlearm
+ 
+ 
+ Disassembly of section .text._ZN6tflite12RuntimeShapeC2EiRKS0_i:
+DISASSEMBLY_DIFF_END
+
+LEFT=CURRENT MEMBER=comparisons.cc.obj OCCURRENCE=2
+LEFT_OBJECT_SHA256=6e256f40ba4b1be2451de1acb8b4aa5fdb3b87c59a6bfbb0684dcb250368e412
+LEFT_SYMBOL_SIGNATURE=0814d1259d33e4a9ae848d4eae03d0f54ae1451bac30559cde0fdf82784d320b
+LEFT_DISASSEMBLY_SHA256=b61ff56c8b376ef6db1bd0c5c78aea761024e362b7cbf07e469da52760a6004f
+RIGHT=SLOW MEMBER=comparisons.cc.obj OCCURRENCE=2
+RIGHT_OBJECT_SHA256=dda4435c9aa2be0ed6b514f7832e0b6ce9d97304d52b5a11a755fd0dca06724b
+RIGHT_SYMBOL_SIGNATURE=0814d1259d33e4a9ae848d4eae03d0f54ae1451bac30559cde0fdf82784d320b
+RIGHT_DISASSEMBLY_SHA256=0f1c11a36dd4a87b5e28f14217200a23f1c1a8e97f398148afbd39c7506fed7d
+MACHINE_CODE_COMPARISON=DIFFERENT
+DISASSEMBLY_DIFF_LINES=9
+DISASSEMBLY_DIFF_BEGIN
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/comparisons.cc_occ2/disassembly.txt	2026-12-12 13:54:16.402737674 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/comparisons.cc_occ2/disassembly.txt	2026-12-12 13:54:16.098745571 +0800
+@@ -1,5 +1,5 @@
+ 
+-/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/comparisons.cc_occ2/comparisons.cc.obj:     file format elf32-littlearm
++/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/comparisons.cc_occ2/comparisons.cc.obj:     file format elf32-littlearm
+ 
+ 
+ Disassembly of section .text._ZN6tflite12_GLOBAL__N_14InitEP13TfLiteContextPKcj:
+DISASSEMBLY_DIFF_END
+
+----- MEMBER GROUP: mul.cc.obj -----
+
+LEFT=CURRENT MEMBER=mul.cc.obj OCCURRENCE=1
+LEFT_OBJECT_SHA256=e1916908a8faeb2e511d0b01cae53d7b288cafe6dc7145d7fab74f22e115e99b
+LEFT_SYMBOL_SIGNATURE=5856d650afd668762969869f268ca78cfa8724158a285117c22a8341ece01e3b
+LEFT_DISASSEMBLY_SHA256=91685e8f6a8cd43a4f342f9af4948b7b5636edbda603c5766549e1537561793c
+RIGHT=SLOW MEMBER=mul.cc.obj OCCURRENCE=1
+RIGHT_OBJECT_SHA256=3e99ffe5eb8bf7d9771f4262aebac84b8db5b606d21526793c38fed4a7a14090
+RIGHT_SYMBOL_SIGNATURE=5856d650afd668762969869f268ca78cfa8724158a285117c22a8341ece01e3b
+RIGHT_DISASSEMBLY_SHA256=3886e456973f75ef92161c86ea2f1e4c27589d68c5a15cb74305bcd2e627efb8
+MACHINE_CODE_COMPARISON=DIFFERENT
+DISASSEMBLY_DIFF_LINES=9
+DISASSEMBLY_DIFF_BEGIN
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/mul.cc_occ1/disassembly.txt	2026-12-12 13:54:16.432736895 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/mul.cc_occ1/disassembly.txt	2026-12-12 13:54:16.129744766 +0800
+@@ -1,5 +1,5 @@
+ 
+-/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/SLOW/mul.cc_occ1/mul.cc.obj:     file format elf32-littlearm
++/home/user/sdk-alif/beeinventor/test_heatstroke/log/.div_ge_mul_audit_20261212_135415.e205t0/CURRENT/mul.cc_occ1/mul.cc.obj:     file format elf32-littlearm
+ 
+ 
+ Disassembly of section .text._ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode:
+DISASSEMBLY_DIFF_END
+
+========== 6. CURRENT BUILD DIRECT OBJECT INVENTORY ==========
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc.obj
+SHA256=e1916908a8faeb2e511d0b01cae53d7b288cafe6dc7145d7fab74f22e115e99b
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc.obj
+SHA256=6e256f40ba4b1be2451de1acb8b4aa5fdb3b87c59a6bfbb0684dcb250368e412
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/floor_div.cc.obj
+SHA256=de62a8c5590db58d933d5efac03553f57ee2ea99942d24293e307f2ef27ee6b9
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj
+SHA256=c1224b39e0accf03f84197436569fc71335ca88698989309aed3f85fd9dcbc58
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.cc.obj
+SHA256=7a53e2573d67b2859f2dbba339b40ff8860b815dd02f806580c4a8ef29291f81
+
+========== 7. V7E BUILD DIRECT OBJECT INVENTORY ==========
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc.obj
+SHA256=cee41c2d54a000ab10bc6dda7722240314d4e37f403c3b56accf20628d9e50fc
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc.obj
+SHA256=786f3c0ec8f83838cc90718c4d0131c2d8c612526f85e737d57ca6655ead8968
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/floor_div.cc.obj
+SHA256=53929ba4efae989629b15a08238baf2dd742aa90c9780dd4105186e68abd3ded
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj
+SHA256=bbb452df927143f72cb258c872f22db9d1214a9b19d734b0918c85e112879147
+OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.cc.obj
+SHA256=2c2ea8858f1e6137b3c162c7e03482fb3b91a147fb9467938f5cfffc5a09a9c8
+
+========== 8. FINAL READ-ONLY INTEGRITY CHECK ==========
+CURRENT_ARCHIVE_BEFORE=77fa83951500262120ee22f141624ef8f18a61deee567cc8d51e04fc427f68fe
+CURRENT_ARCHIVE_AFTER=77fa83951500262120ee22f141624ef8f18a61deee567cc8d51e04fc427f68fe
+FAST_ARCHIVE_BEFORE=ab471c1c41141b6ca27ef5f6cc04c14044ab5bced05e51d9e095d8d0a8afe589
+FAST_ARCHIVE_AFTER=ab471c1c41141b6ca27ef5f6cc04c14044ab5bced05e51d9e095d8d0a8afe589
+ELF_BEFORE=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+ELF_AFTER=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+BIN_BEFORE=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+BIN_AFTER=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+OSPI_BEFORE=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+OSPI_AFTER=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ARCHIVES_UNMODIFIED=PASS
+FIRMWARE_UNMODIFIED=PASS
+OSPI_IMAGE_UNMODIFIED=PASS
+
+========== 9. AUDIT RESULT ==========
+DIV_GE_MUL_ARCHIVE_AUDIT=COMPLETE
+OBJECTS_COMPILED=NO
+ARCHIVES_MODIFIED=NO
+SOURCES_MODIFIED=NO
+FIRMWARE_REBUILT=NO
+FIRMWARE_FLASHED=NO
+OSPI_PROGRAMMED=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_ge_mul_archive_disassembly_audit_20261212_135415.log
+============================================================
+
+AUDIT_EXIT_CODE=0
+AUDIT_TEMP_REMOVED=YES
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_ge_mul_archive_disassembly_audit_20261212_135415.log

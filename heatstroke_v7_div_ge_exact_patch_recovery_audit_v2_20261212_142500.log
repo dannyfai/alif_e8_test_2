@@ -1,0 +1,946 @@
+============================================================
+V7D DIV / V7E GE PATCH RECOVERY AUDIT V2
+START=2026-12-12T14:25:00+08:00
+MODE=READ_ONLY
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7_div_ge_exact_patch_recovery_audit_v2_20261212_142500.log
+============================================================
+
+========== 1. BASELINE AND BACKUP INTEGRITY ==========
+66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/div.h
+e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.h
+66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4  /home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7d_20261206_165353/source_2_div.h.original
+66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4  /home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7e_20261206_171518/source_2_div.h.original
+e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d  /home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7e_20261206_171518/source_3_comparisons.h.original
+
+========== 2. CONTENT SEARCH ==========
+
+--- ROOT SCRIPT_DIR: /home/user/sdk-alif/beeinventor/chatgpt_scripts ---
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_fastpath_operator_provenance_audit_20261212.sh
+CLASS=SCRIPT SIZE=15576 SHA256=c77a257ec370be2bfe81a3c9b6e88d588f8c5db99ae0a7fc8ee20928054b1564
+  LINE=345 TAG=GE_IMPL:     grep -Ei 'DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale' \
+  LINE=350 TAG=GE_IMPL:     grep -Ei 'DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale' \
+  LINE=371 TAG=GE_IMPL:         grep -Ei '^[-+].*(DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale_f32)' \
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_v7e_original_elf_div_ge_comparison_audit_v6_20261212.sh
+CLASS=SCRIPT SIZE=9248 SHA256=d196443cb24c779c31ed41bb328abf53f6355b9298dbd067249b35e5dfc5d68d
+  LINE=115 TAG=GE_IMPL:         re.compile(r"(^|::)GreaterEqualEval\("),
+  LINE=242 TAG=GE_IMPL:                 "GreaterEqualEval(" in sym["name"]
+  LINE=268 TAG=GE_IMPL:                 else ("GreaterEqualEval(" in s["name"] or "GreaterEval(" in s["name"]))
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_v7_div_ge_exact_patch_recovery_audit_20261212.sh
+CLASS=SCRIPT SIZE=8416 SHA256=4e90a0421c1f979ec8b123b508d2f93422633e6ef2e8e804c0c2d1c16314adda
+  LINE=95 TAG=DIV_MARKER:     re.compile(r"TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH"),
+  LINE=96 TAG=GE_MARKER:     re.compile(r"TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH"),
+  LINE=97 TAG=DIV_NUMERATOR:     re.compile(r"Scalar-numerator DIV path", re.I),
+  LINE=98 TAG=DIV_DENOMINATOR:     re.compile(r"Scalar-denominator DIV path", re.I),
+  LINE=99 TAG=GE_SCALAR:     re.compile(r"Scalar/full-tensor DIV", re.I),
+  LINE=100 TAG=GE_SCALAR:     re.compile(r"scalar comparison path", re.I),
+  LINE=101 TAG=GE_SCALAR:     re.compile(r"scalar/full-tensor comparison", re.I),
+  LINE=102 TAG=DIV_NUMERATOR:     re.compile(r"scalar_numerator"),
+  LINE=103 TAG=DIV_DENOMINATOR:     re.compile(r"scalar_denominator"),
+  LINE=250 TAG=DIV_MARKER:     -S'TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH' -- \
+  LINE=254 TAG=GE_MARKER:     -S'TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH' -- \
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_v7_div_ge_exact_patch_recovery_audit_v2_20261212.sh
+CLASS=SCRIPT SIZE=8332 SHA256=8cbeae2fd25fc53e14274b2eb08616d2d0a9f32421d01b5712c42d133395d9d2
+  LINE=45 TAG=DIV_MARKER:     ("DIV_MARKER", r"TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH"),
+  LINE=46 TAG=GE_MARKER:     ("GE_MARKER", r"TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH"),
+  LINE=47 TAG=DIV_NUMERATOR:     ("DIV_NUMERATOR", r"Scalar[- ]numerator DIV path|scalar_numerator"),
+  LINE=48 TAG=DIV_DENOMINATOR:     ("DIV_DENOMINATOR", r"Scalar[- ]denominator DIV path|scalar_denominator"),
+  LINE=49 TAG=GE_SCALAR:     ("GE_SCALAR", r"scalar comparison path|scalar/full[- ]tensor"),
+  LINE=50 TAG=DIV_IMPL:     ("DIV_IMPL", r"MatchingElementsSize|BroadcastDivSlow"),
+  LINE=51 TAG=GE_IMPL:     ("GE_IMPL", r"GreaterEqualEval"),
+  LINE=167 TAG=DIV_NUMERATOR:           'TCN_V7_DIV|TCN_V7E_COMPARISON|scalar_numerator|scalar_denominator|GreaterEqualEval|V7D|V7E|div\.h|comparisons\.h' \
+  LINE=167 TAG=DIV_DENOMINATOR:           'TCN_V7_DIV|TCN_V7E_COMPARISON|scalar_numerator|scalar_denominator|GreaterEqualEval|V7D|V7E|div\.h|comparisons\.h' \
+  LINE=167 TAG=GE_IMPL:           'TCN_V7_DIV|TCN_V7E_COMPARISON|scalar_numerator|scalar_denominator|GreaterEqualEval|V7D|V7E|div\.h|comparisons\.h' \
+  LINE=196 TAG=DIV_MARKER:     git -C "$REPO" log --all --oneline -S'TCN_V7_DIV_SCALAR_BROADCAST_FASTPATH' -- \
+  LINE=200 TAG=GE_MARKER:     git -C "$REPO" log --all --oneline -S'TCN_V7E_COMPARISON_SCALAR_BROADCAST_FASTPATH' -- \
+
+--- ROOT LOG_DIR: /home/user/sdk-alif/beeinventor/test_heatstroke/log ---
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_v22_div_reuse_readonly_audit_20261207_134535.log
+CLASS=LOG_OR_TEXT SIZE=730080 SHA256=ab8f7772bf5b733bebc658cc9af2114152023c4001d2424af445049b08adb84b
+  LINE=64 TAG=DIV_IMPL:    132	    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=101 TAG=DIV_IMPL:    169	      TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  LINE=154 TAG=DIV_IMPL:    175	  BroadcastDivSlowQuantized<int8_t, N>(
+  LINE=164 TAG=DIV_IMPL:    185	void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=215 TAG=DIV_IMPL:    236	      MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=227 TAG=DIV_IMPL: 00000000 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=228 TAG=DIV_IMPL: 00000000 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=229 TAG=DIV_IMPL: 00000000 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=230 TAG=DIV_IMPL: 00000000 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=237 TAG=DIV_IMPL: 887:00000000 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite:
+  LINE=238 TAG=DIV_IMPL: 897:  14:	dc3f      	bgt.n	96 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5
+  LINE=239 TAG=DIV_IMPL: 904:  24:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> co
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_hybrid_linked_code_audit_20261207_170713.log
+CLASS=LOG_OR_TEXT SIZE=4540 SHA256=5aaa669e5d4df74b08ae2db71b9c2ee496e6dd04e73639dafd975fe6d3b5a587
+  LINE=24 TAG=GE_IMPL: GreaterEqualEval: V22=1 HYBRID=1
+  LINE=67 TAG=GE_IMPL: FUNCTION: tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_v22_sum_disasm_audit_20261207_133642.log
+CLASS=LOG_OR_TEXT SIZE=747093 SHA256=ff8f7698515375be287e34175dc154c9ab947ddd6b212e93ffe0665476f27a8c
+  LINE=360 TAG=DIV_IMPL:         grep -E 'EvalDiv|DivEval|BroadcastDivSlow|reference_ops::Div' || true
+  LINE=385 TAG=DIV_IMPL:         'EvalDiv|DivEval|BroadcastDivSlow<float|reference_ops::Div<float' \
+  LINE=562 TAG=DIV_IMPL:    132	    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=599 TAG=DIV_IMPL:    169	      TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  LINE=652 TAG=DIV_IMPL:    175	  BroadcastDivSlowQuantized<int8_t, N>(
+  LINE=662 TAG=DIV_IMPL:    185	void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=713 TAG=DIV_IMPL:    236	      MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=725 TAG=DIV_IMPL: 00000000 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=726 TAG=DIV_IMPL: 00000000 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=727 TAG=DIV_IMPL: 00000000 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=728 TAG=DIV_IMPL: 00000000 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=735 TAG=DIV_IMPL: 887:00000000 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite:
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_reconstructed_isolated_build_20261207_152008.log
+CLASS=LOG_OR_TEXT SIZE=36389 SHA256=5e30d4b62188e39fa6ddec09ac2ec67f41d986435086e4837c741b0642007152
+  LINE=468 TAG=DIV_NUMERATOR:     const bool scalar_numerator =
+  LINE=479 TAG=DIV_NUMERATOR:     if (scalar_numerator) {
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_shared_cache_integrity_audit_20261207_152418.log
+CLASS=LOG_OR_TEXT SIZE=142223 SHA256=7ba236aeeb7d843b8a9813455e7c062ccb0bcb050d5782e0cc27b617fd2d5183
+  LINE=2289 TAG=DIV_NUMERATOR: old = """    const bool scalar_numerator =
+  LINE=2300 TAG=DIV_NUMERATOR: new = """    const bool scalar_numerator =
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_div_channel_reciprocal_fma_v23_20261207_135156.log
+CLASS=LOG_OR_TEXT SIZE=632745 SHA256=cd2bf9281f97bfa2f32fbf4797664277bd90ee0ac20a7c6d482668a96ee929b8
+  LINE=432 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=433 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=434 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=435 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=436 TAG=DIV_IMPL: 698:  46:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=437 TAG=DIV_IMPL: 707:  5a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=438 TAG=DIV_IMPL: 714:  6a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=439 TAG=DIV_IMPL: 722:  7c:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=440 TAG=DIV_IMPL: 805:Disassembly of section .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_:
+  LINE=441 TAG=DIV_IMPL: 807:00000000 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>:
+  LINE=442 TAG=DIV_IMPL: 818:  16:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+  LINE=443 TAG=DIV_IMPL: 825:  24:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_div_channel_reciprocal_fma_v23_20261207_134955.log
+CLASS=LOG_OR_TEXT SIZE=664490 SHA256=c2092087792773871f8a64bc64659be6a109834bd8a66352c121268e1e76c0cb
+  LINE=2180 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=2181 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=2182 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=2183 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=2184 TAG=DIV_IMPL: 698:  46:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=2185 TAG=DIV_IMPL: 707:  5a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=2186 TAG=DIV_IMPL: 714:  6a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=2187 TAG=DIV_IMPL: 722:  7c:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=2188 TAG=DIV_IMPL: 805:Disassembly of section .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_:
+  LINE=2189 TAG=DIV_IMPL: 807:00000000 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>:
+  LINE=2190 TAG=DIV_IMPL: 818:  16:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+  LINE=2191 TAG=DIV_IMPL: 825:  24:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_patch_recovery_audit_20261207_141043.log
+CLASS=LOG_OR_TEXT SIZE=422590 SHA256=068d2c123f5311283769b2111a76d0eba39b3f95949aa05de75aff1e65046919
+  LINE=492 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_
+  LINE=493 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=494 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=495 TAG=DIV_IMPL: 00000000 t .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_
+  LINE=498 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=499 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+  LINE=500 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_
+  LINE=501 TAG=DIV_IMPL: 00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=517 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=518 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=519 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=520 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_object_disassembly_audit_20261207_141451.log
+CLASS=LOG_OR_TEXT SIZE=411389 SHA256=76d3284639faa82d9374e058754245d7a4480f3d454922aa90cdc0f2d479044d
+  LINE=35 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_
+  LINE=36 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=37 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=38 TAG=DIV_IMPL: 00000000 t .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_
+  LINE=41 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=42 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+  LINE=43 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_
+  LINE=44 TAG=DIV_IMPL: 00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=60 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=61 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=62 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=63 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v23_div_cache_forensic_20261207_135405.log
+CLASS=LOG_OR_TEXT SIZE=52461 SHA256=f56e20619f97175a3241d94a22c1fdcdae4869e182186efbc245a33d09551ac1
+  LINE=137 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=138 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=139 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=140 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=141 TAG=DIV_IMPL: 698:  46:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=142 TAG=DIV_IMPL: 707:  5a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=143 TAG=DIV_IMPL: 714:  6a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=144 TAG=DIV_IMPL: 722:  7c:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=145 TAG=DIV_IMPL: 805:Disassembly of section .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_:
+  LINE=146 TAG=DIV_IMPL: 807:00000000 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>:
+  LINE=147 TAG=DIV_IMPL: 818:  16:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+  LINE=148 TAG=DIV_IMPL: 825:  24:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_hybrid_relocation_diff_v2_20261207_171135.log
+CLASS=LOG_OR_TEXT SIZE=27500 SHA256=c7ad52a2b4db09f015416c1be90c9529235ad1557d5a80dd2bf213d40446b13d
+  LINE=12 TAG=GE_IMPL: ----- GreaterEqualEval V22 -----
+  LINE=13 TAG=GE_IMPL: SYMBOL=tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+  LINE=17 TAG=GE_IMPL: ----- GreaterEqualEval HYBRID -----
+  LINE=18 TAG=GE_IMPL: SYMBOL=tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+  LINE=22 TAG=GE_IMPL: ===== GreaterEqualEval: NORMALIZED INSTRUCTION DIFF =====
+  LINE=23 TAG=GE_IMPL: --- V22 GreaterEqualEval
+  LINE=24 TAG=GE_IMPL: +++ HYBRID GreaterEqualEval
+  LINE=27 TAG=GE_IMPL:  b.n <tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)+0xe6>
+  LINE=32 TAG=GE_IMPL: ===== GreaterEqualEval: RAW DISASSEMBLY DIFF =====
+  LINE=33 TAG=GE_IMPL: --- V22 GreaterEqualEval
+  LINE=34 TAG=GE_IMPL: +++ HYBRID GreaterEqualEval
+  LINE=92 TAG=GE_IMPL:  8000a3c6:	beq.w	8000a50a <tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)+0x1d2>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_exact_section_audit_fixed_20261207_160603.log
+CLASS=LOG_OR_TEXT SIZE=55761 SHA256=93a01650159dc9779e3e43dfa8f32d2a5382206a27fcd6879cef95ae1b73a79c
+  LINE=97 TAG=DIV_IMPL: 381-			3b6: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=239 TAG=DIV_IMPL: 311-			30e: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> co
+  LINE=262 TAG=DIV_IMPL: 354-			36a: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=616 TAG=DIV_IMPL: 			30e: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&
+  LINE=659 TAG=DIV_IMPL: 			36a: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=788 TAG=DIV_IMPL: 			4a2: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite
+  LINE=835 TAG=DIV_IMPL: 			508: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=930 TAG=DIV_IMPL: 			5ec: R_ARM_THM_CALL	void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=948 TAG=DIV_IMPL: 			610: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_div_channel_reciprocal_fma_v23_20261207_134946.log
+CLASS=LOG_OR_TEXT SIZE=686790 SHA256=d6e35907bd55e54b57d36657b4d078dd71250b6d585cda5a16f6f04baec2d0c3
+  LINE=3195 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=3196 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=3197 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=3198 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=3199 TAG=DIV_IMPL: 698:  46:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=3200 TAG=DIV_IMPL: 707:  5a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=3201 TAG=DIV_IMPL: 714:  6a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=3202 TAG=DIV_IMPL: 722:  7c:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=3203 TAG=DIV_IMPL: 805:Disassembly of section .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_:
+  LINE=3204 TAG=DIV_IMPL: 807:00000000 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>:
+  LINE=3205 TAG=DIV_IMPL: 818:  16:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+  LINE=3206 TAG=DIV_IMPL: 825:  24:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/v14_object_full_disassembly_20261207_141451.txt
+CLASS=LOG_OR_TEXT SIZE=103227 SHA256=35b754fa802bee83200f6dc08944b267794d1701b6e30d24014c9a6d328c2b9c
+  LINE=283 TAG=DIV_IMPL: Disassembly of section .text._ZN6tflite20MatchingElementsSizeERKNS_12RuntimeShapeES2_S2_:
+  LINE=285 TAG=DIV_IMPL: 00000000 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>:
+  LINE=289 TAG=DIV_IMPL:    6:	f7ff fffe 	bl	0 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=293 TAG=DIV_IMPL:    e:	f7ff fffe 	bl	0 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=297 TAG=DIV_IMPL:   16:	f7ff fffe 	bl	0 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=300 TAG=DIV_IMPL:   1c:	d001      	beq.n	22 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)+0x22>
+  LINE=304 TAG=DIV_IMPL:   24:	d1fb      	bne.n	1e <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)+0x1e>
+  LINE=668 TAG=DIV_IMPL: Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=670 TAG=DIV_IMPL: 00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=678 TAG=DIV_IMPL:   12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=687 TAG=DIV_IMPL:   28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=698 TAG=DIV_IMPL:   46:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_full_reconstruction_scalar_flat_size_syntax_20261207_153726.log
+CLASS=LOG_OR_TEXT SIZE=52922 SHA256=a60d9fd1300134fa2d596de8706310a8aa83419a15f17cbb731bbdebc5a0bdd2
+  LINE=557 TAG=DIV_NUMERATOR:     const bool scalar_numerator =
+  LINE=566 TAG=DIV_NUMERATOR:     if (scalar_numerator) {
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_shared_cache_restore_20261207_152641.log
+CLASS=LOG_OR_TEXT SIZE=110389 SHA256=a514fa04ae6a484a5f0de1e289ac342e9609b387ecbea68b1d144659dff8032d
+  LINE=1703 TAG=DIV_NUMERATOR: old = """    const bool scalar_numerator =
+  LINE=1714 TAG=DIV_NUMERATOR: new = """    const bool scalar_numerator =
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_ge_mul_archive_disassembly_audit_20261212_135415.log
+CLASS=LOG_OR_TEXT SIZE=62272 SHA256=8bbfc30eb8aeffd60081b0f9127bd2d0d4cd7c52bf6550232f831a25ed801428
+  LINE=65 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=66 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+  LINE=67 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_
+  LINE=70 TAG=DIV_IMPL: 00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=101 TAG=GE_IMPL: 00000000 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+  LINE=138 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=139 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+  LINE=140 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_
+  LINE=143 TAG=DIV_IMPL: 00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=174 TAG=GE_IMPL: 00000000 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+  LINE=214 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=215 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/div_cc_before_v14_retry2_20261207_111533.bak
+CLASS=BACKUP SIZE=8851 SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+  LINE=132 TAG=DIV_IMPL:     TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=169 TAG=DIV_IMPL:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_history_recovery_20261207_141943.log
+CLASS=LOG_OR_TEXT SIZE=117683 SHA256=d38312210a89403dec70a4ccae11fe1cf4dc4d54343b20094b9815d1ec44bc9f
+  LINE=299 TAG=DIV_IMPL:     'DivEval|input1_is_scalar|input2_is_scalar|MatchingElementsSize|BroadcastDivSlow|ActivationFunctionWithMinMax|GetActivationParams' \ 
+  LINE=432 TAG=DIV_IMPL: 132:    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=433 TAG=DIV_IMPL: 169:      TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  LINE=570 TAG=DIV_IMPL:    132	    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=607 TAG=DIV_IMPL:    169	      TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  LINE=801 TAG=DIV_IMPL: 668-Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=803 TAG=DIV_IMPL: 670-00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=811 TAG=DIV_IMPL: 678-  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=820 TAG=DIV_IMPL: 687-  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=831 TAG=DIV_IMPL: 698-  46:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=840 TAG=DIV_IMPL: 707-  5a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=847 TAG=DIV_IMPL: 714-  6a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_source_context_readonly_20261207_142414.log
+CLASS=LOG_OR_TEXT SIZE=105687 SHA256=78c384668c8e01e70193b4982f6c6716f6975b8d5895d2de7e421bd6f49f1d7b
+  LINE=27 TAG=DIV_IMPL: 132:    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=28 TAG=DIV_IMPL: 169:      TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  LINE=165 TAG=DIV_IMPL:    132	    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=202 TAG=DIV_IMPL:    169	      TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  LINE=396 TAG=DIV_IMPL: 668-Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=398 TAG=DIV_IMPL: 670-00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=406 TAG=DIV_IMPL: 678-  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=415 TAG=DIV_IMPL: 687-  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=426 TAG=DIV_IMPL: 698-  46:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=435 TAG=DIV_IMPL: 707-  5a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=442 TAG=DIV_IMPL: 714-  6a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=450 TAG=DIV_IMPL: 722-  7c:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_hybrid_pointer_target_audit_20261207_171351.log
+CLASS=LOG_OR_TEXT SIZE=2049 SHA256=f61142cc5464182c270f7ee52fc1ec769a427d71f38d4873456ee0017d9735a7
+  LINE=11 TAG=GE_IMPL: --- GreaterEqualEval.format ---
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_div_channel_reciprocal_fma_v23_20261207_134958.log
+CLASS=LOG_OR_TEXT SIZE=648495 SHA256=d0246734c2fc4faf8eda54c48914dad8b0d7affe840dc476c473a69cd6c825e5
+  LINE=1307 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=1308 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=1309 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=1310 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=1311 TAG=DIV_IMPL: 698:  46:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=1312 TAG=DIV_IMPL: 707:  5a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=1313 TAG=DIV_IMPL: 714:  6a:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=1314 TAG=DIV_IMPL: 722:  7c:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=1315 TAG=DIV_IMPL: 805:Disassembly of section .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_:
+  LINE=1316 TAG=DIV_IMPL: 807:00000000 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>:
+  LINE=1317 TAG=DIV_IMPL: 818:  16:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+  LINE=1318 TAG=DIV_IMPL: 825:  24:	f7ff fffe 	bl	0 <void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_original_elf_mul_provenance_audit_v4_20261212_141018.log
+CLASS=LOG_OR_TEXT SIZE=290852 SHA256=19470910182ee5234704e0fdd390c32d5566ceaf652a1d5f4fe5a824d473ada0
+  LINE=451 TAG=GE_IMPL: 1716:L371:         grep -Ei '^[-+].*(DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale_f32)' \
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_control_hybrid_map_compare_20261207_210635.log
+CLASS=LOG_OR_TEXT SIZE=155757 SHA256=4cb80d69e2ff39f76467a67893b8719433551075a24813b7ebe7fcbf66185de5
+  LINE=712 TAG=DIV_IMPL: 80019fbe 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=713 TAG=DIV_IMPL: 80019f24 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=714 TAG=DIV_IMPL: 80019d72 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=715 TAG=DIV_IMPL: 80019e7c 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=719 TAG=DIV_IMPL: 80019fa4 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=720 TAG=DIV_IMPL: 80019f0a 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=721 TAG=DIV_IMPL: 80019d58 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=722 TAG=DIV_IMPL: 80019e62 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=1043 TAG=DIV_IMPL: 8000b568:	f00e fcdc 	bl	80019f24 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDes
+  LINE=1081 TAG=DIV_IMPL: 8000b5c2:	f00d f9d6 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=1199 TAG=DIV_IMPL: 8000b6fa:	f00e fc60 	bl	80019fbe <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> con
+  LINE=1242 TAG=DIV_IMPL: 8000b760:	f00d f907 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/div_cc_before_v14_retry_20261207_111323.bak
+CLASS=BACKUP SIZE=8851 SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+  LINE=132 TAG=DIV_IMPL:     TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=169 TAG=DIV_IMPL:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/div_cc_before_reconstructed_v14_retry_20261207_154221.bak
+CLASS=BACKUP SIZE=8851 SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+  LINE=132 TAG=DIV_IMPL:     TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=169 TAG=DIV_IMPL:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_fresh_config_recovery_20261207_152805.log
+CLASS=LOG_OR_TEXT SIZE=97900 SHA256=3a72b480a4436da4e412ea331eb3ed2fee95c568ad6712e99d190769488004c8
+  LINE=1335 TAG=DIV_NUMERATOR: old = """    const bool scalar_numerator =
+  LINE=1346 TAG=DIV_NUMERATOR: new = """    const bool scalar_numerator =
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_hybrid_linked_code_audit_20261207_170616.log
+CLASS=LOG_OR_TEXT SIZE=4540 SHA256=dbc9d91f310b84c20b0c9387b134b2777f4f5c741aa64f7b412aa38081f8d29a
+  LINE=24 TAG=GE_IMPL: GreaterEqualEval: V22=1 HYBRID=1
+  LINE=67 TAG=GE_IMPL: FUNCTION: tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_linkmap_archive_index_audit_20261207_210401.log
+CLASS=LOG_OR_TEXT SIZE=225320 SHA256=e394ab91e3837e56fb171ac5263c232e822ab5927a17c83f24370e3b43c0fd06
+  LINE=2074 TAG=DIV_IMPL: 80019fbe 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=2075 TAG=DIV_IMPL: 80019f24 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=2076 TAG=DIV_IMPL: 80019d72 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=2077 TAG=DIV_IMPL: 80019e7c 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=2081 TAG=DIV_IMPL: 80019fa4 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=2082 TAG=DIV_IMPL: 80019f0a 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=2083 TAG=DIV_IMPL: 80019d58 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=2084 TAG=DIV_IMPL: 80019e62 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=2405 TAG=DIV_IMPL: 8000b568:	f00e fcdc 	bl	80019f24 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDes
+  LINE=2443 TAG=DIV_IMPL: 8000b5c2:	f00d f9d6 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=2561 TAG=DIV_IMPL: 8000b6fa:	f00e fc60 	bl	80019fbe <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> con
+  LINE=2604 TAG=DIV_IMPL: 8000b760:	f00d f907 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/v22_div_object_20261207_134535.disasm.txt
+CLASS=LOG_OR_TEXT SIZE=103227 SHA256=35b754fa802bee83200f6dc08944b267794d1701b6e30d24014c9a6d328c2b9c
+  LINE=283 TAG=DIV_IMPL: Disassembly of section .text._ZN6tflite20MatchingElementsSizeERKNS_12RuntimeShapeES2_S2_:
+  LINE=285 TAG=DIV_IMPL: 00000000 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>:
+  LINE=289 TAG=DIV_IMPL:    6:	f7ff fffe 	bl	0 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=293 TAG=DIV_IMPL:    e:	f7ff fffe 	bl	0 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=297 TAG=DIV_IMPL:   16:	f7ff fffe 	bl	0 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=300 TAG=DIV_IMPL:   1c:	d001      	beq.n	22 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)+0x22>
+  LINE=304 TAG=DIV_IMPL:   24:	d1fb      	bne.n	1e <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)+0x1e>
+  LINE=668 TAG=DIV_IMPL: Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=670 TAG=DIV_IMPL: 00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=678 TAG=DIV_IMPL:   12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=687 TAG=DIV_IMPL:   28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=698 TAG=DIV_IMPL:   46:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/div_cc_before_v23_20261207_134946.bak
+CLASS=BACKUP SIZE=8851 SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+  LINE=132 TAG=DIV_IMPL:     TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=169 TAG=DIV_IMPL:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_original_elf_div_ge_comparison_audit_v6_20261212_141527.log
+CLASS=LOG_OR_TEXT SIZE=186061 SHA256=00255116b2b10ad5ad7f19a270887bbdf896fa44847985760e423ba1bc451af3
+  LINE=46 TAG=DIV_IMPL: DIV addr=0x80018ff0 size=154 type=W name=std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdA
+  LINE=47 TAG=DIV_IMPL: DIV addr=0x800191f4 size=122 type=W name=std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc
+  LINE=49 TAG=DIV_IMPL: DIV addr=0x80018e3e size=156 type=W name=tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=52 TAG=DIV_IMPL: DIV addr=0x8001908a size=362 type=W name=void tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)
+  LINE=53 TAG=DIV_IMPL: DIV addr=0x8001926e size=310 type=W name=void tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)
+  LINE=54 TAG=DIV_IMPL: DIV addr=0x80018f48 size=168 type=W name=void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=56 TAG=GE_IMPL: GE addr=0x8000a05c size=1384 type=t name=tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+  LINE=62 TAG=DIV_IMPL: DIV addr=0x80018dd0 size=154 type=W name=std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdA
+  LINE=63 TAG=DIV_IMPL: DIV addr=0x80018e6a size=122 type=W name=std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc
+  LINE=65 TAG=DIV_IMPL: DIV addr=0x80018c1e size=156 type=W name=tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=68 TAG=DIV_IMPL: DIV addr=0x80018d28 size=168 type=W name=void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=70 TAG=GE_IMPL: GE addr=0x80009e70 size=960 type=t name=tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_fresh_cmake_config_20261207_153014.log
+CLASS=LOG_OR_TEXT SIZE=54566 SHA256=c20c598e213e1e4297da76c9afabe860ee101158d2c503381addd194f61a6e10
+  LINE=409 TAG=DIV_NUMERATOR: old = """    const bool scalar_numerator =
+  LINE=420 TAG=DIV_NUMERATOR: new = """    const bool scalar_numerator =
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v22_ninja_metadata_audit_20261207_135823.log
+CLASS=LOG_OR_TEXT SIZE=551735 SHA256=25cc73d4f6fc5ccd8aa2de7333a90dbaf1c476fefbdc72a96ccbdd8d3fb4360e
+  LINE=2448 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_
+  LINE=2449 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=2450 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=2451 TAG=DIV_IMPL: 00000000 t .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_
+  LINE=2454 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=2455 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+  LINE=2456 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_
+  LINE=2457 TAG=DIV_IMPL: 00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=2473 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=2474 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=2475 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=2476 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v22_controlled_relink_20261207_140619.log
+CLASS=LOG_OR_TEXT SIZE=475425 SHA256=5f7f9f8d1c951db7b9426da896775d98a7b1419eec7d85f84ca1793a765d983a
+  LINE=851 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_
+  LINE=852 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=853 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=854 TAG=DIV_IMPL: 00000000 t .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_
+  LINE=857 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=858 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+  LINE=859 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_
+  LINE=860 TAG=DIV_IMPL: 00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=876 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=877 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=878 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=879 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_generated_dependency_audit_20261207_202439.log
+CLASS=LOG_OR_TEXT SIZE=297701 SHA256=c2b018e062658c5781dfbd61778b9b3dce64a03a2ed0a6270d5f945d74e05587
+  LINE=3813 TAG=DIV_IMPL: 80019fbe 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=3814 TAG=DIV_IMPL: 80019f24 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=3815 TAG=DIV_IMPL: 80019d72 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=3816 TAG=DIV_IMPL: 80019e7c 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=3820 TAG=DIV_IMPL: 80019fa4 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=3821 TAG=DIV_IMPL: 80019f0a 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=3822 TAG=DIV_IMPL: 80019d58 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=3823 TAG=DIV_IMPL: 80019e62 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=4144 TAG=DIV_IMPL: 8000b568:	f00e fcdc 	bl	80019f24 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDes
+  LINE=4182 TAG=DIV_IMPL: 8000b5c2:	f00d f9d6 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=4300 TAG=DIV_IMPL: 8000b6fa:	f00e fc60 	bl	80019fbe <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> con
+  LINE=4343 TAG=DIV_IMPL: 8000b760:	f00d f907 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_hybrid_pointer_target_audit_v2_20261207_171542.log
+CLASS=LOG_OR_TEXT SIZE=3687 SHA256=40a35623e4f4481ec9cde3343958fb80d1b972926395e1efaf6b9e3c7dd86fd6
+  LINE=10 TAG=GE_IMPL: --- GreaterEqualEval.format ---
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_candidate_disassembly_comparison_20261207_155145.log
+CLASS=LOG_OR_TEXT SIZE=1614395 SHA256=dc3553fd179652653f90202f24fd3b1b3c83195cf94e9ed523d750d6d8ddf25e
+  LINE=50 TAG=DIV_IMPL: SECTION: .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=52 TAG=DIV_IMPL:   38:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&
+  LINE=129 TAG=DIV_IMPL: SECTION: .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=131 TAG=DIV_IMPL:   38:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&
+  LINE=543 TAG=DIV_IMPL: 			35c: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&
+  LINE=586 TAG=DIV_IMPL: 			3b6: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=716 TAG=DIV_IMPL: 			4ee: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite
+  LINE=763 TAG=DIV_IMPL: 			554: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=858 TAG=DIV_IMPL: 			638: R_ARM_THM_CALL	void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=876 TAG=DIV_IMPL: 			65c: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=2148 TAG=DIV_IMPL: 381-			3b6: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=2290 TAG=DIV_IMPL: 311-			30e: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> co
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_linked_elf_machine_code_audit_20261207_211924.log
+CLASS=LOG_OR_TEXT SIZE=107251 SHA256=8844166e0c81ac87f2870b895e3e4324133d468d73000fb009810368b928c0ba
+  LINE=16 TAG=DIV_IMPL: 80019fbe 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=17 TAG=DIV_IMPL: 80019f24 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=18 TAG=DIV_IMPL: 80019d72 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=19 TAG=DIV_IMPL: 80019e7c 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=23 TAG=DIV_IMPL: 80019fa4 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=24 TAG=DIV_IMPL: 80019f0a 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=25 TAG=DIV_IMPL: 80019d58 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=26 TAG=DIV_IMPL: 80019e62 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=347 TAG=DIV_IMPL: 8000b568:	f00e fcdc 	bl	80019f24 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDes
+  LINE=385 TAG=DIV_IMPL: 8000b5c2:	f00d f9d6 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=503 TAG=DIV_IMPL: 8000b6fa:	f00e fc60 	bl	80019fbe <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> con
+  LINE=546 TAG=DIV_IMPL: 8000b760:	f00d f907 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_operator_provenance_audit_v3_20261212_140610.log
+CLASS=LOG_OR_TEXT SIZE=334381 SHA256=07c4de34a6f3a5f01eb76a035b71352741bd379c4f3bfc0fa268b963074fac7d
+  LINE=1714 TAG=GE_IMPL: L345:     grep -Ei 'DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale' \
+  LINE=1715 TAG=GE_IMPL: L350:     grep -Ei 'DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale' \
+  LINE=1716 TAG=GE_IMPL: L371:         grep -Ei '^[-+].*(DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale_f32)' \
+  LINE=2022 TAG=GE_IMPL: L1714: L345:     grep -Ei 'DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale' \
+  LINE=2023 TAG=GE_IMPL: L1715: L350:     grep -Ei 'DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale' \
+  LINE=2024 TAG=GE_IMPL: L1716: L371:         grep -Ei '^[-+].*(DivEval|EvalDiv|EvalQuantized|GreaterEqualEval|GreaterEval|MulEval|BroadcastDiv|BroadcastComparison|arm_scale_f32)' \
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_hybrid_control_link_input_div_object_audit_retry_20261207_201637.log
+CLASS=LOG_OR_TEXT SIZE=437082 SHA256=c5dc8cda8769c367e57ae6b7d2060117013acac061cb9babaa89ec2356a26f6c
+  LINE=195 TAG=DIV_IMPL: -  [28] .text._ZN6tflite20MatchingElementsSizeERKNS_12RuntimeShapeES2_S2_ PROGBITS        00000000 000474 000028 00 AXG  0   0  2
+  LINE=196 TAG=DIV_IMPL: -  [29] .rel.text._ZN6tflite20MatchingElementsSizeERKNS_12RuntimeShapeES2_S2_ REL             00000000 01e200 000020 08  IG 72  28  4
+  LINE=209 TAG=DIV_IMPL: -  [42] .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_ PROGBITS        00000000 0007ec 00009c 00 AXG  0   0  2
+  LINE=210 TAG=DIV_IMPL: -  [43] .rel.text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_ REL             00000000 01e280 000038 08  IG 72  42  4
+  LINE=214 TAG=DIV_IMPL: -  [47] .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ PROGBITS        00000000 00091c 0000a8 00 AXG  0   0  2
+  LINE=215 TAG=DIV_IMPL: -  [48] .rel.text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ REL             00000000 01e2d8 000028 08  IG 72  47  4
+  LINE=216 TAG=DIV_IMPL: -  [49] .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_ PROGBITS        00000000 0009c4 00009a 00 AXG  0   0  2
+  LINE=217 TAG=DIV_IMPL: -  [50] .rel.text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_ REL             00000000 01e300 000018 08  IG 72  49  4
+  LINE=218 TAG=DIV_IMPL: -  [51] .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_ PROGBITS        00000000 000a5e 00007a 00 AXG  0   0  2
+  LINE=219 TAG=DIV_IMPL: -  [52] .rel.text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_ REL             00000000 01e318 000018 08  IG 72  51  4
+  LINE=248 TAG=DIV_IMPL: +  [29] .text._ZN6tflite20MatchingElementsSizeERKNS_12RuntimeShapeES2_S2_ PROGBITS        00000000 0004a8 000028 00 AXG  0   0  2
+  LINE=249 TAG=DIV_IMPL: +  [30] .rel.text._ZN6tflite20MatchingElementsSizeERKNS_12RuntimeShapeES2_S2_ REL             00000000 01dfc8 000020 08  IG 73  29  4
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_devicetree_source_delta_audit_20261207_204838.log
+CLASS=LOG_OR_TEXT SIZE=269778 SHA256=dc7ced6ed3a39c2098b31f0f26697038d1363b941e9df6787f70656d7ad5980f
+  LINE=3097 TAG=DIV_IMPL: 80019fbe 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=3098 TAG=DIV_IMPL: 80019f24 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=3099 TAG=DIV_IMPL: 80019d72 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=3100 TAG=DIV_IMPL: 80019e7c 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=3104 TAG=DIV_IMPL: 80019fa4 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=3105 TAG=DIV_IMPL: 80019f0a 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=3106 TAG=DIV_IMPL: 80019d58 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=3107 TAG=DIV_IMPL: 80019e62 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=3428 TAG=DIV_IMPL: 8000b568:	f00e fcdc 	bl	80019f24 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDes
+  LINE=3466 TAG=DIV_IMPL: 8000b5c2:	f00d f9d6 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=3584 TAG=DIV_IMPL: 8000b6fa:	f00e fc60 	bl	80019fbe <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> con
+  LINE=3627 TAG=DIV_IMPL: 8000b760:	f00d f907 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_fastpath_source_shape_audit_20261207_221047.log
+CLASS=LOG_OR_TEXT SIZE=651988 SHA256=e8df5990ee8d40bdec9e60746714f9ae9af729a3db30d4a295654e9d25b33227
+  LINE=92 TAG=DIV_NUMERATOR:   259:     const bool scalar_numerator =
+  LINE=97 TAG=DIV_NUMERATOR:   264:     if (scalar_numerator) {
+  LINE=240 TAG=DIV_NUMERATOR: +    const bool scalar_numerator =
+  LINE=245 TAG=DIV_NUMERATOR: +    if (scalar_numerator) {
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/v14_object_symbols_20261207_141451.txt
+CLASS=LOG_OR_TEXT SIZE=7105 SHA256=786769075108b17b282c1f595f2fd2eba02fa07c2237d71216a123676f882dd5
+  LINE=55 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_
+  LINE=57 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=58 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=60 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite20MatchingElementsSizeERKNS_12RuntimeShapeES2_S2_
+  LINE=67 TAG=DIV_IMPL: 00000000 t .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_
+  LINE=77 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=79 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+  LINE=80 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_
+  LINE=82 TAG=DIV_IMPL: 00000000 W tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=89 TAG=DIV_IMPL: 00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v22_div_timestamp_repair_20261207_140439.log
+CLASS=LOG_OR_TEXT SIZE=489599 SHA256=482de81800e7c02369e01c0f4089a7103a2cb3697ebc6b79cbfd43a1e9377893
+  LINE=1386 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_
+  LINE=1387 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=1388 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=1389 TAG=DIV_IMPL: 00000000 t .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_
+  LINE=1392 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=1393 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+  LINE=1394 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_
+  LINE=1395 TAG=DIV_IMPL: 00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=1411 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=1412 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=1413 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=1414 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_diveval_extract_20261207_141711.log
+CLASS=LOG_OR_TEXT SIZE=169847 SHA256=804ba82dd10f80519cd2e187ce26df31d8b41e213b2a2812ce67fe5e61e4cac9
+  LINE=355 TAG=DIV_IMPL: 			35c: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&
+  LINE=398 TAG=DIV_IMPL: 			3b6: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=528 TAG=DIV_IMPL: 			4ee: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite
+  LINE=575 TAG=DIV_IMPL: 			554: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=670 TAG=DIV_IMPL: 			638: R_ARM_THM_CALL	void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=688 TAG=DIV_IMPL: 			65c: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=780 TAG=DIV_IMPL: 338:			35c: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> co
+  LINE=799 TAG=DIV_IMPL: 511:			4ee: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tf
+  LINE=1378 TAG=DIV_IMPL:     'DivEval|input1_is_scalar|input2_is_scalar|MatchingElementsSize|BroadcastDivSlow|ActivationFunctionWithMinMax|GetActivationParams' \ 
+  LINE=1511 TAG=DIV_IMPL: 132:    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=1512 TAG=DIV_IMPL: 169:      TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  LINE=1649 TAG=DIV_IMPL:    132	    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_kernel_provenance_audit_20261207_162048.log
+CLASS=LOG_OR_TEXT SIZE=38531 SHA256=0a75690443f559df1c20553bc146468aaa245ce3d7415adf3fee278ba8fd34f3
+  LINE=113 TAG=GE_IMPL: 00000000 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+  LINE=133 TAG=GE_IMPL: 00000000 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_compile_provenance_audit_20261207_202114.log
+CLASS=LOG_OR_TEXT SIZE=336037 SHA256=301a2a6528b138c02e92b96cd963e7653d0e484e09808fa64386840bc9a2b118
+  LINE=4524 TAG=DIV_IMPL: 80019fbe 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=4525 TAG=DIV_IMPL: 80019f24 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=4526 TAG=DIV_IMPL: 80019d72 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=4527 TAG=DIV_IMPL: 80019e7c 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=4531 TAG=DIV_IMPL: 80019fa4 0000007a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::r
+  LINE=4532 TAG=DIV_IMPL: 80019f0a 0000009a W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, t
+  LINE=4533 TAG=DIV_IMPL: 80019d58 0000009c W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=4534 TAG=DIV_IMPL: 80019e62 000000a8 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=4855 TAG=DIV_IMPL: 8000b568:	f00e fcdc 	bl	80019f24 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDes
+  LINE=4893 TAG=DIV_IMPL: 8000b5c2:	f00d f9d6 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+  LINE=5011 TAG=DIV_IMPL: 8000b6fa:	f00e fc60 	bl	80019fbe <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> con
+  LINE=5054 TAG=DIV_IMPL: 8000b760:	f00d f907 	bl	80018972 <tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_reconstruction_syntax_audit_20261207_151451.log
+CLASS=LOG_OR_TEXT SIZE=35799 SHA256=ced177fb15408d44f302447b77abca56e027a2e793153c9c153d4a68745d08dd
+  LINE=453 TAG=DIV_NUMERATOR:     const bool scalar_numerator =
+  LINE=464 TAG=DIV_NUMERATOR:     if (scalar_numerator) {
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v22_div_object_restore_20261207_135609.log
+CLASS=LOG_OR_TEXT SIZE=564962 SHA256=7ad1ca809aafad859560beaaf94f324e33ffe87b934b59857569b7bcdd26427a
+  LINE=2764 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_
+  LINE=2765 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=2766 TAG=DIV_IMPL: 00000000 t .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=2767 TAG=DIV_IMPL: 00000000 t .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_
+  LINE=2770 TAG=DIV_IMPL: 00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=2771 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::re
+  LINE=2772 TAG=DIV_IMPL: 00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_
+  LINE=2773 TAG=DIV_IMPL: 00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+  LINE=2789 TAG=DIV_IMPL: 668:Disassembly of section .text._ZZN6tflite13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlPiE_clESC_:
+  LINE=2790 TAG=DIV_IMPL: 670:00000000 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>:
+  LINE=2791 TAG=DIV_IMPL: 678:  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+  LINE=2792 TAG=DIV_IMPL: 687:  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/div_cc_before_full_reconstructed_v14_20261207_154025.bak
+CLASS=BACKUP SIZE=8851 SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+  LINE=132 TAG=DIV_IMPL:     TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=169 TAG=DIV_IMPL:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_machine_code_compare_20261207_162638.log
+CLASS=LOG_OR_TEXT SIZE=36423 SHA256=04541b797ff1ac4011fb8d656ff59f5768ea4dbd9232ffd8ff1bc9e67cd2ed8d
+  LINE=78 TAG=GE_IMPL:   00000000 t .text._ZN6tflite12_GLOBAL__N_116GreaterEqualEvalEP13TfLiteContextP10TfLiteNode
+  LINE=79 TAG=GE_IMPL:   00000000 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+  LINE=150 TAG=GE_IMPL:   00000000 t .text._ZN6tflite12_GLOBAL__N_116GreaterEqualEvalEP13TfLiteContextP10TfLiteNode
+  LINE=151 TAG=GE_IMPL:   00000000 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+  LINE=226 TAG=GE_IMPL: FUNCTION: tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+  LINE=278 TAG=GE_IMPL: -f2008274  bhi.w	54e <tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)+0x54e>
+  LINE=279 TAG=GE_IMPL: +f20081a1  bhi.w	3a8 <tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)+0x3a8>
+  LINE=287 TAG=GE_IMPL: -f7fffffe  bl	0 <tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)>
+  LINE=297 TAG=GE_IMPL: -f00080a0  beq.w	1d2 <tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)+0x1d2>
+  LINE=299 TAG=GE_IMPL: -f7fffffe  bl	0 <tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)>
+  LINE=302 TAG=GE_IMPL: -f7fffffe  bl	0 <tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)>
+  LINE=304 TAG=GE_IMPL: -dd49  ble.n	138 <tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)+0x138>
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/div_cc_before_v14_20261207_111135.bak
+CLASS=BACKUP SIZE=8851 SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+  LINE=132 TAG=DIV_IMPL:     TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=169 TAG=DIV_IMPL:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/v14_diveval_function_20261207_141711.txt
+CLASS=LOG_OR_TEXT SIZE=38480 SHA256=c8dd47addee9e9daf16da2ea47e80b25820a04d3f8b7ee5bc521421cdf97496f
+  LINE=338 TAG=DIV_IMPL: 			35c: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&
+  LINE=381 TAG=DIV_IMPL: 			3b6: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=511 TAG=DIV_IMPL: 			4ee: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite
+  LINE=558 TAG=DIV_IMPL: 			554: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=653 TAG=DIV_IMPL: 			638: R_ARM_THM_CALL	void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=671 TAG=DIV_IMPL: 			65c: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_reconstructed_full_build_retry_20261207_154221.log
+CLASS=LOG_OR_TEXT SIZE=1762623 SHA256=ebe7311750a348587d65b81f0540806e8023faec2717d57ab9b8efbde64e538a
+  LINE=1335 TAG=DIV_IMPL: SECTION: .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=1337 TAG=DIV_IMPL:   38:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&
+  LINE=1414 TAG=DIV_IMPL: SECTION: .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=1416 TAG=DIV_IMPL:   38:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&
+  LINE=1828 TAG=DIV_IMPL: 			35c: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&
+  LINE=1871 TAG=DIV_IMPL: 			3b6: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=2001 TAG=DIV_IMPL: 			4ee: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite
+  LINE=2048 TAG=DIV_IMPL: 			554: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=2143 TAG=DIV_IMPL: 			638: R_ARM_THM_CALL	void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+  LINE=2161 TAG=DIV_IMPL: 			65c: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=3433 TAG=DIV_IMPL: 381-			3b6: R_ARM_THM_CALL	tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&)
+  LINE=3575 TAG=DIV_IMPL: 311-			30e: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> co
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7b_20261206_164532/source_2_div.h.original
+CLASS=BACKUP SIZE=10942 SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+  LINE=85 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=97 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=103 TAG=DIV_IMPL: inline void BroadcastDivSlowQuantized(
+  LINE=155 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=162 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<uint8_t, N>(
+  LINE=168 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=175 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<int8_t, N>(
+  LINE=185 TAG=DIV_IMPL: void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=236 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/mean_audit_checkpoint_20261205_185131/archive_0.bak
+CLASS=BACKUP SIZE=23343906 SHA256=241849dda9a3b7a6cf6da04bdd33f854a723bf701c65bfd25addee5bb88e8a58
+  LINE=46 TAG=DIV_IMPL: �*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F*�F,_b,_b,_b,_b,_b,_b,_b,_b,_b,_b,_b,_b,_b,_b-y�-y�-y�-y�-y�-y�-y�-y�-y�-y�-y�/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪/۪1��1��1��2AJ3G�3G�3��3��3��3��3��3��3��
+  LINE=72770 TAG=DIV_IMPL:  fwide input2_stride output_activation_max_f32 int8_t __gnuc_va_list kTfLiteCustom ResizeTensorExplicit size_t fgets wmemchr _ZN8gemmlowp10FixedPointIsLi0EE6RawMinEv exponent FromRaw _ZN6tflite21reference_integer_ops15BroadcastInput2IaEEviRKNS_16ArithmeticParamsEPKT_S7_PS5_PFvS4_EPFS5_S5_S5_S4_E Dims _ZN8gemmlowp10FixedPointIsLi0EE4ZeroEv fpos_t 
+  LINE=72785 TAG=DIV_IMPL:      \  " ! ]     :  " " �     �   " $ 5        ' �             �             �             �                  :   " ) O     B  " * �     �   ,               `             �             �             �              add.cc $t _ZN6tflite21reference_integer_ops31BroadcastAddRecursiveDimensionsIaEEvRKNS_16Arithm
+  LINE=72990 TAG=DIV_IMPL:         a    [    �    >     S  "  �  %  L  (  �  *     ,  �  /     9       $   9  (     4   9  8   	  d   9  h     |   9  �     �   9  �     �   9  �     �   9  �     �   9  �       9      4  9  8    P  9  T    �  9  �     �  9  �  "  �  9  �  %    9    (  
+  LINE=85316 TAG=GE_IMPL: J.<, T ,  . �v fwide char Register_EQUAL fgetc int8_t __gnuc_va_list kTfLiteCustom EqualNoScaling<bool> size_t _ZN6tflite13reference_ops14EqualNoScalingIxEEvRKNS_16ComparisonParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_Pb _ZN6tflite13reference_ops29BroadcastComparison4DSlowImplIfXadL_ZNS0_11LessEqualFnIfEEbT_S3
+  LINE=85339 TAG=GE_IMPL:  -             o             �         "  �        "  �     l   "  5        "  p     (     �             �     (          (     5     (     Z     (     v     (      �     �   " " 7             �             �                          H             �             �             �     �   "
+  LINE=85959 TAG=GE_IMPL:   h   `  l     �   `  �     �   `  �     �   `  �     �   `  �     �   `  �       `    "  (  `  ,  &  D  `  H  *  `  `  d  .  �  `  �  1  �  `  �  6     `    8  @  `  D  =  p  `  t  ?  �  `  �  D  �  `  �  F     `  $  K  P  `  T  M  �  `  �  R  �  `  �  T   .symtab .st
+  LINE=96310 TAG=DIV_IMPL: /Ju..x input2_offset wcspbrk lconv kReverseShift unsigned int _ZN8gemmlowp6BitNotIiEET_S1_ __int_least64_t setlocale shape_size _ZN8gemmlowp10FixedPointIiLi2EE6RawMaxEv kTfLiteMaxSharableOpInputs threshold _ZN8gemmlowp10FixedPointIiLi4EE6RawMinEv _ZN6tflite13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticPara
+  LINE=96326 TAG=DIV_IMPL:               div.cc $t _ZN6tflite12_GLOBAL__N_17DivInitEP13TfLiteContextPKcj _ZN6tflite12_GLOBAL__N_110DivPrepareEP13TfLiteContextP10TfLiteNode $d _ZN6tflite12_GLOBAL__N_17DivEvalEP13TfLiteContextP10TfLiteNode _ZN6tflite12_GLOBAL__N_113EvalQuantizedEP13TfLiteContextP10TfLiteNodeP15TfLiteDivParamsPKNS0_9OpDataDivEPK16TfLiteEvalTensorSC_PSA_.constp
+  LINE=96625 TAG=DIV_IMPL:   h   H  l     �   H  �     �   H  �     �   H  �     �   H  �     �   H  �       H      ,  H  0     L  H  P  #  d  H  h  %  �  H  �  '  �  H  �  )  �  H  �  +  �  H  �  .  $  H  (  2  X  H  \  4  �  H  �  8  �  H  �  :  �  H  �  >   .symtab .strtab .shstrtab .text .data .bss 
+  LINE=118397 TAG=DIV_IMPL:  jw fwide flatbuffers extents fgetc int8_t __gnuc_va_list kTfLiteCustom maxmin_func _ZN6tflite9MaximumOp2opIsEET_S2_S2_ _ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops27MaximumMinimumBroadcastSlowIiPFiiiELi5EEEvRKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_T0_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD
+  LINE=118411 TAG=DIV_IMPL:      �   " I ?     z   " K      �   " M �             �             �              maximum_minimum.cc $t $d _ZN6tflite12_GLOBAL__N_14EvalILNS_10KernelTypeE0ENS_9MaximumOpEEE12TfLiteStatusP13TfLiteContextP10TfLiteNode _ZN6tflite12_GLOBAL__N_14EvalILNS_10KernelTypeE0ENS_9MinimumOpEEE12TfLiteStatusP13TfLiteContextP10TfLiteNode _ZN6tflite12
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v9b_20261206_225545/div.h.original
+CLASS=BACKUP SIZE=10942 SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+  LINE=85 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=97 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=103 TAG=DIV_IMPL: inline void BroadcastDivSlowQuantized(
+  LINE=155 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=162 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<uint8_t, N>(
+  LINE=168 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=175 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<int8_t, N>(
+  LINE=185 TAG=DIV_IMPL: void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=236 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v9_20261206_223557/div.h.original
+CLASS=BACKUP SIZE=10942 SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+  LINE=85 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=97 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=103 TAG=DIV_IMPL: inline void BroadcastDivSlowQuantized(
+  LINE=155 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=162 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<uint8_t, N>(
+  LINE=168 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=175 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<int8_t, N>(
+  LINE=185 TAG=DIV_IMPL: void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=236 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7d_20261206_165353/source_2_div.h.original
+CLASS=BACKUP SIZE=10942 SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+  LINE=85 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=97 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=103 TAG=DIV_IMPL: inline void BroadcastDivSlowQuantized(
+  LINE=155 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=162 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<uint8_t, N>(
+  LINE=168 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=175 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<int8_t, N>(
+  LINE=185 TAG=DIV_IMPL: void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=236 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7e_20261206_171518/source_2_div.h.original
+CLASS=BACKUP SIZE=10942 SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+  LINE=85 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=97 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=103 TAG=DIV_IMPL: inline void BroadcastDivSlowQuantized(
+  LINE=155 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=162 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<uint8_t, N>(
+  LINE=168 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=175 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<int8_t, N>(
+  LINE=185 TAG=DIV_IMPL: void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=236 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/sdk_backup_quiet_soak_20x11_20261210_133854/quiet_soak_elf_strings.txt
+CLASS=LOG_OR_TEXT SIZE=3195359 SHA256=33887d417e8375a000f8b6bd988e80d8619472b7637183f8407aba98e1fcb8df
+  LINE=292888 TAG=DIV_IMPL: MatchingElementsSize
+  LINE=292912 TAG=DIV_IMPL: _ZN6tflite20MatchingElementsSizeERKNS_12RuntimeShapeES2_S2_
+  LINE=293132 TAG=GE_IMPL: GreaterEqualEval
+  LINE=293415 TAG=DIV_IMPL: _ZN6tflite13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_
+  LINE=293416 TAG=DIV_IMPL: _ZN6tflite15NDOpsHelperImplILi5ELi1EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=293418 TAG=DIV_IMPL: _ZN6tflite11NDOpsHelperILi5EZNS_13reference_ops25BroadcastDivSlowQuantizedIaLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EEvRKNS_11NdArrayDescIXT_EEERKT0_
+  LINE=293419 TAG=DIV_IMPL: NDOpsHelperImpl<5, 2, tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(const tflite::ArithmeticParams&, const tflite::RuntimeShape&, signed char const*, const tflite::RuntimeShape&, signed char const*, const tflite::RuntimeShape&, signed char*)::<lambda(int*)> >
+  LINE=293421 TAG=DIV_IMPL: NDOpsHelper<5, tflite::reference_ops::BroadcastDivSlow<float>(const tflite::ArithmeticParams&, const tflite::RuntimeShape&, float const*, const tflite::RuntimeShape&, float const*, const tflite::RuntimeShape&, float*)::<lambda(int*)> >
+  LINE=293423 TAG=DIV_IMPL: _ZN6tflite11NDOpsHelperILi5EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EEvRKNS_11NdArrayDescIXT_EEERKT0_
+  LINE=293424 TAG=DIV_IMPL: _ZN6tflite15NDOpsHelperImplILi5ELi0EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+  LINE=293426 TAG=DIV_IMPL: _ZZN6tflite13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENUlPiE_C4Ev
+  LINE=293434 TAG=DIV_IMPL: _ZN6tflite15NDOpsHelperImplILi5ELi4EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXeqT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_
+
+MATCH_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/source_backup_v7c_20261206_165045/source_2_div.h.original
+CLASS=BACKUP SIZE=10942 SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+  LINE=85 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=97 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=103 TAG=DIV_IMPL: inline void BroadcastDivSlowQuantized(
+  LINE=155 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=162 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<uint8_t, N>(
+  LINE=168 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=175 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<int8_t, N>(
+  LINE=185 TAG=DIV_IMPL: void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=236 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+--- ROOT BEINVENTOR: /home/user/sdk-alif/beeinventor ---
+
+--- ROOT TFLM: /home/user/sdk-alif/optional/modules/lib/tflite-micro ---
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+CLASS=SOURCE SIZE=8851 SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+  LINE=132 TAG=DIV_IMPL:     TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=169 TAG=DIV_IMPL:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc
+CLASS=SOURCE SIZE=26113 SHA256=d451476250b618f51525deadeb2fce8c5b5f531c82b9f4117f6f37bd824f8a9b
+  LINE=297 TAG=GE_IMPL: TfLiteStatus GreaterEqualEval(TfLiteContext* context, TfLiteNode* node) {
+  LINE=595 TAG=GE_IMPL:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEqualEval);
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ceva/types.h
+CLASS=SOURCE SIZE=41181 SHA256=6855d921415e0e921b02ebb9b5f1f2f6271ab8d40be936d92c9d5a6004779f46
+  LINE=647 TAG=DIV_IMPL: inline int MatchingElementsSize(const RuntimeShape& shape,
+  LINE=655 TAG=DIV_IMPL: inline int MatchingElementsSize(const RuntimeShape& shape,
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/cmsis_nn/mul.cc
+CLASS=SOURCE SIZE=7482 SHA256=629d42bea516692fc914a59ff67a5f300ef5a4df2630406f30d8bbcd49bbd8b5
+  LINE=78 TAG=DIV_IMPL:           MatchingElementsSize(tflite::micro::GetTensorShape(input1),
+  LINE=90 TAG=DIV_IMPL:           MatchingElementsSize(tflite::micro::GetTensorShape(input1),
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/cmsis_nn/add.cc
+CLASS=SOURCE SIZE=17169 SHA256=61ed1287401309d93cf6fc968ea826af51215202ba05015eca3a106b3069915a
+  LINE=155 TAG=DIV_IMPL:         MatchingElementsSize(tflite::micro::GetTensorShape(input1),
+  LINE=193 TAG=DIV_IMPL:         MatchingElementsSize(tflite::micro::GetTensorShape(input1),
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/types.h
+CLASS=SOURCE SIZE=36859 SHA256=3dea0d8fe3f6b2a0def4ff54e9bd975d9f27d5aa065641466506196d8b287446
+  LINE=293 TAG=DIV_IMPL: inline int MatchingElementsSize(const RuntimeShape& shape,
+  LINE=301 TAG=DIV_IMPL: inline int MatchingElementsSize(const RuntimeShape& shape,
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/add.h
+CLASS=SOURCE SIZE=25356 SHA256=9e7d747c9ccd7d55458e80c3ca43351c6eaec713c23c24948422ef939f30a128
+  LINE=40 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=126 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=145 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=172 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/prelu.h
+CLASS=SOURCE SIZE=4656 SHA256=de713b2730f7e237bfcc9aaa4a3ea672c63acdd1a20cc7f8995918bac42db14d
+  LINE=86 TAG=DIV_IMPL:       MatchingElementsSize(input_shape, alpha_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/maximum_minimum.h
+CLASS=SOURCE SIZE=2742 SHA256=bb06a47401f6728c776f4cc2fb4d2a722df3f123e19141d00326c4257bbf3dc5
+  LINE=34 TAG=DIV_IMPL:         MatchingElementsSize(unextended_input1_shape, unextended_input2_shape,
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/sub.h
+CLASS=SOURCE SIZE=20402 SHA256=34cab3d7812c6d6f5e898655c6b66287d9a6680998785d1a43742d26531f0ccf
+  LINE=369 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=386 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=405 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=452 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/div.h
+CLASS=SOURCE SIZE=10942 SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+  LINE=85 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=97 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=103 TAG=DIV_IMPL: inline void BroadcastDivSlowQuantized(
+  LINE=155 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=162 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<uint8_t, N>(
+  LINE=168 TAG=DIV_IMPL: inline void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=175 TAG=DIV_IMPL:   BroadcastDivSlowQuantized<int8_t, N>(
+  LINE=185 TAG=DIV_IMPL: void BroadcastDivSlow(const ArithmeticParams& params,
+  LINE=236 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/integer_ops/add.h
+CLASS=SOURCE SIZE=11813 SHA256=2ae61fab5fdb874271e7d3d2bf03d7c11c5903270a7e4abf13b44d96e12e8dd8
+  LINE=218 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+MATCH_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/integer_ops/mul.h
+CLASS=SOURCE SIZE=8855 SHA256=eb47e9375383e79b2cb79ca333cb86a2856b6444042b6ad91afa7feaa2ca660f
+  LINE=58 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+  LINE=75 TAG=DIV_IMPL:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+
+--- ROOT TMP: /tmp ---
+
+MATCH_FILE=/tmp/heatstroke_div_hybrid_pointer_target_audit_v2.sh
+CLASS=SCRIPT SIZE=6214 SHA256=74f6ca89e2d796c761d36ca73aec743debcb5d89a7f05ad9668a2253297e6312
+  LINE=48 TAG=GE_IMPL:     ("GreaterEqualEval.format", 0x8003d193, 0x8003d173),
+
+MATCH_FILE=/tmp/heatstroke_div_hybrid_pointer_target_audit.sh
+CLASS=SCRIPT SIZE=4405 SHA256=4fbb1d1b004bc7b617c1829892dab17d940e2d21aa126a69c02af98db050117f
+  LINE=53 TAG=GE_IMPL:     ("GreaterEqualEval.format", 0x8003d193, 0x8003d173),
+
+MATCH_FILE=/tmp/heatstroke_div_hybrid_relocation_diff_v2.sh
+CLASS=SCRIPT SIZE=8440 SHA256=9678e306c70d1e72616d7e828c9f9e8ecd407421d719f89e7877deda81e293f7
+  LINE=266 TAG=GE_IMPL: compare_function "GreaterEqualEval" \
+  LINE=267 TAG=GE_IMPL:     "tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)"
+
+MATCH_FILE=/tmp/heatstroke_div_hybrid_relocation_diff.sh
+CLASS=SCRIPT SIZE=5731 SHA256=a41cb66c8b5b10879227e4747ffca929a8e3f5edcb15868f85edc92cdaf6a79e
+  LINE=183 TAG=GE_IMPL: compare_function "GreaterEqualEval" \
+  LINE=184 TAG=GE_IMPL:     "tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)"
+
+MATCH_FILE=/tmp/heatstroke_div_hybrid_linked_code_audit.sh
+CLASS=SCRIPT SIZE=10652 SHA256=02d6a359d7b64cc3c3d285043940238a1e93eb6edf5e95bdf97ed1119512f558
+  LINE=97 TAG=GE_IMPL:     r"(DivEval|FloorDivEval|MirrorPadEval|GreaterEqualEval|EvalMeanHelper)"
+  LINE=103 TAG=GE_IMPL:     "GreaterEqualEval",
+  LINE=299 TAG=GE_IMPL:             elif term in ("MirrorPadEval", "GreaterEqualEval", "EvalMeanHelper"):
+
+MATCH_FILE=/tmp/heatstroke_machine_code_compare.sh
+CLASS=SCRIPT SIZE=7459 SHA256=a33c13169c322d11d7f0aa900dea46170528a079f22607468867e4c189a3b900
+  LINE=25 TAG=GE_IMPL:     r"(DivEval|FloorDivEval|MirrorPadEval|GreaterEqualEval|"
+
+MATCH_FILE=/tmp/heatstroke_kernel_provenance_audit.sh
+CLASS=SCRIPT SIZE=5304 SHA256=0a71f81658d7027766e328338395aab503f767ff782c22cfa5801eba26460d0f
+  LINE=46 TAG=GE_IMPL:     r"MeanEval|GreaterEqualEval|MirrorPadEval|DivEval",
+
+MATCH_FILE=/tmp/div_v14_full_reconstruction_Ppyvle.cc
+CLASS=SOURCE SIZE=12683 SHA256=cd63480a480500024f1556fb406b98411177ad5ae61c0acef452e46750ab6cb7
+  LINE=132 TAG=DIV_IMPL:     TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=169 TAG=DIV_IMPL:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  LINE=259 TAG=DIV_NUMERATOR:     const bool scalar_numerator =
+  LINE=264 TAG=DIV_NUMERATOR:     if (scalar_numerator) {
+
+MATCH_FILE=/tmp/div_v14_reconstructed_PFsIEp.cc
+CLASS=SOURCE SIZE=12707 SHA256=164d3b8595f1560af7236071220af6f919a19f5c124f9ce16f77865b16dea502
+  LINE=132 TAG=DIV_IMPL:     TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+  LINE=169 TAG=DIV_IMPL:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  LINE=257 TAG=DIV_NUMERATOR:     const bool scalar_numerator =
+  LINE=263 TAG=DIV_NUMERATOR:     if (scalar_numerator) {
+
+CONTENT_SEARCH_FILES_SCANNED= 19387
+CONTENT_SEARCH_FILES_WITH_HITS= 89
+
+========== 3. SHELL HISTORY SEARCH ==========
+--- HISTORY: /home/user/.bash_history ---
+1651:FAST_BUILD="$SDK/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518"
+1657:FAST_LOG="$LOG_DIR/heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518.log"
+1802:        'V6 MEAN specialization included|Temporal MIRROR_PAD specialization included|V7D scalar-broadcast DIV specialization included|V7E scalar-broadcast comparison specialization included|FLAGS:.*-Os' \
+1845:FAST_BUILD="$ROOT/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518"
+
+========== 4. GIT HISTORY / STASH SEARCH ==========
+
+--- REPOSITORY: /home/user/sdk-alif ---
+NOT_A_GIT_WORKTREE
+
+--- REPOSITORY: /home/user/sdk-alif/optional/modules/lib/tflite-micro ---
+[Git status for relevant headers]
+[Commit messages mentioning V7D/V7E or scalar DIV/GE]
+[History containing exact patch markers]
+[History containing implementation fingerprints]
+a0cb185f Automated sync from github.com/tensorflow/tensorflow (#3146)
+22baefb1 Automated sync from github.com/tensorflow/tensorflow (#1200)
+[Stashes]
+[Recent reflog]
+8d404de7 HEAD@{0}: checkout: moving from main to 8d404de73acf7687831e16d88e86e4f73cfddf8e
+585369ad refs/heads/main@{0}: branch: Created from refs/remotes/upstream/main
+585369ad HEAD@{1}: checkout: moving from 8d404de73acf7687831e16d88e86e4f73cfddf8e to main
+48613f7b refs/remotes/upstream/HEAD@{0}: fetch
+585369ad refs/remotes/upstream/main@{0}: fetch: storing head
+48613f7b refs/remotes/upstream/zephyr@{0}: fetch: storing head
+1a34dcab refs/remotes/upstream/zephyr-v3.6.0@{0}: fetch: storing head
+8d404de7 refs/remotes/upstream/zephyr-v4.1.0@{0}: fetch: storing head
+fcc760af refs/remotes/upstream/zephyr-v4.4.0@{0}: fetch: storing head
+43b2a106 refs/remotes/upstream/zephyr-v4.5.0@{0}: fetch: storing head
+8d404de7 refs/heads/manifest-rev@{0}: west update: moving to 8d404de73acf7687831e16d88e86e4f73cfddf8e
+8d404de7 HEAD@{2}: checkout: moving from init_placeholder to refs/heads/manifest-rev
+
+========== 5. HISTORICAL V7D / V7E LOG REFERENCES ==========
+grep: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518.log: No such file or directory
+grep: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_div_scalar_broadcast_fastpath_quiet_uart_v7d_20261206_165353.log: No such file or directory
+
+========== 6. FINAL STATUS ==========
+AUDIT_COMPLETED=YES
+SOURCE_FILES_MODIFIED=NO
+OBJECTS_COMPILED=NO
+ARCHIVES_MODIFIED=NO
+FIRMWARE_BUILT=NO
+OSPI_PROGRAMMED=NO
+END=2026-12-12T14:25:23+08:00
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7_div_ge_exact_patch_recovery_audit_v2_20261212_142500.log
+============================================================

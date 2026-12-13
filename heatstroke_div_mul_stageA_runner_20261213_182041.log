@@ -1,0 +1,118 @@
+============================================================
+STAGE A — CORRECT ZEPHYR ELF/BIN VERIFICATION
+START: 2026-12-13T18:20:41+08:00
+BUILDER: /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_div_mul_stageA_candidate_20261213.sh
+RUN LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_runner_20261213_182041.log
+============================================================
+
+1. Correcting ELF-to-BIN conversion.
+[PASS] Replaced incorrect whole-ELF conversion.
+[PASS] Added Zephyr-equivalent section exclusions.
+
+2. Verify corrected conversion.
+733-ELF_BIN_CHECK="$BACKUP/zephyr_from_elf_stageA.bin"
+734-
+735:"$OBJCOPY" --output-target=binary \
+736-    --remove-section=.comment \
+737-    --remove-section=COMMON \
+738-    --remove-section=.eh_frame \
+739-    --remove-section=ospi1 \
+740-    "$ELF" "$ELF_BIN_CHECK"
+741-
+742-[[ -s "$ELF_BIN_CHECK" ]] || stop "ELF-to-BIN conversion produced no output"
+[PASS] Shell syntax verified.
+
+3. Starting Stage A builder.
+All output is captured in the timestamped runner log.
+
+============================================================
+HEAT-STROKE TCN V6 DIV + MUL STAGE A CANDIDATE
+START: 2026-12-13T18:20:41+08:00
+BOARD: alif_e8_dk/ae822fa0e5597xx0/rtss_he
+BASELINE BUILD: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+APP: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+CANDIDATE SNAPSHOT: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA
+LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_candidate_20261213_182041.log
+FLASHING: NO
+OSPI PROGRAMMING: NO
+============================================================
+Build directory bytes: 289227027
+Filesystem free bytes: 127727501312
+Minimum required free bytes: 3510452499
+COMBINED_OSPI_EXPECTED_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+COMBINED_OSPI_ACTUAL_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+COMBINED_OSPI_SIZE=55828480
+[PASS] Retry4 and combined all-449 image identities verified.
+APP_SOURCE MainLoop.cc SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+APP_SOURCE MultisampleDataPack.cc SHA256=5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d
+APP_SOURCE include/MultisampleDataPack.hpp SHA256=8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24
+APP_SOURCE include/MultisampleOspiLayout.hpp SHA256=6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+[PASS] All four all-449 application source hashes verified.
+TFLM_HEAD=8d404de73acf7687831e16d88e86e4f73cfddf8e
+BASE_DIV_SOURCE_SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+BASE_MUL_SOURCE_SHA256=db4422f231914adcb96984154d62c3b39964bad6d26b4ad4deb53e20c7175a55
+BASE_DIV_OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj SHA256=ec2a8cb057ae7adae3c94ef03b4ac22e468f95cbf29dc3b57b7c9d06380e5614
+BASE_MUL_OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc.obj SHA256=ca1103bd4c7d2e63da9fbb879415145ab844956d773796bcda7d6380f3c82de6
+Creating full retry4 build rollback archive...
+[PASS] Rollback archive verified: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_backup_20261213_182041/retry4_build_before.tar.gz
+[PASS] Inserted TCN_STAGEA_DIV_SHAPE_FASTPATH_V1 inside EvalDiv<T>
+[PASS] Inserted TCN_STAGEA_MUL_SHAPE_FASTPATH_V1 inside EvalMulFloatReference
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc:115:  // TCN_STAGEA_DIV_SHAPE_FASTPATH_V1
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc:188:  // TCN_STAGEA_MUL_SHAPE_FASTPATH_V1
+
+========== BUILD STAGE A: DIV + MUL; ORIGINAL EXP ==========
+ninja: Entering directory `/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213'
+[1/8] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj
+[2/8] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc.obj
+[3/8] Linking CXX static library modules/tflite-micro/libmodules__tflite-micro.a
+[4/8] Linking CXX executable zephyr/zephyr_pre0.elf
+[5/8] Generating linker.cmd
+[6/8] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[7/8] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[8/8] Linking CXX executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      153792 B      5632 KB      2.67%
+             RAM:       17240 B       256 KB      6.58%
+           SRAM0:       2624 KB         4 MB     64.06%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM1:          0 GB         4 MB      0.00%
+           OSPI1:     9690576 B        64 MB     14.44%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf for board: alif_e8_dk
+DIV_OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj SHA256=13f961604d810652ee8edd1d0477febba1225fa1ea5663c8f1703ffc36c64ae0
+MUL_COMMON_OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc.obj SHA256=e6928f279f85a03595db06659621dee5d9c97b6f98e3c8dda62abc322f7df671
+STAGEA_TFLM_ARCHIVE_SHA256=a9bf7ed94fdcb58c47bc3b5ae99bfbd6660dc21967d8e8ce28d4e1d719bbf611
+[PASS] OSPI image identities remain unchanged.
+IRQ97_OFFSET=0x308
+IRQ97_ARGUMENT=0x8001d680 EXPECTED=0x8001d680
+IRQ97_HANDLER=0x80014b9d EXPECTED_THUMB=0x80014b9d
+[PASS] IRQ97 device argument and Thumb ISR verified.
+[PASS] ELF-to-BIN consistency verified.
+2c7a5734b0c190aee1d60707ee4156712f1cf9c6f5e1ba8fd2a895ddffeb797b  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.bin
+66c87ce8b06b1eebcc7eebb13096bd6a02d9080a0f51c6ab93dd0da4c2ea02c1  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.elf
+a9bf7ed94fdcb58c47bc3b5ae99bfbd6660dc21967d8e8ce28d4e1d719bbf611  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/modules/tflite-micro/libmodules__tflite-micro.a
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/ospi1.bin
+[PASS] Stage A candidate snapshot completed.
+EXACT_STAGEA_FIRMWARE_PATH=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.bin
+EXACT_STAGEA_ELF_PATH=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.elf
+STAGEA_CANDIDATE_ROOT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041
+NO FLASHING OR OSPI PROGRAMMING WAS PERFORMED.
+Runtime numerical/performance validation is still required.
+
+========== RESTORE ORIGINAL SOURCES AND RETRY4 BUILD ==========
+[PASS] Original DIV/MUL sources restored.
+[PASS] Exact retry4 BIN / ELF / TFLM archive / model-only OSPI restored.
+
+DIV_MUL_STAGEA_CANDIDATE_SCRIPT_RESULT=PASS
+Exit status: 0
+Candidate root: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_candidate_20261213_182041.log
+Backup: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_backup_20261213_182041
+
+============================================================
+STAGE A RUN FINISHED
+FINISH: 2026-12-13T18:20:56+08:00
+BUILDER_EXIT_STATUS=0
+RUN_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_runner_20261213_182041.log
+============================================================
+RUNNER_RESULT=PASS

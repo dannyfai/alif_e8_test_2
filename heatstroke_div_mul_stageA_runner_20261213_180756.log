@@ -1,0 +1,69 @@
+============================================================
+HEAT-STROKE DIV + MUL STAGE A CORRECTION AND BUILD
+START: 2026-12-13T18:07:56+08:00
+BUILDER: /home/user/sdk-alif/beeinventor/chatgpt_scripts/heatstroke_div_mul_stageA_candidate_20261213.sh
+RUN LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_runner_20261213_180756.log
+LATEST LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_runner_latest.log
+============================================================
+
+1. Correcting the DIV fallback validation.
+[PASS] DIV validation replaced.
+[PASS] Macro-based generic fallback checks installed.
+
+2. Verify corrected validation.
+584-    raise SystemExit("[STOP] MUL fastpath marker validation failed")
+585-
+586:# DIV uses the TF_LITE_DIV macro. Validate the actual macro calls.
+587-if "TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);" not in new_div:
+588-    raise SystemExit("[STOP] DIV broadcast fallback macro is missing")
+589-
+590-if "TF_LITE_DIV(reference_ops, Div, T);" not in new_div:
+591-    raise SystemExit("[STOP] DIV non-broadcast fallback macro is missing")
+592-
+593-if "if (requires_broadcast)" not in new_div:
+594-    raise SystemExit("[STOP] DIV broadcast branch is missing")
+595-
+596-if "reference_ops::BroadcastMul4DSlow" not in new_mul:
+597-    raise SystemExit("[STOP] MUL broadcast fallback missing")
+598-
+
+3. Validate builder syntax.
+[PASS] Shell syntax verified.
+
+4. Start Stage A builder in foreground.
+All output is being captured.
+
+============================================================
+HEAT-STROKE TCN V6 DIV + MUL STAGE A CANDIDATE
+START: 2026-12-13T18:07:56+08:00
+BOARD: alif_e8_dk/ae822fa0e5597xx0/rtss_he
+BASELINE BUILD: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+APP: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+CANDIDATE SNAPSHOT: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_180756/stageA
+LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_candidate_20261213_180756.log
+FLASHING: NO
+OSPI PROGRAMMING: NO
+============================================================
+Build directory bytes: 289227027
+Filesystem free bytes: 128017928192
+Minimum required free bytes: 3510452499
+COMBINED_OSPI_EXPECTED_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+COMBINED_OSPI_ACTUAL_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+COMBINED_OSPI_SIZE=55828480
+[PASS] Retry4 and combined all-449 image identities verified.
+[STOP] Missing app source: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/MainLoop.cc
+
+DIV_MUL_STAGEA_CANDIDATE_SCRIPT_RESULT=FAIL_OR_ABORT
+Exit status: 1
+Candidate root: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_180756
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_candidate_20261213_180756.log
+Backup: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_backup_20261213_180756
+
+============================================================
+STAGE A BUILDER FINISHED
+FINISH: 2026-12-13T18:07:56+08:00
+BUILDER_EXIT_STATUS=1
+RUN_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_runner_20261213_180756.log
+LATEST_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_runner_latest.log
+============================================================
+RUNNER_RESULT=FAIL

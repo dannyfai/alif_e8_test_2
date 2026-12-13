@@ -1,0 +1,126 @@
+============================================================
+RETRY4 ARTIFACT RECOVERY AUDIT
+START=2026-12-13T15:44:25+08:00
+RETRY4=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+============================================================
+
+========== 1. CURRENT RETRY4 ARTIFACTS ==========
+
+4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+SIZE=28906992 MTIME=2026-12-13 15:35:12.083129958 +0800 FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+
+804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+SIZE=154896 MTIME=2026-12-13 15:35:11.965133017 +0800 FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+
+9f9d76b68940002deb6cbf8b70029b0f0d33eb28396092f8f12c570dc3e79c1e  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.map
+SIZE=2517388 MTIME=2026-12-13 15:35:11.658140973 +0800 FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.map
+
+ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+SIZE=23339774 MTIME=2026-12-13 15:35:10.482171455 +0800 FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+SIZE=9690576 MTIME=2026-12-13 15:35:11.953133327 +0800 FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+
+========== 2. COMPARE WITH KNOWN IDENTITIES ==========
+DEC12_BASELINE_BIN_EXPECTED=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+DEC12_BASELINE_BIN_ACTUAL=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+DEC12_BASELINE_BIN_MATCH=YES
+DEC12_BASELINE_ELF_EXPECTED=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+DEC12_BASELINE_ELF_ACTUAL=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+DEC12_BASELINE_ELF_MATCH=YES
+RETRY4_ORIGINAL_BIN_EXPECTED=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+RETRY4_ORIGINAL_BIN_ACTUAL=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831
+RETRY4_ORIGINAL_BIN_MATCH=NO
+RETRY4_ORIGINAL_ELF_EXPECTED=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+RETRY4_ORIGINAL_ELF_ACTUAL=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6
+RETRY4_ORIGINAL_ELF_MATCH=NO
+RETRY4_ORIGINAL_ARCHIVE_EXPECTED=4ee53fbbbce4c3565b28b0ab41b406266e5af334cb4b48b8063a8d4ca23b3971
+RETRY4_ORIGINAL_ARCHIVE_ACTUAL=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022
+RETRY4_ORIGINAL_ARCHIVE_MATCH=NO
+
+========== 3. REPRODUCE CURRENT BIN FROM CURRENT ELF ==========
+804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831  /tmp/tmp.LylRF0bq3U/reproduced_zephyr.bin
+CURRENT_ELF_BIN_PAIR=PASS
+
+========== 4. CURRENT IRQ97 TABLE ==========
+IRQ97_ARGUMENT=0x8001dad0
+IRQ97_HANDLER=0x80014e4d
+ACTUAL_HANDLER_NEAREST_SYMBOL=flash_is25wx_ospi_isr
+ACTUAL_HANDLER_OFFSET=0x0
+OSPI_ISR=flash_is25wx_ospi_isr ADDRESS=0x80014e4c THUMB=0x80014e4d
+IRQ97_DEVICE_SYMBOLS=[(2147605200, '__device_dts_ord_294')]
+IRQ97_HANDLER_MATCH=YES
+DEVICE_MAP_CONTEXT_BEGIN
+                0x000000008001dabc                __device_dts_ord_97
+ ._device.static.3_40_
+                0x000000008001dad0       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+                0x000000008001dad0                __device_dts_ord_294
+ ._device.static.3_50_
+                0x000000008001dae4       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_mram_alif.c.obj)
+DEVICE_MAP_CONTEXT_END
+IRQ97_DEVICE_DRIVER_MATCH=YES
+ISR_TABLE_IN_BIN_COUNT=1
+
+========== 5. CURRENT ARCHIVE MEMBERS ==========
+MEMBER=reduce_common.cc.obj COUNT=1
+9ab95f79284ed6acbbb3f051b6660a9e8b2ace770778dc65221b7e103a040a5c  /tmp/tmp.LylRF0bq3U/reduce_common.cc.obj
+MEMBER=mirror_pad.cc.obj COUNT=1
+4c5475ce649a3caffca0fb528b44a05ece38633fe61959e508553449d2c88845  /tmp/tmp.LylRF0bq3U/mirror_pad.cc.obj
+MEMBER=div.cc.obj COUNT=1
+ec2a8cb057ae7adae3c94ef03b4ac22e468f95cbf29dc3b57b7c9d06380e5614  /tmp/tmp.LylRF0bq3U/div.cc.obj
+MEMBER=comparisons.cc.obj COUNT=2
+9ddd403198a8f887a7394071321a41b22f6520be5544f66c42649c003a263232  /tmp/tmp.LylRF0bq3U/comparisons.cc.obj
+
+========== 6. RETRY4 BACKUP INVENTORY ==========
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509
+BACKUP_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509
+backup_manifest.txt | size=369
+modules/tflite-micro/libmodules__tflite-micro.a | size=23324246
+zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj | size=17084
+zephyr/isr_tables.c | size=39690
+zephyr/isr_tables_swi.ld | size=12
+zephyr/isr_tables_vt.ld | size=12
+zephyr/linker.cmd | size=30256
+zephyr/linker.cmd.dep | size=6892
+zephyr/ospi1.bin | size=9690576
+zephyr/zephyr.bin | size=153408
+zephyr/zephyr.elf | size=28897140
+zephyr/zephyr_final.map | size=2517388
+zephyr/zephyr.map | size=2517388
+zephyr/zephyr_pre0.elf | size=28899176
+zephyr/zephyr_pre0.map | size=2518234
+zephyr/zephyr.stat | size=6089
+
+========== 7. PRIOR RETRY6 REPAIR BACKUP ==========
+zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj | size=17084
+zephyr/isr_tables.c | size=39690
+zephyr/linker.cmd | size=30256
+zephyr/ospi1.bin | size=9690576
+zephyr/zephyr.bin | size=154896
+zephyr/zephyr.elf | size=28906992
+zephyr/zephyr.map | size=2517388
+zephyr/zephyr_pre0.elf | size=28899176
+zephyr/zephyr_pre0.map | size=2517331
+3390affc6733e9639391ae79dc69d6991b67247ad24786858f870a8945f189d3  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry6_pre_isr_pipeline_backup_20261213_152544/zephyr/zephyr.elf
+1fb1579bb389037ccef8c85cdad79a4605ebb03bfb7a9e93dd95c79e48ef8631  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry6_pre_isr_pipeline_backup_20261213_152544/zephyr/zephyr.bin
+
+========== 8. FILE CHANGE TIMES ==========
+2026-12-13 15:35:10.4821714550 | 23339774 | /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+2026-12-13 15:35:11.0471568090 | 28909036 | /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr_pre0.elf
+2026-12-13 15:35:11.2358797880 | 39690 | /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/isr_tables.c
+2026-12-13 15:35:11.3451490860 | 17084 | /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+2026-12-13 15:35:11.6581409730 | 2517388 | /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.map
+2026-12-13 15:35:11.9651330170 | 154896 | /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+2026-12-13 15:44:25.5797839250 | 28906992 | /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+
+============================================================
+RETRY4_ARTIFACT_RECOVERY_AUDIT_COMPLETE=YES
+READ_ONLY=YES
+BUILD=NO
+FLASH=NO
+OSPI1_PROGRAM=NO
+END=2026-12-13T15:44:25+08:00
+============================================================
+AUDIT_EXIT_CODE=0
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_artifact_recovery_audit_20261213_154425.log

@@ -1,0 +1,484 @@
+============================================================
+HEAT-STROKE DIV/MUL STAGE A — READ-ONLY ELF / MAP AUDIT
+START=2026-12-13T21:47:06+08:00
+BASELINE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+STAGE_A=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA
+ARTIFACTS=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706_artifacts
+============================================================
+
+1. TOOLCHAIN
+READELF=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-readelf
+NM=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm
+OBJDUMP=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objdump
+AR=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-ar
+GNU readelf (Zephyr SDK 0.17.0) 2.38
+GNU nm (Zephyr SDK 0.17.0) 2.38
+GNU objdump (Zephyr SDK 0.17.0) 2.38
+GNU ar (Zephyr SDK 0.17.0) 2.38
+
+2. ARTIFACT PRESENCE AND IDENTITY
+PRESENT_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+SIZE_BYTES=28906992 MTIME=2026-12-13 18:14:04.000000000 +0800
+4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+PRESENT_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.elf
+SIZE_BYTES=28905720 MTIME=2026-12-13 18:20:55.796011979 +0800
+66c87ce8b06b1eebcc7eebb13096bd6a02d9080a0f51c6ab93dd0da4c2ea02c1  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.elf
+PRESENT_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+SIZE_BYTES=154896 MTIME=2026-12-13 15:35:11.000000000 +0800
+804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+PRESENT_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.bin
+SIZE_BYTES=153792 MTIME=2026-12-13 18:20:55.617016626 +0800
+2c7a5734b0c190aee1d60707ee4156712f1cf9c6f5e1ba8fd2a895ddffeb797b  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.bin
+PRESENT_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+SIZE_BYTES=23339774 MTIME=2026-12-13 15:35:10.000000000 +0800
+ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+PRESENT_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/modules/tflite-micro/libmodules__tflite-micro.a
+SIZE_BYTES=23337166 MTIME=2026-12-13 18:20:54.337049855 +0800
+a9bf7ed94fdcb58c47bc3b5ae99bfbd6660dc21967d8e8ce28d4e1d719bbf611  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/modules/tflite-micro/libmodules__tflite-micro.a
+[PASS] RETRY4_FIRMWARE SHA256=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831
+[PASS] RETRY4_ELF SHA256=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6
+[PASS] RETRY4_TFLM_ARCHIVE SHA256=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022
+[PASS] STAGEA_FIRMWARE SHA256=2c7a5734b0c190aee1d60707ee4156712f1cf9c6f5e1ba8fd2a895ddffeb797b
+[PASS] STAGEA_ELF SHA256=66c87ce8b06b1eebcc7eebb13096bd6a02d9080a0f51c6ab93dd0da4c2ea02c1
+[PASS] STAGEA_TFLM_ARCHIVE SHA256=a9bf7ed94fdcb58c47bc3b5ae99bfbd6660dc21967d8e8ce28d4e1d719bbf611
+
+3. RESTORED SOURCE AND OBJECT IDENTITY
+PRESENT_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+SIZE_BYTES=8851 MTIME=2026-10-06 13:44:21.204870753 +0800
+b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+PRESENT_FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc
+SIZE_BYTES=9804 MTIME=2026-12-07 12:13:31.000000000 +0800
+db4422f231914adcb96984154d62c3b39964bad6d26b4ad4deb53e20c7175a55  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc
+[PASS] RESTORED_DIV_SOURCE SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+[PASS] RESTORED_MUL_SOURCE SHA256=db4422f231914adcb96984154d62c3b39964bad6d26b4ad4deb53e20c7175a55
+[PASS] RESTORED_DIV_OBJECT SHA256=ec2a8cb057ae7adae3c94ef03b4ac22e468f95cbf29dc3b57b7c9d06380e5614
+[PASS] RESTORED_MUL_OBJECT SHA256=ca1103bd4c7d2e63da9fbb879415145ab844956d773796bcda7d6380f3c82de6
+
+4. ELF SECTION HEADERS, LOAD SEGMENTS, AND SECTION SIZES
+baseline section_count=45
+baseline segment_count=6
+baseline defined_symbol_count=2414
+stageA section_count=45
+stageA segment_count=6
+stageA defined_symbol_count=2412
+elf_header_diff_lines=11
+sections_diff_lines=93
+segments_diff_lines=23
+objdump_sections_diff_lines=122
+
+5. SYMBOL ADDRESS AND SIZE COMPARISON
+baseline_symbol_names=2339
+stageA_symbol_names=2337
+common_symbol_names=2334
+added_symbol_names=3
+removed_symbol_names=5
+common_names_with_address_or_size_or_type_change=1290
+changed_symbol_records=1353
+focus_changed_symbol_records=459
+
+Most frequent address deltas:
+-1104 bytes : 648 symbols
+-688 bytes : 553 symbols
+-470 bytes : 35 symbols
+-272 bytes : 29 symbols
++1324 bytes : 19 symbols
++2560 bytes : 14 symbols
++40 bytes : 11 symbols
+-3408 bytes : 9 symbols
++32 bytes : 9 symbols
+-652 bytes : 5 symbols
++432 bytes : 5 symbols
+-3548 bytes : 4 symbols
+-1120 bytes : 1 symbols
+-294 bytes : 1 symbols
++76 bytes : 1 symbols
+-7190 bytes : 1 symbols
+-7162 bytes : 1 symbols
+-7118 bytes : 1 symbols
+-10332 bytes : 1 symbols
+-3956 bytes : 1 symbols
+-3800 bytes : 1 symbols
+-10336 bytes : 1 symbols
++57170 bytes : 1 symbols
+-604 bytes : 1 symbols
+
+Changed symbols matching operator/kernel focus:
+(anonymous namespace)::kExpectedDimensions | 0x8001ee3c -> 0x8001e9ec | delta=-1104 | size=60->60
+(anonymous namespace)::kExpectedRanks | 0x8001ee78 -> 0x8001ea28 | delta=-1104 | size=20->20
+(anonymous namespace)::kExpectedTypes | 0x800204cb -> 0x8002007b | delta=-1104 | size=5->5
+TfLiteIntArrayEqual | 0x80015eb6 -> 0x80015c06 | delta=-688 | size=48->48
+TfLiteIntArrayGetSizeInBytes | 0x80015eb0 -> 0x80015c00 | delta=-688 | size=6->6
+TfLiteStatus tflite::(anonymous namespace)::Eval<(tflite::KernelType)0, tflite::MaximumOp>(TfLiteContext*, TfLiteNode*) | 0x8000ca80 -> 0x8000c970 | delta=-272 | size=376->376
+TfLiteStatus tflite::(anonymous namespace)::EvalImpl<float>(TfLiteContext*, TfLiteNode*, float (*)(float), TfLiteStatus (*)(float), TfLiteType) [clone .constprop.0] | 0x8000ae18 -> 0x8000ad08 | delta=-272 | size=136->136
+TfLiteStatus tflite::(anonymous namespace)::EvalImplQuantized<short>(TfLiteContext*, TfLiteNode*, short (*)(TfLiteContext*, TfLiteNode*, short), TfLiteStatus (*)(TfLiteContext*, TfLiteNode*, short), TfLiteType) [clone .constprop.0] | 0x8000ad70 -> 0x8000ac60 | delta=-272 | size=168->168
+TfLiteStatus tflite::(anonymous namespace)::EvalImplQuantized<signed char>(TfLiteContext*, TfLiteNode*, signed char (*)(TfLiteContext*, TfLiteNode*, signed char), TfLiteStatus (*)(TfLiteContext*, TfLiteNode*, signed char), TfLiteType) [clone .constprop.0] | 0x8000acc8 -> 0x8000abb8 | delta=-272 | size=168->168
+TfLiteStatus tflite::(anonymous namespace)::GenericPrepare<&tflite::(anonymous namespace)::IsNumericSupportedType>(TfLiteContext*, TfLiteNode*) | 0x8000b21c -> 0x8000b10c | delta=-272 | size=276->276
+TfLiteStatus tflite::(anonymous namespace)::PrepareAbsRsqrt<&tflite::(anonymous namespace)::IsAbsSupportedType, 0>(TfLiteContext*, TfLiteNode*) | 0x8000af90 -> 0x8000ae80 | delta=-272 | size=652->652
+TfLiteStatus tflite::QuantizedMeanOrSum<short>(TfLiteContext*, TfLiteNode*, int*, int*, int*, tflite::OpDataReduce*, bool) [clone .isra.0] | 0x8000e9fc -> 0x8000dc20 | delta=-3548 | size=588->588
+TfLiteStatus tflite::QuantizedMeanOrSum<signed char>(TfLiteContext*, TfLiteNode*, int*, int*, int*, tflite::OpDataReduce*, bool) [clone .isra.0] | 0x8000ec48 -> 0x8000de6c | delta=-3548 | size=576->576
+__cxa_call_unexpected | 0x8001286c -> 0x800125bc | delta=-688 | size=208->208
+__cxxabiv1::__unexpected(void (*)()) | 0x8001cf20 -> 0x8001cad0 | delta=-1104 | size=8->8
+__init_POST_KERNEL_start | 0x8001d954 -> 0x8001d504 | delta=-1104 | size=None->None
+__init_PRE_KERNEL_1_start | 0x8001d8ac -> 0x8001d45c | delta=-1104 | size=None->None
+__init_PRE_KERNEL_2_start | 0x8001d94c -> 0x8001d4fc | delta=-1104 | size=None->None
+__umul128 | 0x8001d37e -> 0x8001cf2e | delta=-1104 | size=54->54
+_bc12_emul_driver_api_list_end | 0x8001ea84 -> 0x8001e634 | delta=-1104 | size=None->None
+_bc12_emul_driver_api_list_start | 0x8001ea84 -> 0x8001e634 | delta=-1104 | size=None->None
+_emul_bbram_driver_api_list_end | 0x8001ea38 -> 0x8001e5e8 | delta=-1104 | size=None->None
+_emul_bbram_driver_api_list_start | 0x8001ea38 -> 0x8001e5e8 | delta=-1104 | size=None->None
+_emul_sensor_driver_api_list_end | 0x8001ea38 -> 0x8001e5e8 | delta=-1104 | size=None->None
+_emul_sensor_driver_api_list_start | 0x8001ea38 -> 0x8001e5e8 | delta=-1104 | size=None->None
+_fuel_gauge_emul_driver_api_list_end | 0x8001ea38 -> 0x8001e5e8 | delta=-1104 | size=None->None
+_fuel_gauge_emul_driver_api_list_start | 0x8001ea38 -> 0x8001e5e8 | delta=-1104 | size=None->None
+_ztest_expected_result_entry_list_end | 0x8001ea84 -> 0x8001e634 | delta=-1104 | size=None->None
+_ztest_expected_result_entry_list_start | 0x8001ea84 -> 0x8001e634 | delta=-1104 | size=None->None
+arm::app::fwk::tflm::TflmModel::ContainsEthosUOperator() const | 0x8001131c -> 0x8001106c | delta=-688 | size=160->160
+arm::app::fwk::tflm::TflmTensor::TflmTensor(TfLiteTensor*) | 0x8001180c -> 0x8001155c | delta=-688 | size=12->12
+arm::app::fwk::tflm::TflmTensor::TflmTensor(TfLiteTensor*) | 0x8001180c -> 0x8001155c | delta=-688 | size=12->12
+bool tflite::NextIndex<int>(int, int const*, int*) | 0x8001b242 -> 0x8001a4f2 | delta=-3408 | size=76->76
+bool tflite::ReduceDimensionsForBroadcast<6>(tflite::RuntimeShape const&, tflite::RuntimeShape const&, unsigned int*, unsigned int*, unsigned int*) | 0x80017842 -> 0x80017592 | delta=-688 | size=604->604
+bool tflite::reference_ops::Reduce<float, float>(float const*, int const*, int const*, int, int, int const*, int, int*, float (*)(float, float), float*) [clone .isra.0] | 0x8001b28e -> 0x8001a53e | delta=-3408 | size=114->114
+bool tflite::reference_ops::ReduceGeneric<float>(float const*, int const*, int, float*, int const*, int, int const*, long long, bool, int*, int*, float, float (*)(float, float)) [clone .isra.0] | 0x8001b300 -> 0x8001a5b0 | delta=-3408 | size=196->196
+div10 | 0x8001358c -> 0x800132dc | delta=-688 | size=40->40
+ethosu_address_remap | 0x8001bc68 -> 0x8001b818 | delta=-1104 | size=32->32
+ethosu_area_needs_flush_dcache | 0x8001bc64 -> 0x8001b814 | delta=-1104 | size=4->4
+ethosu_area_needs_invalidate_dcache | 0x8000f804 -> 0x8000f554 | delta=-688 | size=68->68
+ethosu_area_needs_invalidate_dcache.localalias | 0x8000f804 -> 0x8000f554 | delta=-688 | size=68->68
+ethosu_config_select | 0x80011d5c -> 0x80011aac | delta=-688 | size=20->20
+ethosu_dev_axi_init | 0x80011d70 -> 0x80011ac0 | delta=-688 | size=28->28
+ethosu_dev_handle_interrupt | 0x8001c84a -> 0x8001c3fa | delta=-1104 | size=68->68
+ethosu_dev_init | 0x80011e40 -> 0x80011b90 | delta=-688 | size=56->56
+ethosu_dev_print_err_status | 0x80011d8c -> 0x80011adc | delta=-688 | size=52->52
+ethosu_dev_run_command_stream | 0x8001c7de -> 0x8001c38e | delta=-1104 | size=108->108
+ethosu_dev_set_clock_and_power | 0x8001c8bc -> 0x8001c46c | delta=-1104 | size=58->58
+ethosu_dev_soft_reset | 0x80011dc0 -> 0x80011b10 | delta=-688 | size=128->128
+ethosu_dev_verify_access_state | 0x8001c88e -> 0x8001c43e | delta=-1104 | size=46->46
+ethosu_dev_verify_optimizer_config | 0x80011e78 -> 0x80011bc8 | delta=-688 | size=288->288
+ethosu_dts_info_0 | 0x8001f060 -> 0x8001ec10 | delta=-1104 | size=24->24
+ethosu_flush_dcache | 0x8000f848 -> 0x8000f598 | delta=-688 | size=164->164
+ethosu_get_driver_version | 0x8001c7a2 -> 0x8001c352 | delta=-1104 | size=12->12
+ethosu_inference_begin | 0x8001c77a -> 0x8001c32a | delta=-1104 | size=2->2
+ethosu_inference_end | 0x8001c77c -> 0x8001c32c | delta=-1104 | size=2->2
+ethosu_init | 0x80011818 -> 0x80011568 | delta=-688 | size=208->208
+ethosu_invalidate_dcache | 0x8000f8ec -> 0x8000f63c | delta=-688 | size=164->164
+ethosu_invoke_async | 0x80011a9c -> 0x800117ec | delta=-688 | size=504->504
+ethosu_invoke_v3 | 0x8001c7ae -> 0x8001c35e | delta=-1104 | size=48->48
+ethosu_irq_handler | 0x8001c77e -> 0x8001c32e | delta=-1104 | size=36->36
+ethosu_mutex_unlock | 0x80014c7c -> 0x800149cc | delta=-688 | size=10->10
+ethosu_release_driver | 0x80011d00 -> 0x80011a50 | delta=-688 | size=92->92
+ethosu_release_power | 0x8001196c -> 0x800116bc | delta=-688 | size=40->40
+ethosu_request_power | 0x8001192c -> 0x8001167c | delta=-688 | size=64->64
+ethosu_reserve_driver | 0x80011c94 -> 0x800119e4 | delta=-688 | size=108->108
+ethosu_reset_job | 0x8001c770 -> 0x8001c320 | delta=-1104 | size=10->10
+ethosu_semaphore_give | 0x80014c86 -> 0x800149d6 | delta=-688 | size=10->10
+ethosu_soft_reset | 0x800118e8 -> 0x80011638 | delta=-688 | size=68->68
+ethosu_wait | 0x80011994 -> 0x800116e4 | delta=-688 | size=264->264
+ethosu_zephyr_irq_config_0 | 0x80014c66 -> 0x800149b6 | delta=-688 | size=22->22
+expf | 0x80013c9c -> 0x800139ec | delta=-688 | size=412->412
+float tflite::MaximumOp::op<float>(float, float) | 0x800192de -> 0x80019108 | delta=-470 | size=14->14
+int tflite::MaximumOp::op<int>(int, int) | 0x800192fc -> 0x80019126 | delta=-470 | size=8->8
+log_const_ethos_u | 0x8001eab0 -> 0x8001e660 | delta=-1104 | size=8->8
+long long tflite::MaximumOp::op<long long>(long long, long long) | 0x80019304 -> 0x8001912e | delta=-470 | size=16->16
+mulShiftAll64 | 0x8001d204 -> 0x8001cdb4 | delta=-1104 | size=378->378
+multisample_layout::kModelSha256 | 0x800204d0 -> 0x80020080 | delta=-1104 | size=32->32
+multisample_pack::(anonymous namespace)::ReadLe32(unsigned char const*) | 0x80013f86 -> 0x80013cd6 | delta=-688 | size=4->4
+multisample_pack::(anonymous namespace)::kFieldBytes | 0x8001eec8 -> 0x8001ea78 | delta=-1104 | size=24->24
+multisample_pack::(anonymous namespace)::kMagic | 0x800205cc -> 0x8002017c | delta=-1104 | size=8->8
+non-virtual thunk to tflite::SingleArenaBufferAllocator::AllocatePersistentBuffer(unsigned int, unsigned int) | 0x80016ee0 -> 0x80016c30 | delta=-688 | size=8->8
+non-virtual thunk to tflite::SingleArenaBufferAllocator::GetPersistentUsedBytes() const | 0x80016e6c -> 0x80016bbc | delta=-688 | size=8->8
+non-virtual thunk to tflite::SingleArenaBufferAllocator::~SingleArenaBufferAllocator() | 0x80016e82 -> 0x80016bd2 | delta=-688 | size=8->8
+non-virtual thunk to tflite::SingleArenaBufferAllocator::~SingleArenaBufferAllocator() | 0x80016f02 -> 0x80016c52 | delta=-688 | size=4->4
+short tflite::(anonymous namespace)::AbsEvalQuantized<short>(TfLiteContext*, TfLiteNode*, short) | 0x8000ac78 -> 0x8000ab68 | delta=-272 | size=80->80
+short tflite::MaximumOp::op<short>(short, short) | 0x800192f4 -> 0x8001911e | delta=-470 | size=8->8
+signed char tflite::(anonymous namespace)::AbsEvalQuantized<signed char>(TfLiteContext*, TfLiteNode*, signed char) | 0x800190c4 -> 0x80018eee | delta=-470 | size=72->72
+signed char tflite::MaximumOp::op<signed char>(signed char, signed char) | 0x800192ec -> 0x80019116 | delta=-470 | size=8->8
+std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*) | 0x80018be0 -> 0x80018954 | delta=-652 | size=154->154
+std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*) | 0x80018de4 -> 0x80018cbe | delta=-294 | size=122->122
+std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::MaximumMinimumBroadcastSlow<float, float (*)(float, float), 5>(tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*, float (*)(float, float))::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::MaximumMinimumBroadcastSlow<float, float (*)(float, float), 5>(tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*, float (*)(float, float))::{lambda(int*)#1} const&, int*) | 0x80019364 -> 0x8001918e | delta=-470 | size=130->130
+std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::MaximumMinimumBroadcastSlow<int, int (*)(int, int), 5>(tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*, int (*)(int, int))::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::MaximumMinimumBroadcastSlow<int, int (*)(int, int), 5>(tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*, int (*)(int, int))::{lambda(int*)#1} const&, int*) | 0x80019738 -> 0x80019562 | delta=-470 | size=110->110
+std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::MaximumMinimumBroadcastSlow<long long, long long (*)(long long, long long), 5>(tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, long long*, long long (*)(long long, long long))::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::MaximumMinimumBroadcastSlow<long long, long long (*)(long long, long long), 5>(tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, long long*, long long (*)(long long, long long))::{lambda(int*)#1} const&, int*) | 0x80019876 -> 0x800196a0 | delta=-470 | size=122->122
+std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::MaximumMinimumBroadcastSlow<short, short (*)(short, short), 5>(tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, short*, short (*)(short, short))::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::MaximumMinimumBroadcastSlow<short, short (*)(short, short), 5>(tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, short*, short (*)(short, short))::{lambda(int*)#1} const&, int*) | 0x800195fa -> 0x80019424 | delta=-470 | size=110->110
+std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::MaximumMinimumBroadcastSlow<signed char, signed char (*)(signed char, signed char), 5>(tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*, signed char (*)(signed char, signed char))::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::MaximumMinimumBroadcastSlow<signed char, signed char (*)(signed char, signed char), 5>(tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*, signed char (*)(signed char, signed char))::{lambda(int*)#1} const&, int*) | 0x800194c2 -> 0x800192ec | delta=-470 | size=110->110
+std::get_unexpected() | 0x80012688 -> 0x800123d8 | delta=-688 | size=12->12
+std::shared_ptr<std::enable_if<!std::is_array<arm::app::fwk::tflm::TflmTensor>::value, arm::app::fwk::tflm::TflmTensor>::type> std::make_shared<arm::app::fwk::tflm::TflmTensor, TfLiteTensor*>(TfLiteTensor*&&) | 0x800113bc -> 0x8001110c | delta=-688 | size=56->56
+std::unexpected() | 0x8001cf28 -> 0x8001cad8 | delta=-1104 | size=10->10
+tflite::(anonymous namespace)::AbsEval(TfLiteContext*, TfLiteNode*) | 0x8000aeac -> 0x8000ad9c | delta=-272 | size=228->228
+tflite::(anonymous namespace)::BroadcastArgsEval(TfLiteContext*, TfLiteNode*) | 0x80017e42 -> 0x80017b92 | delta=-688 | size=322->322
+tflite::(anonymous namespace)::BroadcastToEval(TfLiteContext*, TfLiteNode*) | 0x8001816a -> 0x80017eba | delta=-688 | size=68->68
+tflite::(anonymous namespace)::ConcatenationInit(TfLiteContext*, char const*, unsigned int) | 0x800182ea -> 0x8001803a | delta=-688 | size=6->6
+tflite::(anonymous namespace)::ConvertMirrorPadding(tflite::MirrorPadMode) | 0x80017422 -> 0x80017172 | delta=-688 | size=18->18
+tflite::(anonymous namespace)::ConvertPadding(tflite::Padding) | 0x80017422 -> 0x80017172 | delta=-688 | size=18->18
+tflite::(anonymous namespace)::DivEval(TfLiteContext*, TfLiteNode*) | 0x8000abf8 -> 0x8000aae8 | delta=-272 | size=128->128
+tflite::(anonymous namespace)::DivInit(TfLiteContext*, char const*, unsigned int) | 0x80018a12 -> 0x80018762 | delta=-688 | size=6->6
+tflite::(anonymous namespace)::ElementWiseAbsRsqrtInit(TfLiteContext*, char const*, unsigned int) | 0x800190be -> 0x80018ee8 | delta=-470 | size=6->6
+tflite::(anonymous namespace)::Eval(TfLiteContext*, TfLiteNode*) | 0x8000b45c -> 0x8000b34c | delta=-272 | size=524->524
+tflite::(anonymous namespace)::EvalNumeric(TfLiteContext*, TfLiteNode*, float (*)(float)) | 0x80019110 -> 0x80018f3a | delta=-470 | size=4->4
+tflite::(anonymous namespace)::EvalQuantized(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0] | 0x8000a958 -> 0x8000a9a4 | delta=+76 | size=324->324
+tflite::(anonymous namespace)::EvalReshapeReference(TfLiteContext*, TfLiteNode*) | 0x8001a148 -> 0x8001a674 | delta=+1324 | size=70->70
+tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*) | 0x8000b668 -> 0x8000b558 | delta=-272 | size=132->132
+tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*) | 0x8000b6ec -> 0x8000b5dc | delta=-272 | size=428->428
+tflite::(anonymous namespace)::FullyConnectedEval(TfLiteContext*, TfLiteNode*) | 0x8000ba44 -> 0x8000b934 | delta=-272 | size=1196->1196
+tflite::(anonymous namespace)::FullyConnectedInit(TfLiteContext*, char const*, unsigned int) | 0x8001912a -> 0x80018f54 | delta=-470 | size=6->6
+tflite::(anonymous namespace)::FullyConnectedPrepare(TfLiteContext*, TfLiteNode*) | 0x8000b8b8 -> 0x8000b7a8 | delta=-272 | size=396->396
+tflite::(anonymous namespace)::GatherEval(TfLiteContext*, TfLiteNode*) | 0x8000c0ec -> 0x8000bfdc | delta=-272 | size=1656->1656
+tflite::(anonymous namespace)::GatherPrepare(TfLiteContext*, TfLiteNode*) | 0x8000c764 -> 0x8000c654 | delta=-272 | size=600->600
+tflite::(anonymous namespace)::GetAllInputTensorShapes(TfLiteContext const*, TfLiteNode const*, tflite::RuntimeShape*) | 0x800182f0 -> 0x80018040 | delta=-688 | size=64->64
+tflite::(anonymous namespace)::GetFlatIndex(int, int, TfLiteEvalTensor const*, TfLiteIntArray const*, int*, int*, int) | 0x8001b412 -> 0x800197fc | delta=-7190 | size=134->162
+tflite::(anonymous namespace)::GetOrdinalCharacter(int) | 0x80016f9e -> 0x80016cee | delta=-688 | size=46->46
+tflite::(anonymous namespace)::GetShapesPointers(tflite::RuntimeShape const*, unsigned int, tflite::RuntimeShape const**) | 0x800182d0 -> 0x80018020 | delta=-688 | size=26->26
+tflite::(anonymous namespace)::Init(TfLiteContext*, char const*, unsigned int) | 0x800181ae -> 0x80017efe | delta=-688 | size=6->6
+tflite::(anonymous namespace)::Init(TfLiteContext*, char const*, unsigned int) | 0x80019114 -> 0x80018f3e | delta=-470 | size=6->6
+tflite::(anonymous namespace)::InitQuantizeReference(TfLiteContext*, char const*, unsigned int) | 0x8001a118 -> 0x8001a2c8 | delta=+432 | size=6->6
+tflite::(anonymous namespace)::MicroBuiltinDataAllocator::Allocate(unsigned int, unsigned int) | 0x80016946 -> 0x80016696 | delta=-688 | size=8->8
+tflite::(anonymous namespace)::MicroBuiltinDataAllocator::Deallocate(void*) | 0x8001694e -> 0x8001669e | delta=-688 | size=2->2
+tflite::(anonymous namespace)::MicroBuiltinDataAllocator::~MicroBuiltinDataAllocator() | 0x800169c2 -> 0x80016712 | delta=-688 | size=2->2
+tflite::(anonymous namespace)::MicroBuiltinDataAllocator::~MicroBuiltinDataAllocator() | 0x800169c2 -> 0x80016712 | delta=-688 | size=2->2
+tflite::(anonymous namespace)::MicroBuiltinDataAllocator::~MicroBuiltinDataAllocator() | 0x800169d2 -> 0x80016722 | delta=-688 | size=14->14
+tflite::(anonymous namespace)::MirrorPadEval(TfLiteContext*, TfLiteNode*) | 0x8001b498 -> 0x8001989e | delta=-7162 | size=1324->298
+tflite::(anonymous namespace)::MirrorPadInit(TfLiteContext*, char const*, unsigned int) | 0x8001b3c4 -> 0x800197f6 | delta=-7118 | size=6->6
+tflite::(anonymous namespace)::MirrorPadPrepare(TfLiteContext*, TfLiteNode*) | 0x8000f344 -> 0x8000cae8 | delta=-10332 | size=276->272
+tflite::(anonymous namespace)::NegEval(TfLiteContext*, TfLiteNode*) | 0x8000d20c -> 0x8000d234 | delta=+40 | size=144->144
+tflite::(anonymous namespace)::Prepare(TfLiteContext*, TfLiteNode*) | 0x8000b378 -> 0x8000b268 | delta=-272 | size=148->148
+tflite::(anonymous namespace)::ReluInit(TfLiteContext*, char const*, unsigned int) | 0x80017492 -> 0x800171e2 | delta=-688 | size=6->6
+tflite::(anonymous namespace)::ReshapeOutput(TfLiteContext*, TfLiteNode*) | 0x8000d9ec -> 0x8000e3ec | delta=+2560 | size=400->400
+tflite::(anonymous namespace)::SafeBuiltinDataAllocator::BuiltinDataDeleter::operator()(void*) [clone .isra.0] | 0x80017434 -> 0x80017184 | delta=-688 | size=6->6
+tflite::(anonymous namespace)::SelectEval(TfLiteContext*, TfLiteNode*) | 0x8000dc18 -> 0x8000e618 | delta=+2560 | size=236->236
+tflite::(anonymous namespace)::SelectInit(TfLiteContext*, char const*, unsigned int) | 0x8001a18e -> 0x8001a6ba | delta=+1324 | size=14->14
+tflite::(anonymous namespace)::SelectPrepare(TfLiteContext*, TfLiteNode*) | 0x8000dd04 -> 0x8000e704 | delta=+2560 | size=768->768
+tflite::(anonymous namespace)::SqrtEval(TfLiteContext*, TfLiteNode*) | 0x8000aea0 -> 0x8000ad90 | delta=-272 | size=12->12
+tflite::(anonymous namespace)::TransposeEval(TfLiteContext*, TfLiteNode*) | 0x8000e6c8 -> 0x8000f0c8 | delta=+2560 | size=264->264
+tflite::(anonymous namespace)::TransposePrepare(TfLiteContext*, TfLiteNode*) | 0x8000e520 -> 0x8000ef20 | delta=+2560 | size=392->392
+tflite::(anonymous namespace)::kOfflineMemAllocMetadata | 0x80021637 -> 0x800211e7 | delta=-1104 | size=24->24
+tflite::(anonymous namespace)::kZeroLengthIntArray | 0x8001f704 -> 0x8001f2b4 | delta=-1104 | size=4->4
+tflite::AddInit(TfLiteContext*, char const*, unsigned int) | 0x800174de -> 0x8001722e | delta=-688 | size=6->6
+tflite::AlignPointerDown(unsigned char*, unsigned int) | 0x80015ef2 -> 0x80015c42 | delta=-688 | size=8->8
+tflite::AlignPointerUp(unsigned char*, unsigned int) | 0x80015ee6 -> 0x80015c36 | delta=-688 | size=12->12
+tflite::AlignSizeUp(unsigned int, unsigned int) | 0x80015efa -> 0x80015c4a | delta=-688 | size=14->14
+tflite::AllocationInfoBuilder::FreeAllocationInfo() | 0x80016020 -> 0x80015d70 | delta=-688 | size=28->28
+tflite::AllocationInfoBuilder::InitializeAllocationInfo(int const*, tflite::SubgraphAllocations*) | 0x80016060 -> 0x80015db0 | delta=-688 | size=292->292
+tflite::AllocationInfoBuilder::MarkAllocationLifetimes(int, tflite::internal::ScratchBufferRequest*, tflite::ScratchBufferHandle*, tflite::SubgraphAllocations*) | 0x80016184 -> 0x80015ed4 | delta=-688 | size=448->448
+tflite::AllocationInfoBuilder::MarkSubgraphLifetimesIfNecessary(tflite::Operator const*, tflite::internal::ScratchBufferRequest*, tflite::ScratchBufferHandle*, tflite::SubgraphAllocations*) | 0x80016344 -> 0x80016094 | delta=-688 | size=252->252
+tflite::BytesRequiredForTensor(tflite::Tensor const&, unsigned int*, unsigned int*) | 0x80015f08 -> 0x80015c58 | delta=-688 | size=106->106
+tflite::CalculateOpDataFullyConnected(TfLiteContext*, TfLiteFusedActivation, TfLiteType, TfLiteTensor const*, TfLiteTensor const*, TfLiteTensor const*, TfLiteTensor*, tflite::OpDataFullyConnected*) | 0x8000bf64 -> 0x8000be54 | delta=-272 | size=392->392
+tflite::CalculateOpDataMul(TfLiteContext*, TfLiteNode*, TfLiteMulParams*, tflite::OpDataMul*) | 0x8000ccb8 -> 0x8000cce0 | delta=+40 | size=600->600
+tflite::CalculateOpDataSub(TfLiteContext*, TfLiteSubParams*, TfLiteTensor const*, TfLiteTensor const*, TfLiteTensor*, tflite::OpDataSub*) | 0x8001ae12 -> 0x8001b33e | delta=+1324 | size=228->228
+tflite::CallBuiltinParseFunction(TfLiteStatus (*)(tflite::Operator const*, tflite::ErrorReporter*, tflite::BuiltinDataAllocator*, void**), tflite::Operator const*, tflite::BuiltinDataAllocator*, void**) | 0x80016f2c -> 0x80016c7c | delta=-688 | size=32->32
+tflite::ConvertTensorType(tflite::TensorType, TfLiteType*) | 0x80016f14 -> 0x80016c64 | delta=-688 | size=24->24
+tflite::DequantizeInit(TfLiteContext*, char const*, unsigned int) | 0x80018a0c -> 0x8001875c | delta=-688 | size=6->6
+tflite::ElementCount(TfLiteIntArray const&) | 0x80016440 -> 0x80016190 | delta=-688 | size=32->32
+tflite::EnumNamesBuiltinOperator()::names | 0x8001f2d0 -> 0x8001ee80 | delta=-1104 | size=844->844
+tflite::ErrorReporter::Report(char const*, ...) | 0x80015e46 -> 0x80015b96 | delta=-688 | size=28->28
+tflite::ErrorReporter::ReportError(void*, char const*, ...) | 0x80015e62 -> 0x80015bb2 | delta=-688 | size=28->28
+tflite::EvalMean(TfLiteContext*, TfLiteNode*) | 0x8001a13c -> 0x8001a2ec | delta=+432 | size=6->6
+tflite::EvalMeanHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*) | 0x8000f020 -> 0x8000e0ac | delta=-3956 | size=332->488
+tflite::EvalMulFloatReference(TfLiteContext*, TfLiteNode*, TfLiteMulParams*, tflite::OpDataMul const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) | 0x80019fdc -> 0x80019ffc | delta=+32 | size=316->716
+tflite::EvalMulQuantizedReference(TfLiteContext*, TfLiteNode*, tflite::OpDataMul const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) | 0x8000cf10 -> 0x8000cf38 | delta=+40 | size=764->764
+tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*) | 0x8000d4b4 -> 0x8000d4dc | delta=+40 | size=1224->1224
+tflite::EvalSub(TfLiteContext*, TfLiteNode*, TfLiteSubParams*, tflite::OpDataSub const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) | 0x8000e2b0 -> 0x8000ecb0 | delta=+2560 | size=304->304
+tflite::EvalSubQuantized(TfLiteContext*, TfLiteNode*, TfLiteSubParams*, tflite::OpDataSub const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) | 0x8000e054 -> 0x8000ea54 | delta=+2560 | size=604->604
+tflite::EvalSum(TfLiteContext*, TfLiteNode*) | 0x8001a142 -> 0x8001a2f2 | delta=+432 | size=6->6
+tflite::EvalSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*) | 0x8000f16c -> 0x8000e294 | delta=-3800 | size=472->312
+tflite::EvalSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)::{lambda(float, float)#1}::_FUN(float, float) | 0x8001b048 -> 0x8001a2f8 | delta=-3408 | size=6->6
+tflite::FlatBufferVectorToTfLiteTypeArray(flatbuffers::Vector<float, unsigned int> const*) | 0x800164b0 -> 0x80016200 | delta=-688 | size=2->2
+tflite::FlatBufferVectorToTfLiteTypeArray(flatbuffers::Vector<int, unsigned int> const*) | 0x800164ae -> 0x800161fe | delta=-688 | size=2->2
+tflite::FlatSizeSkipDim(tflite::RuntimeShape const&, int) | 0x80019130 -> 0x80018f5a | delta=-470 | size=44->44
+tflite::FullyConnectedParamsFloat(TfLiteFusedActivation) | 0x8000bf18 -> 0x8000be08 | delta=-272 | size=76->76
+tflite::FullyConnectedParamsQuantized(tflite::OpDataFullyConnected const&) | 0x80019234 -> 0x8001905e | delta=-470 | size=34->34
+tflite::GetBuiltinCode(tflite::OperatorCode const*) | 0x80015e7e -> 0x80015bce | delta=-688 | size=50->50
+tflite::GetReciprocal(int, int, int*) | 0x80018a18 -> 0x8001878c | delta=-652 | size=22->22
+tflite::GetString_ETHOSU() | 0x8000b454 -> 0x8000b344 | delta=-272 | size=8->8
+tflite::GetTensorShape(TfLiteTensor const*) | 0x800172f4 -> 0x80017044 | delta=-688 | size=30->30
+tflite::GreedyMemoryPlanner::AddBuffer(int, int, int, int) | 0x80017002 -> 0x80016d52 | delta=-688 | size=28->28
+tflite::GreedyMemoryPlanner::CalculateOffsetsIfNeeded() | 0x800170c4 -> 0x80016e14 | delta=-688 | size=386->386
+tflite::GreedyMemoryPlanner::DoesEntryOverlapInTime(tflite::GreedyMemoryPlanner::ListEntry const*, int, int) const | 0x8001706a -> 0x80016dba | delta=-688 | size=32->32
+tflite::GreedyMemoryPlanner::GetBufferCount() | 0x8001701e -> 0x80016d6e | delta=-688 | size=4->4
+tflite::GreedyMemoryPlanner::GetMaximumMemorySize() | 0x80017246 -> 0x80016f96 | delta=-688 | size=60->60
+tflite::GreedyMemoryPlanner::Init(unsigned char*, int) | 0x80016fcc -> 0x80016d1c | delta=-688 | size=52->52
+tflite::GreedyMemoryPlanner::NextSimultaneouslyActiveBuffer(tflite::GreedyMemoryPlanner::ListEntry const*, int, int) | 0x8001708a -> 0x80016dda | delta=-688 | size=58->58
+tflite::GreedyMemoryPlanner::preserves_all_tensors() const | 0x80016f9a -> 0x80016cea | delta=-688 | size=4->4
+tflite::GreedyMemoryPlanner::~GreedyMemoryPlanner() | 0x80017000 -> 0x80016d50 | delta=-688 | size=2->2
+tflite::GreedyMemoryPlanner::~GreedyMemoryPlanner() | 0x80017000 -> 0x80016d50 | delta=-688 | size=2->2
+tflite::GreedyMemoryPlanner::~GreedyMemoryPlanner() | 0x80017022 -> 0x80016d72 | delta=-688 | size=14->14
+tflite::HaveSameShapes(TfLiteTensor const*, TfLiteTensor const*) | 0x80017410 -> 0x80017160 | delta=-688 | size=18->18
+tflite::InitReduce(TfLiteContext*, char const*, unsigned int) | 0x8001a11e -> 0x8001a2ce | delta=+432 | size=24->24
+tflite::LinearMemoryPlanner::GetBufferCount() | 0x80016f82 -> 0x80016cd2 | delta=-688 | size=8->8
+tflite::LinearMemoryPlanner::GetMaximumMemorySize() | 0x80016f7a -> 0x80016cca | delta=-688 | size=8->8
+tflite::LinearMemoryPlanner::preserves_all_tensors() const | 0x80016f74 -> 0x80016cc4 | delta=-688 | size=4->4
+tflite::LinearMemoryPlanner::~LinearMemoryPlanner() | 0x80016f78 -> 0x80016cc8 | delta=-688 | size=2->2
+tflite::LinearMemoryPlanner::~LinearMemoryPlanner() | 0x80016f78 -> 0x80016cc8 | delta=-688 | size=2->2
+tflite::LinearMemoryPlanner::~LinearMemoryPlanner() | 0x80016f8a -> 0x80016cda | delta=-688 | size=16->16
+tflite::MatchingElementsSize(tflite::RuntimeShape const&, tflite::RuntimeShape const&, tflite::RuntimeShape const&) | 0x8001762e -> 0x8001737e | delta=-688 | size=40->40
+tflite::MicroAllocator::AllocatePersistentBuffer(unsigned int) | 0x80016952 -> 0x800166a2 | delta=-688 | size=10->10
+tflite::MicroAllocator::AllocatePersistentTfLiteTensorInternal() | 0x800169b6 -> 0x80016706 | delta=-688 | size=12->12
+tflite::MicroAllocator::AllocateScratchBufferHandles(tflite::ScratchBufferHandle**, unsigned int) | 0x800169e0 -> 0x80016730 | delta=-688 | size=28->28
+tflite::MicroAllocator::AllocateTempBuffer(unsigned int, unsigned int) | 0x80016996 -> 0x800166e6 | delta=-688 | size=8->8
+tflite::MicroAllocator::CommitStaticMemoryPlan(tflite::Model const*, tflite::SubgraphAllocations*, tflite::ScratchBufferHandle*) | 0x80016bba -> 0x8001690a | delta=-688 | size=444->444
+tflite::MicroAllocator::Create(unsigned char*, unsigned int, tflite::MemoryPlannerType) | 0x80016ad0 -> 0x80016820 | delta=-688 | size=100->100
+tflite::MicroAllocator::DeallocateTempBuffer(unsigned char*) | 0x8001699e -> 0x800166ee | delta=-688 | size=8->8
+tflite::MicroAllocator::DeallocateTempTfLiteTensor(TfLiteTensor*) | 0x8001695c -> 0x800166ac | delta=-688 | size=58->58
+tflite::MicroAllocator::FinishPrepareNodeAllocations(int) | 0x80016b74 -> 0x800168c4 | delta=-688 | size=70->70
+tflite::MicroAllocator::GetBuiltinDataAllocator() | 0x80016d76 -> 0x80016ac6 | delta=-688 | size=4->4
+tflite::MicroAllocator::GetScratchBufferRequests() | 0x80016b6c -> 0x800168bc | delta=-688 | size=8->8
+tflite::MicroAllocator::InitScratchBufferData() | 0x80016b4e -> 0x8001689e | delta=-688 | size=30->30
+tflite::MicroAllocator::IsAllTempDeallocated() | 0x800169ae -> 0x800166fe | delta=-688 | size=8->8
+tflite::MicroAllocator::PopulateTfLiteTensorFromFlatbuffer(tflite::Model const*, TfLiteTensor*, int, int, bool) | 0x80016a74 -> 0x800167c4 | delta=-688 | size=92->92
+tflite::MicroAllocator::ResetTempAllocations() | 0x800169a6 -> 0x800166f6 | delta=-688 | size=8->8
+tflite::MicroAllocator::used_bytes() const | 0x80016b34 -> 0x80016884 | delta=-688 | size=26->26
+tflite::MicroAllocator::~MicroAllocator() | 0x80016950 -> 0x800166a0 | delta=-688 | size=2->2
+tflite::MicroAllocator::~MicroAllocator() | 0x80016950 -> 0x800166a0 | delta=-688 | size=2->2
+tflite::MicroAllocator::~MicroAllocator() | 0x800169c4 -> 0x80016714 | delta=-688 | size=14->14
+tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int) | 0x80016d7a -> 0x80016aca | delta=-688 | size=42->42
+tflite::MicroContext::AllocateTempOutputTensor(TfLiteNode const*, int) | 0x80016da4 -> 0x80016af4 | delta=-688 | size=42->42
+tflite::MicroContextAllocatePersistentBuffer(TfLiteContext*, unsigned int) | 0x800164b2 -> 0x80016202 | delta=-688 | size=8->8
+tflite::MicroContextGetEvalTensor(TfLiteContext const*, int) | 0x800164d2 -> 0x80016222 | delta=-688 | size=8->8
+tflite::MicroContextGetExternalContext(TfLiteContext*, TfLiteExternalContextType) | 0x800164da -> 0x8001622a | delta=-688 | size=8->8
+tflite::MicroContextGetScratchBuffer(TfLiteContext*, int) | 0x800164c2 -> 0x80016212 | delta=-688 | size=8->8
+tflite::MicroContextGetTensor(TfLiteContext const*, int) | 0x800164ca -> 0x8001621a | delta=-688 | size=8->8
+tflite::MicroContextReportOpError(TfLiteContext*, char const*, ...) | 0x80016dce -> 0x80016b1e | delta=-688 | size=26->26
+tflite::MicroContextRequestScratchBufferInArena(TfLiteContext*, unsigned int, int*) | 0x800164ba -> 0x8001620a | delta=-688 | size=8->8
+tflite::MicroErrorReporter::Report(char const*, std::__va_list) | 0x80016f4e -> 0x80016c9e | delta=-688 | size=14->14
+tflite::MicroErrorReporter::~MicroErrorReporter() | 0x80016f4c -> 0x80016c9c | delta=-688 | size=2->2
+tflite::MicroErrorReporter::~MicroErrorReporter() | 0x80016f4c -> 0x80016c9c | delta=-688 | size=2->2
+tflite::MicroErrorReporter::~MicroErrorReporter() | 0x80016f5c -> 0x80016cac | delta=-688 | size=14->14
+tflite::MicroInterpreter::MicroInterpreter(tflite::Model const*, tflite::MicroOpResolver const&, tflite::MicroAllocator*, tflite::MicroResourceVariables*, tflite::MicroProfilerInterface*) | 0x800164e2 -> 0x80016232 | delta=-688 | size=98->98
+tflite::MicroInterpreter::MicroInterpreter(tflite::Model const*, tflite::MicroOpResolver const&, tflite::MicroAllocator*, tflite::MicroResourceVariables*, tflite::MicroProfilerInterface*) | 0x800164e2 -> 0x80016232 | delta=-688 | size=98->98
+tflite::MicroInterpreter::Reset() | 0x80016596 -> 0x800162e6 | delta=-688 | size=26->26
+tflite::MicroInterpreter::inputs_size() const [clone .isra.0] | 0x80016544 -> 0x80016294 | delta=-688 | size=22->22
+tflite::MicroInterpreter::outputs_size() const [clone .isra.0] | 0x8001655a -> 0x800162aa | delta=-688 | size=22->22
+tflite::MicroInterpreter::~MicroInterpreter() | 0x80016570 -> 0x800162c0 | delta=-688 | size=38->38
+tflite::MicroInterpreter::~MicroInterpreter() | 0x80016570 -> 0x800162c0 | delta=-688 | size=38->38
+tflite::MicroInterpreterContext::AllocatePersistentBuffer(unsigned int) | 0x800165ba -> 0x8001630a | delta=-688 | size=8->8
+tflite::MicroInterpreterContext::AllocateTempBuffer(unsigned int, unsigned int) | 0x800165ee -> 0x8001633e | delta=-688 | size=8->8
+tflite::MicroInterpreterContext::AllocateTempTfLiteTensor(int) | 0x800165ca -> 0x8001631a | delta=-688 | size=28->28
+tflite::MicroInterpreterContext::DeallocateTempBuffer(unsigned char*) | 0x800165f6 -> 0x80016346 | delta=-688 | size=8->8
+tflite::MicroInterpreterContext::DeallocateTempTfLiteTensor(TfLiteTensor*) | 0x800165e6 -> 0x80016336 | delta=-688 | size=8->8
+tflite::MicroInterpreterContext::GetAlternateProfiler() const | 0x80016618 -> 0x80016368 | delta=-688 | size=4->4
+
+Added symbols (first 150):
+tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*)::{lambda(tflite::RuntimeShape const&)#1}::operator()(tflite::RuntimeShape const&) const [clone .constprop.0]
+tflite::EvalMulFloatReference(TfLiteContext*, TfLiteNode*, TfLiteMulParams*, tflite::OpDataMul const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*)::{lambda(tflite::RuntimeShape const&)#1}::operator()(tflite::RuntimeShape const&) const [clone .constprop.0]
+void tflite::CalculateActivationRange<float>(TfLiteFusedActivation, float*, float*)
+
+Removed symbols (first 150):
+bool tflite::reference_ops::Mean<float, float>(float const*, int const*, int, float*, int const*, int, int const*, int, bool, int*, int*, float*)
+tflite::(anonymous namespace)::GetInputDimension(int, int, int, int, int) [clone .constprop.0]
+void tflite::(anonymous namespace)::GetPadding<long long>(long long const*, int, long long*, long long*)
+void tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)
+void tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)
+
+Full symbol changes: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706_artifacts/symbol_address_changes.tsv
+
+6. LINKER MAP COMPARISON
+PRESENT_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.map
+SIZE_BYTES=2517388 MTIME=2026-12-13 15:35:11.000000000 +0800
+9f9d76b68940002deb6cbf8b70029b0f0d33eb28396092f8f12c570dc3e79c1e  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.map
+PRESENT_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.map
+SIZE_BYTES=2516355 MTIME=2026-12-13 18:20:55.311024570 +0800
+e471514f92ca3d265824988f06e8f15da110f588b17cc26b1e895a1f5744a1d6  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.map
+linker_map_diff_lines=8535
+baseline_map_focus_lines=564
+stageA_map_focus_lines=562
+map_operator_diff_lines=1061
+
+7. TFLM STATIC ARCHIVE MEMBER INVENTORY AND CONTENT HASHES
+baseline_archive_members=164
+stageA_archive_members=164
+baseline_members=158
+stageA_members=158
+identical_member_contents=154
+changed_member_contents=4
+candidate_only_members=0
+baseline_only_members=0
+
+Changed archive members:
+div.cc.obj
+mirror_pad.cc.obj
+mul_common.cc.obj
+reduce_common.cc.obj
+
+Candidate-only members:
+
+Baseline-only members:
+
+
+8. DIV AND MUL OBJECT DISASSEMBLY COMPARISON
+div baseline_member=div.cc.obj
+div stageA_member=div.cc.obj
+ec2a8cb057ae7adae3c94ef03b4ac22e468f95cbf29dc3b57b7c9d06380e5614  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706_artifacts/baseline_div.obj
+13f961604d810652ee8edd1d0477febba1225fa1ea5663c8f1703ffc36c64ae0  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706_artifacts/stageA_div.obj
+div object_symbol_diff_lines=32
+div disassembly_diff_lines=1161
+mul baseline_member=mul_common.cc.obj
+mul stageA_member=mul_common.cc.obj
+ca1103bd4c7d2e63da9fbb879415145ab844956d773796bcda7d6380f3c82de6  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706_artifacts/baseline_mul.obj
+e6928f279f85a03595db06659621dee5d9c97b6f98e3c8dda62abc322f7df671  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706_artifacts/stageA_mul.obj
+mul object_symbol_diff_lines=15
+mul disassembly_diff_lines=432
+
+9. BASELINE BUILD CONFIGURATION AND LINK COMMAND EVIDENCE
+f5221f896521d462c1bc72045839376822759358786efa8f4944e2ee2f3730bd  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/build.ninja
+CONFIG_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/build.ninja SIZE=3841187 MTIME=2026-12-13 13:40:45.000000000 +0800
+84b54f30e1222ff7e3158aeef0033dab37c7782d5fabd5ab7ed65de7e0e022d2  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/CMakeCache.txt
+CONFIG_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/CMakeCache.txt SIZE=33980 MTIME=2026-12-13 13:40:45.000000000 +0800
+274f370d1432ee89824058706a3686815db08601533318c075aadcffadf6464a  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/compile_commands.json
+CONFIG_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/compile_commands.json SIZE=2299323 MTIME=2026-12-13 13:40:45.000000000 +0800
+040f3e383838234801904efde996d542e6541831a1e94d7de9ba3944b05c680e  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/linker.cmd
+CONFIG_FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/linker.cmd SIZE=30256 MTIME=2026-12-13 15:35:11.000000000 +0800
+relevant_ninja_command_count=10
+Relevant restored-baseline Ninja commands saved.
+
+10. FILES GENERATED
+archive_member_comparison.txt	288 bytes
+baseline_archive_member_hashes.tsv	14046 bytes
+baseline_archive_members.txt	3386 bytes
+baseline_div_disassembly.txt	117995 bytes
+baseline_div.obj	174640 bytes
+baseline_div_object_symbols.txt	5599 bytes
+baseline_elf_header.txt	976 bytes
+baseline_map_operator_lines.txt	58210 bytes
+baseline_mul_disassembly.txt	107595 bytes
+baseline_mul.obj	138120 bytes
+baseline_mul_object_symbols.txt	4356 bytes
+baseline_objdump_sections.txt	4689 bytes
+baseline_sections.txt	4021 bytes
+baseline_segments.txt	1286 bytes
+baseline_symbols_nm.txt	145526 bytes
+div_disassembly.diff	87316 bytes
+div_object_symbols.diff	5317 bytes
+elf_header.diff	823 bytes
+linker_map.diff	841628 bytes
+map_operator_lines.diff	110879 bytes
+mul_disassembly.diff	28611 bytes
+mul_object_symbols.diff	2372 bytes
+objdump_sections.diff	7451 bytes
+restored_baseline_ninja_commands.txt	2277925 bytes
+restored_baseline_relevant_commands.txt	52638 bytes
+sections.diff	7530 bytes
+segments.diff	1543 bytes
+stageA_archive_member_hashes.tsv	14046 bytes
+stageA_archive_members.txt	3386 bytes
+stageA_div_disassembly.txt	116541 bytes
+stageA_div.obj	176700 bytes
+stageA_div_object_symbols.txt	5589 bytes
+stageA_elf_header.txt	976 bytes
+stageA_map_operator_lines.txt	58070 bytes
+stageA_mul_disassembly.txt	119646 bytes
+stageA_mul.obj	149140 bytes
+stageA_mul_object_symbols.txt	4657 bytes
+stageA_objdump_sections.txt	4707 bytes
+stageA_sections.txt	4021 bytes
+stageA_segments.txt	1286 bytes
+stageA_symbols_nm.txt	145411 bytes
+symbol_address_changes.tsv	118467 bytes
+symbol_compare_summary.txt	37061 bytes
+
+============================================================
+READ-ONLY AUDIT COMPLETE
+NO SOURCE / BUILD / FIRMWARE / OSPI FILE WAS MODIFIED BY THIS SCRIPT.
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706.log
+AUDIT_ARTIFACTS=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706_artifacts
+============================================================
+
+AUDIT_EXIT_STATUS=0
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706.log
+AUDIT_ARTIFACTS=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_elf_map_audit_20261213_214706_artifacts

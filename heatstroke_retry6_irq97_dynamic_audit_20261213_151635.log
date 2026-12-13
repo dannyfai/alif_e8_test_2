@@ -1,0 +1,45 @@
+============================================================
+DYNAMIC IRQ97 IMAGE AUDIT
+START=2026-12-13T15:16:35+08:00
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry6_irq97_dynamic_audit_20261213_151635.log
+============================================================
+
+========== DEC12_BASELINE ==========
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.bin
+EXPECTED_BIN_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+ACTUAL_BIN_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+EXPECTED_ELF_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+ACTUAL_ELF_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+BUILD=DEC12_BASELINE
+ISR_TABLE_SIZE=3840
+IRQ97_OFFSET=0x308
+IRQ97_ARGUMENT=0x8001daa4
+IRQ97_HANDLER=0x8001503d
+EXPECTED_HANDLER=0x8001503d
+OSPI_DEVICE_SYMBOL=__device_dts_ord_293
+OSPI_DEVICE_ADDRESS=0x8001daa4
+DEVICE_MAP_CONTEXT_BEGIN
+                0x000000008001da90                __device_dts_ord_96
+ ._device.static.3_40_
+                0x000000008001daa4       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+                0x000000008001daa4                __device_dts_ord_293
+ ._device.static.3_50_
+DEVICE_MAP_CONTEXT_END
+FIRMWARE_SIZE=236016
+ISR_TABLE_MATCH_COUNT_IN_BIN=1
+DEC12_BASELINE_IRQ97_DYNAMIC_AUDIT=PASS
+
+========== RETRY6 ==========
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_v6fastkernels_retry6_20261213/zephyr/zephyr.bin
+EXPECTED_BIN_SHA256=1fb1579bb389037ccef8c85cdad79a4605ebb03bfb7a9e93dd95c79e48ef8631
+ACTUAL_BIN_SHA256=1fb1579bb389037ccef8c85cdad79a4605ebb03bfb7a9e93dd95c79e48ef8631
+EXPECTED_ELF_SHA256=3390affc6733e9639391ae79dc69d6991b67247ad24786858f870a8945f189d3
+ACTUAL_ELF_SHA256=3390affc6733e9639391ae79dc69d6991b67247ad24786858f870a8945f189d3
+BUILD=RETRY6
+ISR_TABLE_SIZE=3840
+IRQ97_OFFSET=0x308
+IRQ97_ARGUMENT=0x8001d500
+IRQ97_HANDLER=0x80014cad
+EXPECTED_HANDLER=0x80014e4d
+FAIL=IRQ97 handler does not match OSPI flash ISR
+AUDIT_EXIT_CODE=1

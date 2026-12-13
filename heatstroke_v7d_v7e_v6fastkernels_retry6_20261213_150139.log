@@ -1,0 +1,51 @@
+============================================================
+V7D/V7E + V6 MEAN/MIRROR_PAD RETRY6
+MODE=GUARDED_ARCHIVE_MEMBER_GRAFT_AND_DIRECT_RELINK
+START=2026-12-13T15:01:39+08:00
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_v6fastkernels_retry6_20261213_150139.log
+============================================================
+RETRY6_LOCK=ACQUIRED
+
+========== 1. DISK AND TOOL PREFLIGHT ==========
+Filesystem     1024-blocks      Used Available Capacity Mounted on
+/dev/nvme0n1p5   288157032 147709720 125736736      55% /
+DISK_AND_TOOL_PREFLIGHT=PASS
+
+========== 2. VERIFY KNOWN-GOOD BASELINE ==========
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.bin
+EXPECTED_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+ACTUAL_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.elf
+EXPECTED_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+ACTUAL_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED_SHA256=77fa83951500262120ee22f141624ef8f18a61deee567cc8d51e04fc427f68fe
+ACTUAL_SHA256=77fa83951500262120ee22f141624ef8f18a61deee567cc8d51e04fc427f68fe
+
+========== 3. VERIFY RETRY4 INPUT BUILD ==========
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+EXPECTED_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+ACTUAL_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+EXPECTED_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+ACTUAL_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED_SHA256=4ee53fbbbce4c3565b28b0ab41b406266e5af334cb4b48b8063a8d4ca23b3971
+ACTUAL_SHA256=4ee53fbbbce4c3565b28b0ab41b406266e5af334cb4b48b8063a8d4ca23b3971
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+EXPECTED_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+ACTUAL_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+INPUT_BUILD_IDENTITIES=PASS
+
+========== 4. VERIFY APPLICATION AND CLEAN SDK SOURCES ==========
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+EXPECTED_SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab982bd23603bbaf25a03c7b39
+ACTUAL_SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+FATAL=SHA256 mismatch: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+RETRY6_RESULT=FAIL

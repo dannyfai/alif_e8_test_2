@@ -1,0 +1,73 @@
+============================================================
+STAGE A FLASH PREFLIGHT — READ ONLY
+START=2026-12-13T18:33:32+08:00
+============================================================
+
+1. Stage A candidate firmware
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.bin
+EXPECTED=2c7a5734b0c190aee1d60707ee4156712f1cf9c6f5e1ba8fd2a895ddffeb797b
+ACTUAL=2c7a5734b0c190aee1d60707ee4156712f1cf9c6f5e1ba8fd2a895ddffeb797b
+[PASS] Identity verified.
+
+2. Stage A ELF
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.elf
+EXPECTED=66c87ce8b06b1eebcc7eebb13096bd6a02d9080a0f51c6ab93dd0da4c2ea02c1
+ACTUAL=66c87ce8b06b1eebcc7eebb13096bd6a02d9080a0f51c6ab93dd0da4c2ea02c1
+[PASS] Identity verified.
+
+3. Stage A TFLM archive
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED=a9bf7ed94fdcb58c47bc3b5ae99bfbd6660dc21967d8e8ce28d4e1d719bbf611
+ACTUAL=a9bf7ed94fdcb58c47bc3b5ae99bfbd6660dc21967d8e8ce28d4e1d719bbf611
+[PASS] Identity verified.
+
+4. Stage A model-only OSPI identity
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/ospi1.bin
+EXPECTED=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ACTUAL=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+[PASS] Identity verified.
+
+5. Restored retry4 baseline firmware
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+EXPECTED=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831
+ACTUAL=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831
+[PASS] Identity verified.
+
+6. Restored retry4 baseline ELF
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+EXPECTED=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6
+ACTUAL=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6
+[PASS] Identity verified.
+
+7. Restored retry4 TFLM archive
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022
+ACTUAL=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022
+[PASS] Identity verified.
+
+8. Combined all-449 OSPI image
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+EXPECTED=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+ACTUAL=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+[PASS] Identity verified.
+
+[PASS] Stage A manifest exists.
+
+============================================================
+PREFLIGHT RESULT: PASS
+============================================================
+
+FLASH THIS FIRMWARE USING SETOOL — HE CORE ONLY:
+/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.bin
+
+CANDIDATE SHA256:
+2c7a5734b0c190aee1d60707ee4156712f1cf9c6f5e1ba8fd2a895ddffeb797b  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/zephyr.bin
+
+DO NOT FLASH:
+/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_mul_stageA_candidate_20261213_182041/stageA/zephyr/ospi1.bin
+
+DO NOT PROGRAM OSPI1.
+The existing combined all-449 OSPI package must remain unchanged.
+
+PREFLIGHT_RESULT=PASS
+PREFLIGHT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_stageA_flash_preflight_20261213_183332.log

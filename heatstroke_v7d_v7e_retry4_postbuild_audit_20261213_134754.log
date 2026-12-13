@@ -1,0 +1,98 @@
+============================================================
+V7D / V7E RETRY4 READ-ONLY POST-BUILD AUDIT
+START=2026-12-13T13:47:54+08:00
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_retry4_postbuild_audit_20261213_134754.log
+============================================================
+
+========== 1. VERIFY BUILD COMPLETION ==========
+LOG_RECORD=PASS: WEST_BUILD=PASS
+LOG_RECORD=PASS: [628/628] Linking CXX executable zephyr/zephyr.elf
+BUILD_COMPLETION=PASS
+
+========== 2. VERIFY ACTUAL COMPILE TRANSLATION UNITS ==========
+LOG_RECORD=PASS: tensorflow/lite/micro/kernels/div.cc.obj
+LOG_RECORD=PASS: tensorflow/lite/kernels/internal/reference/comparisons.cc.obj
+LOG_RECORD=PASS: tensorflow/lite/micro/kernels/comparisons.cc.obj
+EXPECTED_TRANSLATION_UNITS=PASS
+
+========== 3. VERIFY TFLM ARCHIVE MEMBERS ==========
+ARCHIVE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+ARCHIVE_MEMBERS_MATCHING_DIV_OR_COMPARISONS:
+comparisons.cc.obj
+comparisons.cc.obj
+div.cc.obj
+floor_div.cc.obj
+DIV_ARCHIVE_MEMBER=div.cc.obj
+COMPARISON_ARCHIVE_MEMBER=comparisons.cc.obj
+ARCHIVE_TRANSLATION_UNITS=PASS
+
+========== 4. VERIFY RETRY4 BUILD OUTPUTS ==========
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+EXPECTED_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+ACTUAL_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+EXPECTED_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+ACTUAL_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED_SHA256=4ee53fbbbce4c3565b28b0ab41b406266e5af334cb4b48b8063a8d4ca23b3971
+ACTUAL_SHA256=4ee53fbbbce4c3565b28b0ab41b406266e5af334cb4b48b8063a8d4ca23b3971
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+CANDIDATE_OUTPUTS=PASS
+
+========== 5. VERIFY SDK HEADERS RESTORED ==========
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/div.h
+EXPECTED_SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+ACTUAL_SHA256=66d9af231a783c49c52504f1e08c27baaed44ede100a636aaeb63e256d7e3dd4
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.h
+EXPECTED_SHA256=e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d
+ACTUAL_SHA256=e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d
+LOG_RECORD=PASS: SDK_SOURCE_RESTORE=PASS
+SDK_HEADER_RESTORE=PASS
+
+========== 6. VERIFY KNOWN-GOOD BASELINE UNCHANGED ==========
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.bin
+EXPECTED_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+ACTUAL_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED_SHA256=77fa83951500262120ee22f141624ef8f18a61deee567cc8d51e04fc427f68fe
+ACTUAL_SHA256=77fa83951500262120ee22f141624ef8f18a61deee567cc8d51e04fc427f68fe
+KNOWN_GOOD_BASELINE=PASS
+
+========== 7. VERIFY ALL-449 APP / MODEL / PACK IDENTITY ==========
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MainLoop.cc
+EXPECTED_SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+ACTUAL_SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/MultisampleDataPack.cc
+EXPECTED_SHA256=5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d
+ACTUAL_SHA256=5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/include/MultisampleDataPack.hpp
+EXPECTED_SHA256=8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24
+ACTUAL_SHA256=8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_multisample_all449_onepass_20261210_143802/src/include/MultisampleOspiLayout.hpp
+EXPECTED_SHA256=6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+ACTUAL_SHA256=6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+EXPECTED_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+ACTUAL_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+ALL449_IDENTITY=PASS
+
+========== 8. VERIFY NO FLASH / OSPI PROGRAMMING ==========
+LOG_RECORD=PASS: MODE=ISOLATED_BUILD_NO_FLASH
+LOG_RECORD=PASS: OSPI1_OUTPUT=MODEL_ONLY
+LOG_RECORD=PASS: OSPI1_PROGRAMMED=NO
+FLASH_OPERATIONS=NONE
+
+========== FINAL RESULT ==========
+RETRY4_POSTBUILD_AUDIT=PASS
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+FIRMWARE_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+ARCHIVE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+NO_REBUILD=YES
+NO_FLASH=YES
+NO_OSPI_PROGRAMMING=YES
+END=2026-12-13T13:47:54+08:00

@@ -1,0 +1,143 @@
+============================================================
+IRQ97 ELF FORMAT AND SECTION DIAGNOSTIC
+START: 2026-12-13T18:12:30+08:00
+ELF: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+LOG: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_irq97_elf_diagnostic_20261213_181230.log
+============================================================
+
+1. File identification
+/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+
+2. ELF header using ARM readelf
+ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           ARM
+  Version:                           0x1
+  Entry point address:               0x80004579
+  Start of program headers:          52 (bytes into file)
+  Start of section headers:          28905232 (bytes into file)
+  Flags:                             0x5000400, Version5 EABI, hard-float ABI
+  Size of this header:               52 (bytes)
+  Size of program headers:           32 (bytes)
+  Number of program headers:         8
+  Size of section headers:           40 (bytes)
+  Number of section headers:         44
+  Section header string table index: 43
+
+3. ELF sections using ARM readelf
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [ 8] sw_isr_table      PROGBITS        8001daf8 01dc30 000f00 00  WA  0   0  4
+  [17] rodata            PROGBITS        8001eb18 01ec50 006f58 00   A  0   0  8
+
+4. ELF header using system readelf
+ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           ARM
+  Version:                           0x1
+  Entry point address:               0x80004579
+  Start of program headers:          52 (bytes into file)
+  Start of section headers:          28905232 (bytes into file)
+  Flags:                             0x5000400, Version5 EABI, hard-float ABI
+  Size of this header:               52 (bytes)
+  Size of program headers:           32 (bytes)
+  Number of program headers:         8
+  Size of section headers:           40 (bytes)
+  Number of section headers:         44
+  Section header string table index: 43
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [ 8] sw_isr_table      PROGBITS        8001daf8 01dc30 000f00 00  WA  0   0  4
+  [17] rodata            PROGBITS        8001eb18 01ec50 006f58 00   A  0   0  8
+
+5. ARM objcopy supported input formats
+BFD header file version (Zephyr SDK 0.17.0) 2.38
+elf32-littlearm
+ (header little endian, data little endian)
+  arm
+elf32-littlearm-fdpic
+ (header little endian, data little endian)
+  arm
+elf32-bigarm
+ (header big endian, data big endian)
+  arm
+elf32-bigarm-fdpic
+ (header big endian, data big endian)
+  arm
+elf32-little
+ (header little endian, data little endian)
+  arm
+elf32-big
+ (header big endian, data big endian)
+  arm
+srec
+ (header endianness unknown, data endianness unknown)
+  arm
+symbolsrec
+ (header endianness unknown, data endianness unknown)
+  arm
+verilog
+ (header endianness unknown, data endianness unknown)
+  arm
+tekhex
+ (header endianness unknown, data endianness unknown)
+  arm
+binary
+ (header endianness unknown, data endianness unknown)
+  arm
+ihex
+ (header endianness unknown, data endianness unknown)
+  arm
+plugin
+ (header little endian, data little endian)
+
+         elf32-littlearm elf32-littlearm-fdpic elf32-bigarm elf32-bigarm-fdpic 
+     arm elf32-littlearm elf32-littlearm-fdpic elf32-bigarm elf32-bigarm-fdpic
+
+         elf32-little elf32-big srec symbolsrec verilog tekhex binary ihex 
+     arm elf32-little elf32-big srec symbolsrec verilog tekhex binary ihex
+
+         plugin 
+     arm ------
+
+6. Test normal section extraction
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objcopy: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf: can't dump section '.sw_isr_table' - it does not exist: file format not recognized
+NORMAL_OBJCOPY_EXIT=0
+
+7. Test explicit ELF32 little-endian ARM input
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objcopy: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf: can't dump section '.sw_isr_table' - it does not exist: file format not recognized
+EXPLICIT_OBJCOPY_EXIT=0
+
+8. IRQ97 symbols
+80014e4c t flash_is25wx_ospi_isr
+8001d96c r __init___device_dts_ord_294
+8001dad0 R __device_dts_ord_294
+8001daf8 D _sw_isr_table
+
+9. Linker map references
+1910: .text.z_get_sw_isr_table_idx
+18519: .text.flash_is25wx_ospi_isr
+20466:                0x000000008001dad0                __device_dts_ord_294
+20475:sw_isr_table    0x000000008001daf8      0xf00
+20477: *(SORT_BY_ALIGNMENT(.gnu.linkonce.sw_isr_table*))
+20478: .gnu.linkonce.sw_isr_table
+20480:                0x000000008001daf8                _sw_isr_table
+
+10. Baseline identity verification
+4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+
+DIAGNOSTIC_COMPLETE=PASS
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_irq97_elf_diagnostic_20261213_181230.log
+LATEST_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_irq97_elf_diagnostic_latest.log

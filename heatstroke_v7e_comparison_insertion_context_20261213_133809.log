@@ -1,0 +1,184 @@
+============================================================
+V7E COMPARISON INSERTION CONTEXT - READ ONLY
+START=2026-12-13T13:38:09+08:00
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.h
+============================================================
+EXPECTED_SHA256=e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d
+ACTUAL_SHA256=e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d
+CLEAN_HEADER_BASELINE=PASS
+
+========== NUMBERED SOURCE LINES 118-165 ==========
+   118	
+   119	TFLITE_NOINLINE
+   120	BroadcastComparison4DSlowCommon BroadcastComparison4DSlowPreprocess(
+   121	    const RuntimeShape& unextended_input1_shape,
+   122	    const RuntimeShape& unextended_input2_shape,
+   123	    const RuntimeShape& unextended_output_shape);
+   124	
+   125	template <typename T, ComparisonFn<T> F>
+   126	inline void BroadcastComparison4DSlowImpl(
+   127	    const ComparisonParams& op_params,
+   128	    const RuntimeShape& unextended_input1_shape, const T* input1_data,
+   129	    const RuntimeShape& unextended_input2_shape, const T* input2_data,
+   130	    const RuntimeShape& unextended_output_shape, bool* output_data) {
+   131	  const BroadcastComparison4DSlowCommon dims =
+   132	      BroadcastComparison4DSlowPreprocess(unextended_input1_shape,
+   133	                                          unextended_input2_shape,
+   134	                                          unextended_output_shape);
+   135	
+   136	  for (int b = 0; b < dims.output_shape.Dims(0); ++b) {
+   137	    for (int y = 0; y < dims.output_shape.Dims(1); ++y) {
+   138	      for (int x = 0; x < dims.output_shape.Dims(2); ++x) {
+   139	        for (int c = 0; c < dims.output_shape.Dims(3); ++c) {
+   140	          output_data[Offset(dims.output_shape, b, y, x, c)] =
+   141	              F(input1_data[SubscriptToIndex(dims.desc1, b, y, x, c)],
+   142	                input2_data[SubscriptToIndex(dims.desc2, b, y, x, c)]);
+   143	        }
+   144	      }
+   145	    }
+   146	  }
+   147	}
+   148	
+   149	template <ComparisonFn<float> F>
+   150	inline void BroadcastComparison4DSlow(const ComparisonParams& op_params,
+   151	                                      const RuntimeShape& input1_shape,
+   152	                                      const float* input1_data,
+   153	                                      const RuntimeShape& input2_shape,
+   154	                                      const float* input2_data,
+   155	                                      const RuntimeShape& output_shape,
+   156	                                      bool* output_data) {
+   157	  BroadcastComparison4DSlowImpl<float, F>(op_params, input1_shape, input1_data,
+   158	                                          input2_shape, input2_data,
+   159	                                          output_shape, output_data);
+   160	}
+   161	
+   162	template <typename T, ComparisonFn<int32_t> F>
+   163	inline void BroadcastComparison4DSlowWithScaling(
+   164	    const ComparisonParams& op_params,
+   165	    const RuntimeShape& unextended_input1_shape, const T* input1_data,
+
+========== PREPROCESS CALL WITH SURROUNDING CONTEXT ==========
+95-
+96-  const int64_t flatsize =
+97-      MatchingFlatSize(input1_shape, input2_shape, output_shape);
+98-  for (int64_t i = 0; i < flatsize; ++i) {
+99-    const int32_t input1_val = input1_offset + input1_data[i];
+100-    const int32_t input2_val = input2_offset + input2_data[i];
+101-    const int32_t shifted_input1_val = input1_val * (1 << left_shift);
+102-    const int32_t shifted_input2_val = input2_val * (1 << left_shift);
+103-    const int32_t scaled_input1_val =
+104-        MultiplyByQuantizedMultiplierSmallerThanOneExp(
+105-            shifted_input1_val, input1_multiplier, input1_shift);
+106-    const int32_t scaled_input2_val =
+107-        MultiplyByQuantizedMultiplierSmallerThanOneExp(
+108-            shifted_input2_val, input2_multiplier, input2_shift);
+109-    output_data[i] = F(scaled_input1_val, scaled_input2_val);
+110-  }
+111-}
+112-
+113-struct BroadcastComparison4DSlowCommon {
+114-  const RuntimeShape output_shape;
+115-  NdArrayDesc<4> desc1;
+116-  NdArrayDesc<4> desc2;
+117-};
+118-
+119-TFLITE_NOINLINE
+120:BroadcastComparison4DSlowCommon BroadcastComparison4DSlowPreprocess(
+121-    const RuntimeShape& unextended_input1_shape,
+122-    const RuntimeShape& unextended_input2_shape,
+123-    const RuntimeShape& unextended_output_shape);
+124-
+125-template <typename T, ComparisonFn<T> F>
+126-inline void BroadcastComparison4DSlowImpl(
+127-    const ComparisonParams& op_params,
+128-    const RuntimeShape& unextended_input1_shape, const T* input1_data,
+129-    const RuntimeShape& unextended_input2_shape, const T* input2_data,
+130-    const RuntimeShape& unextended_output_shape, bool* output_data) {
+131-  const BroadcastComparison4DSlowCommon dims =
+132:      BroadcastComparison4DSlowPreprocess(unextended_input1_shape,
+133-                                          unextended_input2_shape,
+134-                                          unextended_output_shape);
+135-
+136-  for (int b = 0; b < dims.output_shape.Dims(0); ++b) {
+137-    for (int y = 0; y < dims.output_shape.Dims(1); ++y) {
+138-      for (int x = 0; x < dims.output_shape.Dims(2); ++x) {
+139-        for (int c = 0; c < dims.output_shape.Dims(3); ++c) {
+140-          output_data[Offset(dims.output_shape, b, y, x, c)] =
+141-              F(input1_data[SubscriptToIndex(dims.desc1, b, y, x, c)],
+142-                input2_data[SubscriptToIndex(dims.desc2, b, y, x, c)]);
+143-        }
+144-      }
+145-    }
+146-  }
+147-}
+148-
+149-template <ComparisonFn<float> F>
+150-inline void BroadcastComparison4DSlow(const ComparisonParams& op_params,
+151-                                      const RuntimeShape& input1_shape,
+152-                                      const float* input1_data,
+153-                                      const RuntimeShape& input2_shape,
+154-                                      const float* input2_data,
+155-                                      const RuntimeShape& output_shape,
+156-                                      bool* output_data) {
+157-  BroadcastComparison4DSlowImpl<float, F>(op_params, input1_shape, input1_data,
+158-                                          input2_shape, input2_data,
+159-                                          output_shape, output_data);
+160-}
+161-
+162-template <typename T, ComparisonFn<int32_t> F>
+163-inline void BroadcastComparison4DSlowWithScaling(
+164-    const ComparisonParams& op_params,
+165-    const RuntimeShape& unextended_input1_shape, const T* input1_data,
+166-    const RuntimeShape& unextended_input2_shape, const T* input2_data,
+167-    const RuntimeShape& unextended_output_shape, bool* output_data) {
+168-  const BroadcastComparison4DSlowCommon dims =
+169:      BroadcastComparison4DSlowPreprocess(unextended_input1_shape,
+170-                                          unextended_input2_shape,
+171-                                          unextended_output_shape);
+172-
+173-  int left_shift = op_params.left_shift;
+174-  int32_t input1_offset = op_params.input1_offset;
+175-  int32_t input1_multiplier = op_params.input1_multiplier;
+176-  int input1_shift = op_params.input1_shift;
+177-  int32_t input2_offset = op_params.input2_offset;
+178-  int32_t input2_multiplier = op_params.input2_multiplier;
+179-  int input2_shift = op_params.input2_shift;
+180-
+181-  for (int b = 0; b < dims.output_shape.Dims(0); ++b) {
+182-    for (int y = 0; y < dims.output_shape.Dims(1); ++y) {
+183-      for (int x = 0; x < dims.output_shape.Dims(2); ++x) {
+184-        for (int c = 0; c < dims.output_shape.Dims(3); ++c) {
+
+========== FUNCTION AND EXPRESSION CONTEXT ==========
+FUNCTION_START_LINE = 126
+FUNCTION_BODY_START_LINE = 130
+PREPROCESS_CALL_LINE = 132
+
+EXACT_CONTEXT_REPR:
+'\n  const BroadcastComparison4DSlowCommon dims =\n      BroadcastComparison4DSlowPreprocess(unextended_input1_shape,\n                                          unextended_input2_shape,\n                                          unextended_output_shape);\n\n  for (int b = 0; b < dims.output_shape.Dims(0); ++b) {\n    for (int y = 0; y < dims.output_shape.Dims(1); ++y) {\n      for (int x = 0; x < dims.output_shape.Dims(2); ++x) {\n        for (int c = 0; c < dims.output_shape.Dims(3); ++c) {\n          output_data[Offset(dims.output_shape, b, y, x, c)] =\n    '
+
+NUMBERED_CONTEXT:
+  130: 
+  131:   const BroadcastComparison4DSlowCommon dims =
+  132:       BroadcastComparison4DSlowPreprocess(unextended_input1_shape,
+  133:                                           unextended_input2_shape,
+  134:                                           unextended_output_shape);
+  135: 
+  136:   for (int b = 0; b < dims.output_shape.Dims(0); ++b) {
+  137:     for (int y = 0; y < dims.output_shape.Dims(1); ++y) {
+  138:       for (int x = 0; x < dims.output_shape.Dims(2); ++x) {
+  139:         for (int c = 0; c < dims.output_shape.Dims(3); ++c) {
+  140:           output_data[Offset(dims.output_shape, b, y, x, c)] =
+  141:     
+
+RETURN_KEYWORD_POSITIONS_BEFORE_CALL:
+
+FUNCTION_CONTEXT_DIAGNOSTIC=COMPLETE
+
+END=2026-12-13T13:38:09+08:00
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_comparison_insertion_context_20261213_133809.log
+SOURCE_MODIFIED=NO
+BUILD_RUN=NO
+FIRMWARE_FLASHED=NO
+OSPI_PROGRAMMED=NO
+============================================================

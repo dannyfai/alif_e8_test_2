@@ -1,0 +1,278 @@
+============================================================
+IRQ97 BASELINE / RETRY4 / RETRY6 COMPARISON V2
+START=2026-12-13T15:23:05+08:00
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_irq97_compare_v2_20261213_152305.log
+============================================================
+
+========== DEC12_BASELINE ==========
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.bin
+EXPECTED_BIN_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+ACTUAL_BIN_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+EXPECTED_ELF_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+ACTUAL_ELF_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+ARTIFACT_IDENTITY=PASS
+BUILD=DEC12_BASELINE
+ISR_TABLE_SIZE=3840
+IRQ97_OFFSET=0x308
+IRQ97_ARGUMENT=0x8001daa4
+IRQ97_HANDLER=0x8001503d
+IRQ97_HANDLER_CODE_ADDRESS=0x8001503c
+EXPECTED_OSPI_ISR=flash_is25wx_ospi_isr ADDRESS=0x8001503c THUMB=0x8001503d
+ACTUAL_HANDLER_EXACT_SYMBOLS=[(2147569724, 't', 'flash_is25wx_ospi_isr')]
+ACTUAL_HANDLER_NEAREST_SYMBOL=flash_is25wx_ospi_isr
+ACTUAL_HANDLER_NEAREST_ADDRESS=0x8001503c
+ACTUAL_HANDLER_OFFSET=0x0
+IRQ97_DEVICE_SYMBOL=__device_dts_ord_293 ADDRESS=0x8001daa4
+MAP_CONTEXT_BEGIN
+18516:                 0x0000000080015020        0x6 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+18517:  .text.flash_alif_ospi_irq_config_func
+18518:                 0x0000000080015026       0x16 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+18519:  .text.flash_is25wx_ospi_isr
+18520:                 0x000000008001503c        0xa zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+18521:  .text.set_cs_pin
+20456:                 0x000000008001da90                __device_dts_ord_96
+20457:  ._device.static.3_40_
+20458:                 0x000000008001daa4       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+20459:                 0x000000008001daa4                __device_dts_ord_293
+20460:  ._device.static.3_50_
+20461:                 0x000000008001dab8       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_mram_alif.c.obj)
+MAP_CONTEXT_END
+IRQ97_HANDLER_MATCHES_EXPECTED_ISR=True
+DEVICE_DRIVER_CONTEXT_BEGIN
+                0x000000008001da90                __device_dts_ord_96
+ ._device.static.3_40_
+                0x000000008001daa4       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+                0x000000008001daa4                __device_dts_ord_293
+ ._device.static.3_50_
+DEVICE_DRIVER_CONTEXT_END
+IRQ97_DEVICE_MAPS_TO_OSPI_DRIVER=True
+FIRMWARE_SIZE=236016
+ISR_TABLE_MATCH_COUNT_IN_BIN=1
+ACTUAL_HANDLER_DISASSEMBLY_BEGIN
+
+/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section text:
+
+8001502c <flash_alif_ospi_irq_config_func+0x6>:
+8001502c:	4611      	mov	r1, r2
+8001502e:	f7ef fcef 	bl	80004a10 <z_arm_irq_priority_set>
+80015032:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+80015036:	2061      	movs	r0, #97	; 0x61
+80015038:	f7ef bcba 	b.w	800049b0 <arch_irq_enable>
+
+8001503c <flash_is25wx_ospi_isr>:
+8001503c:	6903      	ldr	r3, [r0, #16]
+8001503e:	f993 0000 	ldrsb.w	r0, [r3]
+80015042:	f7fa bc85 	b.w	8000f950 <alif_hal_ospi_irq_handler>
+
+80015046 <set_cs_pin>:
+80015046:	b538      	push	{r3, r4, r5, lr}
+80015048:	4604      	mov	r4, r0
+8001504a:	460d      	mov	r5, r1
+8001504c:	4629      	mov	r1, r5
+8001504e:	4620      	mov	r0, r4
+80015050:	f7fa fc00 	bl	8000f854 <alif_hal_ospi_cs_enable>
+80015054:	f110 0f66 	cmn.w	r0, #102	; 0x66
+80015058:	d0f8      	beq.n	8001504c <set_cs_pin+0x6>
+8001505a:	e8bd 4038 	ldmia.w	sp!, {r3, r4, r5, lr}
+8001505e:	f7ff bfbc 	b.w	80014fda <err_map_alif_hal_to_zephyr>
+
+80015062 <z_log_msg_simple_create_1.constprop.0>:
+80015062:	4613      	mov	r3, r2
+80015064:	460a      	mov	r2, r1
+80015066:	2101      	movs	r1, #1
+80015068:	f7ff bdda 	b.w	80014c20 <z_impl_z_log_msg_simple_create_1>
+
+OBJDUMP_EXIT=0
+ACTUAL_HANDLER_DISASSEMBLY_END
+DEC12_BASELINE_TRIAGE_COMPLETE=YES
+
+========== RETRY4 ==========
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+EXPECTED_BIN_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+ACTUAL_BIN_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+EXPECTED_ELF_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+ACTUAL_ELF_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+ARTIFACT_IDENTITY=PASS
+BUILD=RETRY4
+ISR_TABLE_SIZE=3840
+IRQ97_OFFSET=0x308
+IRQ97_ARGUMENT=0x8001d500
+IRQ97_HANDLER=0x80014cad
+IRQ97_HANDLER_CODE_ADDRESS=0x80014cac
+EXPECTED_OSPI_ISR=flash_is25wx_ospi_isr ADDRESS=0x80014cac THUMB=0x80014cad
+ACTUAL_HANDLER_EXACT_SYMBOLS=[(2147568812, 't', 'flash_is25wx_ospi_isr')]
+ACTUAL_HANDLER_NEAREST_SYMBOL=flash_is25wx_ospi_isr
+ACTUAL_HANDLER_NEAREST_ADDRESS=0x80014cac
+ACTUAL_HANDLER_OFFSET=0x0
+IRQ97_DEVICE_SYMBOL=__device_dts_ord_294 ADDRESS=0x8001d500
+MAP_CONTEXT_BEGIN
+18512:                 0x0000000080014c90        0x6 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+18513:  .text.flash_alif_ospi_irq_config_func
+18514:                 0x0000000080014c96       0x16 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+18515:  .text.flash_is25wx_ospi_isr
+18516:                 0x0000000080014cac        0xa zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+18517:  .text.set_cs_pin
+20454:                 0x000000008001d4ec                __device_dts_ord_97
+20455:  ._device.static.3_40_
+20456:                 0x000000008001d500       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+20457:                 0x000000008001d500                __device_dts_ord_294
+20458:  ._device.static.3_50_
+20459:                 0x000000008001d514       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_mram_alif.c.obj)
+MAP_CONTEXT_END
+IRQ97_HANDLER_MATCHES_EXPECTED_ISR=True
+DEVICE_DRIVER_CONTEXT_BEGIN
+                0x000000008001d4ec                __device_dts_ord_97
+ ._device.static.3_40_
+                0x000000008001d500       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+                0x000000008001d500                __device_dts_ord_294
+ ._device.static.3_50_
+DEVICE_DRIVER_CONTEXT_END
+IRQ97_DEVICE_MAPS_TO_OSPI_DRIVER=True
+FIRMWARE_SIZE=153408
+ISR_TABLE_MATCH_COUNT_IN_BIN=1
+ACTUAL_HANDLER_DISASSEMBLY_BEGIN
+
+/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section text:
+
+80014c9c <flash_alif_ospi_irq_config_func+0x6>:
+80014c9c:	4611      	mov	r1, r2
+80014c9e:	f7ef fd2d 	bl	800046fc <z_arm_irq_priority_set>
+80014ca2:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+80014ca6:	2061      	movs	r0, #97	; 0x61
+80014ca8:	f7ef bcf8 	b.w	8000469c <arch_irq_enable>
+
+80014cac <flash_is25wx_ospi_isr>:
+80014cac:	6903      	ldr	r3, [r0, #16]
+80014cae:	f993 0000 	ldrsb.w	r0, [r3]
+80014cb2:	f7fa bc85 	b.w	8000f5c0 <alif_hal_ospi_irq_handler>
+
+80014cb6 <set_cs_pin>:
+80014cb6:	b538      	push	{r3, r4, r5, lr}
+80014cb8:	4604      	mov	r4, r0
+80014cba:	460d      	mov	r5, r1
+80014cbc:	4629      	mov	r1, r5
+80014cbe:	4620      	mov	r0, r4
+80014cc0:	f7fa fc00 	bl	8000f4c4 <alif_hal_ospi_cs_enable>
+80014cc4:	f110 0f66 	cmn.w	r0, #102	; 0x66
+80014cc8:	d0f8      	beq.n	80014cbc <set_cs_pin+0x6>
+80014cca:	e8bd 4038 	ldmia.w	sp!, {r3, r4, r5, lr}
+80014cce:	f7ff bfbc 	b.w	80014c4a <err_map_alif_hal_to_zephyr>
+
+80014cd2 <z_log_msg_simple_create_1.constprop.0>:
+80014cd2:	4613      	mov	r3, r2
+80014cd4:	460a      	mov	r2, r1
+80014cd6:	2101      	movs	r1, #1
+80014cd8:	f7ff bdda 	b.w	80014890 <z_impl_z_log_msg_simple_create_1>
+
+OBJDUMP_EXIT=0
+ACTUAL_HANDLER_DISASSEMBLY_END
+RETRY4_TRIAGE_COMPLETE=YES
+
+========== RETRY6 ==========
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_v6fastkernels_retry6_20261213/zephyr/zephyr.bin
+EXPECTED_BIN_SHA256=1fb1579bb389037ccef8c85cdad79a4605ebb03bfb7a9e93dd95c79e48ef8631
+ACTUAL_BIN_SHA256=1fb1579bb389037ccef8c85cdad79a4605ebb03bfb7a9e93dd95c79e48ef8631
+EXPECTED_ELF_SHA256=3390affc6733e9639391ae79dc69d6991b67247ad24786858f870a8945f189d3
+ACTUAL_ELF_SHA256=3390affc6733e9639391ae79dc69d6991b67247ad24786858f870a8945f189d3
+ARTIFACT_IDENTITY=PASS
+BUILD=RETRY6
+ISR_TABLE_SIZE=3840
+IRQ97_OFFSET=0x308
+IRQ97_ARGUMENT=0x8001d500
+IRQ97_HANDLER=0x80014cad
+IRQ97_HANDLER_CODE_ADDRESS=0x80014cac
+EXPECTED_OSPI_ISR=flash_is25wx_ospi_isr ADDRESS=0x80014e4c THUMB=0x80014e4d
+ACTUAL_HANDLER_EXACT_SYMBOLS=[]
+ACTUAL_HANDLER_NEAREST_SYMBOL=alif_get_se_clock
+ACTUAL_HANDLER_NEAREST_ADDRESS=0x80014c94
+ACTUAL_HANDLER_OFFSET=0x18
+IRQ97_DEVICE_SYMBOL=NOT_RESOLVED
+MAP_CONTEXT_BEGIN
+17329:  .text.tcn_v6_ethosu_irq_count_get
+17330:                 0x0000000080004fd8        0xc zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a(ethos_u.c.obj)
+17331:                 0x0000000080004fd8                tcn_v6_ethosu_irq_count_get
+17332:  .text.alif_get_se_clock.part.0
+17333:                 0x0000000080004fe4       0x1c zephyr/drivers/clock_control/libdrivers__clock_control.a(clock_control_alif_ensemble.c.obj)
+17334:  .text.alif_get_input_clock
+18493:                 0x0000000080014c86                ethosu_semaphore_give
+18494:  .text.clockctrl_init
+18495:                 0x0000000080014c90        0x4 zephyr/drivers/clock_control/libdrivers__clock_control.a(clock_control_alif_ensemble.c.obj)
+18496:  .text.alif_get_se_clock
+18497:                 0x0000000080014c94       0x22 zephyr/drivers/clock_control/libdrivers__clock_control.a(clock_control_alif_ensemble.c.obj)
+18498:  .text.alif_get_module_base.isra.0
+18516:                 0x0000000080014e30        0x6 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+18517:  .text.flash_alif_ospi_irq_config_func
+18518:                 0x0000000080014e36       0x16 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+18519:  .text.flash_is25wx_ospi_isr
+18520:                 0x0000000080014e4c        0xa zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+18521:  .text.set_cs_pin
+21592:                 0x0000000080021128       0x29 zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a(ethos_u.c.obj)
+21593:  .rodata.str1.1
+21594:                 0x0000000080021151       0x1a zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a(ethos_u.c.obj)
+21595:  .rodata.alif_get_se_clock.part.0.str1.1
+21596:                 0x000000008002116b       0x25 zephyr/drivers/clock_control/libdrivers__clock_control.a(clock_control_alif_ensemble.c.obj)
+21597:  .rodata.alif_clock_control_get_status.str1.1
+MAP_CONTEXT_END
+IRQ97_HANDLER_MATCHES_EXPECTED_ISR=False
+DEVICE_DRIVER_CONTEXT_BEGIN
+DEVICE_DRIVER_CONTEXT_END
+IRQ97_DEVICE_MAPS_TO_OSPI_DRIVER=False
+FIRMWARE_SIZE=154896
+ISR_TABLE_MATCH_COUNT_IN_BIN=1
+ACTUAL_HANDLER_DISASSEMBLY_BEGIN
+
+/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_v6fastkernels_retry6_20261213/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section text:
+
+80014c9c <alif_get_se_clock+0x8>:
+80014c9c:	b950      	cbnz	r0, 80014cb4 <alif_get_se_clock+0x20>
+80014c9e:	4621      	mov	r1, r4
+80014ca0:	4628      	mov	r0, r5
+80014ca2:	f7fb f90b 	bl	8000febc <se_service_clock_setting_get>
+80014ca6:	b120      	cbz	r0, 80014cb2 <alif_get_se_clock+0x1e>
+80014ca8:	4628      	mov	r0, r5
+80014caa:	e8bd 4038 	ldmia.w	sp!, {r3, r4, r5, lr}
+80014cae:	f7f0 b999 	b.w	80004fe4 <alif_get_se_clock.part.0>
+80014cb2:	6820      	ldr	r0, [r4, #0]
+80014cb4:	bd38      	pop	{r3, r4, r5, pc}
+
+80014cb6 <alif_get_module_base.isra.0>:
+80014cb6:	3901      	subs	r1, #1
+80014cb8:	2906      	cmp	r1, #6
+80014cba:	d807      	bhi.n	80014ccc <alif_get_module_base.isra.0+0x16>
+80014cbc:	e8df f001 	tbb	[pc, r1]
+80014cc0:	0c0a0804 	.word	0x0c0a0804
+80014cc4:	100e      	.short	0x100e
+80014cc6:	12          	.byte	0x12
+80014cc7:	00          	.byte	0x00
+80014cc8:	6803      	ldr	r3, [r0, #0]
+80014cca:	6013      	str	r3, [r2, #0]
+80014ccc:	2000      	movs	r0, #0
+80014cce:	4770      	bx	lr
+80014cd0:	6843      	ldr	r3, [r0, #4]
+80014cd2:	e7fa      	b.n	80014cca <alif_get_module_base.isra.0+0x14>
+80014cd4:	6883      	ldr	r3, [r0, #8]
+80014cd6:	e7f8      	b.n	80014cca <alif_get_module_base.isra.0+0x14>
+80014cd8:	68c3      	ldr	r3, [r0, #12]
+80014cda:	e7f6      	b.n	80014cca <alif_get_module_base.isra.0+0x14>
+
+OBJDUMP_EXIT=0
+ACTUAL_HANDLER_DISASSEMBLY_END
+RETRY6_TRIAGE_COMPLETE=YES
+
+============================================================
+IRQ97_COMPARISON_V2_COMPLETE=YES
+READ_ONLY=YES
+BUILD=NO
+FLASH=NO
+OSPI1_PROGRAM=NO
+END=2026-12-13T15:23:06+08:00
+AUDIT_EXIT_CODE=0

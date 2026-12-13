@@ -1,0 +1,222 @@
+============================================================
+V6 FAST KERNELS + V7D/V7E NATIVE ISR-AWARE RELINK
+START=2026-12-13T15:35:09+08:00
+RETRY4_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+============================================================
+
+========== 1. TOOL AND PATH PREFLIGHT ==========
+NINJA=/usr/bin/ninja
+RETRY4_NATIVE_TOOLS=PASS
+
+========== 2. VERIFY KNOWN-GOOD BASELINE ==========
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.bin
+EXPECTED_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+ACTUAL_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.elf
+EXPECTED_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+ACTUAL_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED_SHA256=77fa83951500262120ee22f141624ef8f18a61deee567cc8d51e04fc427f68fe
+ACTUAL_SHA256=77fa83951500262120ee22f141624ef8f18a61deee567cc8d51e04fc427f68fe
+
+========== 3. VERIFY ORIGINAL RETRY4 ==========
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+EXPECTED_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+ACTUAL_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+EXPECTED_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+ACTUAL_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED_SHA256=4ee53fbbbce4c3565b28b0ab41b406266e5af334cb4b48b8063a8d4ca23b3971
+ACTUAL_SHA256=4ee53fbbbce4c3565b28b0ab41b406266e5af334cb4b48b8063a8d4ca23b3971
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+EXPECTED_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+ACTUAL_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+
+========== 4. VERIFY RETRY4 NATIVE BUILD CONFIGURATION ==========
+CMAKE_CACHEFILE_DIR=PASS
+APPLICATION_BINARY_DIR=PASS
+RETRY4_NATIVE_BUILD_CONFIGURATION=PASS
+RETRY6_REFERENCE_COUNT=0
+RETRY4_NATIVE_COMMANDS=PASS
+
+========== 5. CHECK ORIGINAL ARCHIVE MEMBER COUNTS ==========
+MEMBER=reduce_common.cc.obj EXPECTED_COUNT=1 ACTUAL_COUNT=1
+MEMBER=mirror_pad.cc.obj EXPECTED_COUNT=1 ACTUAL_COUNT=1
+MEMBER=div.cc.obj EXPECTED_COUNT=1 ACTUAL_COUNT=1
+MEMBER=comparisons.cc.obj EXPECTED_COUNT=2 ACTUAL_COUNT=2
+RETRY4_ARCHIVE_MEMBER_COUNTS=PASS
+
+========== 6. EXTRACT PROVEN V6 FAST OBJECTS ==========
+FILE=/tmp/tmp.sHwiLPrelv/reduce_common.cc.obj
+EXPECTED_SHA256=9ab95f79284ed6acbbb3f051b6660a9e8b2ace770778dc65221b7e103a040a5c
+ACTUAL_SHA256=9ab95f79284ed6acbbb3f051b6660a9e8b2ace770778dc65221b7e103a040a5c
+FILE=/tmp/tmp.sHwiLPrelv/mirror_pad.cc.obj
+EXPECTED_SHA256=4c5475ce649a3caffca0fb528b44a05ece38633fe61959e508553449d2c88845
+ACTUAL_SHA256=4c5475ce649a3caffca0fb528b44a05ece38633fe61959e508553449d2c88845
+
+========== 7. CAPTURE V7D/V7E OBJECT IDENTITIES ==========
+ec2a8cb057ae7adae3c94ef03b4ac22e468f95cbf29dc3b57b7c9d06380e5614  /tmp/tmp.sHwiLPrelv/original_div.cc.obj
+9ddd403198a8f887a7394071321a41b22f6520be5544f66c42649c003a263232  /tmp/tmp.sHwiLPrelv/original_comparisons.cc.obj
+
+========== 8. BACK UP ORIGINAL RETRY4 ==========
+BACKED_UP=modules/tflite-micro/libmodules__tflite-micro.a
+BACKED_UP=zephyr/zephyr.elf
+BACKED_UP=zephyr/zephyr.bin
+BACKED_UP=zephyr/zephyr.map
+BACKED_UP=zephyr/zephyr_final.map
+BACKED_UP=zephyr/zephyr_pre0.elf
+BACKED_UP=zephyr/zephyr_pre0.map
+BACKED_UP=zephyr/linker.cmd
+BACKED_UP=zephyr/linker.cmd.dep
+BACKED_UP=zephyr/isr_tables.c
+BACKED_UP=zephyr/isr_tables_vt.ld
+BACKED_UP=zephyr/isr_tables_swi.ld
+BACKED_UP=zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+BACKED_UP=zephyr/zephyr.stat
+BACKED_UP=zephyr/ospi1.bin
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509/zephyr/zephyr.bin
+EXPECTED_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+ACTUAL_SHA256=136aeceea294363e755038f1e1be60441359930e26fd229f2880044257bebeed
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509/zephyr/zephyr.elf
+EXPECTED_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+ACTUAL_SHA256=e55641c7427ab4047d10dad6dd89aa6973f3b54ada054fd05f6403768cb95c25
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED_SHA256=4ee53fbbbce4c3565b28b0ab41b406266e5af334cb4b48b8063a8d4ca23b3971
+ACTUAL_SHA256=4ee53fbbbce4c3565b28b0ab41b406266e5af334cb4b48b8063a8d4ca23b3971
+RETRY4_BACKUP=PASS
+BACKUP_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509
+
+========== 9. PREPARE CANDIDATE ARCHIVE ==========
+MEMBER=reduce_common.cc.obj EXPECTED=1 ACTUAL=1
+MEMBER=mirror_pad.cc.obj EXPECTED=1 ACTUAL=1
+MEMBER=div.cc.obj EXPECTED=1 ACTUAL=1
+MEMBER=comparisons.cc.obj EXPECTED=2 ACTUAL=2
+CANDIDATE_ARCHIVE_MEMBER_COUNTS=PASS
+V7D_DIV_OBJECT_UNCHANGED=PASS
+V7E_COMPARISON_OBJECTS_UNCHANGED=PASS
+V6_REDUCE_OBJECT_INSTALLED=PASS
+V6_MIRRORPAD_OBJECT_INSTALLED=PASS
+
+========== 10. INSTALL ARCHIVE INTO NATIVE RETRY4 ==========
+CANDIDATE_TFLM_ARCHIVE_SHA256=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022
+
+========== 11. VERIFY EXACT NATIVE FIVE-STEP DRY RUN ==========
+ninja: Entering directory `/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213'
+ninja explain: recorded mtime of zephyr/zephyr_pre0.elf older than most recent input modules/tflite-micro/libmodules__tflite-micro.a (1797140560179804730 vs 1797147310482171455)
+[1/5] Linking CXX executable zephyr/zephyr_pre0.elf
+ninja explain: stored deps info out of date for 'zephyr/linker.cmd' (1797140560248283541 vs 1797146745299671124)
+ninja explain: zephyr/zephyr_pre0.elf is dirty
+[2/5] Generating linker.cmd
+ninja explain: zephyr/zephyr_pre0.elf is dirty
+[3/5] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+ninja explain: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/isr_tables.c is dirty
+ninja explain: /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/isr_tables.c is dirty
+[4/5] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+ninja explain: zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj is dirty
+ninja explain: zephyr/linker.cmd is dirty
+ninja explain: zephyr/linker.cmd is dirty
+[5/5] Linking CXX executable zephyr/zephyr.elf
+DRYRUN_STEP_COUNT=5
+STEP_1=[1/5] Linking CXX executable zephyr/zephyr_pre0.elf
+STEP_2=[2/5] Generating linker.cmd
+STEP_3=[3/5] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+STEP_4=[4/5] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+STEP_5=[5/5] Linking CXX executable zephyr/zephyr.elf
+EXACT_FIVE_STEP_PIPELINE=PASS
+DRYRUN_RETRY4_PATHS=PASS
+DRYRUN_RETRY6_PATHS=ZERO
+
+========== 12. RUN NATIVE ISR-AWARE FINALIZATION ==========
+ninja: Entering directory `/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213'
+[1/5] : && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -O3 -DNDEBUG -gdwarf-4 zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj -o zephyr/zephyr_pre0.elf  zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj  -T  zephyr/linker_zephyr_pre0.cmd  -Wl,-Map=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr_pre0.map  -Wl,--whole-archive  app/libapp.a  zephyr/libzephyr.a  zephyr/arch/common/libarch__common.a  zephyr/arch/arch/arm/core/libarch__arm__core.a  zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a  zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a  zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a  zephyr/lib/libc/picolibc/liblib__libc__picolibc.a  zephyr/lib/libc/common/liblib__libc__common.a  zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a  zephyr/drivers/clock_control/libdrivers__clock_control.a  zephyr/drivers/console/libdrivers__console.a  zephyr/drivers/flash/libdrivers__flash.a  zephyr/drivers/gpio/libdrivers__gpio.a  zephyr/drivers/ipm/libdrivers__ipm.a  zephyr/drivers/pinctrl/libdrivers__pinctrl.a  zephyr/drivers/serial/libdrivers__serial.a  zephyr/drivers/timer/libdrivers__timer.a  modules/tflite-micro/libmodules__tflite-micro.a  modules/cmsis-dsp/libmodules__cmsis-dsp.a  modules/alif/drivers/ospi/lib..__modules__hal__alif__drivers__ospi.a  modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a  modules/alif/se_services/lib..__modules__hal__alif__se_services.a  -Wl,--no-whole-archive  zephyr/kernel/libkernel.a  -L/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr  modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a  modules/tflite-micro/libmodules__tflite-micro.a  zephyr/arch/common/libisr_tables.a  modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a  modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a  -mcpu=cortex-m55  -mthumb  -mabi=aapcs  -mfpu=auto  -mfloat-abi=hard  -mfp16-format=ieee  -mtp=soft  -fuse-ld=bfd  -Wl,--gc-sections  -Wl,--build-id=none  -Wl,--sort-common=descending  -Wl,--sort-section=alignment  -Wl,-u,_OffsetAbsSyms  -Wl,-u,_ConfigAbsSyms  -nostdlib  -static  -Wl,-X  -Wl,-N  -Wl,--orphan-handling=warn  -Wl,-no-pie  -specs=picolibc.specs  -DPICOLIBC_DOUBLE_PRINTF_SCANF -L"/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/arm-zephyr-eabi/12.2.0/thumb/v8-m.main+dp/hard" -lstdc++ -lc -lgcc && cd /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr && /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/cmake/data/bin/cmake -E true
+[2/5] cd /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc -x assembler-with-cpp -undef -MD -MF linker.cmd.dep -MT linker.cmd -D_LINKER -D_ASMLANGUAGE -D__GCC_LINKER_CMD__ -imacros /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/include/generated/zephyr/autoconf.h -I/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/lib/libc/common/include -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -DLINKER_ZEPHYR_FINAL -E /home/user/sdk-alif/zephyr/soc/alif/ensemble/common/linker.ld -P -o linker.cmd && /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_transform_depfile Ninja gccdepfile /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213 /home/user/sdk-alif/zephyr /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213 /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/linker.cmd.dep /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/CMakeFiles/d/f84b3240a9a4b328163204d8d8966f77225234a3f30a73449daf92654c816145.d
+[3/5] cd /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr && /home/user/zephyrproject/.py3.12_venv/bin/python3.12 /home/user/sdk-alif/zephyr/scripts/build/gen_isr_tables.py --output-source isr_tables.c --linker-output-files isr_tables_vt.ld isr_tables_swi.ld --kernel /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr_pre0.elf --intlist-section .intList --intlist-section intList --sw-isr-table --vector-table
+[4/5] /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -imacros /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wno-pointer-sign -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -Werror=implicit-int -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -std=c99 -MD -MT zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj -MF zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj.d -o zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj -c /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/isr_tables.c
+[5/5] : && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -O3 -DNDEBUG -gdwarf-4 zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj -o zephyr/zephyr.elf  zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj  -T  zephyr/linker.cmd  -Wl,-Map=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr_final.map  -Wl,--whole-archive  app/libapp.a  zephyr/libzephyr.a  zephyr/arch/common/libarch__common.a  zephyr/arch/arch/arm/core/libarch__arm__core.a  zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a  zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a  zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a  zephyr/lib/libc/picolibc/liblib__libc__picolibc.a  zephyr/lib/libc/common/liblib__libc__common.a  zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a  zephyr/drivers/clock_control/libdrivers__clock_control.a  zephyr/drivers/console/libdrivers__console.a  zephyr/drivers/flash/libdrivers__flash.a  zephyr/drivers/gpio/libdrivers__gpio.a  zephyr/drivers/ipm/libdrivers__ipm.a  zephyr/drivers/pinctrl/libdrivers__pinctrl.a  zephyr/drivers/serial/libdrivers__serial.a  zephyr/drivers/timer/libdrivers__timer.a  modules/tflite-micro/libmodules__tflite-micro.a  modules/cmsis-dsp/libmodules__cmsis-dsp.a  modules/alif/drivers/ospi/lib..__modules__hal__alif__drivers__ospi.a  modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a  modules/alif/se_services/lib..__modules__hal__alif__se_services.a  -Wl,--no-whole-archive  zephyr/kernel/libkernel.a  -L/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr  -Wl,--print-memory-usage  modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a  modules/tflite-micro/libmodules__tflite-micro.a  zephyr/arch/common/libisr_tables.a  modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a  modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a  -mcpu=cortex-m55  -mthumb  -mabi=aapcs  -mfpu=auto  -mfloat-abi=hard  -mfp16-format=ieee  -mtp=soft  -fuse-ld=bfd  -Wl,--gc-sections  -Wl,--build-id=none  -Wl,--sort-common=descending  -Wl,--sort-section=alignment  -Wl,-u,_OffsetAbsSyms  -Wl,-u,_ConfigAbsSyms  -nostdlib  -static  -Wl,-X  -Wl,-N  -Wl,--orphan-handling=warn  -Wl,-no-pie  -specs=picolibc.specs  -DPICOLIBC_DOUBLE_PRINTF_SCANF -L"/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/arm-zephyr-eabi/12.2.0/thumb/v8-m.main+dp/hard" -lstdc++ -lc -lgcc && cd /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr && /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/cmake/data/bin/cmake -E echo Generating\ files\ from\ /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf\ for\ board:\ alif_e8_dk && /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy zephyr_final.map zephyr.map && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-readelf -e zephyr.elf > zephyr.stat && /home/user/zephyrproject/.py3.12_venv/bin/python3.12 /home/user/sdk-alif/zephyr/scripts/build/check_init_priorities.py --elf-file=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objcopy --output-target=binary --only-section=ospi1 /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objcopy --output-target=binary --remove-section=.comment --remove-section=COMMON --remove-section=.eh_frame --remove-section=ospi1 /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      154896 B      5632 KB      2.69%
+             RAM:       17240 B       256 KB      6.58%
+           SRAM0:       2624 KB         4 MB     64.06%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM1:          0 GB         4 MB      0.00%
+           OSPI1:     9690576 B        64 MB     14.44%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf for board: alif_e8_dk
+NATIVE_ISR_AWARE_FINALIZATION=PASS
+
+========== 13. VERIFY FINAL ARCHIVE ==========
+FINAL_V6_OBJECTS=PASS
+FINAL_V7D_DIV_OBJECT=PASS
+FINAL_V7E_COMPARISON_OBJECTS=PASS
+ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+
+========== 14. VERIFY OSPI IMAGE AND COMBINED PACK ==========
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+EXPECTED_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+ACTUAL_SHA256=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+
+========== 15. VERIFY IRQ97 DEVICE AND HANDLER ==========
+ISR_TABLE_SIZE=3840
+IRQ97_OFFSET=0x308
+IRQ97_ARGUMENT=0x8001dad0
+IRQ97_HANDLER=0x80014e4d
+OSPI_ISR_SYMBOL=flash_is25wx_ospi_isr
+OSPI_ISR_ADDRESS=0x80014e4c
+EXPECTED_HANDLER=0x80014e4d
+IRQ97_DEVICE_SYMBOL=__device_dts_ord_294
+IRQ97_DEVICE_ADDRESS=0x8001dad0
+DEVICE_MAP_CONTEXT_BEGIN
+                0x000000008001dabc                __device_dts_ord_97
+ ._device.static.3_40_
+                0x000000008001dad0       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+                0x000000008001dad0                __device_dts_ord_294
+ ._device.static.3_50_
+                0x000000008001dae4       0x14 zephyr/drivers/flash/libdrivers__flash.a(flash_mram_alif.c.obj)
+DEVICE_MAP_CONTEXT_END
+ISR_TABLE_MATCH_COUNT_IN_BIN=1
+IRQ97_HANDLER_MATCH=PASS
+IRQ97_DEVICE_MATCH=PASS
+IRQ97_DEVICE_DRIVER_PROVENANCE=PASS
+ISR_TABLE_IN_FIRMWARE=PASS
+
+========== 16. REPRODUCE FIRMWARE BIN FROM FINAL ELF ==========
+ELF_TO_BIN_REPRODUCTION=PASS
+
+========== 17. VERIFY ORIGINAL DEC12 BASELINE UNCHANGED ==========
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.bin
+EXPECTED_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+ACTUAL_SHA256=8fe2b50cc09eccc28533e45a05d06a69304a45adcdd93730a5cb6d68e4767b68
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/zephyr.elf
+EXPECTED_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+ACTUAL_SHA256=0eb4e08e87c26d3f5574070f7694d7054258b0609d49c497eb04c7783ca5feb5
+
+========== 18. FINAL ARTIFACT IDENTITIES ==========
+4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf | size=28906992 | mtime=2026-12-13 15:35:12.083129958 +0800
+/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin | size=154896 | mtime=2026-12-13 15:35:11.965133017 +0800
+/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin | size=9690576 | mtime=2026-12-13 15:35:11.953133327 +0800
+
+============================================================
+V6FAST_V7D_V7E_NATIVE_ISR_RELINK_RESULT=PASS
+BUILD_DIRECTORY=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+ELF=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+ARCHIVE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+BACKUP_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509
+FLASH=NO
+OSPI1_PROGRAM=NO
+END=2026-12-13T15:35:12+08:00
+============================================================
+SCRIPT_EXIT_CODE=0
+BACKUP_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v6fastkernels_v7d_v7e_native_isr_relink_20261213_153509.log

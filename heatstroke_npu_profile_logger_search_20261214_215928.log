@@ -1,0 +1,752 @@
+SEARCH ROOT: /home/user/sdk-alif
+SEARCH TOKENS: TCN_V6_NPU_PROFILE, TCN_V6_NPU_, cmd_tensor_bytes, irq_before, irq_after, base_regions, cumulative_invoke_ms, drv_valid
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/alif/tests/drivers/flash/spi_flash/src/test_ospi_irq_tests.c
+SHA256: 4a243a0d5bf7f1a84fd1e3914e52c5a97ce089ad1b844685917d8583ef744511
+
+MATCH line 28: irq_before
+    25: 	return NULL;
+    26: }
+    27: 
+    28: static void ospi_irq_before(void *fixture)
+    29: {
+    30: 	(void)fixture;
+    31: 
+
+MATCH line 63: irq_before
+    60: 	LOG_INF("flash still responds after the interrupt DT sweep");
+    61: }
+    62: 
+    63: ZTEST_SUITE(test_ospi_irq, NULL, ospi_irq_setup, ospi_irq_before, NULL, NULL);
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ethos_u/ethosu.cc
+SHA256: 51b1debd452026ae12baadba3a219db3106bd14429c4bf223080a47260e9f6d1
+
+MATCH line 71: cumulative_invoke_ms
+    68: TfLiteStatus Eval(TfLiteContext* context, TfLiteNode* node) {
+    69:   // TCN V6 runtime profiling counters.
+    70:   static uint32_t tcn_v6_npu_invocation_index = 0;
+    71:   static uint32_t tcn_v6_npu_cumulative_invoke_ms = 0;
+    72:   static uint32_t tcn_v6_npu_cumulative_irq_delta = 0;
+    73: 
+    74:   TFLITE_DCHECK(node->user_data != nullptr);
+
+MATCH line 165: irq_before
+   162:   const int64_t tcn_v6_reserve_start_ms = k_uptime_get();
+   163:   struct ethosu_driver *drv = ethosu_reserve_driver();
+   164:   const uint32_t tcn_v6_reserve_ms = (uint32_t)(k_uptime_get() - tcn_v6_reserve_start_ms);
+   165:   const uint32_t tcn_v6_irq_before = tcn_v6_ethosu_irq_count_get();
+   166:   const int64_t tcn_v6_invoke_start_ms = k_uptime_get();
+   167:   result = ethosu_invoke_v3(
+   168:       drv, cms_data, data->cms_data_size, base_addrs,
+
+MATCH line 172: irq_after
+   169:       base_addrs_size, num_tensors,
+   170:       GetMicroContext(context)->external_context());
+   171:   const uint32_t tcn_v6_invoke_ms = (uint32_t)(k_uptime_get() - tcn_v6_invoke_start_ms);
+   172:   const uint32_t tcn_v6_irq_after = tcn_v6_ethosu_irq_count_get();
+   173:   const uint32_t tcn_v6_irq_delta = tcn_v6_irq_after - tcn_v6_irq_before;
+   174:   const int64_t tcn_v6_release_start_ms = k_uptime_get();
+   175:   ethosu_release_driver(drv);
+
+MATCH line 173: irq_before, irq_after
+   176:   const uint32_t tcn_v6_release_ms = (uint32_t)(k_uptime_get() - tcn_v6_release_start_ms);
+
+MATCH line 177: cumulative_invoke_ms
+   177:   tcn_v6_npu_cumulative_invoke_ms += tcn_v6_invoke_ms;
+   178:   tcn_v6_npu_cumulative_irq_delta += tcn_v6_irq_delta;
+   179:   printk("TCN_V6_NPU_PROFILE: idx=%u status=%d drv_valid=%u "
+   180:          "cmd_tensor_bytes=%d base_regions=%d reserve_ms=%u "
+
+MATCH line 179: TCN_V6_NPU_PROFILE, TCN_V6_NPU_, drv_valid
+   181:          "invoke_ms=%u release_ms=%u irq_before=%u "
+   182:          "irq_after=%u irq_delta=%u cumulative_invoke_ms=%u "
+
+MATCH line 180: cmd_tensor_bytes, base_regions
+   183:          "cumulative_irq_delta=%u\n",
+
+MATCH line 181: irq_before
+   184:          tcn_v6_call_index, result, (drv != nullptr) ? 1u : 0u,
+
+MATCH line 182: irq_after, cumulative_invoke_ms
+   185:          data->cms_data_size, num_tensors, tcn_v6_reserve_ms,
+
+MATCH line 187: irq_before, irq_after
+   186:          tcn_v6_invoke_ms, tcn_v6_release_ms,
+   187:          tcn_v6_irq_before, tcn_v6_irq_after,
+   188:          tcn_v6_irq_delta, tcn_v6_npu_cumulative_invoke_ms,
+   189:          tcn_v6_npu_cumulative_irq_delta);
+   190: 
+
+MATCH line 188: cumulative_invoke_ms
+   191:   if (-1 == result) {
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_third_partition_full_diag_build_20261204/src/MainLoop.cc
+SHA256: 30886e40b9760dca11098a2870c172dc9c720c5cbdb27c6ca082edb748a068f1
+
+MATCH line 1393: drv_valid
+  1390:     }
+  1391: 
+  1392:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1393:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1394:            "invoke_ms=%u irq_delta=%u\n",
+  1395:            run + 1u, indices[run], profile.seen,
+  1396:            profile.status, profile.driver_valid,
+
+MATCH line 1427: drv_valid
+  1424:     printk(
+  1425:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1426:         "run=%u idx=%u seen=%u status=%d "
+  1427:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1428:         slot + 1u,
+  1429:         indices[slot],
+  1430:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1466: drv_valid
+  1463:     printk(
+  1464:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1465:         "run=%u idx=%u seen=%u status=%d "
+  1466:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1467:         slot + 1u,
+  1468:         indices[slot],
+  1469:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_cvf5_staging_capture_fullboundaries_20261204/src/MainLoop.cc
+SHA256: 2212cc483dc5b9fb28efcda0c66baa60d1911d75462fd455d293e0238ca7ee9e
+
+MATCH line 1388: drv_valid
+  1385:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1386: 
+  1387:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1388:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1389:            "invoke_ms=%u irq_delta=%u\n",
+  1390:            run + 1u, indices[run], profile.seen,
+  1391:            profile.status, profile.driver_valid,
+
+MATCH line 1423: drv_valid
+  1420:     printk(
+  1421:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1422:         "run=%u idx=%u seen=%u status=%d "
+  1423:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1424:         slot + 1u,
+  1425:         indices[slot],
+  1426:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1462: drv_valid
+  1459:     printk(
+  1460:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1461:         "run=%u idx=%u seen=%u status=%d "
+  1462:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1463:         slot + 1u,
+  1464:         indices[slot],
+  1465:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_ifm_shadow_bypass_20261203_094455/src/MainLoop.cc
+SHA256: 64e338ada4d41cf7a7e3c1b8566911a957ac0a2e6ab3a273045fc22c62b44226
+
+MATCH line 1094: drv_valid
+  1091:     printk(
+  1092:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1093:         "run=%u idx=%u seen=%u status=%d "
+  1094:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1095:         slot + 1u,
+  1096:         indices[slot],
+  1097:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_prerelease_cache_probe_20261127_203440_53042/src/MainLoop.cc
+SHA256: 64e338ada4d41cf7a7e3c1b8566911a957ac0a2e6ab3a273045fc22c62b44226
+
+MATCH line 1094: drv_valid
+  1091:     printk(
+  1092:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1093:         "run=%u idx=%u seen=%u status=%d "
+  1094:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1095:         slot + 1u,
+  1096:         indices[slot],
+  1097:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal6_capture_20261205_143237_uartdiag_fixed_20261207_225137/src/MainLoop.cc
+SHA256: b48e13e63ba43cab341a908b7efd4ad1ddaa9171d6f9adfbcaabe44a6497d1d0
+
+MATCH line 1421: drv_valid
+  1418:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1419: 
+  1420:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1421:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1422:            "invoke_ms=%u irq_delta=%u\n",
+  1423:            run + 1u, indices[run], profile.seen,
+  1424:            profile.status, profile.driver_valid,
+
+MATCH line 1456: drv_valid
+  1453:     printk(
+  1454:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1455:         "run=%u idx=%u seen=%u status=%d "
+  1456:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1457:         slot + 1u,
+  1458:         indices[slot],
+  1459:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1495: drv_valid
+  1492:     printk(
+  1493:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1494:         "run=%u idx=%u seen=%u status=%d "
+  1495:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1496:         slot + 1u,
+  1497:         indices[slot],
+  1498:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_cvf5_staging_runtime_inventory_20261204/src/MainLoop.cc
+SHA256: 2212cc483dc5b9fb28efcda0c66baa60d1911d75462fd455d293e0238ca7ee9e
+
+MATCH line 1388: drv_valid
+  1385:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1386: 
+  1387:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1388:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1389:            "invoke_ms=%u irq_delta=%u\n",
+  1390:            run + 1u, indices[run], profile.seen,
+  1391:            profile.status, profile.driver_valid,
+
+MATCH line 1423: drv_valid
+  1420:     printk(
+  1421:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1422:         "run=%u idx=%u seen=%u status=%d "
+  1423:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1424:         slot + 1u,
+  1425:         indices[slot],
+  1426:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1462: drv_valid
+  1459:     printk(
+  1460:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1461:         "run=%u idx=%u seen=%u status=%d "
+  1462:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1463:         slot + 1u,
+  1464:         indices[slot],
+  1465:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_cvf5_staging_postcompletion_cache_20261204/src/MainLoop.cc
+SHA256: 2212cc483dc5b9fb28efcda0c66baa60d1911d75462fd455d293e0238ca7ee9e
+
+MATCH line 1388: drv_valid
+  1385:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1386: 
+  1387:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1388:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1389:            "invoke_ms=%u irq_delta=%u\n",
+  1390:            run + 1u, indices[run], profile.seen,
+  1391:            profile.status, profile.driver_valid,
+
+MATCH line 1423: drv_valid
+  1420:     printk(
+  1421:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1422:         "run=%u idx=%u seen=%u status=%d "
+  1423:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1424:         slot + 1u,
+  1425:         indices[slot],
+  1426:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1462: drv_valid
+  1459:     printk(
+  1460:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1461:         "run=%u idx=%u seen=%u status=%d "
+  1462:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1463:         slot + 1u,
+  1464:         indices[slot],
+  1465:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_prerelease_cache_probe_v2_20261127_203741_53254/src/MainLoop.cc
+SHA256: 64e338ada4d41cf7a7e3c1b8566911a957ac0a2e6ab3a273045fc22c62b44226
+
+MATCH line 1094: drv_valid
+  1091:     printk(
+  1092:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1093:         "run=%u idx=%u seen=%u status=%d "
+  1094:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1095:         slot + 1u,
+  1096:         indices[slot],
+  1097:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_boundary_capture_20261204/src/MainLoop.cc
+SHA256: 26c6d75279c452ffc6efa877b85e9b76352a90aed24232e555444dc5b56cbf77
+
+MATCH line 1097: drv_valid
+  1094:     printk(
+  1095:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1096:         "run=%u idx=%u seen=%u status=%d "
+  1097:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1098:         slot + 1u,
+  1099:         indices[slot],
+  1100:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_third_partition_capture_build_20261204/src/MainLoop.cc
+SHA256: c7f8d7ad581d09d4318f889a8e85cfbaca0a86f02061bcef8495197c02530c8f
+
+MATCH line 1300: drv_valid
+  1297:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1298: 
+  1299:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1300:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1301:            "invoke_ms=%u irq_delta=%u\n",
+  1302:            run + 1u, indices[run], profile.seen,
+  1303:            profile.status, profile.driver_valid,
+
+MATCH line 1334: drv_valid
+  1331:     printk(
+  1332:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1333:         "run=%u idx=%u seen=%u status=%d "
+  1334:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1335:         slot + 1u,
+  1336:         indices[slot],
+  1337:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1373: drv_valid
+  1370:     printk(
+  1371:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1372:         "run=%u idx=%u seen=%u status=%d "
+  1373:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1374:         slot + 1u,
+  1375:         indices[slot],
+  1376:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_ofm_probe_20261204/src/MainLoop.cc
+SHA256: 26c6d75279c452ffc6efa877b85e9b76352a90aed24232e555444dc5b56cbf77
+
+MATCH line 1097: drv_valid
+  1094:     printk(
+  1095:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1096:         "run=%u idx=%u seen=%u status=%d "
+  1097:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1098:         slot + 1u,
+  1099:         indices[slot],
+  1100:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_cvf5_staging_capture_20261204/src/MainLoop.cc
+SHA256: 2212cc483dc5b9fb28efcda0c66baa60d1911d75462fd455d293e0238ca7ee9e
+
+MATCH line 1388: drv_valid
+  1385:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1386: 
+  1387:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1388:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1389:            "invoke_ms=%u irq_delta=%u\n",
+  1390:            run + 1u, indices[run], profile.seen,
+  1391:            profile.status, profile.driver_valid,
+
+MATCH line 1423: drv_valid
+  1420:     printk(
+  1421:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1422:         "run=%u idx=%u seen=%u status=%d "
+  1423:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1424:         slot + 1u,
+  1425:         indices[slot],
+  1426:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1462: drv_valid
+  1459:     printk(
+  1460:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1461:         "run=%u idx=%u seen=%u status=%d "
+  1462:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1463:         slot + 1u,
+  1464:         indices[slot],
+  1465:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_cvf5_staging_callback_20261204/src/MainLoop.cc
+SHA256: 2212cc483dc5b9fb28efcda0c66baa60d1911d75462fd455d293e0238ca7ee9e
+
+MATCH line 1388: drv_valid
+  1385:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1386: 
+  1387:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1388:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1389:            "invoke_ms=%u irq_delta=%u\n",
+  1390:            run + 1u, indices[run], profile.seen,
+  1391:            profile.status, profile.driver_valid,
+
+MATCH line 1423: drv_valid
+  1420:     printk(
+  1421:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1422:         "run=%u idx=%u seen=%u status=%d "
+  1423:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1424:         slot + 1u,
+  1425:         indices[slot],
+  1426:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1462: drv_valid
+  1459:     printk(
+  1460:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1461:         "run=%u idx=%u seen=%u status=%d "
+  1462:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1463:         slot + 1u,
+  1464:         indices[slot],
+  1465:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_second_partition_capture_20261204/src/MainLoop.cc
+SHA256: 833359571260e1397cf6612ea41c57796a0192684011237adc93d878979ce8ac
+
+MATCH line 1175: drv_valid
+  1172:     printk(
+  1173:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1174:         "run=%u idx=%u seen=%u status=%d "
+  1175:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1176:         slot + 1u,
+  1177:         indices[slot],
+  1178:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1214: drv_valid
+  1211:     printk(
+  1212:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1213:         "run=%u idx=%u seen=%u status=%d "
+  1214:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1215:         slot + 1u,
+  1216:         indices[slot],
+  1217:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal5_addressmap_20261205_135306/src/MainLoop.cc
+SHA256: 79ef36745cf7515aa8bbfd94b30f22c3ece7970b824bd23603bbaf25a03c7b39
+
+MATCH line 1387: drv_valid
+  1384:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1385: 
+  1386:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1387:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1388:            "invoke_ms=%u irq_delta=%u\n",
+  1389:            run + 1u, indices[run], profile.seen,
+  1390:            profile.status, profile.driver_valid,
+
+MATCH line 1422: drv_valid
+  1419:     printk(
+  1420:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1421:         "run=%u idx=%u seen=%u status=%d "
+  1422:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1423:         slot + 1u,
+  1424:         indices[slot],
+  1425:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1461: drv_valid
+  1458:     printk(
+  1459:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1460:         "run=%u idx=%u seen=%u status=%d "
+  1461:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1462:         slot + 1u,
+  1463:         indices[slot],
+  1464:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_wrapcapture_20261204/src/MainLoop.cc
+SHA256: 79ef36745cf7515aa8bbfd94b30f22c3ece7970b824bd23603bbaf25a03c7b39
+
+MATCH line 1387: drv_valid
+  1384:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1385: 
+  1386:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1387:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1388:            "invoke_ms=%u irq_delta=%u\n",
+  1389:            run + 1u, indices[run], profile.seen,
+  1390:            profile.status, profile.driver_valid,
+
+MATCH line 1422: drv_valid
+  1419:     printk(
+  1420:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1421:         "run=%u idx=%u seen=%u status=%d "
+  1422:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1423:         slot + 1u,
+  1424:         indices[slot],
+  1425:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1461: drv_valid
+  1458:     printk(
+  1459:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1460:         "run=%u idx=%u seen=%u status=%d "
+  1461:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1462:         slot + 1u,
+  1463:         indices[slot],
+  1464:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_wrapcapture_20261204/src/ethosu_invoke_wrap.cc
+SHA256: b10e26be21e54e4387d0a6aa64093c0df9c845062fb5a0f84625e59c418e650e
+
+MATCH line 321: drv_valid
+   318: 
+   319:             printk(
+   320:                 "TCN_V6_WRAP_PROFILE: run=%u ordinal=%u idx=%u "
+   321:                 "seen=%u layout_ok=%u status=%d drv_valid=%u "
+   322:                 "base_count=%u ifm_bytes=%u ofm_bytes=%u "
+   323:                 "invoke_ms=%u\n",
+   324:                 run + 1U,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_ifm_shadow_bypass_20261127_224012/src/MainLoop.cc
+SHA256: 64e338ada4d41cf7a7e3c1b8566911a957ac0a2e6ab3a273045fc22c62b44226
+
+MATCH line 1094: drv_valid
+  1091:     printk(
+  1092:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1093:         "run=%u idx=%u seen=%u status=%d "
+  1094:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1095:         slot + 1u,
+  1096:         indices[slot],
+  1097:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_ifm_shadow_bypass_20261127_230126/src/MainLoop.cc
+SHA256: 64e338ada4d41cf7a7e3c1b8566911a957ac0a2e6ab3a273045fc22c62b44226
+
+MATCH line 1094: drv_valid
+  1091:     printk(
+  1092:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1093:         "run=%u idx=%u seen=%u status=%d "
+  1094:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1095:         slot + 1u,
+  1096:         indices[slot],
+  1097:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_diag_20261203_110000/src/MainLoop.cc
+SHA256: 26c6d75279c452ffc6efa877b85e9b76352a90aed24232e555444dc5b56cbf77
+
+MATCH line 1097: drv_valid
+  1094:     printk(
+  1095:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1096:         "run=%u idx=%u seen=%u status=%d "
+  1097:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1098:         slot + 1u,
+  1099:         indices[slot],
+  1100:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal6_capture_20261205_143237/src/MainLoop.cc
+SHA256: 79ef36745cf7515aa8bbfd94b30f22c3ece7970b824bd23603bbaf25a03c7b39
+
+MATCH line 1387: drv_valid
+  1384:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1385: 
+  1386:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1387:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1388:            "invoke_ms=%u irq_delta=%u\n",
+  1389:            run + 1u, indices[run], profile.seen,
+  1390:            profile.status, profile.driver_valid,
+
+MATCH line 1422: drv_valid
+  1419:     printk(
+  1420:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1421:         "run=%u idx=%u seen=%u status=%d "
+  1422:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1423:         slot + 1u,
+  1424:         indices[slot],
+  1425:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1461: drv_valid
+  1458:     printk(
+  1459:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1460:         "run=%u idx=%u seen=%u status=%d "
+  1461:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1462:         slot + 1u,
+  1463:         indices[slot],
+  1464:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_ifm_preinvoke_crc_20261127_220823/src/MainLoop.cc
+SHA256: 64e338ada4d41cf7a7e3c1b8566911a957ac0a2e6ab3a273045fc22c62b44226
+
+MATCH line 1094: drv_valid
+  1091:     printk(
+  1092:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1093:         "run=%u idx=%u seen=%u status=%d "
+  1094:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1095:         slot + 1u,
+  1096:         indices[slot],
+  1097:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_quiet_repeat_capture_v2_20261127_201157_49558/src/MainLoop.cc
+SHA256: 64e338ada4d41cf7a7e3c1b8566911a957ac0a2e6ab3a273045fc22c62b44226
+
+MATCH line 1094: drv_valid
+  1091:     printk(
+  1092:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1093:         "run=%u idx=%u seen=%u status=%d "
+  1094:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1095:         slot + 1u,
+  1096:         indices[slot],
+  1097:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_cvf5_forced_range_fullrebuild_20261204/src/MainLoop.cc
+SHA256: 2212cc483dc5b9fb28efcda0c66baa60d1911d75462fd455d293e0238ca7ee9e
+
+MATCH line 1388: drv_valid
+  1385:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1386: 
+  1387:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1388:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1389:            "invoke_ms=%u irq_delta=%u\n",
+  1390:            run + 1u, indices[run], profile.seen,
+  1391:            profile.status, profile.driver_valid,
+
+MATCH line 1423: drv_valid
+  1420:     printk(
+  1421:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1422:         "run=%u idx=%u seen=%u status=%d "
+  1423:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1424:         slot + 1u,
+  1425:         indices[slot],
+  1426:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1462: drv_valid
+  1459:     printk(
+  1460:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1461:         "run=%u idx=%u seen=%u status=%d "
+  1462:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1463:         slot + 1u,
+  1464:         indices[slot],
+  1465:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_cvf5_byte_diff_20261204/src/MainLoop.cc
+SHA256: 322a0f60c45b39fa52a096a634efee0002940b0f241d2ec5fd542d0590624709
+
+MATCH line 1473: drv_valid
+  1470:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1471: 
+  1472:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1473:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1474:            "invoke_ms=%u irq_delta=%u\n",
+  1475:            run + 1u, indices[run], profile.seen,
+  1476:            profile.status, profile.driver_valid,
+
+MATCH line 1508: drv_valid
+  1505:     printk(
+  1506:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1507:         "run=%u idx=%u seen=%u status=%d "
+  1508:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1509:         slot + 1u,
+  1510:         indices[slot],
+  1511:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1547: drv_valid
+  1544:     printk(
+  1545:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1546:         "run=%u idx=%u seen=%u status=%d "
+  1547:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1548:         slot + 1u,
+  1549:         indices[slot],
+  1550:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_ifm_scan_crc_20261127_222019/src/MainLoop.cc
+SHA256: 64e338ada4d41cf7a7e3c1b8566911a957ac0a2e6ab3a273045fc22c62b44226
+
+MATCH line 1094: drv_valid
+  1091:     printk(
+  1092:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1093:         "run=%u idx=%u seen=%u status=%d "
+  1094:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1095:         slot + 1u,
+  1096:         indices[slot],
+  1097:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal5_fullcapture_20261205_111057/src/MainLoop.cc
+SHA256: 79ef36745cf7515aa8bbfd94b30f22c3ece7970b824bd23603bbaf25a03c7b39
+
+MATCH line 1387: drv_valid
+  1384:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1385: 
+  1386:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1387:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1388:            "invoke_ms=%u irq_delta=%u\n",
+  1389:            run + 1u, indices[run], profile.seen,
+  1390:            profile.status, profile.driver_valid,
+
+MATCH line 1422: drv_valid
+  1419:     printk(
+  1420:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1421:         "run=%u idx=%u seen=%u status=%d "
+  1422:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1423:         slot + 1u,
+  1424:         indices[slot],
+  1425:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1461: drv_valid
+  1458:     printk(
+  1459:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1460:         "run=%u idx=%u seen=%u status=%d "
+  1461:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1462:         slot + 1u,
+  1463:         indices[slot],
+  1464:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_ordinal5_fullcapture_20261205_111057/src/ethosu_invoke_wrap.cc
+SHA256: d4d4df9a55575366fddfa6783945dcedd6c83c938c2eaeb20335b91dd536e99e
+
+MATCH line 549: drv_valid
+   546: 
+   547:             printk(
+   548:                 "TCN_V6_WRAP_PROFILE: run=%u ordinal=%u idx=%u "
+   549:                 "seen=%u layout_ok=%u status=%d drv_valid=%u "
+   550:                 "base_count=%u ifm_bytes=%u ofm_bytes=%u invoke_ms=%u\n",
+   551:                 run + 1U,
+   552:                 ordinal + 1U,
+
+MATCH line 585: drv_valid
+   582:             "TCN_V6_WRAP_ORDINAL5_PROFILE: "
+   583:             "run=%u ordinal=5 idx=%u seen=%u "
+   584:             "base_count=%u prefix_ok=%u layout_ok=%u "
+   585:             "descriptor_count=%u drv_valid=%u status=%d invoke_ms=%u\n",
+   586:             run + 1U,
+   587:             invocation,
+   588:             call.seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_cpu_20261204/src/MainLoop.cc
+SHA256: 2a07ccabcd1ce95d5e83b68d839d015ae741958752bc4e10d5cc914aadd0fe7d
+
+MATCH line 1388: drv_valid
+  1385:            ofm.ref_mismatch, ofm.min_value, ofm.max_value);
+  1386: 
+  1387:     printk("TCN_V6_REPEAT_THIRD_PARTITION_PROFILE: "
+  1388:            "run=%u idx=%u seen=%u status=%d drv_valid=%u "
+  1389:            "invoke_ms=%u irq_delta=%u\n",
+  1390:            run + 1u, indices[run], profile.seen,
+  1391:            profile.status, profile.driver_valid,
+
+MATCH line 1423: drv_valid
+  1420:     printk(
+  1421:         "TCN_V6_REPEAT_SECOND_PARTITION_PROFILE: "
+  1422:         "run=%u idx=%u seen=%u status=%d "
+  1423:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1424:         slot + 1u,
+  1425:         indices[slot],
+  1426:         g_tcn_v6_second_profile[slot].seen,
+
+MATCH line 1462: drv_valid
+  1459:     printk(
+  1460:         "TCN_V6_REPEAT_PARTITION_PROFILE: "
+  1461:         "run=%u idx=%u seen=%u status=%d "
+  1462:         "drv_valid=%u invoke_ms=%u irq_delta=%u\n",
+  1463:         slot + 1u,
+  1464:         indices[slot],
+  1465:         g_tcn_v6_profile[slot].seen,
+
+========================================================================
+SOURCE FILE: /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_cvf1_gather_repeat15_third_partition_capture_20261204/src/MainLoop.cc

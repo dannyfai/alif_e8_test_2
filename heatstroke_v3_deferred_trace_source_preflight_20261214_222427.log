@@ -1,0 +1,244 @@
+============================================================
+V3 DEFERRED DIV TRACE SOURCE PREFLIGHT
+READ ONLY - NO SOURCE CHANGE - NO BUILD - NO FLASH
+============================================================
+2026-12-14T22:24:27+08:00
+[PASS] Exists: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/src/MainLoop.cc
+[PASS] Exists: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/micro_interpreter_graph.cc
+[PASS] Exists: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/div.cc
+[PASS] Exists: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/CMakeLists.txt
+[PASS] Exists: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_quiet_tflm_20261214_220408/zephyr/.config
+
+1. SOURCE HASHES
+95383e0b4f8198b66fdcd670b45711d912e62cd4f1f7a74e3435290c20eae236  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/src/MainLoop.cc
+6540fa9bc68ef0e1e11d36ea2c88a264bfbe94cfcdb1672ef5aa13dbb6782637  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/micro_interpreter_graph.cc
+b4469c6f7cbaf5656e22cd29bde4031f46d120089d46767e49f8f4233a58ac86  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/div.cc
+c1ef862f832f40729aedee08c1d81ce806f6686a3a9b3b0f5c5c133aea1ba45c  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/CMakeLists.txt
+
+2. MAINLOOP TRACE-EMISSION CONTEXT
+File: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/src/MainLoop.cc
+Lines: 668
+Matching lines: [563, 564, 565, 568, 569, 572]
+
+----- MainLoop.cc lines 498-637 -----
+  498:                    sample_id,
+  499:                    sample.sample_id,
+  500:                    sample.seed,
+  501:                    kExpectedSeedBase + sample_id);
+  502:             return;
+  503:         }
+  504: 
+  505:         if (false) printk("MULTISAMPLE_RECORD: sample=%u seed=%u "
+  506:                "missing=%u,%u,%u,%u,%u,%u "
+  507:                "valid=%u,%u,%u,%u,%u,%u crc=PASS\n",
+  508:                sample.sample_id,
+  509:                sample.seed,
+  510:                static_cast<unsigned int>(sample.missing_count[0]),
+  511:                static_cast<unsigned int>(sample.missing_count[1]),
+  512:                static_cast<unsigned int>(sample.missing_count[2]),
+  513:                static_cast<unsigned int>(sample.missing_count[3]),
+  514:                static_cast<unsigned int>(sample.missing_count[4]),
+  515:                static_cast<unsigned int>(sample.missing_count[5]),
+  516:                static_cast<unsigned int>(sample.valid_count[0]),
+  517:                static_cast<unsigned int>(sample.valid_count[1]),
+  518:                static_cast<unsigned int>(sample.valid_count[2]),
+  519:                static_cast<unsigned int>(sample.valid_count[3]),
+  520:                static_cast<unsigned int>(sample.valid_count[4]),
+  521:                static_cast<unsigned int>(sample.valid_count[5]));
+  522: 
+  523:         if (!ValidateAndPopulateInputs(interpreter, sample)) {
+  524:             printk("MULTISAMPLE_ABORT: sample=%u reason=input_validation\n",
+  525:                    sample_id);
+  526:             return;
+  527:         }
+  528: 
+  529:         const uint64_t start_cycles = k_cycle_get_64();
+  530: 
+  531:         const bool inference_ok = model.RunInference();
+  532: 
+  533:         const uint64_t elapsed_cycles =
+  534:             k_cycle_get_64() - start_cycles;
+  535: 
+  536:         const uint64_t elapsed_us =
+  537:             k_cyc_to_us_floor64(elapsed_cycles);
+  538: 
+  539: 
+  540:         /* TCN_DIV_RECIPROCAL_STATS_V2 */
+  541:         {
+  542:           static uint32_t tcn_div_diag_previous[10] = {0U};
+  543:           uint32_t tcn_div_diag_current[10] = {0U};
+  544:           TcnDivReciprocalGetStatsV2(tcn_div_diag_current);
+  545:           printk("TCN_DIV_RECIPROCAL_STATS_V2: "
+  546:               "total=%u float=%u int32=%u int8=%u "
+  547:               "scalar_shape=%u denominator_ok=%u reciprocal_ok=%u "
+  548:               "fast=%u reference_fallback=%u float_fallback=%u\n",
+  549:               (unsigned)(tcn_div_diag_current[0] - tcn_div_diag_previous[0]),
+  550:               (unsigned)(tcn_div_diag_current[1] - tcn_div_diag_previous[1]),
+  551:               (unsigned)(tcn_div_diag_current[2] - tcn_div_diag_previous[2]),
+  552:               (unsigned)(tcn_div_diag_current[3] - tcn_div_diag_previous[3]),
+  553:               (unsigned)(tcn_div_diag_current[4] - tcn_div_diag_previous[4]),
+  554:               (unsigned)(tcn_div_diag_current[5] - tcn_div_diag_previous[5]),
+  555:               (unsigned)(tcn_div_diag_current[6] - tcn_div_diag_previous[6]),
+  556:               (unsigned)(tcn_div_diag_current[7] - tcn_div_diag_previous[7]),
+  557:               (unsigned)(tcn_div_diag_current[8] - tcn_div_diag_previous[8]),
+  558:               (unsigned)(tcn_div_diag_current[9] - tcn_div_diag_previous[9]));
+  559: 
+  560: 
+  561:           // Drain compact DIV V3 records after each inference.
+  562:           {
+  563:             unsigned int tcn_div_trace_v3[8 * 32] = {};
+  564:             const unsigned int tcn_div_trace_count_v3 =
+  565:                 TcnDivDiagGetTraceV3(tcn_div_trace_v3, 8);
+  566: 
+  567:             for (unsigned int tcn_i = 0;
+  568:                  tcn_i < tcn_div_trace_count_v3; ++tcn_i) {
+  569:               const unsigned int* r = &tcn_div_trace_v3[tcn_i * 32];
+  570: 
+  571:               printk(
+  572:                   "TCN_DIV_TRACE_V3: seq=%u op=%d type=%u "
+  573:                   "i1=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+  574:                   "i2=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+  575:                   "o=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+  576:                   "why=%u br=%u divcy=%u opcy=%u\n",
+  577:                   r[0], (int)r[1], r[2],
+  578:                   (int)r[3], r[6], r[7],
+  579:                   r[8], r[9], r[10], r[11], r[12],
+  580:                   (int)r[4], r[13], r[14],
+  581:                   r[15], r[16], r[17], r[18], r[19],
+  582:                   (int)r[5], r[20], r[21],
+  583:                   r[22], r[23], r[24], r[25], r[26],
+  584:                   r[27], r[28], r[29], r[30]);
+  585:             }
+  586:           }
+  587:           for (int tcn_div_i = 0; tcn_div_i < 10; ++tcn_div_i) {
+  588:             tcn_div_diag_previous[tcn_div_i] = tcn_div_diag_current[tcn_div_i];
+  589:           }
+  590:         }
+  591:         printk("MULTISAMPLE_INFERENCE: run=%u sample=%u success=%u "
+  592:                "cycles=%llu elapsed_us=%llu\n",
+  593:                run_number,
+  594:                sample_id,
+  595:                inference_ok ? 1U : 0U,
+  596:                static_cast<unsigned long long>(elapsed_cycles),
+  597:                static_cast<unsigned long long>(elapsed_us));
+  598: 
+  599:         if (!inference_ok) {
+  600:             printk("MULTISAMPLE_ABORT: sample=%u reason=inference_failed\n",
+  601:                    sample_id);
+  602:             return;
+  603:         }
+  604: 
+  605:         if (!ReportSampleOutput(interpreter, sample, run_number)) {
+  606:             printk("MULTISAMPLE_ABORT: sample=%u reason=output_or_reference_nonfinite\n",
+  607:                    sample_id);
+  608:             return;
+  609:         }
+  610: 
+  611:         // One-pass distinct-sample coverage test.
+  612:         // ReportSampleOutput() already prints the output CRC and compares
+  613:         // the finite board output with this record's CPU reference.
+  614:         // Repeated-inference CRC stability is not claimed by this test.
+  615: 
+  616:         ++completed_runs;
+  617:         total_inference_us += elapsed_us;
+  618: 
+  619:         if (elapsed_us < minimum_inference_us) {
+  620:             minimum_inference_us = elapsed_us;
+  621:         }
+  622: 
+  623:         if (elapsed_us > maximum_inference_us) {
+  624:             maximum_inference_us = elapsed_us;
+  625:         }
+  626: 
+  627:         if (((pass + 1U) % kSampleCount) == 0U) {
+  628:             printk("MULTISAMPLE_PASS_END: pass=%u completed=%u\n",
+  629:                    (pass + 1U) / kSampleCount,
+  630:                    completed_runs);
+  631:         }
+  632: 
+  633:         // Give deferred UART output time to drain between inferences.
+  634:         k_sleep(K_MSEC(100));
+  635:     }
+  636: 
+  637:     printk("\n");
+
+3. GRAPH DISPATCHER TRACE STORAGE CONTEXT
+File: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/micro_interpreter_graph.cc
+Lines: 474
+Matching lines: []
+
+4. ACTIVE ZEPHYR LOGGING CONFIGURATION
+CONFIG_UART_INTERRUPT_DRIVEN=y
+CONFIG_UART_NS16550=y
+CONFIG_LOG=y
+CONFIG_LOG_DOMAIN_NAME=""
+CONFIG_UART_USE_RUNTIME_CONFIGURE=y
+CONFIG_CONSOLE=y
+CONFIG_CONSOLE_INPUT_MAX_LINE_LEN=128
+CONFIG_CONSOLE_HAS_DRIVER=y
+CONFIG_CONSOLE_INIT_PRIORITY=60
+CONFIG_UART_CONSOLE=y
+CONFIG_UART_CONSOLE_LOG_LEVEL_DEFAULT=y
+CONFIG_UART_CONSOLE_LOG_LEVEL=3
+CONFIG_UART_LOG_LEVEL_DEFAULT=y
+CONFIG_UART_LOG_LEVEL=3
+CONFIG_UART_NS16550_VARIANT_NS16750=y
+CONFIG_UART_NS16550_FIFO_SIZE=64
+CONFIG_CBPRINTF_COMPLETE=y
+CONFIG_CBPRINTF_FULL_INTEGRAL=y
+CONFIG_CBPRINTF_FP_SUPPORT=y
+CONFIG_CBPRINTF_PACKAGE_LOG_LEVEL_DEFAULT=y
+CONFIG_CBPRINTF_PACKAGE_LOG_LEVEL=3
+CONFIG_CBPRINTF_CONVERT_CHECK_PTR=y
+CONFIG_PRINTK=y
+CONFIG_LOG_CORE_INIT_PRIORITY=0
+CONFIG_LOG_MODE_DEFERRED=y
+CONFIG_LOG_DEFAULT_LEVEL=3
+CONFIG_LOG_OVERRIDE_LEVEL=0
+CONFIG_LOG_MAX_LEVEL=4
+CONFIG_LOG_PRINTK=y
+CONFIG_LOG_MODE_OVERFLOW=y
+CONFIG_LOG_PROCESS_TRIGGER_THRESHOLD=10
+CONFIG_LOG_PROCESS_THREAD=y
+CONFIG_LOG_PROCESS_THREAD_STARTUP_DELAY_MS=0
+CONFIG_LOG_PROCESS_THREAD_SLEEP_MS=1000
+CONFIG_LOG_PROCESS_THREAD_STACK_SIZE=768
+CONFIG_LOG_BUFFER_SIZE=1024
+CONFIG_LOG_TRACE_SHORT_TIMESTAMP=y
+CONFIG_LOG_FUNC_NAME_PREFIX_DBG=y
+CONFIG_LOG_BACKEND_SHOW_COLOR=y
+CONFIG_LOG_TAG_MAX_LEN=0
+CONFIG_LOG_BACKEND_SUPPORTS_FORMAT_TIMESTAMP=y
+CONFIG_LOG_BACKEND_FORMAT_TIMESTAMP=y
+CONFIG_LOG_OUTPUT_FORMAT_TIME_TIMESTAMP=y
+CONFIG_LOG_BACKEND_UART=y
+CONFIG_LOG_BACKEND_UART_BUFFER_SIZE=1
+CONFIG_LOG_BACKEND_UART_AUTOSTART=y
+CONFIG_LOG_BACKEND_UART_OUTPUT_TEXT=y
+CONFIG_LOG_BACKEND_UART_OUTPUT_DEFAULT=0
+CONFIG_LOG_USE_VLA=y
+CONFIG_LOG_SIMPLE_MSG_OPTIMIZE=y
+CONFIG_LOG_FAILURE_REPORT_PERIOD=1000
+CONFIG_LOG_OUTPUT=y
+
+5. APPLICATION LOGGING CONFIGURATION
+----- /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/prj.conf -----
+2:CONFIG_LOG=y
+3:CONFIG_PRINTK=y
+5:CONFIG_CONSOLE=y
+6:CONFIG_UART_CONSOLE=y
+7:CONFIG_STDOUT_CONSOLE=y
+----- /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf -----
+
+6. QUIET ETHOS-U CANDIDATE
+d4e78ca492128bcad297b52613bed4e6d9feba4dff5fddfc20afe309e212db5f  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/ethos_u_quiet/ethosu.cc
+179:  if (0) printk("TCN_V6_NPU_PROFILE: idx=%u status=%d drv_valid=%u "
+[FAIL] NPU profile marker still exists in quiet candidate.
+
+PREFLIGHT COMPLETE
+No source, build output, firmware, or OSPI image was modified.
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v3_deferred_trace_source_preflight_20261214_222427.log
+
+Preflight exit code: 0
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v3_deferred_trace_source_preflight_20261214_222427.log
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

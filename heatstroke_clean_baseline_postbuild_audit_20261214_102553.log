@@ -1,0 +1,76 @@
+============================================================
+HEAT-STROKE CLEAN BASELINE POST-BUILD AUDIT
+START=2026-12-14T10:25:53+08:00
+REFERENCE_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+CLEAN_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_clean_baseline_postbuild_audit_20261214_102553.log
+============================================================
+
+========== 1. CONFIRM KNOWN-GOOD REFERENCE IDENTITY ==========
+EXPECTED_SHA256=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022
+ACTUAL_SHA256=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED_SHA256=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831
+ACTUAL_SHA256=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+EXPECTED_SHA256=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6
+ACTUAL_SHA256=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+TFLM_HEAD=8d404de73acf7687831e16d88e86e4f73cfddf8e
+TFLM_STATUS (changes are recorded, not modified):
+ M tensorflow/lite/micro/kernels/broadcast_to.cc
+ M tensorflow/lite/micro/kernels/ethos_u/ethosu.cc
+ M tensorflow/lite/micro/kernels/gather.cc
+ M tensorflow/lite/micro/kernels/micro_ops.h
+ M tensorflow/lite/micro/micro_interpreter_graph.cc
+ M tensorflow/lite/micro/micro_mutable_op_resolver.h
+?? tensorflow/lite/micro/kernels/micro_ops.h.bak_topk_int8
+?? tensorflow/lite/micro/kernels/topk_int8.cc
+?? tensorflow/lite/micro/kernels/topk_int8.h
+?? tensorflow/lite/micro/micro_mutable_op_resolver.h.bak_topk_int8
+
+========== 2. SOURCE IDENTITY ==========
+120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MultisampleDataPack.cc
+8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleDataPack.hpp
+b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+db4422f231914adcb96984154d62c3b39964bad6d26b4ad4deb53e20c7175a55  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc
+
+========== 3. GENERATED CONFIGURATION EQUIVALENCE ==========
+COMPARE=zephyr/.config
+REFERENCE_SHA256=0b0872f0d90485b0e838348dde78f3bbe62bb543140fda7558fdd3bdec0d107c
+CLEAN_SHA256=0b0872f0d90485b0e838348dde78f3bbe62bb543140fda7558fdd3bdec0d107c
+[PASS] EXACT_MATCH
+COMPARE=zephyr/include/generated/zephyr/autoconf.h
+REFERENCE_SHA256=243dc7a4e82dfea7b4bb92714bbce181bb02a84701286322d8c1b592e469e49d
+CLEAN_SHA256=243dc7a4e82dfea7b4bb92714bbce181bb02a84701286322d8c1b592e469e49d
+[PASS] EXACT_MATCH
+COMPARE=zephyr/zephyr.dts
+REFERENCE_SHA256=13481646c50f27069eb1ad67ab6a5306b06e782b8a4058a98d211256c4cb7a10
+CLEAN_SHA256=13481646c50f27069eb1ad67ab6a5306b06e782b8a4058a98d211256c4cb7a10
+[PASS] EXACT_MATCH
+COMPARE=zephyr/include/generated/zephyr/devicetree_generated.h (only generated absolute DTS-input path comment normalized)
+REFERENCE_PATH_REPLACEMENTS=1 CLEAN_PATH_REPLACEMENTS=1
+REFERENCE_NORMALIZED_SHA256=94ac14bd84990ce6e55ceb10502b53d1faea3536c874191534f04a4a9edcfa22
+CLEAN_NORMALIZED_SHA256=94ac14bd84990ce6e55ceb10502b53d1faea3536c874191534f04a4a9edcfa22
+[PASS] HEADER MATCHES AFTER PATH-ONLY NORMALIZATION
+
+========== 4. MLEK LOGGING CONFIGURATION EVIDENCE ==========
+Traceback (most recent call last):
+  File "<stdin>", line 106, in <module>
+  File "<stdin>", line 81, in mlek_evidence
+AttributeError: 'list' object has no attribute 'search'
+
+========== 10. SOURCE PRESERVATION CHECK ==========
+120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MultisampleDataPack.cc
+8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleDataPack.hpp
+b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+db4422f231914adcb96984154d62c3b39964bad6d26b4ad4deb53e20c7175a55  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc
+REFERENCE_BUILD_LEFT_UNMODIFIED=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+CLEAN_BUILD_AUDITED_IN_PLACE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423
+POSTBUILD_COMPARISON_EXIT_CODE=1
+END=2026-12-14T10:25:54+08:00
+
+============================================================
+POSTBUILD_AUDIT=FAILED exit_code=1
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_clean_baseline_postbuild_audit_20261214_102553.log
+NO REBUILD, FLASHING, OR OSPI PROGRAMMING WAS PERFORMED
+============================================================

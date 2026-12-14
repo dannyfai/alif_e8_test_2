@@ -1,0 +1,211 @@
+============================================================
+DIV RECIPROCAL V2 THREE-SAMPLE RELEASE GATE
+READ-ONLY: NO BUILD / NO FLASH / NO OSPI PROGRAMMING
+============================================================
+Date: 2026-12-14T17:21:43+08:00
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v2_three_sample_release_gate_20261214_172143.log
+
+1. Source provenance
+[PASS] baseline isolated MainLoop SHA
+       path=/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/baseline_application/src/MainLoop.cc
+       expected=6400f82ebe724fac68fffd966da553a9069d20ddeb2c092009832135a245adf0
+       actual=6400f82ebe724fac68fffd966da553a9069d20ddeb2c092009832135a245adf0
+[PASS] candidate isolated MainLoop SHA
+       path=/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/candidate_application/src/MainLoop.cc
+       expected=6400f82ebe724fac68fffd966da553a9069d20ddeb2c092009832135a245adf0
+       actual=6400f82ebe724fac68fffd966da553a9069d20ddeb2c092009832135a245adf0
+[PASS] original reference MainLoop unchanged
+       path=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+       expected=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+       actual=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+[PASS] candidate reciprocal DIV source
+       path=/home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc
+       expected=f014f514c4d8c46cfc394b5993fb16cd17d7e575f7b7b761417062c66164e04a
+       actual=f014f514c4d8c46cfc394b5993fb16cd17d7e575f7b7b761417062c66164e04a
+[PASS] shared DIV source unchanged
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+       expected=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+       actual=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+[PASS] candidate source-override CMakeLists
+       path=/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/candidate_application/CMakeLists.txt
+       expected=fd06dc22d95467d79338a7efd66800ec5a160e775426e740be4a8361fa7f75dd
+       actual=fd06dc22d95467d79338a7efd66800ec5a160e775426e740be4a8361fa7f75dd
+[PASS] Zephyr TFLM CMakeLists unchanged
+       path=/home/user/sdk-alif/zephyr/modules/tflite-micro/CMakeLists.txt
+       expected=50fdc3304b2c9d1bb8e3ef5bd6794a919075b45e6b86ee5790cecd9f7a40150a
+       actual=50fdc3304b2c9d1bb8e3ef5bd6794a919075b45e6b86ee5790cecd9f7a40150a
+[PASS] Zephyr Ethos driver unchanged
+       path=/home/user/sdk-alif/zephyr/drivers/misc/ethos_u/ethos_u.c
+       expected=0f066ae88bf4a3d9bc0edec84be1bc38a30925d503f1622f3727c0f07dcfd925
+       actual=0f066ae88bf4a3d9bc0edec84be1bc38a30925d503f1622f3727c0f07dcfd925
+
+2. Corrected compile database checks
+[PASS] both compile databases readable
+[PASS] baseline compiles shared DIV exactly once and candidate DIV zero times
+       baseline shared=1, candidate-source=0
+[PASS] candidate compiles reciprocal DIV exactly once and shared DIV zero times
+       candidate source=1, shared=0
+[PASS] baseline TopK int8 source compiled exactly once
+       entries=1
+[PASS] candidate TopK int8 source compiled exactly once
+       entries=1
+[PASS] baseline MainLoop compile entry uses isolated baseline copy
+[PASS] candidate MainLoop compile entry uses isolated candidate copy
+
+3. Existing firmware identity
+[PASS] baseline three-sample BIN SHA
+       path=/home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/zephyr.bin
+       expected=0ee8fdc2dbdbe8106623b584c7a7313082ce178fe93d8b35291f5354b46f5143
+       actual=0ee8fdc2dbdbe8106623b584c7a7313082ce178fe93d8b35291f5354b46f5143
+[PASS] candidate three-sample BIN SHA
+       path=/home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/zephyr.bin
+       expected=4294f054cf8e357dc85fa39c77ca96e9cf842f462fd3cc0cb8377a7349963182
+       actual=4294f054cf8e357dc85fa39c77ca96e9cf842f462fd3cc0cb8377a7349963182
+[PASS] baseline three-sample ELF SHA
+       path=/home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/zephyr.elf
+       expected=f0677eb2dad3c1800507f458d63fe96f68ec777f89a8d3a75d40ec92bf1066a4
+       actual=f0677eb2dad3c1800507f458d63fe96f68ec777f89a8d3a75d40ec92bf1066a4
+[PASS] candidate three-sample ELF SHA
+       path=/home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/zephyr.elf
+       expected=68de184f9ddd81cc44a99113e00ad2574be3f109d1219bed7bf32279ba3c03d6
+       actual=68de184f9ddd81cc44a99113e00ad2574be3f109d1219bed7bf32279ba3c03d6
+
+4. Compiled marker verification
+
+Marker: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+[PASS] baseline marker in MainLoop object: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/CMakeFiles/app.dir/src/MainLoop.cc.obj
+[PASS] baseline marker in application archive: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/app/libapp.a
+[PASS] baseline marker in ELF: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/zephyr.elf
+[PASS] baseline marker in BIN: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/zephyr.bin
+[PASS] candidate marker in MainLoop object: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/CMakeFiles/app.dir/src/MainLoop.cc.obj
+[PASS] candidate marker in application archive: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/app/libapp.a
+[PASS] candidate marker in ELF: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/zephyr.elf
+[PASS] candidate marker in BIN: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/zephyr.bin
+
+Marker: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+[PASS] baseline marker in MainLoop object: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/CMakeFiles/app.dir/src/MainLoop.cc.obj
+[PASS] baseline marker in application archive: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/app/libapp.a
+[PASS] baseline marker in ELF: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/zephyr.elf
+[PASS] baseline marker in BIN: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/zephyr.bin
+[PASS] candidate marker in MainLoop object: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/CMakeFiles/app.dir/src/MainLoop.cc.obj
+[PASS] candidate marker in application archive: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/app/libapp.a
+[PASS] candidate marker in ELF: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/zephyr.elf
+[PASS] candidate marker in BIN: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+       /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/zephyr.bin
+
+5. OSPI1 image identity
+[PASS] baseline OSPI1 expected SHA
+       path=/home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/ospi1.bin
+       expected=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+       actual=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+[PASS] candidate OSPI1 expected SHA
+       path=/home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/ospi1.bin
+       expected=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+       actual=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+[PASS] baseline and candidate OSPI1 files are byte-identical
+       baseline=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+       candidate=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+6. Shared TFLM local changes remain preserved
+[PASS] TFLM HEAD unchanged
+       8d404de73acf7687831e16d88e86e4f73cfddf8e
+[PASS] TFLM status contains exactly the recorded 10 local entries
+       actual={'tensorflow/lite/micro/kernels/broadcast_to.cc': ' M', 'tensorflow/lite/micro/kernels/ethos_u/ethosu.cc': ' M', 'tensorflow/lite/micro/kernels/gather.cc': ' M', 'tensorflow/lite/micro/kernels/micro_ops.h': ' M', 'tensorflow/lite/micro/micro_interpreter_graph.cc': ' M', 'tensorflow/lite/micro/micro_mutable_op_resolver.h': ' M', 'tensorflow/lite/micro/kernels/micro_ops.h.bak_topk_int8': '??', 'tensorflow/lite/micro/kernels/topk_int8.cc': '??', 'tensorflow/lite/micro/kernels/topk_int8.h': '??', 'tensorflow/lite/micro/micro_mutable_op_resolver.h.bak_topk_int8': '??'}
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/broadcast_to.cc
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/broadcast_to.cc
+       expected=0377663d49492057e3b82a850b2a2a637f3b420653bb62b2484cff67d42ece47
+       actual=0377663d49492057e3b82a850b2a2a637f3b420653bb62b2484cff67d42ece47
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/ethos_u/ethosu.cc
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ethos_u/ethosu.cc
+       expected=51b1debd452026ae12baadba3a219db3106bd14429c4bf223080a47260e9f6d1
+       actual=51b1debd452026ae12baadba3a219db3106bd14429c4bf223080a47260e9f6d1
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/gather.cc
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/gather.cc
+       expected=d958245fa5c623e5414b74b3866d276c2abddfb1fa8a0f509a690747091d5adb
+       actual=d958245fa5c623e5414b74b3866d276c2abddfb1fa8a0f509a690747091d5adb
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/micro_ops.h
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/micro_ops.h
+       expected=f9c668b388c40e8cadcd3dd47da79484a380948550fabb9900c61fa99cee9214
+       actual=f9c668b388c40e8cadcd3dd47da79484a380948550fabb9900c61fa99cee9214
+[PASS] TFLM preserved: tensorflow/lite/micro/micro_interpreter_graph.cc
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_graph.cc
+       expected=2b571f66279eccbba8152e4e1a3b771cbaf58703e149aaf1728ccdecd82abf5e
+       actual=2b571f66279eccbba8152e4e1a3b771cbaf58703e149aaf1728ccdecd82abf5e
+[PASS] TFLM preserved: tensorflow/lite/micro/micro_mutable_op_resolver.h
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_mutable_op_resolver.h
+       expected=59df3dd3344b21c87a0e592634e6497841ab2f9791e21d165c9d9e317c24f0f7
+       actual=59df3dd3344b21c87a0e592634e6497841ab2f9791e21d165c9d9e317c24f0f7
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/micro_ops.h.bak_topk_int8
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/micro_ops.h.bak_topk_int8
+       expected=d04d4815396caa8149a7a8c656f06d998b3427c8c9c4337f7bcb3c8a2f5eba8a
+       actual=d04d4815396caa8149a7a8c656f06d998b3427c8c9c4337f7bcb3c8a2f5eba8a
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/topk_int8.cc
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/topk_int8.cc
+       expected=90db1f10ddc60506513c1c868298c52217e18ce66d9da8830dda3dda1ed52dd7
+       actual=90db1f10ddc60506513c1c868298c52217e18ce66d9da8830dda3dda1ed52dd7
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/topk_int8.h
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/topk_int8.h
+       expected=ab6b4934ceeb20fc653a31b88384394f1b4fc9a1379a66b26fa04d17656afaa4
+       actual=ab6b4934ceeb20fc653a31b88384394f1b4fc9a1379a66b26fa04d17656afaa4
+[PASS] TFLM preserved: tensorflow/lite/micro/micro_mutable_op_resolver.h.bak_topk_int8
+       path=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_mutable_op_resolver.h.bak_topk_int8
+       expected=33bdab024eb695e581ef83b4662e68160b998cb12618ee8fe00653f102b84995
+       actual=33bdab024eb695e581ef83b4662e68160b998cb12618ee8fe00653f102b84995
+
+============================================================
+7. BOARD TEST HANDOFF
+============================================================
+Baseline HE-core firmware (SETOOL):
+/home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/zephyr.bin
+Baseline SHA-256:
+0ee8fdc2dbdbe8106623b584c7a7313082ce178fe93d8b35291f5354b46f5143
+
+Candidate HE-core firmware (SETOOL):
+/home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/zephyr.bin
+Candidate SHA-256:
+4294f054cf8e357dc85fa39c77ca96e9cf842f462fd3cc0cb8377a7349963182
+
+OSPI1 image (DO NOT PROGRAM):
+/home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/ospi1.bin
+OSPI1 SHA-256:
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+Test samples: 0, 164, 317
+Test order: baseline first, candidate second.
+Keep the same board, OSPI contents, power supply, UART settings,
+and reset procedure between the two firmware runs.
+Capture the complete UART output from reset through all three samples.
+Do not flash OSPI1; the two generated OSPI1 files are identical.
+
+============================================================
+FINAL RESULT
+============================================================
+Failed checks: 0
+RELEASE GATE: PASS
+The existing baseline and candidate images are ready for controlled
+three-sample comparison. No rebuild or OSPI programming is required.
+
+============================================================
+RELEASE GATE FINISHED
+Return code: 0
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v2_three_sample_release_gate_20261214_172143.log
+No build, flash, or OSPI programming was performed.
+============================================================
+
+Terminal will remain open.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

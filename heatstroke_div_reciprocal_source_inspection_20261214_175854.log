@@ -1,0 +1,288 @@
+============================================================
+RECIPROCAL DIV SOURCE INSPECTION
+READ-ONLY
+============================================================
+Date: 2026-12-14T17:58:54+08:00
+
+SOURCE:
+/home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc
+
+SHA-256:
+f014f514c4d8c46cfc394b5993fb16cd17d7e575f7b7b761417062c66164e04a  /home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc
+
+LINE COUNT:
+268 /home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc
+
+COMPLETE SOURCE:
+     1	/* Copyright 2023 The TensorFlow Authors. All Rights Reserved.
+     2	
+     3	Licensed under the Apache License, Version 2.0 (the "License");
+     4	you may not use this file except in compliance with the License.
+     5	You may obtain a copy of the License at
+     6	
+     7	    http://www.apache.org/licenses/LICENSE-2.0
+     8	
+     9	Unless required by applicable law or agreed to in writing, software
+    10	distributed under the License is distributed on an "AS IS" BASIS,
+    11	WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    12	See the License for the specific language governing permissions and
+    13	limitations under the License.
+    14	==============================================================================*/
+    15	
+    16	#include <cfloat>
+    17	#include <type_traits>
+    18	
+    19	#include "tensorflow/lite/kernels/internal/reference/div.h"
+    20	
+    21	#include "tensorflow/lite/c/common.h"
+    22	#include "tensorflow/lite/kernels/internal/quantization_util.h"
+    23	#include "tensorflow/lite/kernels/internal/reference/process_broadcast_shapes.h"
+    24	#include "tensorflow/lite/kernels/internal/types.h"
+    25	#include "tensorflow/lite/kernels/kernel_util.h"
+    26	#include "tensorflow/lite/micro/kernels/kernel_util.h"
+    27	#include "tensorflow/lite/micro/micro_log.h"
+    28	
+    29	namespace tflite {
+    30	namespace {
+    31	
+    32	constexpr int kInputTensor1 = 0;
+    33	constexpr int kInputTensor2 = 1;
+    34	constexpr int kOutputTensor = 0;
+    35	
+    36	struct OpDataDiv {
+    37	  // Parameters used in the quantized paths where the output is 8bit
+    38	  int32_t input1_zero_point;
+    39	  int32_t input2_zero_point;
+    40	  int32_t output_zero_point;
+    41	  int32_t output_activation_min;
+    42	  int32_t output_activation_max;
+    43	
+    44	  // Parameters used in all quantized paths
+    45	  int32_t output_multiplier;
+    46	  int output_shift;
+    47	};
+    48	
+    49	TfLiteStatus CalculateOpDataDiv(TfLiteContext* context, TfLiteTensor* input1,
+    50	                                TfLiteTensor* input2, TfLiteTensor* output,
+    51	                                TfLiteDivParams* params, OpDataDiv* data) {
+    52	  TF_LITE_ENSURE_TYPES_EQ(context, input1->type, input2->type);
+    53	  TF_LITE_ENSURE_TYPES_EQ(context, input1->type, output->type);
+    54	
+    55	  if (output->type == kTfLiteInt8) {
+    56	    TF_LITE_ENSURE_STATUS(CalculateActivationRangeQuantized(
+    57	        context, params->activation, output, &data->output_activation_min,
+    58	        &data->output_activation_max));
+    59	    const double real_multiplier = static_cast<double>(
+    60	        input1->params.scale / (input2->params.scale * output->params.scale));
+    61	    QuantizeMultiplier(real_multiplier, &data->output_multiplier,
+    62	                       &data->output_shift);
+    63	    data->input1_zero_point = input1->params.zero_point;
+    64	    data->input2_zero_point = input2->params.zero_point;
+    65	    data->output_zero_point = output->params.zero_point;
+    66	  }
+    67	
+    68	  return kTfLiteOk;
+    69	}
+    70	
+    71	void* DivInit(TfLiteContext* context, const char* buffer, size_t length) {
+    72	  TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
+    73	  return context->AllocatePersistentBuffer(context, sizeof(OpDataDiv));
+    74	}
+    75	
+    76	TfLiteStatus DivPrepare(TfLiteContext* context, TfLiteNode* node) {
+    77	  TFLITE_DCHECK(node->user_data != nullptr);
+    78	  TFLITE_DCHECK(node->builtin_data != nullptr);
+    79	
+    80	  MicroContext* micro_context = GetMicroContext(context);
+    81	  TfLiteTensor* input1 =
+    82	      micro_context->AllocateTempInputTensor(node, kInputTensor1);
+    83	  TF_LITE_ENSURE(context, input1 != nullptr);
+    84	  TfLiteTensor* input2 =
+    85	      micro_context->AllocateTempInputTensor(node, kInputTensor2);
+    86	  TF_LITE_ENSURE(context, input2 != nullptr);
+    87	  TfLiteTensor* output =
+    88	      micro_context->AllocateTempOutputTensor(node, kOutputTensor);
+    89	  TF_LITE_ENSURE(context, output != nullptr);
+    90	
+    91	  OpDataDiv* data = static_cast<OpDataDiv*>(node->user_data);
+    92	  auto* params = reinterpret_cast<TfLiteDivParams*>(node->builtin_data);
+    93	
+    94	  TF_LITE_ENSURE_STATUS(
+    95	      CalculateOpDataDiv(context, input1, input2, output, params, data));
+    96	
+    97	  if (output->type == kTfLiteInt32) {
+    98	    // Only support int32 unquantized DIV for now.
+    99	    TF_LITE_ENSURE_EQ(context, input1->quantization.type,
+   100	                      kTfLiteNoQuantization);
+   101	    TF_LITE_ENSURE_EQ(context, input2->quantization.type,
+   102	                      kTfLiteNoQuantization);
+   103	  }
+   104	
+   105	  micro_context->DeallocateTempTfLiteTensor(input1);
+   106	  micro_context->DeallocateTempTfLiteTensor(input2);
+   107	  micro_context->DeallocateTempTfLiteTensor(output);
+   108	  return kTfLiteOk;
+   109	}
+   110	
+   111	template <typename T>
+   112	void EvalDiv(TfLiteContext* context, TfLiteNode* node, TfLiteDivParams* params,
+   113	             const OpDataDiv* data, const TfLiteEvalTensor* input1,
+   114	             const TfLiteEvalTensor* input2, TfLiteEvalTensor* output) {
+   115	  tflite::ArithmeticParams op_params = {};
+   116	
+   117	#define TF_LITE_DIV(type, opname, data_type)                           \
+   118	  data_type output_activation_min, output_activation_max;              \
+   119	  CalculateActivationRange(params->activation, &output_activation_min, \
+   120	                           &output_activation_max);                    \
+   121	  SetActivationParams(output_activation_min, output_activation_max,    \
+   122	                      &op_params);                                     \
+   123	  type::opname(op_params, tflite::micro::GetTensorShape(input1),       \
+   124	               tflite::micro::GetTensorData<data_type>(input1),        \
+   125	               tflite::micro::GetTensorShape(input2),                  \
+   126	               tflite::micro::GetTensorData<data_type>(input2),        \
+   127	               tflite::micro::GetTensorShape(output),                  \
+   128	               tflite::micro::GetTensorData<data_type>(output))
+   129	
+   130	  // TCN_DIV_SCALAR_DENOM_RECIPROCAL_FASTPATH_V1
+   131	  // Specialize float32 DIV when input2 is a single finite nonzero value.
+   132	  // All other types and shapes retain the original reference implementation.
+   133	  if constexpr (std::is_same<T, float>::value) {
+   134	    const auto input1_shape = tflite::micro::GetTensorShape(input1);
+   135	    const auto input2_shape = tflite::micro::GetTensorShape(input2);
+   136	    const auto output_shape = tflite::micro::GetTensorShape(output);
+   137	
+   138	    if (input2_shape.FlatSize() == 1 &&
+   139	        input1_shape.FlatSize() == output_shape.FlatSize()) {
+   140	      const float denominator =
+   141	          tflite::micro::GetTensorData<float>(input2)[0];
+   142	
+   143	      // Reject zero, NaN, and infinity. Fall back to the reference path.
+   144	      if (denominator > -FLT_MAX && denominator < FLT_MAX &&
+   145	          denominator != 0.0f) {
+   146	        const float reciprocal = 1.0f / denominator;
+   147	
+   148	        // Reject reciprocal overflow, underflow-to-zero, NaN, and infinity.
+   149	        if (reciprocal > -FLT_MAX && reciprocal < FLT_MAX &&
+   150	            reciprocal != 0.0f) {
+   151	          float output_activation_min;
+   152	          float output_activation_max;
+   153	          CalculateActivationRange(params->activation,
+   154	                                   &output_activation_min,
+   155	                                   &output_activation_max);
+   156	
+   157	          const float* input1_data =
+   158	              tflite::micro::GetTensorData<float>(input1);
+   159	          float* output_data =
+   160	              tflite::micro::GetTensorData<float>(output);
+   161	
+   162	          const int flat_size = output_shape.FlatSize();
+   163	
+   164	          for (int i = 0; i < flat_size; ++i) {
+   165	            output_data[i] = ActivationFunctionWithMinMax(
+   166	                input1_data[i] * reciprocal,
+   167	                output_activation_min,
+   168	                output_activation_max);
+   169	          }
+   170	          return;
+   171	        }
+   172	      }
+   173	    }
+   174	  }
+   175	
+   176	  bool requires_broadcast = reference_ops::ProcessBroadcastShapes(
+   177	      tflite::micro::GetTensorShape(input1),
+   178	      tflite::micro::GetTensorShape(input2), &op_params);
+   179	
+   180	  if (requires_broadcast) {
+   181	    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+   182	  } else {
+   183	    TF_LITE_DIV(reference_ops, Div, T);
+   184	  }
+   185	#undef TF_LITE_DIV
+   186	}
+   187	
+   188	TfLiteStatus EvalQuantized(TfLiteContext* context, TfLiteNode* node,
+   189	                           TfLiteDivParams* params, const OpDataDiv* data,
+   190	                           const TfLiteEvalTensor* input1,
+   191	                           const TfLiteEvalTensor* input2,
+   192	                           TfLiteEvalTensor* output) {
+   193	  tflite::ArithmeticParams op_params = {};
+   194	
+   195	#define TF_LITE_DIV(type, opname, dtype)                         \
+   196	  type::opname(op_params, tflite::micro::GetTensorShape(input1), \
+   197	               tflite::micro::GetTensorData<dtype>(input1),      \
+   198	               tflite::micro::GetTensorShape(input2),            \
+   199	               tflite::micro::GetTensorData<dtype>(input2),      \
+   200	               tflite::micro::GetTensorShape(output),            \
+   201	               tflite::micro::GetTensorData<dtype>(output))
+   202	
+   203	  if (input1->type == kTfLiteInt8 && input2->type == kTfLiteInt8 &&
+   204	      output->type == kTfLiteInt8) {
+   205	    SetActivationParams(data->output_activation_min,
+   206	                        data->output_activation_max, &op_params);
+   207	    op_params.input1_offset = -data->input1_zero_point;
+   208	    op_params.input2_offset = -data->input2_zero_point;
+   209	    op_params.output_offset = data->output_zero_point;
+   210	    op_params.output_multiplier = data->output_multiplier;
+   211	    op_params.output_shift = data->output_shift;
+   212	
+   213	    bool requires_broadcast = reference_ops::ProcessBroadcastShapes(
+   214	        tflite::micro::GetTensorShape(input1),
+   215	        tflite::micro::GetTensorShape(input2), &op_params);
+   216	
+   217	    if (requires_broadcast) {
+   218	      TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+   219	    } else {
+   220	      TF_LITE_DIV(reference_ops, Div, int8_t);
+   221	    }
+   222	#undef TF_LITE_DIV
+   223	  } else {
+   224	    MicroPrintf("Unsupported combination of input and output types in DIV.");
+   225	    return kTfLiteError;
+   226	  }
+   227	
+   228	  return kTfLiteOk;
+   229	}
+   230	
+   231	TfLiteStatus DivEval(TfLiteContext* context, TfLiteNode* node) {
+   232	  TFLITE_DCHECK(node->builtin_data != nullptr);
+   233	  auto* params = static_cast<TfLiteDivParams*>(node->builtin_data);
+   234	  TFLITE_DCHECK(node->user_data != nullptr);
+   235	  auto* data = static_cast<OpDataDiv*>(node->user_data);
+   236	
+   237	  const TfLiteEvalTensor* input1 =
+   238	      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+   239	  const TfLiteEvalTensor* input2 =
+   240	      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+   241	  TfLiteEvalTensor* output =
+   242	      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+   243	
+   244	  if (output->type == kTfLiteFloat32) {
+   245	    EvalDiv<float>(context, node, params, data, input1, input2, output);
+   246	  } else if (output->type == kTfLiteInt32) {
+   247	    EvalDiv<int32_t>(context, node, params, data, input1, input2, output);
+   248	  } else if (output->type == kTfLiteInt8) {
+   249	    TF_LITE_ENSURE_OK(context, EvalQuantized(context, node, params, data,
+   250	                                             input1, input2, output));
+   251	  } else {
+   252	    MicroPrintf(
+   253	        "DIV only supports FLOAT32, INT32, quantized INT8 "
+   254	        "now, got type %s (%d).",
+   255	        TfLiteTypeGetName(output->type), output->type);
+   256	    return kTfLiteError;
+   257	  }
+   258	
+   259	  return kTfLiteOk;
+   260	}
+   261	
+   262	}  // namespace
+   263	
+   264	TFLMRegistration Register_DIV() {
+   265	  return tflite::micro::RegisterOp(DivInit, DivPrepare, DivEval);
+   266	}
+   267	
+   268	}  // namespace tflite
+
+============================================================
+INSPECTION COMPLETE
+============================================================

@@ -1,0 +1,83 @@
+============================================================
+HEAT-STROKE DIV SCALAR RECIPROCAL FASTPATH V1
+START=2026-12-14T13:34:04+08:00
+============================================================
+
+========== 1. SAFETY AND ENVIRONMENT PREFLIGHT ==========
+SDK=/home/user/sdk-alif
+APP=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+RETRY4_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+CLEAN_BASELINE_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423
+CANDIDATE_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_scalar_reciprocal_v1_20261214_133404
+CANDIDATE_ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404
+CANDIDATE_DIV_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc
+
+========== 2. VERIFY RETRY4 REFERENCE IDENTITY ==========
+RETRY4_BIN_SHA256=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831
+RETRY4_ELF_SHA256=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6
+RETRY4_TFLM_ARCHIVE_SHA256=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022
+[PASS] Retry4 reference identity verified.
+
+========== 3. VERIFY CLEAN BASELINE IDENTITY ==========
+CLEAN_BIN_SHA256=7784da864323ebeb5bab1feeb05874081f655e9538e0ae0ba128c47fed7fc17e
+CLEAN_ELF_SHA256=0ef28194186fdee6a2f228c8a4eec9bee0abe98d6513632633e28c48734176ce
+CLEAN_TFLM_ARCHIVE_SHA256=143e646ecc7c5ad25c55a1c251cde66b5f4e7757f2ab378b10aa36e4958aba4a
+CLEAN_DIV_OBJECT_SHA256=7c3878109da4c2f1dcf6c885bf7ddcdebb6996cc3aef059a8550cef9777afd7d
+CURRENT_DIV_SOURCE_SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+CURRENT_MUL_SOURCE_SHA256=db4422f231914adcb96984154d62c3b39964bad6d26b4ad4deb53e20c7175a55
+[PASS] Clean build and current source identities verified.
+
+========== 4. VERIFY APPLICATION SOURCE IDENTITY ==========
+APP_MAINLOOP_SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+APP_DATA_PACK_SHA256=5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d
+APP_DATA_PACK_HEADER_SHA256=8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24
+APP_OSPI_LAYOUT_HEADER_SHA256=6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29
+
+========== 5. DISK SPACE PREFLIGHT ==========
+CLEAN_BUILD_BYTES=289248989
+FILESYSTEM_FREE_BYTES=127156346880
+MINIMUM_REQUIRED_FREE_BYTES=1941488791
+
+========== 6. COPY CLEAN BUILD TO ISOLATED CANDIDATE ==========
+Copying the clean build directory.
+Original clean build will remain untouched.
+[PASS] Independent build directory created.
+
+========== 7. CREATE DIV-ONLY CANDIDATE SOURCE ==========
+CANDIDATE_SOURCE= /home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc
+CANDIDATE_SOURCE_SHA256= f014f514c4d8c46cfc394b5993fb16cd17d7e575f7b7b761417062c66164e04a
+CANDIDATE_MARKER_COUNT= 1
+COMPILE_WORKING_DIRECTORY= /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_scalar_reciprocal_v1_20261214_133404
+COMPILE_OUTPUT_OBJECT= /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_scalar_reciprocal_v1_20261214_133404/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj
+COMPILER= /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++
+COMPILING_ONLY= /home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc
+CANDIDATE_DIV_OBJECT_SHA256= 065bd1284322fdccd9b8726427ce403443e42479bb22a2ad09e76572925c8c22
+CANDIDATE_DIV_OBJECT_BYTES= 171236
+[PASS] Candidate DIV source compiled with clean-build flags.
+
+========== 8. RELINK ISOLATED CANDIDATE ==========
+DIV_OBJECT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_scalar_reciprocal_v1_20261214_133404/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj
+ninja: Entering directory `/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_scalar_reciprocal_v1_20261214_133404'
+[1/7] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj
+[2/7] Linking CXX static library modules/tflite-micro/libmodules__tflite-micro.a
+[3/7] Linking CXX executable zephyr/zephyr_pre0.elf
+[4/7] Generating linker.cmd
+[5/7] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[6/7] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[7/7] Linking CXX executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      152584 B      5632 KB      2.65%
+             RAM:       17240 B       256 KB      6.58%
+           SRAM0:       2624 KB         4 MB     64.06%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM1:          0 GB         4 MB      0.00%
+           OSPI1:     9690576 B        64 MB     14.44%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/zephyr/zephyr.elf for board: alif_e8_dk
+[1/7] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj
+[FAIL] Ninja recompiled a TFLM kernel from the shared source tree.
+
+============================================================
+SCRIPT_EXIT_CODE=1
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_scalar_reciprocal_v1_20261214_133404.log
+============================================================

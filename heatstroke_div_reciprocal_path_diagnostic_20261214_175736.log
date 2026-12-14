@@ -1,0 +1,80 @@
+============================================================
+DIV RECIPROCAL FAST-PATH DIAGNOSTIC BUILD
+ISOLATED SOURCE / NEW BUILD DIRECTORY
+NO SHARED SOURCE MODIFICATION / NO FLASH / NO OSPI WRITE
+============================================================
+Date: 2026-12-14T17:57:36+08:00
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_path_diagnostic_20261214_175736.log
+
+Python: /home/user/zephyrproject/.py3.12_venv/bin/python3
+West:   /home/user/zephyrproject/.py3.12_venv/bin/west
+Disk:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  144G  118G  56% /
+
+============================================================
+1. READ-ONLY SOURCE AND ENVIRONMENT PREFLIGHT
+============================================================
+[PASS] original reciprocal candidate source SHA
+       path=/home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc sha=f014f514c4d8c46cfc394b5993fb16cd17d7e575f7b7b761417062c66164e04a
+[PASS] shared DIV source unchanged
+[PASS] candidate MainLoop source SHA
+[PASS] candidate application CMake SHA
+[PASS] Zephyr TFLM CMake unchanged
+[PASS] Zephyr Ethos-U driver unchanged
+[PASS] previous baseline BIN unchanged
+[PASS] previous reciprocal candidate BIN unchanged
+[PASS] previous candidate OSPI1 unchanged
+[PASS] TFLM HEAD unchanged
+       8d404de73acf7687831e16d88e86e4f73cfddf8e
+[PASS] TFLM status unchanged
+       {'tensorflow/lite/micro/kernels/broadcast_to.cc': ' M', 'tensorflow/lite/micro/kernels/ethos_u/ethosu.cc': ' M', 'tensorflow/lite/micro/kernels/gather.cc': ' M', 'tensorflow/lite/micro/kernels/micro_ops.h': ' M', 'tensorflow/lite/micro/micro_interpreter_graph.cc': ' M', 'tensorflow/lite/micro/micro_mutable_op_resolver.h': ' M', 'tensorflow/lite/micro/kernels/micro_ops.h.bak_topk_int8': '??', 'tensorflow/lite/micro/kernels/topk_int8.cc': '??', 'tensorflow/lite/micro/kernels/topk_int8.h': '??', 'tensorflow/lite/micro/micro_mutable_op_resolver.h.bak_topk_int8': '??'}
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/broadcast_to.cc
+       expected=0377663d49492057e3b82a850b2a2a637f3b420653bb62b2484cff67d42ece47 actual=0377663d49492057e3b82a850b2a2a637f3b420653bb62b2484cff67d42ece47
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/ethos_u/ethosu.cc
+       expected=51b1debd452026ae12baadba3a219db3106bd14429c4bf223080a47260e9f6d1 actual=51b1debd452026ae12baadba3a219db3106bd14429c4bf223080a47260e9f6d1
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/gather.cc
+       expected=d958245fa5c623e5414b74b3866d276c2abddfb1fa8a0f509a690747091d5adb actual=d958245fa5c623e5414b74b3866d276c2abddfb1fa8a0f509a690747091d5adb
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/micro_ops.h
+       expected=f9c668b388c40e8cadcd3dd47da79484a380948550fabb9900c61fa99cee9214 actual=f9c668b388c40e8cadcd3dd47da79484a380948550fabb9900c61fa99cee9214
+[PASS] TFLM preserved: tensorflow/lite/micro/micro_interpreter_graph.cc
+       expected=2b571f66279eccbba8152e4e1a3b771cbaf58703e149aaf1728ccdecd82abf5e actual=2b571f66279eccbba8152e4e1a3b771cbaf58703e149aaf1728ccdecd82abf5e
+[PASS] TFLM preserved: tensorflow/lite/micro/micro_mutable_op_resolver.h
+       expected=59df3dd3344b21c87a0e592634e6497841ab2f9791e21d165c9d9e317c24f0f7 actual=59df3dd3344b21c87a0e592634e6497841ab2f9791e21d165c9d9e317c24f0f7
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/micro_ops.h.bak_topk_int8
+       expected=d04d4815396caa8149a7a8c656f06d998b3427c8c9c4337f7bcb3c8a2f5eba8a actual=d04d4815396caa8149a7a8c656f06d998b3427c8c9c4337f7bcb3c8a2f5eba8a
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/topk_int8.cc
+       expected=90db1f10ddc60506513c1c868298c52217e18ce66d9da8830dda3dda1ed52dd7 actual=90db1f10ddc60506513c1c868298c52217e18ce66d9da8830dda3dda1ed52dd7
+[PASS] TFLM preserved: tensorflow/lite/micro/kernels/topk_int8.h
+       expected=ab6b4934ceeb20fc653a31b88384394f1b4fc9a1379a66b26fa04d17656afaa4 actual=ab6b4934ceeb20fc653a31b88384394f1b4fc9a1379a66b26fa04d17656afaa4
+[PASS] TFLM preserved: tensorflow/lite/micro/micro_mutable_op_resolver.h.bak_topk_int8
+       expected=33bdab024eb695e581ef83b4662e68160b998cb12618ee8fe00653f102b84995 actual=33bdab024eb695e581ef83b4662e68160b998cb12618ee8fe00653f102b84995
+
+Free disk space: 117.32 GiB
+[PASS] at least 5 GiB free before new build
+
+============================================================
+2. CREATE ISOLATED DIAGNOSTIC WORKSPACE
+============================================================
+Workspace: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v1_20261214_175736
+App copy:  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v1_20261214_175736/application
+DIV copy:  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v1_20261214_175736/source/div.cc
+Build dir: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v1_20261214_175736
+
+============================================================
+3. INSTRUMENT ISOLATED DIV SOURCE
+============================================================
+Traceback (most recent call last):
+  File "<stdin>", line 610, in <module>
+  File "<stdin>", line 222, in instrument_div_source
+RuntimeError: No reciprocal token found inside DivEval; refusing to guess which branch is the fast path
+
+============================================================
+DIAGNOSTIC SCRIPT FINISHED
+Return code: 1
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_path_diagnostic_20261214_175736.log
+No flashing or OSPI programming was performed.
+============================================================
+
+Terminal will remain open.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

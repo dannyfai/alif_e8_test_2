@@ -1,0 +1,80 @@
+============================================================
+DIV RECIPROCAL DIAGNOSTIC V2 - VERBOSE BUILD RETRY
+REUSES EXISTING ISOLATED SOURCE AND BUILD DIRECTORY
+NO SHARED SOURCE MODIFICATION / NO FLASH / NO OSPI WRITE
+============================================================
+Date: 2026-12-14T20:52:52+08:00
+Workspace: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715
+Application: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application
+DIV source: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/source/div.cc
+Build: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v2_20261214_201715
+Main log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_path_diagnostic_v2_verbose_retry_20261214_205252.log
+Build output log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_path_diagnostic_v2_westbuild_20261214_205252.log
+
+Python: /home/user/zephyrproject/.py3.12_venv/bin/python3
+West: /home/user/zephyrproject/.py3.12_venv/bin/west
+CMake: cmake version 3.31.10
+Ninja: 1.13.2
+
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  144G  118G  56% /
+
+============================================================
+1. READ-ONLY PREFLIGHT
+============================================================
+Diagnostic DIV:
+3808d9d9a2ce1c03bc6643f3cfbc8bc0fd17f95a064811128822a43fadfa758b  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/source/div.cc
+Diagnostic MainLoop:
+aa4704a37f5fb75adbdd1c8b5017e6da7ef4a6c0784574bea774a3b16dd2c1cb  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/src/MainLoop.cc
+Shared DIV:
+b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+
+CMake diagnostic DIV reference:
+51:    "/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/source/div.cc")
+
+Instrumentation markers:
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/source/div.cc:20:// TCN_DIV_RECIPROCAL_DIAGNOSTIC_V2
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/source/div.cc:304:extern "C" void TcnDivReciprocalGetStatsV2(uint32_t* out) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/src/MainLoop.cc:3:extern "C" void TcnDivReciprocalGetStatsV2(uint32_t* out);
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/src/MainLoop.cc:537:        /* TCN_DIV_RECIPROCAL_STATS_V2 */
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/src/MainLoop.cc:541:          TcnDivReciprocalGetStatsV2(tcn_div_diag_current);
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/src/MainLoop.cc:542:          printk("TCN_DIV_RECIPROCAL_STATS_V2: "
+
+Previous firmware hashes:
+0ee8fdc2dbdbe8106623b584c7a7313082ce178fe93d8b35291f5354b46f5143  /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639/zephyr/zephyr.bin
+4294f054cf8e357dc85fa39c77ca96e9cf842f462fd3cc0cb8377a7349963182  /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/zephyr.bin
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639/zephyr/ospi1.bin
+[PASS] Source, CMake redirection, previous images and disk checks.
+
+============================================================
+2. VERIFY BUILD DIRECTORY OWNERSHIP
+============================================================
+[PASS] Build directory is associated with the diagnostic application.
+
+============================================================
+3. VERBOSE FOREGROUND BUILD
+============================================================
+Command: west build -p always -v -b alif_e8_dk/ae822fa0e5597xx0/rtss_he -d /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v2_20261214_201715 /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application -- -DSNIPPET=ospi-flash\;ethos-u55-enable -DDTC_OVERLAY_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/boards/alif_e8_common.overlay -DCONF_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/prj.conf\;/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf -DTENSORFLOW_LITE_MICRO_BUILD_TYPE=release_with_logs -DMLEK_LOG_ENABLE= -DCMAKE_BUILD_TYPE=Release
+
+ERROR: source directory -v does not exist
+FATAL ERROR: refusing to proceed without --force due to above error
+
+WEST_BUILD_RETURN_CODE=1
+WEST_BUILD_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_path_diagnostic_v2_westbuild_20261214_205252.log
+
+============================================================
+4. BUILD FAILURE DIAGNOSTICS
+============================================================
+Error / failure lines:
+1:ERROR: source directory -v does not exist
+2:FATAL ERROR: refusing to proceed without --force due to above error
+
+Last 180 build-output lines:
+ERROR: source directory -v does not exist
+FATAL ERROR: refusing to proceed without --force due to above error
+
+CMake diagnostic files:
+
+CMake cache and generated build files:
+
+[STOP] Build failed. No firmware is authorized for flashing.

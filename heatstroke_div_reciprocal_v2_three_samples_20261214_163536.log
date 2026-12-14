@@ -1,0 +1,74 @@
+============================================================
+HEAT-STROKE TCN V6
+DIV RECIPROCAL V2 - THREE-SAMPLE VALIDATION BUILDS
+============================================================
+Timestamp=20261214_163536
+Samples=0,164,317
+Baseline build=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423
+Candidate build=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_scalar_reciprocal_v2_cmakeonly_20261214_144733
+Log=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v2_three_samples_20261214_163536.log
+
+[1/7] PREFLIGHT
+Python 3.12.16
+cmake version 3.31.10
+1.13.2
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  143G  118G  55% /
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v2_cmake_integration_20261214_144733/application/src/MainLoop.cc
+SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc
+SHA256=f014f514c4d8c46cfc394b5993fb16cd17d7e575f7b7b761417062c66164e04a
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+SHA256=b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582
+
+[2/7] BUILD CACHE AND BASELINE PREFLIGHT
+CACHE_CMAKE_HOME_DIRECTORY=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+CACHE_CMAKE_CACHEFILE_DIR=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423
+CACHE_BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+CACHE_TENSORFLOW_LITE_MICRO_BUILD_TYPE=release_with_logs
+BUILD_CACHE_PREFLIGHT=PASS
+CACHE_CMAKE_HOME_DIRECTORY=/home/user/sdk-alif/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v2_cmake_integration_20261214_144733/application
+CACHE_CMAKE_CACHEFILE_DIR=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_scalar_reciprocal_v2_cmakeonly_20261214_144733
+CACHE_BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+CACHE_TENSORFLOW_LITE_MICRO_BUILD_TYPE=release_with_logs
+BUILD_CACHE_PREFLIGHT=PASS
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/zephyr/zephyr.bin
+SHA256=7784da864323ebeb5bab1feeb05874081f655e9538e0ae0ba128c47fed7fc17e
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_scalar_reciprocal_v2_cmakeonly_20261214_144733/zephyr/zephyr.bin
+SHA256=a1d7c210712a4cb75e01a1b1fc28501073c963bacb00d41406d12e74aee70fd9
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/modules/tflite-micro/libmodules__tflite-micro.a
+SHA256=143e646ecc7c5ad25c55a1c251cde66b5f4e7757f2ab378b10aa36e4958aba4a
+FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_div_scalar_reciprocal_v2_cmakeonly_20261214_144733/modules/tflite-micro/libmodules__tflite-micro.a
+SHA256=6eb64a249953a0d83f9660f759c89fc89d05d3195b378319dad416eb45058f30
+CONFIG_MATCH=PASS zephyr/.config
+CONFIG_MATCH=PASS zephyr/include/generated/zephyr/autoconf.h
+CONFIG_MATCH=PASS zephyr/zephyr.dts
+CONFIG_MATCH=PASS zephyr/include/generated/zephyr/devicetree_generated.h
+BASELINE_CANDIDATE_CONFIGURATION_EQUIVALENCE=PASS
+TFLM_STATUS_SNAPSHOT=PASS
+
+[3/7] SOURCE BACKUPS
+BASE_SOURCE_BACKUP=CREATED
+CANDIDATE_SOURCE_BACKUP=CREATED
+[4/7] BASELINE THREE-SAMPLE BUILD
+PATCHED_MAINLOOP=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+PATCHED_MAINLOOP_SHA256=894f2a4349f8b41b10b5ae6ba8889737f7f6d9218776792d2f506644ff6dbae9
+SELECTED_SAMPLE_IDS=0,164,317
+SAMPLE_SELECTION_PATCH=PASS
+
+============================================================
+BUILDING BASELINE THREE-SAMPLE FIRMWARE
+============================================================
+Unexpected MainLoop source hash: 894f2a4349f8b41b10b5ae6ba8889737f7f6d9218776792d2f506644ff6dbae9; refusing patch
+
+Restoring original application source files...
+RESTORED_SOURCE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+RESTORED_SHA256=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+
+============================================================
+SCRIPT_RESULT=FAIL
+SCRIPT_EXIT_CODE=1
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v2_three_samples_20261214_163536.log
+============================================================

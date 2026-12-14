@@ -1,0 +1,524 @@
+============================================================
+DIV DIAGNOSTIC V3 CMAKE AND SOURCE INSPECTION
+READ ONLY - NO BUILD - NO SOURCE MODIFICATION
+============================================================
+
+1. V2 CMake source registration
+941fd86d253a85a4fa3c3a4e3129e78435ae2835272e869b9c72b72fd6343e41  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/CMakeLists.txt
+1-cmake_minimum_required(VERSION 3.20.0)
+2-
+3-# Ensure the OSPI flash snippet is enabled for external model storage.
+4-if(NOT ospi-flash IN_LIST SNIPPET)
+5:    set(SNIPPET ospi-flash ${SNIPPET} CACHE STRING "" FORCE)
+6-endif()
+7-
+8-# Locate MLEK in the current west workspace.
+9-execute_process(
+10-    COMMAND west list --format "{abspath}" alif-mlek
+11-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+12-    OUTPUT_VARIABLE MLEK_ROOT
+13-    OUTPUT_STRIP_TRAILING_WHITESPACE
+--
+15-    ERROR_QUIET
+16-)
+17-
+18-if(MLEK_LIST_RESULT OR NOT EXISTS "${MLEK_ROOT}")
+19-    message(FATAL_ERROR "alif-mlek west module not found")
+20-endif()
+21-
+22-# MLEK's Zephyr port is a nested module and must be registered explicitly.
+23:list(APPEND ZEPHYR_EXTRA_MODULES
+24-    "${MLEK_ROOT}/source/lib/ports/zephyr")
+25-
+26-# This model was compiled for Ethos-U55-128 (Vela H128).
+27:set(ETHOS_U_NPU_CONFIG_ID "H128")
+28:set(ETHOS_U_NPU_MEMORY_MODE "Shared_Sram")
+29:set(CONFIG_ARM_ETHOS_U55_128 y
+30-    CACHE INTERNAL "Select Ethos-U55-128 for V6" FORCE)
+31-
+32-# Force the application-local E8 OSPI overlay.
+33:set(DTC_OVERLAY_FILE
+34-    "${CMAKE_CURRENT_SOURCE_DIR}/boards/alif_e8_common.overlay"
+35-    CACHE STRING "E8 OSPI and external model flash overlay" FORCE)
+36-
+37-find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+38-
+39-project(heatstroke_tcn_v6_multisample_xip)
+40-
+41-# ------------------------------------------------------------
+42:# Isolated TFLM DIV source replacement for reciprocal V1.
+43-# This exists only in the copied Heat-Stroke application.
+44:# The shared TFLM checkout and Zephyr module are not modified.
+45-# ------------------------------------------------------------
+46-
+47:set(_heatstroke_tflm_original_div
+48:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc")
+49-
+50:set(_heatstroke_tflm_candidate_div
+51-    "/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/source/div.cc")
+52-
+53:if(NOT TARGET modules__tflite-micro)
+54-    message(FATAL_ERROR
+55:        "TFLM target modules__tflite-micro is unavailable")
+56-endif()
+57-
+58-if(NOT EXISTS "${_heatstroke_tflm_candidate_div}")
+59-    message(FATAL_ERROR
+60:        "Candidate DIV source does not exist: ${_heatstroke_tflm_candidate_div}")
+61-endif()
+62-
+63-get_target_property(
+64-    _heatstroke_tflm_original_sources
+65:    modules__tflite-micro
+66:    SOURCES)
+67-
+68-if(NOT _heatstroke_tflm_original_sources)
+69-    message(FATAL_ERROR
+70:        "Could not read modules__tflite-micro SOURCES property")
+71-endif()
+72-
+73:set(_heatstroke_tflm_replaced_sources "")
+74:set(_heatstroke_tflm_div_removed_count 0)
+75-
+76-foreach(_heatstroke_tflm_source IN LISTS
+77-        _heatstroke_tflm_original_sources)
+78-
+79-    get_filename_component(
+80-        _heatstroke_tflm_source_abs
+81-        "${_heatstroke_tflm_source}"
+82-        ABSOLUTE)
+83-
+84-    if("${_heatstroke_tflm_source_abs}"
+85-       STREQUAL "${_heatstroke_tflm_original_div}")
+86-
+87-        math(EXPR _heatstroke_tflm_div_removed_count
+88-            "${_heatstroke_tflm_div_removed_count} + 1")
+89-
+90-        # Replace in place to preserve the original source ordering.
+91:        list(APPEND _heatstroke_tflm_replaced_sources
+92-            "${_heatstroke_tflm_candidate_div}")
+93-
+94-    else()
+95-
+96:        list(APPEND _heatstroke_tflm_replaced_sources
+97-            "${_heatstroke_tflm_source}")
+98-
+99-    endif()
+100-endforeach()
+101-
+102-if(NOT _heatstroke_tflm_div_removed_count EQUAL 1)
+103-    message(FATAL_ERROR
+104:        "Expected exactly one original DIV source; removed count="
+105-        "${_heatstroke_tflm_div_removed_count}")
+106-endif()
+107-
+108:set_property(
+109:    TARGET modules__tflite-micro
+110:    PROPERTY SOURCES "${_heatstroke_tflm_replaced_sources}")
+111-
+112-get_target_property(
+113-    _heatstroke_tflm_final_sources
+114:    modules__tflite-micro
+115:    SOURCES)
+116-
+117:set(_heatstroke_tflm_candidate_count 0)
+118:set(_heatstroke_tflm_original_count 0)
+119:set(_heatstroke_tflm_topk_count 0)
+120-
+121-foreach(_heatstroke_tflm_source IN LISTS
+122-        _heatstroke_tflm_final_sources)
+123-
+124-    get_filename_component(
+125-        _heatstroke_tflm_source_abs
+126-        "${_heatstroke_tflm_source}"
+127-        ABSOLUTE)
+--
+142-       "tensorflow/lite/micro/kernels/topk_int8\\.cc$")
+143-        math(EXPR _heatstroke_tflm_topk_count
+144-            "${_heatstroke_tflm_topk_count} + 1")
+145-    endif()
+146-endforeach()
+147-
+148-if(NOT _heatstroke_tflm_candidate_count EQUAL 1)
+149-    message(FATAL_ERROR
+150:        "Candidate DIV source count is not one: "
+151-        "${_heatstroke_tflm_candidate_count}")
+152-endif()
+153-
+154-if(NOT _heatstroke_tflm_original_count EQUAL 0)
+155-    message(FATAL_ERROR
+156:        "Original shared DIV source is still registered")
+157-endif()
+158-
+159-if(NOT _heatstroke_tflm_topk_count EQUAL 1)
+160-    message(FATAL_ERROR
+161-        "Existing TopK source registration was not preserved; count="
+162-        "${_heatstroke_tflm_topk_count}")
+163-endif()
+164-
+165-message(STATUS
+166:    "HEATSTROKE_DIV_SOURCE_SWAP=PASS")
+167-
+168-message(STATUS
+169:    "HEATSTROKE_DIV_ORIGINAL_REMOVED=${_heatstroke_tflm_div_removed_count}")
+170-
+171-message(STATUS
+172:    "HEATSTROKE_DIV_CANDIDATE_REGISTERED=${_heatstroke_tflm_candidate_count}")
+173-
+174-message(STATUS
+175:    "HEATSTROKE_DIV_ORIGINAL_REMAINING=${_heatstroke_tflm_original_count}")
+176-
+177-message(STATUS
+178:    "HEATSTROKE_TFLM_TOPK_REGISTERED=${_heatstroke_tflm_topk_count}")
+179-
+180-message(STATUS
+181:    "HEATSTROKE_DIV_CANDIDATE_PATH=${_heatstroke_tflm_candidate_div}")
+182-
+183-# ------------------------------------------------------------
+184:# End isolated TFLM DIV source replacement.
+185-# ------------------------------------------------------------
+186-
+187:set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-psabi")
+188:set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
+189-
+190:set(ML_FRAMEWORK TensorFlowLiteMicro)
+191:set(MLEK_SCRIPTS_DIR "${MLEK_ROOT}/scripts")
+192:set(RESOURCES_PATH "${MLEK_ROOT}/resources_downloaded" CACHE PATH
+193-    "MLEK resources")
+194-
+195-setup_source_generator()
+196-
+197:set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+198:set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+199-file(MAKE_DIRECTORY "${SRC_GEN_DIR}" "${INC_GEN_DIR}")
+200-
+201:set(POLYU_MODEL_PATH
+202:    "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+203-
+204:set(POLYU_MODEL_SHA256_EXPECTED
+205-    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681")
+206-
+207-if(NOT EXISTS "${POLYU_MODEL_PATH}")
+208-    message(FATAL_ERROR "V6 Vela model not found: ${POLYU_MODEL_PATH}")
+209-endif()
+210-
+211-file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+212-if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+--
+221-
+222-generate_model_code(
+223-    MODEL_PATH "${POLYU_MODEL_PATH}"
+224-    DESTINATION "${SRC_GEN_DIR}"
+225-    NAMESPACE "arm" "app" "polyu_heatstroke"
+226-)
+227-
+228-get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+229:set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+230-set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+231-
+232-target_include_directories(app PRIVATE
+233-    "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+234-    "${INC_GEN_DIR}"
+235-)
+236-
+237-target_compile_definitions(app PRIVATE
+238-    ACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ
+239-)
+240-
+241:target_sources(app PRIVATE
+242-    src/Main.cc
+243-    src/MainLoop.cc
+244-    src/MultisampleDataPack.cc
+245-    src/TcnV6Model.cc
+246-    "${POLYU_MODEL_CPP}"
+247-)
+248-
+249-target_link_libraries(app PRIVATE
+
+2. V3 CMake file
+286655049df2bf539f91875cc937c464dae31b624cfbe8e3fa5cedff66fda84a  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/CMakeLists.txt
+     1	cmake_minimum_required(VERSION 3.20.0)
+     2	
+     3	# Ensure the OSPI flash snippet is enabled for external model storage.
+     4	if(NOT ospi-flash IN_LIST SNIPPET)
+     5	    set(SNIPPET ospi-flash ${SNIPPET} CACHE STRING "" FORCE)
+     6	endif()
+     7	
+     8	# Locate MLEK in the current west workspace.
+     9	execute_process(
+    10	    COMMAND west list --format "{abspath}" alif-mlek
+    11	    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    12	    OUTPUT_VARIABLE MLEK_ROOT
+    13	    OUTPUT_STRIP_TRAILING_WHITESPACE
+    14	    RESULT_VARIABLE MLEK_LIST_RESULT
+    15	    ERROR_QUIET
+    16	)
+    17	
+    18	if(MLEK_LIST_RESULT OR NOT EXISTS "${MLEK_ROOT}")
+    19	    message(FATAL_ERROR "alif-mlek west module not found")
+    20	endif()
+    21	
+    22	# MLEK's Zephyr port is a nested module and must be registered explicitly.
+    23	list(APPEND ZEPHYR_EXTRA_MODULES
+    24	    "${MLEK_ROOT}/source/lib/ports/zephyr")
+    25	
+    26	# This model was compiled for Ethos-U55-128 (Vela H128).
+    27	set(ETHOS_U_NPU_CONFIG_ID "H128")
+    28	set(ETHOS_U_NPU_MEMORY_MODE "Shared_Sram")
+    29	set(CONFIG_ARM_ETHOS_U55_128 y
+    30	    CACHE INTERNAL "Select Ethos-U55-128 for V6" FORCE)
+    31	
+    32	# Force the application-local E8 OSPI overlay.
+    33	set(DTC_OVERLAY_FILE
+    34	    "${CMAKE_CURRENT_SOURCE_DIR}/boards/alif_e8_common.overlay"
+    35	    CACHE STRING "E8 OSPI and external model flash overlay" FORCE)
+    36	
+    37	find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+    38	
+    39	project(heatstroke_tcn_v6_multisample_xip)
+    40	
+    41	# ------------------------------------------------------------
+    42	# Isolated TFLM DIV source replacement for reciprocal V1.
+    43	# This exists only in the copied Heat-Stroke application.
+    44	# The shared TFLM checkout and Zephyr module are not modified.
+    45	# ------------------------------------------------------------
+    46	
+    47	set(_heatstroke_tflm_original_div
+    48	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc")
+    49	
+    50	set(_heatstroke_tflm_candidate_div
+    51	    "/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/div.cc")
+    52	
+    53	if(NOT TARGET modules__tflite-micro)
+    54	    message(FATAL_ERROR
+    55	        "TFLM target modules__tflite-micro is unavailable")
+    56	endif()
+    57	
+    58	if(NOT EXISTS "${_heatstroke_tflm_candidate_div}")
+    59	    message(FATAL_ERROR
+    60	        "Candidate DIV source does not exist: ${_heatstroke_tflm_candidate_div}")
+    61	endif()
+    62	
+    63	get_target_property(
+    64	    _heatstroke_tflm_original_sources
+    65	    modules__tflite-micro
+    66	    SOURCES)
+    67	
+    68	if(NOT _heatstroke_tflm_original_sources)
+    69	    message(FATAL_ERROR
+    70	        "Could not read modules__tflite-micro SOURCES property")
+    71	endif()
+    72	
+    73	set(_heatstroke_tflm_replaced_sources "")
+    74	set(_heatstroke_tflm_div_removed_count 0)
+    75	
+    76	foreach(_heatstroke_tflm_source IN LISTS
+    77	        _heatstroke_tflm_original_sources)
+    78	
+    79	    get_filename_component(
+    80	        _heatstroke_tflm_source_abs
+    81	        "${_heatstroke_tflm_source}"
+    82	        ABSOLUTE)
+    83	
+    84	    if("${_heatstroke_tflm_source_abs}"
+    85	       STREQUAL "${_heatstroke_tflm_original_div}")
+    86	
+    87	        math(EXPR _heatstroke_tflm_div_removed_count
+    88	            "${_heatstroke_tflm_div_removed_count} + 1")
+    89	
+    90	        # Replace in place to preserve the original source ordering.
+    91	        list(APPEND _heatstroke_tflm_replaced_sources
+    92	            "${_heatstroke_tflm_candidate_div}")
+    93	
+    94	    else()
+    95	
+    96	        list(APPEND _heatstroke_tflm_replaced_sources
+    97	            "${_heatstroke_tflm_source}")
+    98	
+    99	    endif()
+   100	endforeach()
+   101	
+   102	if(NOT _heatstroke_tflm_div_removed_count EQUAL 1)
+   103	    message(FATAL_ERROR
+   104	        "Expected exactly one original DIV source; removed count="
+   105	        "${_heatstroke_tflm_div_removed_count}")
+   106	endif()
+   107	
+   108	set_property(
+   109	    TARGET modules__tflite-micro
+   110	    PROPERTY SOURCES "${_heatstroke_tflm_replaced_sources}")
+   111	
+   112	get_target_property(
+   113	    _heatstroke_tflm_final_sources
+   114	    modules__tflite-micro
+   115	    SOURCES)
+   116	
+   117	set(_heatstroke_tflm_candidate_count 0)
+   118	set(_heatstroke_tflm_original_count 0)
+   119	set(_heatstroke_tflm_topk_count 0)
+   120	
+   121	foreach(_heatstroke_tflm_source IN LISTS
+   122	        _heatstroke_tflm_final_sources)
+   123	
+   124	    get_filename_component(
+   125	        _heatstroke_tflm_source_abs
+   126	        "${_heatstroke_tflm_source}"
+   127	        ABSOLUTE)
+   128	
+   129	    if("${_heatstroke_tflm_source_abs}"
+   130	       STREQUAL "${_heatstroke_tflm_candidate_div}")
+   131	        math(EXPR _heatstroke_tflm_candidate_count
+   132	            "${_heatstroke_tflm_candidate_count} + 1")
+   133	    endif()
+   134	
+   135	    if("${_heatstroke_tflm_source_abs}"
+   136	       STREQUAL "${_heatstroke_tflm_original_div}")
+   137	        math(EXPR _heatstroke_tflm_original_count
+   138	            "${_heatstroke_tflm_original_count} + 1")
+   139	    endif()
+   140	
+   141	    if("${_heatstroke_tflm_source}" MATCHES
+   142	       "tensorflow/lite/micro/kernels/topk_int8\\.cc$")
+   143	        math(EXPR _heatstroke_tflm_topk_count
+   144	            "${_heatstroke_tflm_topk_count} + 1")
+   145	    endif()
+   146	endforeach()
+   147	
+   148	if(NOT _heatstroke_tflm_candidate_count EQUAL 1)
+   149	    message(FATAL_ERROR
+   150	        "Candidate DIV source count is not one: "
+   151	        "${_heatstroke_tflm_candidate_count}")
+   152	endif()
+   153	
+   154	if(NOT _heatstroke_tflm_original_count EQUAL 0)
+   155	    message(FATAL_ERROR
+   156	        "Original shared DIV source is still registered")
+   157	endif()
+   158	
+   159	if(NOT _heatstroke_tflm_topk_count EQUAL 1)
+   160	    message(FATAL_ERROR
+   161	        "Existing TopK source registration was not preserved; count="
+   162	        "${_heatstroke_tflm_topk_count}")
+   163	endif()
+   164	
+   165	message(STATUS
+   166	    "HEATSTROKE_DIV_SOURCE_SWAP=PASS")
+   167	
+   168	message(STATUS
+   169	    "HEATSTROKE_DIV_ORIGINAL_REMOVED=${_heatstroke_tflm_div_removed_count}")
+   170	
+   171	message(STATUS
+   172	    "HEATSTROKE_DIV_CANDIDATE_REGISTERED=${_heatstroke_tflm_candidate_count}")
+   173	
+   174	message(STATUS
+   175	    "HEATSTROKE_DIV_ORIGINAL_REMAINING=${_heatstroke_tflm_original_count}")
+   176	
+   177	message(STATUS
+   178	    "HEATSTROKE_TFLM_TOPK_REGISTERED=${_heatstroke_tflm_topk_count}")
+   179	
+   180	message(STATUS
+   181	    "HEATSTROKE_DIV_CANDIDATE_PATH=${_heatstroke_tflm_candidate_div}")
+   182	
+   183	# ------------------------------------------------------------
+   184	# End isolated TFLM DIV source replacement.
+   185	# ------------------------------------------------------------
+   186	
+   187	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-psabi")
+   188	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
+   189	
+   190	set(ML_FRAMEWORK TensorFlowLiteMicro)
+   191	set(MLEK_SCRIPTS_DIR "${MLEK_ROOT}/scripts")
+   192	set(RESOURCES_PATH "${MLEK_ROOT}/resources_downloaded" CACHE PATH
+   193	    "MLEK resources")
+   194	
+   195	setup_source_generator()
+   196	
+   197	set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+   198	set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+   199	file(MAKE_DIRECTORY "${SRC_GEN_DIR}" "${INC_GEN_DIR}")
+   200	
+   201	set(POLYU_MODEL_PATH
+   202	    "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+   203	
+   204	set(POLYU_MODEL_SHA256_EXPECTED
+   205	    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681")
+   206	
+   207	if(NOT EXISTS "${POLYU_MODEL_PATH}")
+   208	    message(FATAL_ERROR "V6 Vela model not found: ${POLYU_MODEL_PATH}")
+   209	endif()
+   210	
+   211	file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+   212	if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+   213	    message(FATAL_ERROR
+   214	        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+   215	endif()
+   216	
+   217	message(STATUS "TCN V6 model: ${POLYU_MODEL_PATH}")
+   218	message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+   219	message(STATUS "Ethos-U config: ${ETHOS_U_NPU_CONFIG_ID}")
+   220	message(STATUS "Ethos-U memory mode: ${ETHOS_U_NPU_MEMORY_MODE}")
+   221	
+   222	generate_model_code(
+   223	    MODEL_PATH "${POLYU_MODEL_PATH}"
+   224	    DESTINATION "${SRC_GEN_DIR}"
+   225	    NAMESPACE "arm" "app" "polyu_heatstroke"
+   226	)
+   227	
+   228	get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+   229	set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+   230	set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+   231	
+   232	target_include_directories(app PRIVATE
+   233	    "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+   234	    "${INC_GEN_DIR}"
+   235	)
+   236	
+   237	target_compile_definitions(app PRIVATE
+   238	    ACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ
+   239	)
+   240	
+   241	target_sources(app PRIVATE
+   242	    src/Main.cc
+   243	    src/MainLoop.cc
+   244	    src/MultisampleDataPack.cc
+   245	    src/TcnV6Model.cc
+   246	    "${POLYU_MODEL_CPP}"
+   247	)
+   248	
+   249	target_link_libraries(app PRIVATE
+   250	    mlek::ml_framework_impl
+   251	)
+   252	
+
+3. V3 instrumentation files
+
+FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/div.cc
+0b4c1f156a006679e4b1755ff21fe219867a15ead4e673875f9ec9c110b74217  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/div.cc
+23:// TCN_DIV_RECIPROCAL_DIAGNOSTIC_V2
+62:extern "C" unsigned int TcnDivDiagBeginOperatorV3(int operator_index) {
+67:extern "C" void TcnDivDiagEndOperatorV3(
+89:extern "C" void TcnDivDiagRecordV3(
+135:extern "C" unsigned int TcnDivDiagGetTraceV3(
+292:    TcnDivDiagRecordV3(
+
+FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/micro_interpreter_graph.cc
+a137a64fbd8aa3101bf19bd98d016ab3b400fb182051e168ea9efb47ca421aa8  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/micro_interpreter_graph.cc
+32:extern "C" unsigned int TcnDivDiagBeginOperatorV3(int operator_index);
+33:extern "C" void TcnDivDiagEndOperatorV3(
+285:        TcnDivDiagBeginOperatorV3(tcn_div_diag_v3_operator_index);
+289:    TcnDivDiagEndOperatorV3(
+
+FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/src/MainLoop.cc
+95383e0b4f8198b66fdcd670b45711d912e62cd4f1f7a74e3435290c20eae236  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/src/MainLoop.cc
+4:extern "C" unsigned int TcnDivDiagGetTraceV3(
+565:                TcnDivDiagGetTraceV3(tcn_div_trace_v3, 8);
+572:                  "TCN_DIV_TRACE_V3: seq=%u op=%d type=%u "
+
+4. Shared source hashes
+b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+2b571f66279eccbba8152e4e1a3b771cbaf58703e149aaf1728ccdecd82abf5e  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_graph.cc
+
+5. V3 build directory status
+No V3 build directory exists.
+
+INSPECTION COMPLETE

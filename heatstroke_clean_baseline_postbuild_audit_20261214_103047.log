@@ -1,0 +1,147 @@
+============================================================
+HEAT-STROKE CLEAN BASELINE POST-BUILD AUDIT
+START=2026-12-14T10:30:47+08:00
+REFERENCE_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+CLEAN_BUILD=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_clean_baseline_postbuild_audit_20261214_103047.log
+============================================================
+
+========== 1. CONFIRM KNOWN-GOOD REFERENCE IDENTITY ==========
+EXPECTED_SHA256=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022
+ACTUAL_SHA256=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/modules/tflite-micro/libmodules__tflite-micro.a
+EXPECTED_SHA256=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831
+ACTUAL_SHA256=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.bin
+EXPECTED_SHA256=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6
+ACTUAL_SHA256=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/zephyr.elf
+TFLM_HEAD=8d404de73acf7687831e16d88e86e4f73cfddf8e
+TFLM_STATUS (changes are recorded, not modified):
+ M tensorflow/lite/micro/kernels/broadcast_to.cc
+ M tensorflow/lite/micro/kernels/ethos_u/ethosu.cc
+ M tensorflow/lite/micro/kernels/gather.cc
+ M tensorflow/lite/micro/kernels/micro_ops.h
+ M tensorflow/lite/micro/micro_interpreter_graph.cc
+ M tensorflow/lite/micro/micro_mutable_op_resolver.h
+?? tensorflow/lite/micro/kernels/micro_ops.h.bak_topk_int8
+?? tensorflow/lite/micro/kernels/topk_int8.cc
+?? tensorflow/lite/micro/kernels/topk_int8.h
+?? tensorflow/lite/micro/micro_mutable_op_resolver.h.bak_topk_int8
+
+========== 2. SOURCE IDENTITY ==========
+120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MultisampleDataPack.cc
+8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleDataPack.hpp
+b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+db4422f231914adcb96984154d62c3b39964bad6d26b4ad4deb53e20c7175a55  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc
+
+========== 3. GENERATED CONFIGURATION EQUIVALENCE ==========
+COMPARE=zephyr/.config
+REFERENCE_SHA256=0b0872f0d90485b0e838348dde78f3bbe62bb543140fda7558fdd3bdec0d107c
+CLEAN_SHA256=0b0872f0d90485b0e838348dde78f3bbe62bb543140fda7558fdd3bdec0d107c
+[PASS] EXACT_MATCH
+COMPARE=zephyr/include/generated/zephyr/autoconf.h
+REFERENCE_SHA256=243dc7a4e82dfea7b4bb92714bbce181bb02a84701286322d8c1b592e469e49d
+CLEAN_SHA256=243dc7a4e82dfea7b4bb92714bbce181bb02a84701286322d8c1b592e469e49d
+[PASS] EXACT_MATCH
+COMPARE=zephyr/zephyr.dts
+REFERENCE_SHA256=13481646c50f27069eb1ad67ab6a5306b06e782b8a4058a98d211256c4cb7a10
+CLEAN_SHA256=13481646c50f27069eb1ad67ab6a5306b06e782b8a4058a98d211256c4cb7a10
+[PASS] EXACT_MATCH
+COMPARE=zephyr/include/generated/zephyr/devicetree_generated.h (only generated absolute DTS-input path comment normalized)
+REFERENCE_PATH_REPLACEMENTS=1 CLEAN_PATH_REPLACEMENTS=1
+REFERENCE_NORMALIZED_SHA256=94ac14bd84990ce6e55ceb10502b53d1faea3536c874191534f04a4a9edcfa22
+CLEAN_NORMALIZED_SHA256=94ac14bd84990ce6e55ceb10502b53d1faea3536c874191534f04a4a9edcfa22
+[PASS] HEADER MATCHES AFTER PATH-ONLY NORMALIZATION
+
+========== 4. MLEK LOGGING CONFIGURATION EVIDENCE ==========
+REFERENCE_MLEK_SETTINGS={"MLEK_LOG_ENABLE": "", "MLEK_LOG_LEVEL": "MLEK_LOG_LEVEL_INFO"}
+CLEAN_MLEK_SETTINGS={"MLEK_LOG_ENABLE": "", "MLEK_LOG_LEVEL": "MLEK_LOG_LEVEL_INFO"}
+[PASS] MLEK_LOG_ENABLE AND MLEK_LOG_LEVEL MATCH
+[NOTE] This check reads only the two MLEK settings from CMakeCache.txt.
+
+========== 5. LINKED FIRMWARE / ELF IDENTITY ==========
+REFERENCE_BIN_SIZE=154896 REFERENCE_BIN_SHA256=804f7ecb92993ba484cfa98a2f98a145d9adbe811e16f1f741fefbeb9d6d7831
+CLEAN_BIN_SIZE=152584 CLEAN_BIN_SHA256=7784da864323ebeb5bab1feeb05874081f655e9538e0ae0ba128c47fed7fc17e
+REFERENCE_ELF_SIZE=28906992 REFERENCE_ELF_SHA256=4281004d16642cc0ae0cc0fd6a79986cc18b7e05e792c9a85727b7fd0f50bea6
+CLEAN_ELF_SIZE=28886912 CLEAN_ELF_SHA256=0ef28194186fdee6a2f228c8a4eec9bee0abe98d6513632633e28c48734176ce
+[REVIEW] zephyr.bin differs from retry4
+REF_STRIPPED_ELF_SHA256=939b6ba23906c2a074cb84a4393a20588b3d16d6c81bbd9f32537106284b9906
+CLEAN_STRIPPED_ELF_SHA256=c3aea463fa7b65470635567316054b992ae1fba95fd8f77076070bf85d543922
+[REVIEW] Non-debug ELF content/metadata differs
+
+========== 6. TFLM ARCHIVE MEMBER-BY-MEMBER COMPARISON ==========
+REFERENCE_ARCHIVE_SHA256=ebb74d08bb76d72f5a36f7bba7aacef575701181929e4eee629d8eabb4e30022
+CLEAN_ARCHIVE_SHA256=143e646ecc7c5ad25c55a1c251cde66b5f4e7757f2ab378b10aa36e4958aba4a
+REFERENCE_MEMBER_COUNT=164 CLEAN_MEMBER_COUNT=164
+MISSING_FROM_CLEAN=[]
+EXTRA_IN_CLEAN=[]
+[PASS] ARCHIVE MEMBER INVENTORY MATCHES
+COMMON_MEMBERS=164 RAW_IDENTICAL_MEMBERS=0
+NONDEBUG_MEMBER_DIFFERENCES=4
+NORMALIZATION_ERRORS=0
+NONDEBUG_DIFF=["comparisons.cc.obj", "c9ae71f40bec82f0a902fb6cebfb8f8da0c56aac37b799c127072dc560124a84", "cd6e85520e90d8c744dd4e54a19767446f7b084d33071e0576b4a11abe3d6bf6"]
+NONDEBUG_DIFF=["div.cc.obj", "ec2a8cb057ae7adae3c94ef03b4ac22e468f95cbf29dc3b57b7c9d06380e5614", "7c3878109da4c2f1dcf6c885bf7ddcdebb6996cc3aef059a8550cef9777afd7d"]
+NONDEBUG_DIFF=["mirror_pad.cc.obj", "4c5475ce649a3caffca0fb528b44a05ece38633fe61959e508553449d2c88845", "d9813d96e80abe9a852face11507410252849a2a67f3640d5f7da9e886851dd5"]
+NONDEBUG_DIFF=["reduce_common.cc.obj", "9ab95f79284ed6acbbb3f051b6660a9e8b2ace770778dc65221b7e103a040a5c", "6a516104ede64e323214be3d588436bb9a7a646a217a6200449657a9cdc639ac"]
+[FAIL] TFLM ARCHIVE CONTAINS NON-DEBUG OBJECT DIFFERENCES
+
+========== 7. CRITICAL KERNEL OBJECT PROVENANCE ==========
+OBJECT=div.cc.obj ARCHIVE_OCCURRENCES=1 LOOSE_OBJECTS=1
+ARCHIVE_MEMBER_SHA256=7c3878109da4c2f1dcf6c885bf7ddcdebb6996cc3aef059a8550cef9777afd7d
+LOOSE_OBJECT_SHA256=7c3878109da4c2f1dcf6c885bf7ddcdebb6996cc3aef059a8550cef9777afd7d
+LOOSE_OBJECT_PATH=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj
+[PASS] LOOSE OBJECT EXACTLY MATCHES ARCHIVE MEMBER
+OBJECT=mul_common.cc.obj ARCHIVE_OCCURRENCES=1 LOOSE_OBJECTS=1
+ARCHIVE_MEMBER_SHA256=d366b8e03e66fb869c12ddc8554078c0ef1e245f4c7e76e1bf1ac6dae084dff4
+LOOSE_OBJECT_SHA256=d366b8e03e66fb869c12ddc8554078c0ef1e245f4c7e76e1bf1ac6dae084dff4
+LOOSE_OBJECT_PATH=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc.obj
+[PASS] LOOSE OBJECT EXACTLY MATCHES ARCHIVE MEMBER
+OBJECT=mirror_pad.cc.obj ARCHIVE_OCCURRENCES=1 LOOSE_OBJECTS=1
+ARCHIVE_MEMBER_SHA256=d9813d96e80abe9a852face11507410252849a2a67f3640d5f7da9e886851dd5
+LOOSE_OBJECT_SHA256=d9813d96e80abe9a852face11507410252849a2a67f3640d5f7da9e886851dd5
+LOOSE_OBJECT_PATH=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc.obj
+[PASS] LOOSE OBJECT EXACTLY MATCHES ARCHIVE MEMBER
+OBJECT=reduce_common.cc.obj ARCHIVE_OCCURRENCES=1 LOOSE_OBJECTS=1
+ARCHIVE_MEMBER_SHA256=6a516104ede64e323214be3d588436bb9a7a646a217a6200449657a9cdc639ac
+LOOSE_OBJECT_SHA256=6a516104ede64e323214be3d588436bb9a7a646a217a6200449657a9cdc639ac
+LOOSE_OBJECT_PATH=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc.obj
+[PASS] LOOSE OBJECT EXACTLY MATCHES ARCHIVE MEMBER
+
+========== 8. FRESH COMPILE-COMMAND PROVENANCE ==========
+SOURCE=div.cc COMMAND_COUNT=1
+COMPILE_DIRECTORY=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423 DIRECTORY_IS_CLEAN_BUILD=True
+OBJECT_OUTPUT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc.obj OUTPUT_IS_CLEAN_BUILD=True
+[PASS] COMPILED AND OUTPUT INTO INDEPENDENT CLEAN BUILD
+SOURCE=mul_common.cc COMMAND_COUNT=1
+COMPILE_DIRECTORY=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423 DIRECTORY_IS_CLEAN_BUILD=True
+OBJECT_OUTPUT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc.obj OUTPUT_IS_CLEAN_BUILD=True
+[PASS] COMPILED AND OUTPUT INTO INDEPENDENT CLEAN BUILD
+SOURCE=mirror_pad.cc COMMAND_COUNT=1
+COMPILE_DIRECTORY=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423 DIRECTORY_IS_CLEAN_BUILD=True
+OBJECT_OUTPUT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc.obj OUTPUT_IS_CLEAN_BUILD=True
+[PASS] COMPILED AND OUTPUT INTO INDEPENDENT CLEAN BUILD
+SOURCE=reduce_common.cc COMMAND_COUNT=1
+COMPILE_DIRECTORY=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423 DIRECTORY_IS_CLEAN_BUILD=True
+OBJECT_OUTPUT=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc.obj OUTPUT_IS_CLEAN_BUILD=True
+[PASS] COMPILED AND OUTPUT INTO INDEPENDENT CLEAN BUILD
+
+========== 9. AUDIT SUMMARY ==========
+HARD_FAILURES=["TFLM archive non-debug member content differs"]
+REVIEW_ITEMS=["firmware BIN differs from reference", "stripped ELF differs"]
+POSTBUILD_CORE_AUDIT=FAILED
+
+========== 10. SOURCE PRESERVATION CHECK ==========
+120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc
+5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MultisampleDataPack.cc
+8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleDataPack.hpp
+b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+db4422f231914adcb96984154d62c3b39964bad6d26b4ad4deb53e20c7175a55  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc
+REFERENCE_BUILD_LEFT_UNMODIFIED=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213
+CLEAN_BUILD_AUDITED_IN_PLACE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_clean_baseline_repro_20261214_20261214_101423
+POSTBUILD_COMPARISON_EXIT_CODE=1
+END=2026-12-14T10:30:48+08:00
+
+============================================================
+POSTBUILD_AUDIT=FAILED exit_code=1
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_clean_baseline_postbuild_audit_20261214_103047.log
+NO REBUILD, FLASHING, OR OSPI PROGRAMMING WAS PERFORMED
+============================================================

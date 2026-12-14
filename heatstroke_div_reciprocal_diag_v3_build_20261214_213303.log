@@ -1,0 +1,91 @@
+============================================================
+HEAT-STROKE DIV RECIPROCAL DIAGNOSTIC V3
+PER-DIV SHAPES + OPERATOR INDEX + CYCLE COUNTS
+ISOLATED SOURCE / NO SHARED SOURCE MODIFICATION
+NO FLASH / NO OSPI WRITE
+============================================================
+Date: 2026-12-14T21:33:03+08:00
+SDK: /home/user/sdk-alif
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_diag_v3_build_20261214_213303.log
+
+West topdir: /home/user/sdk-alif
+Python: Python 3.12.16
+West: West version: v1.5.0
+
+============================================================
+1. READ-ONLY INPUT PREFLIGHT
+============================================================
+[PASS] Exists: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/CMakeLists.txt
+[PASS] Exists: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/src/MainLoop.cc
+[PASS] Exists: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/source/div.cc
+[PASS] Exists: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v2_20261214_201715/zephyr/zephyr.bin
+[PASS] Exists: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+[PASS] Exists: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_graph.cc
+[PASS] V2 diagnostic DIV SHA
+[PASS] V2 MainLoop SHA
+[PASS] Shared DIV SHA
+[PASS] Shared graph source SHA
+Free disk space: 117.04 GiB
+[PASS] At least 5 GiB free
+[PASS] New V3 workspace does not already exist: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303
+[PASS] New V3 build directory does not already exist: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_20261214_213303
+
+============================================================
+2. CREATE SEPARATE V3 WORKSPACE
+============================================================
+[PASS] Shared graph source remains unchanged
+V3 workspace: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303
+V3 application: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application
+V3 DIV: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/div.cc
+V3 graph source: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/source/micro_interpreter_graph.cc
+V3 build: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_20261214_213303
+[PASS] Copied V2 DIV source is exact
+[PASS] Copied V2 MainLoop is exact
+[PASS] Copied graph source matches shared source
+
+============================================================
+3. ADD OPERATOR INDEX AND CYCLE HOOK
+============================================================
+[PASS] Unique graph source include anchor
+[PASS] Unique graph operator invocation anchor
+[PASS] Graph dispatcher reports operator index and operator cycles.
+
+============================================================
+4. ADD PER-DIV TRACE TO ISOLATED DIV SOURCE
+============================================================
+[PASS] Unique DIV include anchor
+[PASS] Unique TFLM namespace anchor
+[PASS] Locate EvalDiv template
+[PASS] Locate EvalDiv end
+[PASS] Unique EvalDiv arithmetic-parameter anchor
+[PASS] Unique scalar-shape eligibility condition
+[PASS] Unique denominator-validity condition
+[PASS] Unique reciprocal-validity condition
+[PASS] Unique reciprocal fast-path return
+[PASS] Unique EvalDiv macro cleanup
+[PASS] Added per-call tensor shape and tensor-index records.
+[PASS] Added fallback reason classification.
+[PASS] Added DIV kernel cycle measurement.
+[PASS] Added operator-cycle result correlation hook.
+
+============================================================
+5. ADD POST-INFERENCE TRACE OUTPUT
+============================================================
+[PASS] Unique V2 stats getter declaration
+[PASS] Locate V2 stats printk
+[PASS] Locate end of V2 stats printk
+[PASS] V3 trace output inserted
+[PASS] V3 trace getter declaration and call present
+
+============================================================
+6. ADD GRAPH SOURCE OVERRIDE TO COPIED APP CMAKE
+============================================================
+Traceback (most recent call last):
+  File "<stdin>", line 537, in <module>
+  File "<stdin>", line 43, in require
+RuntimeError: Exactly one DIV source-list removal call found
+
+[STOP] V3 source preparation failed.
+No West build was started.
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_diag_v3_build_20261214_213303.log
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

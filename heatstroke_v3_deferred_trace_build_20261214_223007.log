@@ -1,0 +1,274 @@
+============================================================
+HEAT-STROKE V3 DEFERRED DIV TRACE BUILD
+ISOLATED WORKSPACE / NO SHARED SOURCE EDIT
+NO FLASH / NO OSPI WRITE
+============================================================
+2026-12-14T22:30:07+08:00
+
+1. TOOLCHAIN AND DISK PREFLIGHT
+Python 3.12.16
+West version: v1.5.0
+/home/user/sdk-alif
+Free disk: 116 GiB
+
+2. VERIFY BASELINE SOURCES
+Base MainLoop SHA-256: 95383e0b4f8198b66fdcd670b45711d912e62cd4f1f7a74e3435290c20eae236
+[PASS] Base MainLoop SHA matches
+V3 DIV SHA-256: b4469c6f7cbaf5656e22cd29bde4031f46d120089d46767e49f8f4233a58ac86
+[PASS] V3 DIV SHA matches
+V3 graph dispatcher SHA-256: 6540fa9bc68ef0e1e11d36ea2c88a264bfbe94cfcdb1672ef5aa13dbb6782637
+[PASS] V3 graph dispatcher SHA matches
+Quiet V3 CMake SHA-256: c1ef862f832f40729aedee08c1d81ce806f6686a3a9b3b0f5c5c133aea1ba45c
+[PASS] Quiet V3 CMake SHA matches
+Quiet Ethos-U candidate SHA-256: d4e78ca492128bcad297b52613bed4e6d9feba4dff5fddfc20afe309e212db5f
+[PASS] Quiet Ethos-U candidate SHA matches
+Shared Ethos-U source SHA-256: 51b1debd452026ae12baadba3a219db3106bd14429c4bf223080a47260e9f6d1
+[PASS] Shared Ethos-U source SHA matches
+Previous quiet firmware SHA-256: 7a6845f25e681f301200e8d7c1dc4174b16dddc0d2a88f07122a0fc4f0b5fcd0
+[PASS] Previous quiet firmware SHA matches
+Previous OSPI1 image SHA-256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+[PASS] Previous OSPI1 image SHA matches
+
+3. INSPECT TRACE API AND RING REFERENCES
+DIV source: relevant lines 13
+   47: 
+   48: 
+   49: // TCN_DIV_RECIPROCAL_DIAGNOSTIC_V3
+   50: // Record shape eligibility, fallback reason, DIV cycles and graph operator cycles.
+   51: namespace {
+   52: constexpr unsigned int kTcnDivTraceV3Capacity = 32;
+   53: constexpr unsigned int kTcnDivTraceV3Words = 32;
+   54: 
+   55: unsigned int tcn_div_trace_v3[kTcnDivTraceV3Capacity]
+   56:                               [kTcnDivTraceV3Words] = {};
+   57: unsigned int tcn_div_trace_v3_total = 0;
+   58: unsigned int tcn_div_trace_v3_consumed = 0;
+   59: unsigned int tcn_div_operator_trace_start_v3 = 0;
+   60: int tcn_div_current_operator_v3 = -1;
+   61: }
+   62: 
+   63: extern "C" unsigned int TcnDivDiagBeginOperatorV3(int operator_index) {
+
+   48: 
+   49: // TCN_DIV_RECIPROCAL_DIAGNOSTIC_V3
+   50: // Record shape eligibility, fallback reason, DIV cycles and graph operator cycles.
+   51: namespace {
+   52: constexpr unsigned int kTcnDivTraceV3Capacity = 32;
+   53: constexpr unsigned int kTcnDivTraceV3Words = 32;
+   54: 
+   55: unsigned int tcn_div_trace_v3[kTcnDivTraceV3Capacity]
+   56:                               [kTcnDivTraceV3Words] = {};
+   57: unsigned int tcn_div_trace_v3_total = 0;
+   58: unsigned int tcn_div_trace_v3_consumed = 0;
+   59: unsigned int tcn_div_operator_trace_start_v3 = 0;
+   60: int tcn_div_current_operator_v3 = -1;
+   61: }
+   62: 
+   63: extern "C" unsigned int TcnDivDiagBeginOperatorV3(int operator_index) {
+   64:   tcn_div_current_operator_v3 = operator_index;
+
+   50: // Record shape eligibility, fallback reason, DIV cycles and graph operator cycles.
+   51: namespace {
+   52: constexpr unsigned int kTcnDivTraceV3Capacity = 32;
+   53: constexpr unsigned int kTcnDivTraceV3Words = 32;
+   54: 
+   55: unsigned int tcn_div_trace_v3[kTcnDivTraceV3Capacity]
+   56:                               [kTcnDivTraceV3Words] = {};
+   57: unsigned int tcn_div_trace_v3_total = 0;
+   58: unsigned int tcn_div_trace_v3_consumed = 0;
+   59: unsigned int tcn_div_operator_trace_start_v3 = 0;
+   60: int tcn_div_current_operator_v3 = -1;
+   61: }
+   62: 
+   63: extern "C" unsigned int TcnDivDiagBeginOperatorV3(int operator_index) {
+   64:   tcn_div_current_operator_v3 = operator_index;
+   65:   tcn_div_operator_trace_start_v3 = tcn_div_trace_v3_total;
+   66:   return k_cycle_get_32();
+
+   51: namespace {
+   52: constexpr unsigned int kTcnDivTraceV3Capacity = 32;
+   53: constexpr unsigned int kTcnDivTraceV3Words = 32;
+   54: 
+   55: unsigned int tcn_div_trace_v3[kTcnDivTraceV3Capacity]
+   56:                               [kTcnDivTraceV3Words] = {};
+   57: unsigned int tcn_div_trace_v3_total = 0;
+   58: unsigned int tcn_div_trace_v3_consumed = 0;
+   59: unsigned int tcn_div_operator_trace_start_v3 = 0;
+   60: int tcn_div_current_operator_v3 = -1;
+   61: }
+   62: 
+   63: extern "C" unsigned int TcnDivDiagBeginOperatorV3(int operator_index) {
+   64:   tcn_div_current_operator_v3 = operator_index;
+   65:   tcn_div_operator_trace_start_v3 = tcn_div_trace_v3_total;
+   66:   return k_cycle_get_32();
+   67: }
+
+   69: extern "C" void TcnDivDiagEndOperatorV3(
+   70:     int operator_index, unsigned int start_cycles) {
+   71:   const unsigned int elapsed = k_cycle_get_32() - start_cycles;
+   72:   const unsigned int trace_end = tcn_div_trace_v3_total;
+   73:   const unsigned int oldest =
+   74:       trace_end > kTcnDivTraceV3Capacity
+   75:           ? trace_end - kTcnDivTraceV3Capacity
+   76:           : 0;
+   77: 
+   78:   const unsigned int first =
+   79:       tcn_div_operator_trace_start_v3 < oldest
+   80:           ? oldest
+   81:           : tcn_div_operator_trace_start_v3;
+   82: 
+   83:   // Update only trace records emitted by this graph operator invocation.
+   84:   // Earlier samples with the same operator index remain untouched.
+   85:   for (unsigned int seq = first; seq < trace_end; ++seq) {
+
+   70:     int operator_index, unsigned int start_cycles) {
+   71:   const unsigned int elapsed = k_cycle_get_32() - start_cycles;
+   72:   const unsigned int trace_end = tcn_div_trace_v3_total;
+   73:   const unsigned int oldest =
+   74:       trace_end > kTcnDivTraceV3Capacity
+   75:           ? trace_end - kTcnDivTraceV3Capacity
+   76:           : 0;
+   77: 
+   78:   const unsigned int first =
+   79:       tcn_div_operator_trace_start_v3 < oldest
+   80:           ? oldest
+   81:           : tcn_div_operator_trace_start_v3;
+   82: 
+   83:   // Update only trace records emitted by this graph operator invocation.
+   84:   // Earlier samples with the same operator index remain untouched.
+   85:   for (unsigned int seq = first; seq < trace_end; ++seq) {
+   86:     unsigned int* record =
+
+   82: 
+   83:   // Update only trace records emitted by this graph operator invocation.
+   84:   // Earlier samples with the same operator index remain untouched.
+   85:   for (unsigned int seq = first; seq < trace_end; ++seq) {
+   86:     unsigned int* record =
+   87:         tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+   88: 
+   89:     if (record[0] == seq &&
+   90:         static_cast<int>(record[1]) == operator_index) {
+   91:       record[30] = elapsed;
+   92:     }
+   93:   }
+   94: 
+   95:   tcn_div_current_operator_v3 = -1;
+   96: }
+   97: 
+   98: extern "C" void TcnDivDiagRecordV3(
+
+  102:     int rank2, int flat2, const int* dims2,
+  103:     int rank_out, int flat_out, const int* dims_out,
+  104:     int reason, int requires_broadcast,
+  105:     unsigned int div_cycles) {
+  106:   const unsigned int seq = tcn_div_trace_v3_total++;
+  107:   unsigned int* r = tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+  108: 
+  109:   for (unsigned int i = 0; i < kTcnDivTraceV3Words; ++i) {
+  110:     r[i] = 0;
+  111:   }
+  112: 
+  113:   r[0] = seq;
+  114:   r[1] = static_cast<unsigned int>(tcn_div_current_operator_v3);
+  115:   r[2] = static_cast<unsigned int>(type);
+  116:   r[3] = static_cast<unsigned int>(input1_tensor);
+  117:   r[4] = static_cast<unsigned int>(input2_tensor);
+  118:   r[5] = static_cast<unsigned int>(output_tensor);
+
+  104:     int reason, int requires_broadcast,
+  105:     unsigned int div_cycles) {
+  106:   const unsigned int seq = tcn_div_trace_v3_total++;
+  107:   unsigned int* r = tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+  108: 
+  109:   for (unsigned int i = 0; i < kTcnDivTraceV3Words; ++i) {
+  110:     r[i] = 0;
+  111:   }
+  112: 
+  113:   r[0] = seq;
+  114:   r[1] = static_cast<unsigned int>(tcn_div_current_operator_v3);
+  115:   r[2] = static_cast<unsigned int>(type);
+  116:   r[3] = static_cast<unsigned int>(input1_tensor);
+  117:   r[4] = static_cast<unsigned int>(input2_tensor);
+  118:   r[5] = static_cast<unsigned int>(output_tensor);
+  119: 
+  120:   r[6] = static_cast<unsigned int>(rank1);
+
+  139:   r[28] = static_cast<unsigned int>(requires_broadcast);
+  140:   r[29] = div_cycles;
+  141:   r[30] = 0;  // Filled by the graph dispatcher after the operator returns.
+  142: }
+  143: 
+  144: extern "C" unsigned int TcnDivDiagGetTraceV3(
+  145:     unsigned int* out, unsigned int max_records) {
+  146:   if (out == nullptr || max_records == 0) {
+  147:     return 0;
+  148:   }
+  149: 
+  150:   unsigned int available = tcn_div_trace_v3_total - tcn_div_trace_v3_consumed;
+  151:   if (available > max_records) {
+  152:     available = max_records;
+  153:   }
+  154: 
+  155:   for (unsigned int i = 0; i < available; ++i) {
+
+  153:   }
+  154: 
+  155:   for (unsigned int i = 0; i < available; ++i) {
+  156:     const unsigned int seq = tcn_div_trace_v3_consumed + i;
+  157:     const unsigned int* r =
+  158:         tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+  159: 
+  160:     for (unsigned int j = 0; j < kTcnDivTraceV3Words; ++j) {
+  161:       out[i * kTcnDivTraceV3Words + j] = r[j];
+  162:     }
+  163:   }
+  164: 
+  165:   tcn_div_trace_v3_consumed += available;
+  166:   return available;
+  167: }
+  168: 
+  169: 
+
+  155:   for (unsigned int i = 0; i < available; ++i) {
+  156:     const unsigned int seq = tcn_div_trace_v3_consumed + i;
+  157:     const unsigned int* r =
+  158:         tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+  159: 
+  160:     for (unsigned int j = 0; j < kTcnDivTraceV3Words; ++j) {
+  161:       out[i * kTcnDivTraceV3Words + j] = r[j];
+  162:     }
+  163:   }
+  164: 
+  165:   tcn_div_trace_v3_consumed += available;
+  166:   return available;
+  167: }
+  168: 
+  169: 
+  170: namespace tflite {
+  171: namespace {
+
+  156:     const unsigned int seq = tcn_div_trace_v3_consumed + i;
+  157:     const unsigned int* r =
+  158:         tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+  159: 
+  160:     for (unsigned int j = 0; j < kTcnDivTraceV3Words; ++j) {
+  161:       out[i * kTcnDivTraceV3Words + j] = r[j];
+  162:     }
+  163:   }
+  164: 
+  165:   tcn_div_trace_v3_consumed += available;
+  166:   return available;
+  167: }
+  168: 
+  169: 
+  170: namespace tflite {
+  171: namespace {
+  172: 
+
+Traceback (most recent call last):
+  File "<stdin>", line 18, in <module>
+AssertionError: Expected exactly one per-inference trace drain in baseline MainLoop
+
+SCRIPT EXIT CODE: 1
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v3_deferred_trace_build_20261214_223007.log
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

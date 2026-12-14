@@ -1,0 +1,35 @@
+============================================================
+QUIET V3 NORMALIZED TFLM OBJECT COMPARISON
+============================================================
+Old build: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_20261214_213303
+New build: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_quiet_tflm_20261214_220408
+Objcopy:   /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objcopy
+Log:       /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_quiet_v3_normalized_object_audit_20261214_221419.log
+
+1. VERIFY ARCHIVE MEMBER NAMES AND ORDER
+Old members: 164
+New members: 164
+[PASS] Both archives contain 164 members in identical order.
+
+2. PAIR COMPILE-DATABASE OBJECTS AND STRIP DEBUG INFORMATION
+Old TFLM compile objects: 164
+New TFLM compile objects: 164
+Normalized unchanged objects: 163
+Normalized changed objects: 1
+
+CHANGED OBJECT: @TFLM_ETHOSU_KERNEL@
+  old normalized bytes: 7768
+  new normalized bytes: 7448
+  old normalized SHA: e4f77f109031817591f829b374b75570f31c16eda05bafa48f8b957a65742856
+  new normalized SHA: 493d8e0bdfa26c12e4655afc4facdc588f81a79927086361a216b4a9a44a9ac1
+
+[PASS] Only the isolated quiet Ethos-U object changed.
+[PASS] DIV object unchanged after debug stripping.
+[PASS] Graph dispatcher object unchanged after debug stripping.
+[PASS] Other TFLM objects unchanged after debug stripping.
+
+============================================================
+NORMALIZED OBJECT AUDIT COMPLETE
+============================================================
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_quiet_v3_normalized_object_audit_20261214_221419.log
+No source, build output, firmware, or OSPI image was modified.

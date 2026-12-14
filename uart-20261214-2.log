@@ -1,0 +1,80 @@
+▒*** Booting Zephyr OS build f7f3f548f357 ***
+
+HEATSTROKE TCN V6 E8 RTSS-HE / ETHOS-U55-128
+TCN_V6_BOOT: main entered
+
+============================================================
+HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+============================================================
+MULTISAMPLE_ACTIVATION_BUFFER: address=0x2010000 capacity=2621440
+MULTISAMPLE_MODEL: address=0xc0000000 bytes=9690576
+MULTISAMPLE_PACK: address=0xc093e000 bytes=46135712
+MULTISAMPLE_PACK_OPEN: PASS records=449
+TCN_V6_RESOLVER: builtin_expected=25 custom=ethos-u status=PASS
+MULTISAMPLE_MODEL_INIT: begin
+MULTISAMPLE_MODEL_READY: inputs=5 outputs=1 ethosu=1
+MULTISAMPLE_ARENA: used=2393472 capacity=2621440 bytes
+MULTISAMPLE_RUN_MODE: selected_samples=3 ids=0,164,317
+MULTISAMPLE_PASS_BEGIN: pass=1 total_passes=1 samples=3
+TCN_V6_NPU_PROFILE: idx=1 status=0 drv_valid=1 cmd_tensor_bytes=368 base_regions=5 reserve_ms=0 invoke_ms=0 release_ms=0 irq_before=0 irq_after=1 irq_delta=1 cumulative_invoke_ms=0 cumulative_irq_delta=1
+TCN_V6_NPU_PROFILE: idx=2 status=0 drv_valid=1 cmd_tensor_bytes=440 base_regions=5 reserve_ms=0 invoke_ms=1 release_ms=0 irq_before=1 irq_after=2 irq_delta=1 cumulative_invoke_ms=1 cumulative_irq_delta=2
+TCN_V6_NPU_PROFILE: idx=3 status=0 drv_valid=1 cmd_tensor_bytes=452 base_regions=5 reserve_ms=0 invoke_ms=1 release_ms=0 irq_before=2 irq_after=3 irq_delta=1 cumulative_invoke_ms=2 cumulative_irq_delta=3
+--- 11 messages dropped ---
+TCN_V6_NPU_PROFILE: idx=15 status=0 drv_valid=1 cmd_tensor_bytes=996 base_regions=6 reserve_ms=0 invoke_ms=2 release_ms=0 irq_before=14 irq_after=15 irq_delta=1 cumulative_invoke_ms=116 cumulative_irq_delta=15
+TCN_V6_NPU_PROFILE: idx=16 status=0 drv_valid=1 cmd_tensor_bytes=368 base_regions=5 reserve_ms=0 invoke_ms=0 release_ms=0 irq_before=15 irq_after=16 irq_delta=1 cumulative_invoke_ms=116 cumulative_irq_delta=16
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=654611562 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18859207 operator_cycles_hi=0 operator_cycles_lo=673470769 cpu_pct_x100=9719 ethosu_call_pct_x100=280 graph_elapsed_ms=4209 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=79 class=MCU_KERNEL cycles=69049580 name=MEAN
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=84 class=MCU_KERNEL cycles=69046685 name=MEAN
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=116 class=MCU_KERNEL cycles=65640988 name=MIRROR_PAD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=75 class=MCU_KERNEL cycles=32510944 name=MIRROR_PAD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=98 class=MCU_KERNEL cycles=23333469 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=111 class=MCU_KERNEL cycles=17822692 name=GREATER_EQUAL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=40 class=MCU_KERNEL cycles=17283121 name=MEAN
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=35 class=MCU_KERNEL cycles=17282741 name=MEAN
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=1 reference_fallback=5 float_fallback=5\nMULTISAMPLE_INFERENCE: run=1 sample=0 success=1 cycles=673602518 elapsed_us=4210015
+MULTISAMPLE_OUTPUT: run=1 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=1 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_V6_NPU_PROFILE: idx=17 status=0 drv_valid=1 cmd_tensor_bytes=368 base_regions=5 reserve_ms=0 invoke_ms=0 release_ms=0 irq_before=16 irq_after=17 irq_delta=1 cumulative_invoke_ms=116 cumulative_irq_delta=17
+TCN_V6_NPU_PROFILE: idx=18 status=0 drv_valid=1 cmd_tensor_bytes=440 base_regions=5 reserve_ms=0 invoke_ms=0 release_ms=0 irq_before=17 irq_after=18 irq_delta=1 cumulative_invoke_ms=116 cumulative_irq_delta=18
+--- 13 messages dropped ---
+TCN_V6_NPU_PROFILE: idx=31 status=0 drv_valid=1 cmd_tensor_bytes=996 base_regions=6 reserve_ms=0 invoke_ms=2 release_ms=0 irq_before=30 irq_after=31 irq_delta=1 cumulative_invoke_ms=233 cumulative_irq_delta=31
+TCN_V6_NPU_PROFILE: idx=32 status=0 drv_valid=1 cmd_tensor_bytes=368 base_regions=5 reserve_ms=0 invoke_ms=1 release_ms=0 irq_before=31 irq_after=32 irq_delta=1 cumulative_invoke_ms=234 cumulative_irq_delta=32
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=654659985 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18859931 operator_cycles_hi=0 operator_cycles_lo=673519916 cpu_pct_x100=9719 ethosu_call_pct_x100=280 graph_elapsed_ms=4210 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=79 class=MCU_KERNEL cycles=69047172 name=MEAN
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=84 class=MCU_KERNEL cycles=69045807 name=MEAN
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=116 class=MCU_KERNEL cycles=65639073 name=MIRROR_PAD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=75 class=MCU_KERNEL cycles=32510352 name=MIRROR_PAD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=98 class=MCU_KERNEL cycles=23330765 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=111 class=MCU_KERNEL cycles=17822533 name=GREATER_EQUAL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=35 class=MCU_KERNEL cycles=17283002 name=MEAN
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=40 class=MCU_KERNEL cycles=17282775 name=MEAN
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=1 reference_fallback=5 float_fallback=5\nMULTISAMPLE_INFERENCE: run=2 sample=164 success=1 cycles=673650731 elapsed_us=4210317
+MULTISAMPLE_COMPARE: run=2 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_V6_NPU_PROFILE: idx=33 status=0 drv_valid=1 cmd_tensor_bytes=368 base_regions=5 reserve_ms=0 invoke_ms=0 release_ms=0 irq_before=32 irq_after=33 irq_delta=1 cumulative_invoke_ms=234 cumulative_irq_delta=33
+TCN_V6_NPU_PROFILE: idx=34 status=0 drv_valid=1 cmd_tensor_bytes=440 base_regions=5 reserve_ms=0 invoke_ms=1 release_ms=0 irq_before=33 irq_after=34 irq_delta=1 cumulative_invoke_ms=235 cumulative_irq_delta=34
+TCN_V6_NPU_PROFILE: idx=35 status=0 drv_valid=1 cmd_tensor_bytes=452 base_regions=5 reserve_ms=0 invoke_ms=1 release_ms=0 irq_before=34 irq_after=35 irq_delta=1 cumulative_invoke_ms=236 cumulative_irq_delta=35
+--- 11 messages dropped ---
+TCN_V6_NPU_PROFILE: idx=47 status=0 drv_valid=1 cmd_tensor_bytes=996 base_regions=6 reserve_ms=0 invoke_ms=2 release_ms=0 irq_before=46 irq_after=47 irq_delta=1 cumulative_invoke_ms=349 cumulative_irq_delta=47
+TCN_V6_NPU_PROFILE: idx=48 status=0 drv_valid=1 cmd_tensor_bytes=368 base_regions=5 reserve_ms=0 invoke_ms=0 release_ms=0 irq_before=47 irq_after=48 irq_delta=1 cumulative_invoke_ms=349 cumulative_irq_delta=48
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=654793636 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18863000 operator_cycles_hi=0 operator_cycles_lo=673656636 cpu_pct_x100=9719 ethosu_call_pct_x100=280 graph_elapsed_ms=4211 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=79 class=MCU_KERNEL cycles=69047291 name=MEAN
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=84 class=MCU_KERNEL cycles=69046621 name=MEAN
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=116 class=MCU_KERNEL cycles=65638876 name=MIRROR_PAD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=75 class=MCU_KERNEL cycles=32511067 name=MIRROR_PAD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=98 class=MCU_KERNEL cycles=23328578 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=111 class=MCU_KERNEL cycles=17822342 name=GREATER_EQUAL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=40 class=MCU_KERNEL cycles=17283026 name=MEAN
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=35 class=MCU_KERNEL cycles=17282803 name=MEAN
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=1 reference_fallback=5 float_fallback=5\nMULTISAMPLE_INFERENCE: run=3 sample=317 success=1 cycles=673787344 elapsed_us=4211170
+MULTISAMPLE_OUTPUT: run=3 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=3 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=1 completed=3
+
+MULTISAMPLE_SAMPLES_COMPLETE: count=3 expected=3
+MULTISAMPLE_TIMING_SUMMARY: count=3 total_us=12631502 average_us=4210500 min_us=4210015 max_us=4211170
+MULTISAMPLE_ARENA_FINAL: used=2393472 capacity=2621440 bytes
+MULTISAMPLE_COVERAGE_RESULT: samples=3 unique_samples=3 passes=1 result=PASS
+MULTISAMPLE_ONEPASS_RESULT: PASS total_inferences=3
+MULTISAMPLE_TEST_RESULT: PASS
+MULTISAMPLE_XIP_READ_TEST: PASS
+TCN_V6_BOOT: MainLoop returned

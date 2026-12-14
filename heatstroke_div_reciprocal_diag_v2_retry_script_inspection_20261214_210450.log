@@ -1,0 +1,811 @@
+============================================================
+DIV RECIPROCAL DIAGNOSTIC RETRY SCRIPT INSPECTION
+============================================================
+File: /home/user/sdk-alif/beeinventor/chatgpt_scripts/retry_div_reciprocal_diag_v2_verbose.sh
+
+1. West/build command context
+3-
+4-SDK="/home/user/sdk-alif"
+5-LOG_DIR="$SDK/beeinventor/test_heatstroke/log"
+6-STAMP="$(date +%Y%m%d_%H%M%S)"
+7-
+8-WORK="$SDK/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715"
+9-APP="$WORK/application"
+10-DIV="$WORK/source/div.cc"
+11:BUILD="$SDK/build_heatstroke_div_reciprocal_diag_v2_20261214_201715"
+12-
+13:BASE_BUILD="$SDK/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639"
+14:PREV_CAND_BUILD="$SDK/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639"
+15-
+16-TFLM="$SDK/optional/modules/lib/tflite-micro"
+17-SHARED_DIV="$TFLM/tensorflow/lite/micro/kernels/div.cc"
+18-ZEPHYR="$SDK/zephyr"
+19-
+20:LOG="$LOG_DIR/heatstroke_div_reciprocal_path_diagnostic_v2_verbose_retry_${STAMP}.log"
+21:BUILD_LOG="$LOG_DIR/heatstroke_div_reciprocal_path_diagnostic_v2_westbuild_${STAMP}.log"
+22-
+23-mkdir -p "$LOG_DIR"
+24-exec > >(tee -a "$LOG") 2>&1
+25-
+26-echo "============================================================"
+27:echo "DIV RECIPROCAL DIAGNOSTIC V2 - VERBOSE BUILD RETRY"
+28:echo "REUSES EXISTING ISOLATED SOURCE AND BUILD DIRECTORY"
+29-echo "NO SHARED SOURCE MODIFICATION / NO FLASH / NO OSPI WRITE"
+30-echo "============================================================"
+31-echo "Date: $(date -Is)"
+32-echo "Workspace: $WORK"
+33-echo "Application: $APP"
+34-echo "DIV source: $DIV"
+35:echo "Build: $BUILD"
+36-echo "Main log: $LOG"
+37:echo "Build output log: $BUILD_LOG"
+38-echo
+39-
+40-source "$HOME/zephyrproject/.py3.12_venv/bin/activate"
+41-
+42-echo "Python: $(command -v python3)"
+43:echo "West: $(command -v west)"
+44:echo "CMake: $(cmake --version | head -n 1)"
+45:echo "Ninja: $(ninja --version)"
+46-echo
+47-df -h "$SDK"
+48-echo
+49-
+50-echo "============================================================"
+51-echo "1. READ-ONLY PREFLIGHT"
+52-echo "============================================================"
+53-
+54-test -d "$APP"
+55:test -f "$APP/CMakeLists.txt"
+56-test -f "$APP/src/MainLoop.cc"
+57-test -f "$DIV"
+58:test -f "$BUILD/CMakeCache.txt" || true
+59-
+60-EXPECTED_DIV="3808d9d9a2ce1c03bc6643f3cfbc8bc0fd17f95a064811128822a43fadfa758b"
+61-EXPECTED_MAIN="aa4704a37f5fb75adbdd1c8b5017e6da7ef4a6c0784574bea774a3b16dd2c1cb"
+62-EXPECTED_SHARED_DIV="b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582"
+63-EXPECTED_BASE_BIN="0ee8fdc2dbdbe8106623b584c7a7313082ce178fe93d8b35291f5354b46f5143"
+64-EXPECTED_PREV_CAND_BIN="4294f054cf8e357dc85fa39c77ca96e9cf842f462fd3cc0cb8377a7349963182"
+65-EXPECTED_OSPI="0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681"
+66-
+--
+74-test "$(sha256sum "$DIV" | awk '{print $1}')" = "$EXPECTED_DIV"
+75-test "$(sha256sum "$APP/src/MainLoop.cc" | awk '{print $1}')" = "$EXPECTED_MAIN"
+76-test "$(sha256sum "$SHARED_DIV" | awk '{print $1}')" = "$EXPECTED_SHARED_DIV"
+77-
+78-DIAG_DIV_PATH="$DIV"
+79-ORIGINAL_CAND_DIV="$SDK/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc"
+80-
+81-echo
+82:echo "CMake diagnostic DIV reference:"
+83:grep -nF "$DIAG_DIV_PATH" "$APP/CMakeLists.txt"
+84:if grep -nF "$ORIGINAL_CAND_DIV" "$APP/CMakeLists.txt"; then
+85:    echo "[FATAL] Old candidate DIV path still appears in diagnostic CMake."
+86-    exit 2
+87-fi
+88-
+89-echo
+90-echo "Instrumentation markers:"
+91-grep -nE "TCN_DIV_RECIPROCAL_DIAGNOSTIC_V2|TcnDivReciprocalGetStatsV2|TCN_DIV_RECIPROCAL_STATS_V2" \
+92-    "$DIV" "$APP/src/MainLoop.cc"
+93-
+94-echo
+95-echo "Previous firmware hashes:"
+96:sha256sum "$BASE_BUILD/zephyr/zephyr.bin"
+97:sha256sum "$PREV_CAND_BUILD/zephyr/zephyr.bin"
+98:sha256sum "$PREV_CAND_BUILD/zephyr/ospi1.bin"
+99-
+100:test "$(sha256sum "$BASE_BUILD/zephyr/zephyr.bin" | awk '{print $1}')" = "$EXPECTED_BASE_BIN"
+101:test "$(sha256sum "$PREV_CAND_BUILD/zephyr/zephyr.bin" | awk '{print $1}')" = "$EXPECTED_PREV_CAND_BIN"
+102:test "$(sha256sum "$PREV_CAND_BUILD/zephyr/ospi1.bin" | awk '{print $1}')" = "$EXPECTED_OSPI"
+103-
+104-FREE_KB="$(df -Pk "$SDK" | awk 'NR==2 {print $4}')"
+105-if (( FREE_KB < 5242880 )); then
+106-    echo "[FATAL] Less than 5 GiB free."
+107-    exit 2
+108-fi
+109-
+110:echo "[PASS] Source, CMake redirection, previous images and disk checks."
+111-echo
+112-
+113-echo "============================================================"
+114:echo "2. VERIFY BUILD DIRECTORY OWNERSHIP"
+115-echo "============================================================"
+116-
+117:if [[ -f "$BUILD/CMakeCache.txt" ]]; then
+118:    grep -E '^(CMAKE_HOME_DIRECTORY|APPLICATION_SOURCE_DIR):' \
+119:        "$BUILD/CMakeCache.txt" || true
+120-
+121:    if ! grep -Fq "$APP" "$BUILD/CMakeCache.txt"; then
+122:        echo "[FATAL] Existing build directory does not identify the diagnostic app."
+123:        echo "        Refusing to build in this directory."
+124-        exit 2
+125-    fi
+126-fi
+127-
+128:echo "[PASS] Build directory is associated with the diagnostic application."
+129-echo
+130-
+131-echo "============================================================"
+132:echo "3. VERBOSE FOREGROUND BUILD"
+133-echo "============================================================"
+134-
+135-BOARD="alif_e8_dk/ae822fa0e5597xx0/rtss_he"
+136-OVERLAY="$APP/boards/alif_e8_common.overlay"
+137-CONF="$APP/prj.conf;$APP/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf"
+138-
+139:BUILD_CMD=(
+140:    west build
+141-    -p always
+142-    -v
+143-    -b "$BOARD"
+144:    -d "$BUILD"
+145-    "$APP"
+146-    --
+147-    "-DSNIPPET=ospi-flash;ethos-u55-enable"
+148-    "-DDTC_OVERLAY_FILE=$OVERLAY"
+149-    "-DCONF_FILE=$CONF"
+150:    "-DTENSORFLOW_LITE_MICRO_BUILD_TYPE=release_with_logs"
+151-    "-DMLEK_LOG_ENABLE="
+152:    "-DCMAKE_BUILD_TYPE=Release"
+153-)
+154-
+155-printf 'Command:'
+156:printf ' %q' "${BUILD_CMD[@]}"
+157-printf '\n\n'
+158-
+159-set +e
+160:"${BUILD_CMD[@]}" 2>&1 | tee "$BUILD_LOG"
+161:BUILD_RC=${PIPESTATUS[0]}
+162-set -e
+163-
+164-echo
+165:echo "WEST_BUILD_RETURN_CODE=$BUILD_RC"
+166:echo "WEST_BUILD_LOG=$BUILD_LOG"
+167-
+168:if (( BUILD_RC != 0 )); then
+169-    echo
+170-    echo "============================================================"
+171:    echo "4. BUILD FAILURE DIAGNOSTICS"
+172-    echo "============================================================"
+173-
+174-    echo "Error / failure lines:"
+175-    grep -nEi \
+176:        'error:|fatal error:|CMake Error|FAILED:|undefined reference|No such file|not found|ninja: build stopped|west build' \
+177:        "$BUILD_LOG" | tail -n 100 || true
+178-
+179-    echo
+180:    echo "Last 180 build-output lines:"
+181:    tail -n 180 "$BUILD_LOG"
+182-
+183-    echo
+184:    echo "CMake diagnostic files:"
+185:    find "$BUILD/CMakeFiles" -maxdepth 3 -type f \
+186:        \( -name 'CMakeError.log' -o -name 'CMakeOutput.log' \
+187:           -o -name 'CMakeConfigureLog.yaml' \) \
+188-        -print 2>/dev/null || true
+189-
+190-    echo
+191:    echo "CMake cache and generated build files:"
+192:    ls -l "$BUILD/CMakeCache.txt" "$BUILD/build.ninja" \
+193:        "$BUILD/compile_commands.json" 2>/dev/null || true
+194-
+195-    echo
+196:    echo "[STOP] Build failed. No firmware is authorized for flashing."
+197:    exit "$BUILD_RC"
+198-fi
+199-
+200-echo
+201-echo "============================================================"
+202:echo "5. POST-BUILD SOURCE AND IMAGE AUDIT"
+203-echo "============================================================"
+204-
+205-python3 - <<'PY'
+206-import hashlib
+207-import json
+208-import re
+209-import shutil
+210-import subprocess
+211-import tempfile
+212-from pathlib import Path
+213-
+214-SDK = Path("/home/user/sdk-alif")
+215-WORK = SDK / "beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715"
+216-APP = WORK / "application"
+217-DIV = WORK / "source/div.cc"
+218:BUILD = SDK / "build_heatstroke_div_reciprocal_diag_v2_20261214_201715"
+219-
+220:PREV = SDK / "build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639"
+221:BASE = SDK / "build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639"
+222-
+223-TFLM = SDK / "optional/modules/lib/tflite-micro"
+224-SHARED_DIV = TFLM / "tensorflow/lite/micro/kernels/div.cc"
+225-ZEPHYR = SDK / "zephyr"
+226-
+227-EXPECTED = {
+228-    "div": "3808d9d9a2ce1c03bc6643f3cfbc8bc0fd17f95a064811128822a43fadfa758b",
+229-    "main": "aa4704a37f5fb75adbdd1c8b5017e6da7ef4a6c0784574bea774a3b16dd2c1cb",
+--
+275-    )
+276-    result = {}
+277-    if p.returncode == 0:
+278-        for line in p.stdout.splitlines():
+279-            result[line[3:]] = line[:2]
+280-    return result if p.returncode == 0 else None
+281-
+282-print("Configuration and compile database:")
+283:db_path = BUILD / "compile_commands.json"
+284-check("compile database exists", db_path.is_file())
+285-
+286-db = json.loads(db_path.read_text()) if db_path.is_file() else []
+287-
+288-def src(e):
+289-    p = Path(e["file"])
+290-    if not p.is_absolute():
+291-        p = Path(e.get("directory", ".")) / p
+--
+305-    )
+306-]
+307-
+308-check("diagnostic DIV compiled exactly once", len(diag_entries) == 1, len(diag_entries))
+309-check("shared DIV compiled zero times", len(shared_entries) == 0, len(shared_entries))
+310-check("diagnostic MainLoop compiled exactly once", len(main_entries) == 1, len(main_entries))
+311-check("TopK int8 compiled exactly once", len(topk_entries) == 1, len(topk_entries))
+312-
+313:BIN = BUILD / "zephyr/zephyr.bin"
+314:ELF = BUILD / "zephyr/zephyr.elf"
+315:OSPI = BUILD / "zephyr/ospi1.bin"
+316-
+317-check("firmware BIN exists", BIN.is_file(), BIN)
+318-check("firmware ELF exists", ELF.is_file(), ELF)
+319-check("OSPI1 exists", OSPI.is_file(), OSPI)
+320-
+321-if BIN.is_file():
+322-    data = BIN.read_bytes()
+323-    for marker in [
+--
+382-
+383-def one_archive(root):
+384-    matches = list(Path(root).rglob("libmodules__tflite-micro.a"))
+385-    if len(matches) != 1:
+386-        raise RuntimeError(f"Expected one TFLM archive below {root}: {matches}")
+387-    return matches[0]
+388-
+389-old_archive = one_archive(PREV)
+390:new_archive = one_archive(BUILD)
+391-old_members = parse_ar(old_archive)
+392-new_members = parse_ar(new_archive)
+393-
+394-check("both TFLM archives have 164 members",
+395-      len(old_members) == 164 and len(new_members) == 164,
+396-      f"old={len(old_members)} new={len(new_members)}")
+397-check("TFLM archive names/order unchanged",
+398-      [x[0] for x in old_members] == [x[0] for x in new_members])
+--
+472-print(f"Diagnostic MainLoop SHA-256:\n{sha(APP / 'src/MainLoop.cc')}")
+473-
+474-print(f"\nAudit failures: {len(errors)}")
+475-if errors:
+476-    for e in errors:
+477-        print("  - " + e)
+478-    raise SystemExit(2)
+479-
+480:print("\nPOST-BUILD DIAGNOSTIC AUDIT: PASS")
+481-print("No flashing or OSPI programming was performed.")
+482-PY
+483-
+484-AUDIT_RC=$?
+485-
+486-echo
+487-echo "============================================================"
+488:echo "VERBOSE RETRY FINISHED"
+489-echo "Audit return code: $AUDIT_RC"
+490-echo "Main log: $LOG"
+491:echo "West build output: $BUILD_LOG"
+492-echo "No firmware was flashed. No OSPI image was programmed."
+493-echo "============================================================"
+494-
+495-echo
+496-echo "Terminal will remain open."
+497-exec bash -i
+
+2. Complete retry script
+     1	#!/usr/bin/env bash
+     2	set -Eeuo pipefail
+     3	
+     4	SDK="/home/user/sdk-alif"
+     5	LOG_DIR="$SDK/beeinventor/test_heatstroke/log"
+     6	STAMP="$(date +%Y%m%d_%H%M%S)"
+     7	
+     8	WORK="$SDK/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715"
+     9	APP="$WORK/application"
+    10	DIV="$WORK/source/div.cc"
+    11	BUILD="$SDK/build_heatstroke_div_reciprocal_diag_v2_20261214_201715"
+    12	
+    13	BASE_BUILD="$SDK/build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639"
+    14	PREV_CAND_BUILD="$SDK/build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639"
+    15	
+    16	TFLM="$SDK/optional/modules/lib/tflite-micro"
+    17	SHARED_DIV="$TFLM/tensorflow/lite/micro/kernels/div.cc"
+    18	ZEPHYR="$SDK/zephyr"
+    19	
+    20	LOG="$LOG_DIR/heatstroke_div_reciprocal_path_diagnostic_v2_verbose_retry_${STAMP}.log"
+    21	BUILD_LOG="$LOG_DIR/heatstroke_div_reciprocal_path_diagnostic_v2_westbuild_${STAMP}.log"
+    22	
+    23	mkdir -p "$LOG_DIR"
+    24	exec > >(tee -a "$LOG") 2>&1
+    25	
+    26	echo "============================================================"
+    27	echo "DIV RECIPROCAL DIAGNOSTIC V2 - VERBOSE BUILD RETRY"
+    28	echo "REUSES EXISTING ISOLATED SOURCE AND BUILD DIRECTORY"
+    29	echo "NO SHARED SOURCE MODIFICATION / NO FLASH / NO OSPI WRITE"
+    30	echo "============================================================"
+    31	echo "Date: $(date -Is)"
+    32	echo "Workspace: $WORK"
+    33	echo "Application: $APP"
+    34	echo "DIV source: $DIV"
+    35	echo "Build: $BUILD"
+    36	echo "Main log: $LOG"
+    37	echo "Build output log: $BUILD_LOG"
+    38	echo
+    39	
+    40	source "$HOME/zephyrproject/.py3.12_venv/bin/activate"
+    41	
+    42	echo "Python: $(command -v python3)"
+    43	echo "West: $(command -v west)"
+    44	echo "CMake: $(cmake --version | head -n 1)"
+    45	echo "Ninja: $(ninja --version)"
+    46	echo
+    47	df -h "$SDK"
+    48	echo
+    49	
+    50	echo "============================================================"
+    51	echo "1. READ-ONLY PREFLIGHT"
+    52	echo "============================================================"
+    53	
+    54	test -d "$APP"
+    55	test -f "$APP/CMakeLists.txt"
+    56	test -f "$APP/src/MainLoop.cc"
+    57	test -f "$DIV"
+    58	test -f "$BUILD/CMakeCache.txt" || true
+    59	
+    60	EXPECTED_DIV="3808d9d9a2ce1c03bc6643f3cfbc8bc0fd17f95a064811128822a43fadfa758b"
+    61	EXPECTED_MAIN="aa4704a37f5fb75adbdd1c8b5017e6da7ef4a6c0784574bea774a3b16dd2c1cb"
+    62	EXPECTED_SHARED_DIV="b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582"
+    63	EXPECTED_BASE_BIN="0ee8fdc2dbdbe8106623b584c7a7313082ce178fe93d8b35291f5354b46f5143"
+    64	EXPECTED_PREV_CAND_BIN="4294f054cf8e357dc85fa39c77ca96e9cf842f462fd3cc0cb8377a7349963182"
+    65	EXPECTED_OSPI="0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681"
+    66	
+    67	echo "Diagnostic DIV:"
+    68	sha256sum "$DIV"
+    69	echo "Diagnostic MainLoop:"
+    70	sha256sum "$APP/src/MainLoop.cc"
+    71	echo "Shared DIV:"
+    72	sha256sum "$SHARED_DIV"
+    73	
+    74	test "$(sha256sum "$DIV" | awk '{print $1}')" = "$EXPECTED_DIV"
+    75	test "$(sha256sum "$APP/src/MainLoop.cc" | awk '{print $1}')" = "$EXPECTED_MAIN"
+    76	test "$(sha256sum "$SHARED_DIV" | awk '{print $1}')" = "$EXPECTED_SHARED_DIV"
+    77	
+    78	DIAG_DIV_PATH="$DIV"
+    79	ORIGINAL_CAND_DIV="$SDK/beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc"
+    80	
+    81	echo
+    82	echo "CMake diagnostic DIV reference:"
+    83	grep -nF "$DIAG_DIV_PATH" "$APP/CMakeLists.txt"
+    84	if grep -nF "$ORIGINAL_CAND_DIV" "$APP/CMakeLists.txt"; then
+    85	    echo "[FATAL] Old candidate DIV path still appears in diagnostic CMake."
+    86	    exit 2
+    87	fi
+    88	
+    89	echo
+    90	echo "Instrumentation markers:"
+    91	grep -nE "TCN_DIV_RECIPROCAL_DIAGNOSTIC_V2|TcnDivReciprocalGetStatsV2|TCN_DIV_RECIPROCAL_STATS_V2" \
+    92	    "$DIV" "$APP/src/MainLoop.cc"
+    93	
+    94	echo
+    95	echo "Previous firmware hashes:"
+    96	sha256sum "$BASE_BUILD/zephyr/zephyr.bin"
+    97	sha256sum "$PREV_CAND_BUILD/zephyr/zephyr.bin"
+    98	sha256sum "$PREV_CAND_BUILD/zephyr/ospi1.bin"
+    99	
+   100	test "$(sha256sum "$BASE_BUILD/zephyr/zephyr.bin" | awk '{print $1}')" = "$EXPECTED_BASE_BIN"
+   101	test "$(sha256sum "$PREV_CAND_BUILD/zephyr/zephyr.bin" | awk '{print $1}')" = "$EXPECTED_PREV_CAND_BIN"
+   102	test "$(sha256sum "$PREV_CAND_BUILD/zephyr/ospi1.bin" | awk '{print $1}')" = "$EXPECTED_OSPI"
+   103	
+   104	FREE_KB="$(df -Pk "$SDK" | awk 'NR==2 {print $4}')"
+   105	if (( FREE_KB < 5242880 )); then
+   106	    echo "[FATAL] Less than 5 GiB free."
+   107	    exit 2
+   108	fi
+   109	
+   110	echo "[PASS] Source, CMake redirection, previous images and disk checks."
+   111	echo
+   112	
+   113	echo "============================================================"
+   114	echo "2. VERIFY BUILD DIRECTORY OWNERSHIP"
+   115	echo "============================================================"
+   116	
+   117	if [[ -f "$BUILD/CMakeCache.txt" ]]; then
+   118	    grep -E '^(CMAKE_HOME_DIRECTORY|APPLICATION_SOURCE_DIR):' \
+   119	        "$BUILD/CMakeCache.txt" || true
+   120	
+   121	    if ! grep -Fq "$APP" "$BUILD/CMakeCache.txt"; then
+   122	        echo "[FATAL] Existing build directory does not identify the diagnostic app."
+   123	        echo "        Refusing to build in this directory."
+   124	        exit 2
+   125	    fi
+   126	fi
+   127	
+   128	echo "[PASS] Build directory is associated with the diagnostic application."
+   129	echo
+   130	
+   131	echo "============================================================"
+   132	echo "3. VERBOSE FOREGROUND BUILD"
+   133	echo "============================================================"
+   134	
+   135	BOARD="alif_e8_dk/ae822fa0e5597xx0/rtss_he"
+   136	OVERLAY="$APP/boards/alif_e8_common.overlay"
+   137	CONF="$APP/prj.conf;$APP/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf"
+   138	
+   139	BUILD_CMD=(
+   140	    west build
+   141	    -p always
+   142	    -v
+   143	    -b "$BOARD"
+   144	    -d "$BUILD"
+   145	    "$APP"
+   146	    --
+   147	    "-DSNIPPET=ospi-flash;ethos-u55-enable"
+   148	    "-DDTC_OVERLAY_FILE=$OVERLAY"
+   149	    "-DCONF_FILE=$CONF"
+   150	    "-DTENSORFLOW_LITE_MICRO_BUILD_TYPE=release_with_logs"
+   151	    "-DMLEK_LOG_ENABLE="
+   152	    "-DCMAKE_BUILD_TYPE=Release"
+   153	)
+   154	
+   155	printf 'Command:'
+   156	printf ' %q' "${BUILD_CMD[@]}"
+   157	printf '\n\n'
+   158	
+   159	set +e
+   160	"${BUILD_CMD[@]}" 2>&1 | tee "$BUILD_LOG"
+   161	BUILD_RC=${PIPESTATUS[0]}
+   162	set -e
+   163	
+   164	echo
+   165	echo "WEST_BUILD_RETURN_CODE=$BUILD_RC"
+   166	echo "WEST_BUILD_LOG=$BUILD_LOG"
+   167	
+   168	if (( BUILD_RC != 0 )); then
+   169	    echo
+   170	    echo "============================================================"
+   171	    echo "4. BUILD FAILURE DIAGNOSTICS"
+   172	    echo "============================================================"
+   173	
+   174	    echo "Error / failure lines:"
+   175	    grep -nEi \
+   176	        'error:|fatal error:|CMake Error|FAILED:|undefined reference|No such file|not found|ninja: build stopped|west build' \
+   177	        "$BUILD_LOG" | tail -n 100 || true
+   178	
+   179	    echo
+   180	    echo "Last 180 build-output lines:"
+   181	    tail -n 180 "$BUILD_LOG"
+   182	
+   183	    echo
+   184	    echo "CMake diagnostic files:"
+   185	    find "$BUILD/CMakeFiles" -maxdepth 3 -type f \
+   186	        \( -name 'CMakeError.log' -o -name 'CMakeOutput.log' \
+   187	           -o -name 'CMakeConfigureLog.yaml' \) \
+   188	        -print 2>/dev/null || true
+   189	
+   190	    echo
+   191	    echo "CMake cache and generated build files:"
+   192	    ls -l "$BUILD/CMakeCache.txt" "$BUILD/build.ninja" \
+   193	        "$BUILD/compile_commands.json" 2>/dev/null || true
+   194	
+   195	    echo
+   196	    echo "[STOP] Build failed. No firmware is authorized for flashing."
+   197	    exit "$BUILD_RC"
+   198	fi
+   199	
+   200	echo
+   201	echo "============================================================"
+   202	echo "5. POST-BUILD SOURCE AND IMAGE AUDIT"
+   203	echo "============================================================"
+   204	
+   205	python3 - <<'PY'
+   206	import hashlib
+   207	import json
+   208	import re
+   209	import shutil
+   210	import subprocess
+   211	import tempfile
+   212	from pathlib import Path
+   213	
+   214	SDK = Path("/home/user/sdk-alif")
+   215	WORK = SDK / "beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715"
+   216	APP = WORK / "application"
+   217	DIV = WORK / "source/div.cc"
+   218	BUILD = SDK / "build_heatstroke_div_reciprocal_diag_v2_20261214_201715"
+   219	
+   220	PREV = SDK / "build_heatstroke_div_reciprocal_v2_three_samples_candidate_20261214_164639"
+   221	BASE = SDK / "build_heatstroke_div_reciprocal_v2_three_samples_baseline_20261214_164639"
+   222	
+   223	TFLM = SDK / "optional/modules/lib/tflite-micro"
+   224	SHARED_DIV = TFLM / "tensorflow/lite/micro/kernels/div.cc"
+   225	ZEPHYR = SDK / "zephyr"
+   226	
+   227	EXPECTED = {
+   228	    "div": "3808d9d9a2ce1c03bc6643f3cfbc8bc0fd17f95a064811128822a43fadfa758b",
+   229	    "main": "aa4704a37f5fb75adbdd1c8b5017e6da7ef4a6c0784574bea774a3b16dd2c1cb",
+   230	    "shared_div": "b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582",
+   231	    "baseline_bin": "0ee8fdc2dbdbe8106623b584c7a7313082ce178fe93d8b35291f5354b46f5143",
+   232	    "previous_candidate_bin": "4294f054cf8e357dc85fa39c77ca96e9cf842f462fd3cc0cb8377a7349963182",
+   233	    "ospi": "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681",
+   234	}
+   235	
+   236	MODIFIED = {
+   237	    "tensorflow/lite/micro/kernels/broadcast_to.cc": "0377663d49492057e3b82a850b2a2a637f3b420653bb62b2484cff67d42ece47",
+   238	    "tensorflow/lite/micro/kernels/ethos_u/ethosu.cc": "51b1debd452026ae12baadba3a219db3106bd14429c4bf223080a47260e9f6d1",
+   239	    "tensorflow/lite/micro/kernels/gather.cc": "d958245fa5c623e5414b74b3866d276c2abddfb1fa8a0f509a690747091d5adb",
+   240	    "tensorflow/lite/micro/kernels/micro_ops.h": "f9c668b388c40e8cadcd3dd47da79484a380948550fabb9900c61fa99cee9214",
+   241	    "tensorflow/lite/micro/micro_interpreter_graph.cc": "2b571f66279eccbba8152e4e1a3b771cbaf58703e149aaf1728ccdecd82abf5e",
+   242	    "tensorflow/lite/micro/micro_mutable_op_resolver.h": "59df3dd3344b21c87a0e592634e6497841ab2f9791e21d165c9d9e317c24f0f7",
+   243	}
+   244	UNTRACKED = {
+   245	    "tensorflow/lite/micro/kernels/micro_ops.h.bak_topk_int8": "d04d4815396caa8149a7a8c656f06d998b3427c8c9c4337f7bcb3c8a2f5eba8a",
+   246	    "tensorflow/lite/micro/kernels/topk_int8.cc": "90db1f10ddc60506513c1c868298c52217e18ce66d9da8830dda3dda1ed52dd7",
+   247	    "tensorflow/lite/micro/kernels/topk_int8.h": "ab6b4934ceeb20fc653a31b88384394f1b4fc9a1379a66b26fa04d17656afaa4",
+   248	    "tensorflow/lite/micro/micro_mutable_op_resolver.h.bak_topk_int8": "33bdab024eb695e581ef83b4662e68160b998cb12618ee8fe00653f102b84995",
+   249	}
+   250	
+   251	errors = []
+   252	
+   253	def sha(path):
+   254	    path = Path(path)
+   255	    if not path.is_file():
+   256	        return None
+   257	    h = hashlib.sha256()
+   258	    with path.open("rb") as f:
+   259	        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+   260	            h.update(chunk)
+   261	    return h.hexdigest()
+   262	
+   263	def check(name, ok, detail=""):
+   264	    print(f"[{'PASS' if ok else 'FAIL'}] {name}")
+   265	    if detail:
+   266	        print(f"       {detail}")
+   267	    if not ok:
+   268	        errors.append(name)
+   269	
+   270	def status_snapshot():
+   271	    p = subprocess.run(
+   272	        ["git", "-C", str(TFLM), "status", "--porcelain=v1",
+   273	         "--untracked-files=all"],
+   274	        capture_output=True, text=True
+   275	    )
+   276	    result = {}
+   277	    if p.returncode == 0:
+   278	        for line in p.stdout.splitlines():
+   279	            result[line[3:]] = line[:2]
+   280	    return result if p.returncode == 0 else None
+   281	
+   282	print("Configuration and compile database:")
+   283	db_path = BUILD / "compile_commands.json"
+   284	check("compile database exists", db_path.is_file())
+   285	
+   286	db = json.loads(db_path.read_text()) if db_path.is_file() else []
+   287	
+   288	def src(e):
+   289	    p = Path(e["file"])
+   290	    if not p.is_absolute():
+   291	        p = Path(e.get("directory", ".")) / p
+   292	    return p.resolve()
+   293	
+   294	diag_src = DIV.resolve()
+   295	shared_src = SHARED_DIV.resolve()
+   296	main_src = (APP / "src/MainLoop.cc").resolve()
+   297	
+   298	diag_entries = [e for e in db if src(e) == diag_src]
+   299	shared_entries = [e for e in db if src(e) == shared_src]
+   300	main_entries = [e for e in db if src(e) == main_src]
+   301	topk_entries = [
+   302	    e for e in db
+   303	    if src(e).as_posix().endswith(
+   304	        "/tensorflow/lite/micro/kernels/topk_int8.cc"
+   305	    )
+   306	]
+   307	
+   308	check("diagnostic DIV compiled exactly once", len(diag_entries) == 1, len(diag_entries))
+   309	check("shared DIV compiled zero times", len(shared_entries) == 0, len(shared_entries))
+   310	check("diagnostic MainLoop compiled exactly once", len(main_entries) == 1, len(main_entries))
+   311	check("TopK int8 compiled exactly once", len(topk_entries) == 1, len(topk_entries))
+   312	
+   313	BIN = BUILD / "zephyr/zephyr.bin"
+   314	ELF = BUILD / "zephyr/zephyr.elf"
+   315	OSPI = BUILD / "zephyr/ospi1.bin"
+   316	
+   317	check("firmware BIN exists", BIN.is_file(), BIN)
+   318	check("firmware ELF exists", ELF.is_file(), ELF)
+   319	check("OSPI1 exists", OSPI.is_file(), OSPI)
+   320	
+   321	if BIN.is_file():
+   322	    data = BIN.read_bytes()
+   323	    for marker in [
+   324	        b"TCN_DIV_RECIPROCAL_DIAGNOSTIC_V2",
+   325	        b"TCN_DIV_RECIPROCAL_STATS_V2:",
+   326	        b"selected_samples=%u ids=%u,%u,%u",
+   327	    ]:
+   328	        check(f"BIN marker: {marker.decode()}", marker in data)
+   329	
+   330	check("OSPI1 SHA matches previous candidate",
+   331	      sha(OSPI) == EXPECTED["ospi"], sha(OSPI))
+   332	
+   333	nm = shutil.which("arm-zephyr-eabi-nm")
+   334	if not nm:
+   335	    nm = "/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm"
+   336	
+   337	if Path(nm).is_file() and ELF.is_file():
+   338	    n = subprocess.run(
+   339	        [nm, "-g", "--defined-only", str(ELF)],
+   340	        capture_output=True, text=True
+   341	    )
+   342	    check("counter getter linked into ELF",
+   343	          n.returncode == 0 and "TcnDivReciprocalGetStatsV2" in n.stdout)
+   344	
+   345	print("\nTFLM archive comparison:")
+   346	def parse_ar(path):
+   347	    data = Path(path).read_bytes()
+   348	    if not data.startswith(b"!<arch>\n"):
+   349	        raise ValueError("Not an ar archive")
+   350	    off = 8
+   351	    longtab = b""
+   352	    out = []
+   353	    while off < len(data):
+   354	        h = data[off:off+60]
+   355	        if len(h) != 60 or h[58:60] != b"`\n":
+   356	            raise ValueError(f"Bad ar header at {off}")
+   357	        rawname = h[:16].decode("ascii", "replace").strip()
+   358	        size = int(h[48:58].decode("ascii", "replace").strip())
+   359	        blob = data[off+60:off+60+size]
+   360	        off += 60 + size + (size & 1)
+   361	        if rawname == "//":
+   362	            longtab = blob
+   363	            continue
+   364	        if rawname in ("/", "/SYM64/"):
+   365	            continue
+   366	        if rawname.startswith("#1/"):
+   367	            n = int(rawname[3:])
+   368	            name = blob[:n].decode("utf-8", "replace").rstrip("\0")
+   369	            blob = blob[n:]
+   370	        elif rawname.startswith("/") and rawname[1:].rstrip("/").isdigit():
+   371	            idx = int(rawname[1:].rstrip("/"))
+   372	            end = longtab.find(b"/\n", idx)
+   373	            if end < 0:
+   374	                end = longtab.find(b"\0", idx)
+   375	            if end < 0:
+   376	                end = len(longtab)
+   377	            name = longtab[idx:end].decode("utf-8", "replace")
+   378	        else:
+   379	            name = rawname[:-1] if rawname.endswith("/") else rawname
+   380	        out.append((name, blob))
+   381	    return out
+   382	
+   383	def one_archive(root):
+   384	    matches = list(Path(root).rglob("libmodules__tflite-micro.a"))
+   385	    if len(matches) != 1:
+   386	        raise RuntimeError(f"Expected one TFLM archive below {root}: {matches}")
+   387	    return matches[0]
+   388	
+   389	old_archive = one_archive(PREV)
+   390	new_archive = one_archive(BUILD)
+   391	old_members = parse_ar(old_archive)
+   392	new_members = parse_ar(new_archive)
+   393	
+   394	check("both TFLM archives have 164 members",
+   395	      len(old_members) == 164 and len(new_members) == 164,
+   396	      f"old={len(old_members)} new={len(new_members)}")
+   397	check("TFLM archive names/order unchanged",
+   398	      [x[0] for x in old_members] == [x[0] for x in new_members])
+   399	
+   400	objcopy = shutil.which("arm-zephyr-eabi-objcopy")
+   401	if not objcopy:
+   402	    objcopy = "/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objcopy"
+   403	
+   404	def stripped_hash(blob, tmp, stem):
+   405	    inp = Path(tmp) / (stem + ".o")
+   406	    out = Path(tmp) / (stem + ".stripped.o")
+   407	    inp.write_bytes(blob)
+   408	    p = subprocess.run(
+   409	        [objcopy, "--strip-debug", str(inp), str(out)],
+   410	        capture_output=True, text=True
+   411	    )
+   412	    if p.returncode != 0:
+   413	        raise RuntimeError(p.stderr)
+   414	    return sha(out)
+   415	
+   416	try:
+   417	    with tempfile.TemporaryDirectory(prefix="diag_v2_ar_") as td:
+   418	        old_hashes = [stripped_hash(b, td, f"old_{i}") for i, (_, b) in enumerate(old_members)]
+   419	        new_hashes = [stripped_hash(b, td, f"new_{i}") for i, (_, b) in enumerate(new_members)]
+   420	    changed = [
+   421	        (i, old_members[i][0], old_hashes[i], new_hashes[i])
+   422	        for i in range(min(len(old_members), len(new_members)))
+   423	        if old_hashes[i] != new_hashes[i]
+   424	    ]
+   425	    print(f"Changed normalized TFLM objects: {len(changed)}")
+   426	    for i, name, before, after in changed:
+   427	        print(f"  {i}: {name}")
+   428	        print(f"    before={before}")
+   429	        print(f"    after ={after}")
+   430	    check("only DIV object changed in TFLM archive",
+   431	          len(changed) == 1 and "div.cc" in changed[0][1].lower(),
+   432	          [(x[0], x[1]) for x in changed])
+   433	except Exception as e:
+   434	    check("TFLM archive comparison completed", False, repr(e))
+   435	
+   436	print("\nReference preservation:")
+   437	check("previous baseline BIN unchanged",
+   438	      sha(BASE / "zephyr/zephyr.bin") == EXPECTED["baseline_bin"])
+   439	check("previous reciprocal candidate BIN unchanged",
+   440	      sha(PREV / "zephyr/zephyr.bin") == EXPECTED["previous_candidate_bin"])
+   441	check("previous OSPI1 unchanged",
+   442	      sha(PREV / "zephyr/ospi1.bin") == EXPECTED["ospi"])
+   443	check("source DIV SHA unchanged",
+   444	      sha(SDK / "beeinventor/test_heatstroke/candidates/div_scalar_reciprocal_v1_20261214_133404/source/div.cc") ==
+   445	      "f014f514c4d8c46cfc394b5993fb16cd17d7e575f7b7b761417062c66164e04a")
+   446	check("shared DIV SHA unchanged", sha(SHARED_DIV) == EXPECTED["shared_div"])
+   447	
+   448	head = subprocess.run(
+   449	    ["git", "-C", str(TFLM), "rev-parse", "HEAD"],
+   450	    capture_output=True, text=True
+   451	)
+   452	check("TFLM HEAD unchanged",
+   453	      head.returncode == 0 and
+   454	      head.stdout.strip() == "8d404de73acf7687831e16d88e86e4f73cfddf8e")
+   455	
+   456	expected_status = {p: " M" for p in MODIFIED}
+   457	expected_status.update({p: "??" for p in UNTRACKED})
+   458	check("TFLM status unchanged", status_snapshot() == expected_status)
+   459	
+   460	for rel, expected in {**MODIFIED, **UNTRACKED}.items():
+   461	    check(f"TFLM preserved: {rel}", sha(TFLM / rel) == expected)
+   462	
+   463	print("\n============================================================")
+   464	print("DIAGNOSTIC IMAGE SUMMARY")
+   465	print("============================================================")
+   466	print(f"Firmware:\n{BIN}")
+   467	print(f"Firmware SHA-256:\n{sha(BIN)}")
+   468	print(f"ELF SHA-256:\n{sha(ELF)}")
+   469	print(f"OSPI1:\n{OSPI}")
+   470	print(f"OSPI1 SHA-256:\n{sha(OSPI)}")
+   471	print(f"Diagnostic DIV source SHA-256:\n{sha(DIV)}")
+   472	print(f"Diagnostic MainLoop SHA-256:\n{sha(APP / 'src/MainLoop.cc')}")
+   473	
+   474	print(f"\nAudit failures: {len(errors)}")
+   475	if errors:
+   476	    for e in errors:
+   477	        print("  - " + e)
+   478	    raise SystemExit(2)
+   479	
+   480	print("\nPOST-BUILD DIAGNOSTIC AUDIT: PASS")
+   481	print("No flashing or OSPI programming was performed.")
+   482	PY
+   483	
+   484	AUDIT_RC=$?
+   485	
+   486	echo
+   487	echo "============================================================"
+   488	echo "VERBOSE RETRY FINISHED"
+   489	echo "Audit return code: $AUDIT_RC"
+   490	echo "Main log: $LOG"
+   491	echo "West build output: $BUILD_LOG"
+   492	echo "No firmware was flashed. No OSPI image was programmed."
+   493	echo "============================================================"
+   494	
+   495	echo
+   496	echo "Terminal will remain open."
+   497	exec bash -i
+
+3. Existing backup comparison

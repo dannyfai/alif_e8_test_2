@@ -1,0 +1,68 @@
+===== HEAT-STROKE V4 CHANNEL RECIPROCAL BUILD =====
+START=2026-12-15T11:12:37+08:00
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757
+APP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application
+BUILD_DIR=/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_resume_corrected_20261215_111237.log
+
+
+===== VERIFY V4 SOURCE =====
+SHA256 f4a4535eb1eb0a433d425a421e81a0d6ad8f3a3a39142a898213ea542b8dc056  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/source/div.cc
+SHA256 6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application/src/MainLoop.cc
+V4_PATCH_SOURCE_AUDIT=PASS
+
+===== VERIFY SHARED SDK DIV SOURCE =====
+SHA256 b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+
+===== VERIFY V3 OSPI1 BASELINE =====
+SHA256 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/zephyr/ospi1.bin
+
+===== DISK SPACE CHECK =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  145G  116G  56% /
+
+===== ACTIVATE ZEPHYR ENVIRONMENT =====
+
+===== CREATE BUILD DIRECTORY =====
+BUILD_DIRECTORY_READY=/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757
+
+===== RUN FULL ALIF E8 BUILD =====
+SOURCE_DIRECTORY=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_he
+-- Snippet(s): ospi-flash ethos-u85-enable
+-- ZEPHYR_TOOLCHAIN_VARIANT not set, trying to locate Zephyr SDK
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found Dtc: /home/user/zephyr-sdk-0.17.0/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.6.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_he.dts
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application/boards/alif_e8_common.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ospi-flash/e8_ospi1.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ethos-u85-enable/snippet.overlay
+-- Found devicetree overlay: sleep.overlay
+<command-line>: fatal error: sleep.overlay: No such file or directory
+compilation terminated.
+CMake Error at /home/user/sdk-alif/zephyr/cmake/modules/extensions.cmake:4611 (message):
+  failed to preprocess devicetree files (error code 1):
+  /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_he.dts;/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application/boards/alif_e8_common.overlay;/home/user/sdk-alif/alif/snippets/ospi-flash/e8_ospi1.overlay;/home/user/sdk-alif/alif/snippets/ethos-u85-enable/snippet.overlay;sleep.overlay
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/cmake/modules/dts.cmake:257 (zephyr_dt_preprocess)
+  /home/user/sdk-alif/zephyr/cmake/modules/zephyr_default.cmake:133 (include)
+  /home/user/sdk-alif/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /home/user/sdk-alif/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:92 (include_boilerplate)
+  CMakeLists.txt:37 (find_package)
+
+
+-- Configuring incomplete, errors occurred!
+FATAL ERROR: command exited with status 1: /home/user/zephyrproject/.py3.12_venv/bin/cmake -DWEST_PYTHON=/home/user/zephyrproject/.py3.12_venv/bin/python3.12 -B/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757 -GNinja -DBOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he -DEXTRA_DTC_OVERLAY_FILE=sleep.overlay -DETHOSU_TARGET_NPU_CONFIG=ethos-u55-128 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DSNIPPET=ethos-u85-enable -S/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application
+
+===== V4 BUILD SCRIPT FINISHED: exit=1 =====
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_resume_corrected_20261215_111237.log

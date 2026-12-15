@@ -1,0 +1,100 @@
+▒*** BoV16_DEQUANTIZE_GUARD: call=1 in_rank=3 in=1,900,32 out_rank=3 out=1,900,32 scale_bits=0x3c5f9314 expected_bits=0x3d663787 scale_exact=0 zero_point=0 input_null=0 output_null=0
+oting Zephyr OS build f7f3f548f357 ***
+
+HEATSTROKE TCN V6 E8 RTSS-HE / ETHOS-U55-128
+TCN_V6V16_DEQUANTIZE_GUARD: call=2 in_rank=3 in=1,900,128 out_rank=3 out=1,900,128 scale_bits=0x3d663792 expected_bits=0x3d663787 scale_exact=0 zero_point=0 input_null=0 output_null=0
+V10_ADD_FASTPATH=FULL_PLUS_TEMPORAL
+V11_EXP_FASTPATH=CMSIS_MVE_ARM_VEXP_F32
+V10_ADD_FASTPATH=FULL_PLUS_SCALAR
+V10_SUB_FASTPATH=FULL_MINUS_SCALAR
+V10_SUB_FASTPATH=SCALAR_MINUS_FULL
+_BOOT: main entered
+
+============================================================
+HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+============================================================
+MULTISAMPLE_ACTIVATION_BUFFER: address=0x2010000 capacity=2621440
+MULTISAMPLE_MODEL: address=0xc0000000 bytes=9690576
+MULTISAMPLE_PACK: address=0xc093e000 bytes=46135712
+MULTISAMPLE_PACK_OPEN: PASS records=449
+TCN_V6_RESOLVER: builtin_expected=25 custom=ethos-u status=PASS
+MULTISAMPLE_MODEL_INIT: begin
+MULTISAMPLE_MODEL_READY: inputs=5 outputs=1 ethosu=1
+MULTISAMPLE_ARENA: used=2393472 capacity=2621440 bytes
+MULTISAMPLE_RUN_MODE: selected_samples=3 ids=0,164,317
+MULTISAMPLE_PASS_BEGIN: pass=1 total_passes=1 samples=3
+V16_DEQUANTIZE_GUARD: call=3 in_rank=3 in=1,900,6 out_rank=3 out=1,900,6 scale_bits=0x3eb65142 expected_bits=0x3d663787 scale_exact=0 zero_point=0 input_null=0 output_null=0
+V16_DEQUANTIZE_GUARD: call=4 in_rank=2 in=1,900,-1 out_rank=2 out=1,900,-1 scale_bits=0x3e4970ae expected_bits=0x3d663787 scale_exact=0 zero_point=0 input_null=0 output_null=0
+V16_DEQUANTIZE_GUARD: call=5 in_rank=2 in=1,900,-1 out_rank=2 out=1,900,-1 scale_bits=0x3e339a92 expected_bits=0x3d663787 scale_exact=0 zero_point=0 input_null=0 output_null=0
+V16_DEQUANTIZE_GUARD: call=6 in_rank=2 in=1,900,-1 out_rank=2 out=1,900,-1 scale_bits=0x3efc25db expected_bits=0x3d663787 scale_exact=0 zero_point=0 input_null=0 output_null=0
+V16_DEQUANTIZE_GUARD: call=7 in_rank=2 in=1,900,-1 out_rank=2 out=1,900,-1 scale_bits=0x3dfc710a expected_bits=0x3d663787 scale_exact=0 zero_point=0 input_null=0 output_null=0
+V16_DEQUANTIZE_GUARD: call=8 in_rank=2 in=1,900,-1 out_rank=2 out=1,900,-1 scale_bits=0x3f95eca7 expected_bits=0x3d663787 scale_exact=0 zero_point=0 input_null=0 output_null=0
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=195117722 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18653256 operator_cycles_hi=0 operator_cycles_lo=213770978 cpu_pct_x100=9127 ethosu_call_pct_x100=872 graph_elapsed_ms=1336 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=118 class=ETHOSU_CALL cycles=14026040 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=77 class=MCU_KERNEL cycles=6300296 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=117 class=MCU_KERNEL cycles=4678879 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=67 class=MCU_KERNEL cycles=4496787 name=GREATER_EQUAL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=98 class=MCU_KERNEL cycles=3820193 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=33 class=MCU_KERNEL cycles=3420178 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=55 class=MCU_KERNEL cycles=3369226 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=45 class=MCU_KERNEL cycles=3367414 name=MUL
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=1 sample=0 success=1 cycles=213905522 elapsed_us=1336909
+MULTISAMPLE_OUTPUT: run=1 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=1 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=172843828 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18645456 operator_cycles_hi=0 operator_cycles_lo=191489284 cpu_pct_x100=9026 ethosu_call_pct_x100=973 graph_elapsed_ms=1198 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=118 class=ETHOSU_CALL cycles=14026246 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=117 class=MCU_KERNEL cycles=4680077 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=67 class=MCU_KERNEL cycles=4496157 name=GREATER_EQUAL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=98 class=MCU_KERNEL cycles=3819376 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=77 class=MCU_KERNEL cycles=3805479 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=47 class=MCU_KERNEL cycles=3367035 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=55 class=MCU_KERNEL cycles=3366461 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=45 class=MCU_KERNEL cycles=3366120 name=MUL
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=2 sample=164 success=1 cycles=191623164 elapsed_us=1197644
+MULTISAMPLE_OUTPUT: run=2 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=2 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=172892366 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18648760 operator_cycles_hi=0 operator_cycles_lo=191541126 cpu_pct_x100=9026 ethosu_call_pct_x100=973 graph_elapsed_ms=1198 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=118 class=ETHOSU_CALL cycles=14027100 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=117 class=MCU_KERNEL cycles=4668109 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=67 class=MCU_KERNEL cycles=4498935 name=GREATER_EQUAL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=98 class=MCU_KERNEL cycles=3821450 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=77 class=MCU_KERNEL cycles=3805372 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=47 class=MCU_KERNEL cycles=3367445 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=55 class=MCU_KERNEL cycles=3366771 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=45 class=MCU_KERNEL cycles=3366338 name=MUL
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=3 sample=317 success=1 cycles=191675018 elapsed_us=1197968
+MULTISAMPLE_OUTPUT: run=3 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=3 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=1 completed=3
+
+TCN_DIV_TRACE_V3_DRAIN: count=18 capacity=32 expected=18
+TCN_DIV_TRACE_V3: seq=0 op=12 type=1 i1=24 r=3 f=6 d=1,1,6,0,0 i2=21 r=3 f=6 d=1,1,6,0,0 o=25 r=3 f=6 d=1,1,6,0,0 why=2 br=0 divcy=11933 opcy=17553
+TCN_DIV_TRACE_V3: seq=1 op=44 type=1 i1=66 r=3 f=28800 d=1,900,32,0,0 i2=76 r=3 f=32 d=1,1,32,0,0 o=77 r=3 f=28800 d=1,900,32,0,0 why=6 br=1 divcy=508876 opcy=514314
+TCN_DIV_TRACE_V3: seq=2 op=54 type=1 i1=92 r=1 f=1 d=1,0,0,0,0 i2=91 r=3 f=28800 d=1,900,32,0,0 o=93 r=3 f=28800 d=1,900,32,0,0 why=7 br=1 divcy=961749 opcy=966546
+TCN_DIV_TRACE_V3: seq=3 op=88 type=1 i1=136 r=3 f=115200 d=1,900,128,0,0 i2=146 r=3 f=128 d=1,1,128,0,0 o=147 r=3 f=115200 d=1,900,128,0,0 why=6 br=1 divcy=1984921 opcy=1990420
+TCN_DIV_TRACE_V3: seq=4 op=98 type=1 i1=162 r=1 f=1 d=1,0,0,0,0 i2=161 r=3 f=115200 d=1,900,128,0,0 o=163 r=3 f=115200 d=1,900,128,0,0 why=7 br=1 divcy=3815150 opcy=3819929
+TCN_DIV_TRACE_V3: seq=5 op=136 type=1 i1=223 r=3 f=5400 d=1,900,6,0,0 i2=224 r=0 f=1 d=0,0,0,0,0 o=225 r=3 f=5400 d=1,900,6,0,0 why=1 br=0 divcy=98473 opcy=103007
+TCN_DIV_TRACE_V3: seq=6 op=12 type=1 i1=24 r=3 f=6 d=1,1,6,0,0 i2=21 r=3 f=6 d=1,1,6,0,0 o=25 r=3 f=6 d=1,1,6,0,0 why=2 br=0 divcy=11724 opcy=17171
+TCN_DIV_TRACE_V3: seq=7 op=44 type=1 i1=66 r=3 f=28800 d=1,900,32,0,0 i2=76 r=3 f=32 d=1,1,32,0,0 o=77 r=3 f=28800 d=1,900,32,0,0 why=6 br=1 divcy=508783 opcy=514173
+TCN_DIV_TRACE_V3: seq=8 op=54 type=1 i1=92 r=1 f=1 d=1,0,0,0,0 i2=91 r=3 f=28800 d=1,900,32,0,0 o=93 r=3 f=28800 d=1,900,32,0,0 why=7 br=1 divcy=961514 opcy=966313
+TCN_DIV_TRACE_V3: seq=9 op=88 type=1 i1=136 r=3 f=115200 d=1,900,128,0,0 i2=146 r=3 f=128 d=1,1,128,0,0 o=147 r=3 f=115200 d=1,900,128,0,0 why=6 br=1 divcy=1985745 opcy=1991155
+TCN_DIV_TRACE_V3: seq=10 op=98 type=1 i1=162 r=1 f=1 d=1,0,0,0,0 i2=161 r=3 f=115200 d=1,900,128,0,0 o=163 r=3 f=115200 d=1,900,128,0,0 why=7 br=1 divcy=3814330 opcy=3819112
+TCN_DIV_TRACE_V3: seq=11 op=136 type=1 i1=223 r=3 f=5400 d=1,900,6,0,0 i2=224 r=0 f=1 d=0,0,0,0,0 o=225 r=3 f=5400 d=1,900,6,0,0 why=1 br=0 divcy=98830 opcy=103364
+TCN_DIV_TRACE_V3: seq=12 op=12 type=1 i1=24 r=3 f=6 d=1,1,6,0,0 i2=21 r=3 f=6 d=1,1,6,0,0 o=25 r=3 f=6 d=1,1,6,0,0 why=2 br=0 divcy=11714 opcy=17147
+TCN_DIV_TRACE_V3: seq=13 op=44 type=1 i1=66 r=3 f=28800 d=1,900,32,0,0 i2=76 r=3 f=32 d=1,1,32,0,0 o=77 r=3 f=28800 d=1,900,32,0,0 why=6 br=1 divcy=508845 opcy=514176
+TCN_DIV_TRACE_V3: seq=14 op=54 type=1 i1=92 r=1 f=1 d=1,0,0,0,0 i2=91 r=3 f=28800 d=1,900,32,0,0 o=93 r=3 f=28800 d=1,900,32,0,0 why=7 br=1 divcy=961759 opcy=966539
+TCN_DIV_TRACE_V3: seq=15 op=88 type=1 i1=136 r=3 f=115200 d=1,900,128,0,0 i2=146 r=3 f=128 d=1,1,128,0,0 o=147 r=3 f=115200 d=1,900,128,0,0 why=6 br=1 divcy=1985866 opcy=1991280
+TCN_DIV_TRACE_V3: seq=16 op=98 type=1 i1=162 r=1 f=1 d=1,0,0,0,0 i2=161 r=3 f=115200 d=1,900,128,0,0 o=163 r=3 f=115200 d=1,900,128,0,0 why=7 br=1 divcy=3816402 opcy=3821185
+TCN_DIV_TRACE_V3: seq=17 op=136 type=1 i1=223 r=3 f=5400 d=1,900,6,0,0 i2=224 r=0 f=1 d=0,0,0,0,0 o=225 r=3 f=5400 d=1,900,6,0,0 why=1 br=0 divcy=98987 opcy=103502
+TCN_DIV_TRACE_V3_RESULT: records=18 expected=18 result=PASS
+MULTISAMPLE_SAMPLES_COMPLETE: count=3 expected=3
+MULTISAMPLE_TIMING_SUMMARY: count=3 total_us=3732521 average_us=1244173 min_us=1197644 max_us=1336909
+MULTISAMPLE_ARENA_FINAL: used=2393472 capacity=2621440 bytes
+MULTISAMPLE_COVERAGE_RESULT: samples=3 unique_samples=3 passes=1 result=PASS
+MULTISAMPLE_ONEPASS_RESULT: PASS total_inferences=3
+MULTISAMPLE_TEST_RESULT: PASS
+MULTISAMPLE_XIP_READ_TEST: PASS
+TCN_V6_BOOT: MainLoop returned

@@ -1,0 +1,41 @@
+===== HEAT-STROKE V4 CHANNEL-WISE RECIPROCAL BUILD =====
+START=2026-12-15T10:37:57+08:00
+SDK_ROOT=/home/user/sdk-alif
+V3_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046
+V3_BUILD=/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046
+V4_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757
+V4_BUILD=/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_build_20261215_103757.log
+
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  145G  116G  56% /
+
+===== VERIFY V3 BASELINE =====
+SHA256 b4469c6f7cbaf5656e22cd29bde4031f46d120089d46767e49f8f4233a58ac86  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/source/div.cc
+SHA256 6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/application/src/MainLoop.cc
+SHA256 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/zephyr/ospi1.bin
+SHA256 b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+
+===== CREATE ISOLATED V4 WORKSPACE =====
+CMAKE_PATH_REBASE=application/CMakeLists.txt
+
+===== APPLY V4 DIV PATCH =====
+V4_DIV_PATCH=PASS
+V4_DIV_SHA256=f4a4535eb1eb0a433d425a421e81a0d6ad8f3a3a39142a898213ea542b8dc056
+
+===== AUDIT V3/V4 WORKSPACE DIFFERENCES =====
+ISOLATED_WORKSPACE_AUDIT=PASS changed_files=application/CMakeLists.txt,source/div.cc
+
+===== RECHECK SHARED SDK SOURCE =====
+SHA256 b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+
+===== ACTIVATE ZEPHYR ENVIRONMENT =====
+
+===== BUILD COMMAND =====
+west build -p always -b alif_e8_dk/ae822fa0e5597xx0/rtss_he -d /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757 /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757 -S ethos-u85-enable -- -DEXTRA_DTC_OVERLAY_FILE=sleep.overlay -DETHOSU_TARGET_NPU_CONFIG -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+ERROR: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757 doesn't contain a CMakeLists.txt
+FATAL ERROR: refusing to proceed without --force due to above error
+
+===== V4 SCRIPT FINISHED: exit=1 =====
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_build_20261215_103757.log

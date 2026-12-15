@@ -1,0 +1,526 @@
+MODEL=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+MODE=READ_ONLY
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+MODEL_BYTES=9690576
+MODEL_OPERATORS=201
+MODEL_TENSORS=312
+
+--- OPERATOR 17 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=30 NAME=/cvf/cvf.0/Pad_output_0 TYPE=0 SHAPE=[1,902,6]
+  OUTPUT_0
+    TENSOR=31 NAME=/cvf/cvf.0/Pad_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,902,6]
+      SCALE_COUNT=1 FIRST_SCALE=0.0377762
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 19 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=34 NAME=/Gather_5_output_0 TYPE=0 SHAPE=[1,1800]
+  OUTPUT_0
+    TENSOR=35 NAME=/Gather_5_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,1800]
+      SCALE_COUNT=1 FIRST_SCALE=0.0288185
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 21 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=37 NAME=/Gather_4_output_0 TYPE=0 SHAPE=[1,1800]
+  OUTPUT_0
+    TENSOR=38 NAME=/Gather_4_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,1800]
+      SCALE_COUNT=1 FIRST_SCALE=0.026322
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 23 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=40 NAME=/Gather_3_output_0 TYPE=0 SHAPE=[1,1800]
+  OUTPUT_0
+    TENSOR=41 NAME=/Gather_3_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,1800]
+      SCALE_COUNT=1 FIRST_SCALE=0.0281956
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 25 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=43 NAME=/Gather_2_output_0 TYPE=0 SHAPE=[1,1800]
+  OUTPUT_0
+    TENSOR=44 NAME=/Gather_2_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,1800]
+      SCALE_COUNT=1 FIRST_SCALE=0.0264407
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 27 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=46 NAME=/Gather_1_output_0 TYPE=0 SHAPE=[1,1800]
+  OUTPUT_0
+    TENSOR=47 NAME=/Gather_1_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,1800]
+      SCALE_COUNT=1 FIRST_SCALE=0.0377762
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 29 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=49 NAME=/Gather_output_0 TYPE=0 SHAPE=[1,1800]
+  OUTPUT_0
+    TENSOR=50 NAME=/Gather_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,1800]
+      SCALE_COUNT=1 FIRST_SCALE=0.0286598
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 33 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=58 NAME=/cvf/cvf.1/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.0136459
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=59 NAME=/cvf/cvf.1/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 70 BUILTIN_CODE=18 VERSION=1 ---
+  INPUT_0
+    TENSOR=81 NAME=/cvf/cvf.2/Add_1_output_0 TYPE=0 SHAPE=[1,900,32]
+  INPUT_1
+    TENSOR=117 NAME=/cvf/cvf.3/Constant_11_output_00 TYPE=0 SHAPE=[1,1,1]
+  OUTPUT_0
+    TENSOR=118 NAME=/cvf/cvf.3/Mul_10_output_0 TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 71 BUILTIN_CODE=18 VERSION=1 ---
+  INPUT_0
+    TENSOR=118 NAME=/cvf/cvf.3/Mul_10_output_0 TYPE=0 SHAPE=[1,900,32]
+  INPUT_1
+    TENSOR=116 NAME=/cvf/cvf.3/Add_3_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=119 NAME=/cvf/cvf.3/Mul_11_output_0 TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 72 BUILTIN_CODE=100 VERSION=1 ---
+  INPUT_0
+    TENSOR=119 NAME=/cvf/cvf.3/Mul_11_output_0 TYPE=0 SHAPE=[1,900,32]
+  INPUT_1
+    TENSOR=120 NAME=paddings_1 TYPE=2 SHAPE=[3,2]
+  OUTPUT_0
+    TENSOR=121 NAME=/cvf/cvf.4/Pad_output_0 TYPE=0 SHAPE=[1,906,32]
+
+--- OPERATOR 73 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=121 NAME=/cvf/cvf.4/Pad_output_0 TYPE=0 SHAPE=[1,906,32]
+  OUTPUT_0
+    TENSOR=122 NAME=/cvf/cvf.4/Pad_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,906,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.0553565
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 74 BUILTIN_CODE=32 VERSION=1 ---
+  INPUT_0
+    TENSOR=123 NAME=ethos_u_command_stream TYPE=3 SHAPE=[452]
+  INPUT_1
+    TENSOR=52 NAME=read_only TYPE=3 SHAPE=[9526608]
+  INPUT_2
+    TENSOR=53 NAME=scratch TYPE=3 SHAPE=[2372448]
+  INPUT_3
+    TENSOR=53 NAME=scratch TYPE=3 SHAPE=[2372448]
+  INPUT_4
+    TENSOR=122 NAME=/cvf/cvf.4/Pad_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,906,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.0553565
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=124 NAME=/cvf/cvf.4/Conv_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,900,64]
+      SCALE_COUNT=1 FIRST_SCALE=0.0379461
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 75 BUILTIN_CODE=100 VERSION=1 ---
+  INPUT_0
+    TENSOR=124 NAME=/cvf/cvf.4/Conv_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,900,64]
+      SCALE_COUNT=1 FIRST_SCALE=0.0379461
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  INPUT_1
+    TENSOR=125 NAME=paddings_2 TYPE=2 SHAPE=[3,2]
+  OUTPUT_0
+    TENSOR=126 NAME=/cvf/cvf.5/Pad_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,908,64]
+      SCALE_COUNT=1 FIRST_SCALE=0.0379461
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 76 BUILTIN_CODE=32 VERSION=1 ---
+  INPUT_0
+    TENSOR=127 NAME=ethos_u_command_stream TYPE=3 SHAPE=[452]
+  INPUT_1
+    TENSOR=52 NAME=read_only TYPE=3 SHAPE=[9526608]
+  INPUT_2
+    TENSOR=53 NAME=scratch TYPE=3 SHAPE=[2372448]
+  INPUT_3
+    TENSOR=53 NAME=scratch TYPE=3 SHAPE=[2372448]
+  INPUT_4
+    TENSOR=126 NAME=/cvf/cvf.5/Pad_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,908,64]
+      SCALE_COUNT=1 FIRST_SCALE=0.0379461
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=128 NAME=/cvf/cvf.5/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,128]
+      SCALE_COUNT=1 FIRST_SCALE=0.0562053
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 77 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=128 NAME=/cvf/cvf.5/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,128]
+      SCALE_COUNT=1 FIRST_SCALE=0.0562053
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=129 NAME=/cvf/cvf.5/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,128]
+
+--- OPERATOR 78 BUILTIN_CODE=39 VERSION=1 ---
+  INPUT_0
+    TENSOR=129 NAME=/cvf/cvf.5/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,128]
+  INPUT_1
+    TENSOR=130 NAME=perm3 TYPE=2 SHAPE=[3]
+  OUTPUT_0
+    TENSOR=131 NAME=/cvf/cvf.5/Conv_output_0_DequantizeLinear_Output_transposed_ TYPE=0 SHAPE=[1,128,900]
+
+--- OPERATOR 79 BUILTIN_CODE=40 VERSION=1 ---
+  INPUT_0
+    TENSOR=131 NAME=/cvf/cvf.5/Conv_output_0_DequantizeLinear_Output_transposed_ TYPE=0 SHAPE=[1,128,900]
+  INPUT_1
+    TENSOR=132 NAME=axes8 TYPE=2 SHAPE=[1]
+  OUTPUT_0
+    TENSOR=133 NAME=/cvf/cvf.6/ReduceMean_output_00 TYPE=0 SHAPE=[1,128,1]
+
+--- OPERATOR 80 BUILTIN_CODE=22 VERSION=1 ---
+  INPUT_0
+    TENSOR=133 NAME=/cvf/cvf.6/ReduceMean_output_00 TYPE=0 SHAPE=[1,128,1]
+  INPUT_1
+    TENSOR=134 NAME=new_shape TYPE=2 SHAPE=[3]
+  OUTPUT_0
+    TENSOR=135 NAME=/cvf/cvf.6/ReduceMean_output_0 TYPE=0 SHAPE=[1,1,128]
+
+--- OPERATOR 81 BUILTIN_CODE=41 VERSION=1 ---
+  INPUT_0
+    TENSOR=129 NAME=/cvf/cvf.5/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,128]
+  INPUT_1
+    TENSOR=135 NAME=/cvf/cvf.6/ReduceMean_output_0 TYPE=0 SHAPE=[1,1,128]
+  OUTPUT_0
+    TENSOR=136 NAME=/cvf/cvf.6/Sub_output_0 TYPE=0 SHAPE=[1,900,128]
+
+--- OPERATOR 82 BUILTIN_CODE=18 VERSION=1 ---
+  INPUT_0
+    TENSOR=136 NAME=/cvf/cvf.6/Sub_output_0 TYPE=0 SHAPE=[1,900,128]
+  INPUT_1
+    TENSOR=136 NAME=/cvf/cvf.6/Sub_output_0 TYPE=0 SHAPE=[1,900,128]
+  OUTPUT_0
+    TENSOR=137 NAME=/cvf/cvf.6/Mul_output_0 TYPE=0 SHAPE=[1,900,128]
+
+--- OPERATOR 117 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=191 NAME=/cvf/cvf.8/Pad_output_0 TYPE=0 SHAPE=[1,910,128]
+  OUTPUT_0
+    TENSOR=192 NAME=/cvf/cvf.8/Pad_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,910,128]
+      SCALE_COUNT=1 FIRST_SCALE=0.0485197
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 119 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=194 NAME=/cvf/cvf.8/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,6]
+      SCALE_COUNT=1 FIRST_SCALE=0.356089
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=201 NAME=/cvf/cvf.8/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,6]
+
+--- OPERATOR 121 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=195 NAME=/svf.5/Gemm_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900]
+      SCALE_COUNT=1 FIRST_SCALE=0.196719
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=203 NAME=/svf.5/Gemm_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900]
+
+--- OPERATOR 123 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=196 NAME=/svf.4/Gemm_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900]
+      SCALE_COUNT=1 FIRST_SCALE=0.175394
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=206 NAME=/svf.4/Gemm_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900]
+
+--- OPERATOR 125 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=197 NAME=/svf.3/Gemm_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900]
+      SCALE_COUNT=1 FIRST_SCALE=0.492476
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=209 NAME=/svf.3/Gemm_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900]
+
+--- OPERATOR 127 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=198 NAME=/svf.2/Gemm_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900]
+      SCALE_COUNT=1 FIRST_SCALE=0.123262
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=212 NAME=/svf.2/Gemm_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900]
+
+--- OPERATOR 129 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=199 NAME=/svf.1/Gemm_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900]
+      SCALE_COUNT=1 FIRST_SCALE=1.17128
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=215 NAME=/svf.1/Gemm_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900]
+
+--- OPERATOR 131 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=200 NAME=/svf.0/Gemm_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900]
+      SCALE_COUNT=1 FIRST_SCALE=0.187897
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=218 NAME=/svf.0/Gemm_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900]
+
+--- OPERATOR 138 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=227 NAME=/Concat_1_output_0 TYPE=0 SHAPE=[1,900,16]
+  OUTPUT_0
+    TENSOR=228 NAME=/Transpose_2_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,900,16]
+      SCALE_COUNT=1 FIRST_SCALE=0.580982
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 140 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=231 NAME=/tcn_blocks.0/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.111164
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=232 NAME=/tcn_blocks.0/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 142 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=230 NAME=/Relu_output_0_DequantizeLinear_Output_exclusive_for_tcn_dw_block_0_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.234903
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=234 NAME=/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 144 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=235 NAME=/tcn_blocks.0/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=236 NAME=/tcn_blocks.0/Relu_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.241035
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 146 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=239 NAME=/tcn_blocks.1/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.112451
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=240 NAME=/tcn_blocks.1/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 148 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=238 NAME=/tcn_blocks.0/Relu_output_0_QuantizeLinear_Output_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.241035
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=242 NAME=/tcn_blocks.0/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 150 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=243 NAME=/tcn_blocks.1/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=244 NAME=/tcn_blocks.1/Relu_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.261489
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 152 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=247 NAME=/tcn_blocks.2/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.117753
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=248 NAME=/tcn_blocks.2/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 154 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=246 NAME=/tcn_blocks.1/Relu_output_0_QuantizeLinear_Output_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.261489
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=250 NAME=/tcn_blocks.1/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 156 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=251 NAME=/tcn_blocks.2/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=252 NAME=/tcn_blocks.2/Relu_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.344558
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 158 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=255 NAME=/tcn_blocks.3/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.128312
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=256 NAME=/tcn_blocks.3/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 160 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=254 NAME=/tcn_blocks.2/Relu_output_0_QuantizeLinear_Output_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.344558
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=258 NAME=/tcn_blocks.2/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 162 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=259 NAME=/tcn_blocks.3/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=260 NAME=/tcn_blocks.3/Relu_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.449523
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 164 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=263 NAME=/tcn_blocks.4/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.131004
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=264 NAME=/tcn_blocks.4/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 166 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=262 NAME=/tcn_blocks.3/Relu_output_0_QuantizeLinear_Output_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.449523
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=266 NAME=/tcn_blocks.3/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 168 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=267 NAME=/tcn_blocks.4/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=268 NAME=/tcn_blocks.4/Relu_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.55386
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 170 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=271 NAME=/tcn_blocks.5/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.133084
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=272 NAME=/tcn_blocks.5/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 172 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=270 NAME=/tcn_blocks.4/Relu_output_0_QuantizeLinear_Output_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.55386
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=274 NAME=/tcn_blocks.4/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 174 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=275 NAME=/tcn_blocks.5/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=276 NAME=/tcn_blocks.5/Relu_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.686408
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 176 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=279 NAME=/tcn_blocks.6/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.137566
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=280 NAME=/tcn_blocks.6/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 178 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=278 NAME=/tcn_blocks.5/Relu_output_0_QuantizeLinear_Output_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.686408
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=282 NAME=/tcn_blocks.5/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 180 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=283 NAME=/tcn_blocks.6/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=284 NAME=/tcn_blocks.6/Relu_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.686408
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 182 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=287 NAME=/tcn_blocks.7/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.137748
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=288 NAME=/tcn_blocks.7/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 184 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=286 NAME=/tcn_blocks.6/Relu_output_0_QuantizeLinear_Output_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.686408
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=290 NAME=/tcn_blocks.6/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 186 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=291 NAME=/tcn_blocks.7/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=292 NAME=/tcn_blocks.7/Relu_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.737893
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 188 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=295 NAME=/tcn_blocks.8/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.15124
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=296 NAME=/tcn_blocks.8/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 190 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=294 NAME=/tcn_blocks.7/Relu_output_0_QuantizeLinear_Output_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.737893
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=298 NAME=/tcn_blocks.7/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 192 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=299 NAME=/tcn_blocks.8/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=300 NAME=/tcn_blocks.8/Relu_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.870914
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 194 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=303 NAME=/tcn_blocks.9/layer2/pointwise/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.144238
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=304 NAME=/tcn_blocks.9/layer2/pointwise/Conv_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 196 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=302 NAME=/tcn_blocks.8/Relu_output_0_QuantizeLinear_Output_copy TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.870914
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=306 NAME=/tcn_blocks.8/Relu_output_0_DequantizeLinear_Output TYPE=0 SHAPE=[1,900,32]
+
+--- OPERATOR 198 BUILTIN_CODE=114 VERSION=1 ---
+  INPUT_0
+    TENSOR=307 NAME=/tcn_blocks.9/Relu_output_0 TYPE=0 SHAPE=[1,900,32]
+  OUTPUT_0
+    TENSOR=308 NAME=/tcn_blocks.9/Relu_output_0_DequantizeLinear_Output TYPE=9 SHAPE=[1,900,32]
+      SCALE_COUNT=1 FIRST_SCALE=0.998105
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+
+--- OPERATOR 200 BUILTIN_CODE=6 VERSION=1 ---
+  INPUT_0
+    TENSOR=310 NAME=/tcn_out/Conv_output_0_QuantizeLinear_Output TYPE=9 SHAPE=[1,900,6]
+      SCALE_COUNT=1 FIRST_SCALE=0.0769451
+      ZERO_POINT_COUNT=1 FIRST_ZERO_POINT=0
+  OUTPUT_0
+    TENSOR=311 NAME=reconstructed_values TYPE=0 SHAPE=[1,900,6]
+
+OPERATOR77_MAPPING_AUDIT=PASS
+
+OPERATOR77_AUDIT=PASS
+bash: line 149: LOG: unbound variable

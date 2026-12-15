@@ -1,0 +1,1115 @@
+===== HEATSTROKE V5 MEAN / MIRROR_PAD KERNEL AUDIT =====
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831
+BUILD=/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_mean_mirror_kernel_audit_20261215_135535.log
+
+===== V5 FIRMWARE IDENTITY =====
+16b4dc69eaf4e7107aeca43e760115be42d69e63da21fa8c53966f8cbcccc479  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.bin
+b1920584d571e863ed28adb9b98849bc8a3a0561bb51724c64ebedb4e79b2de0  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.elf
+
+===== PROFILER HOTSPOTS FROM V5 UART =====
+MEAN:
+  op 79 = 68,124,575 cycles
+  op 84 = 68,124,447 cycles
+  op 35 = 17,052,894 cycles
+  op 40 = 17,052,173 cycles
+
+MIRROR_PAD:
+  op 116 = 65,446,737 cycles
+  op 75  = 32,502,085 cycles
+  op 72  = 16,294,845 cycles
+
+===== COMPILE DATABASE: REDUCTION AND PADDING KERNELS =====
+Matching kernel compile entries: 4
+
+===== KERNEL 1 =====
+SOURCE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc
+OBJECT: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc.obj
+SOURCE_SHA256: 789434b43123568a2732cb6964e5bd989204ffff8d3b0ea2b6796f2f16824ed1
+SOURCE_BYTES: 7925
+OBJECT_SHA256: d54d99cb6d944ae983349585a7bb9ff63ef0b3e31259edfc89447fe05d9bc163
+OBJECT_BYTES: 51792
+OBJECT_MTIME_NS: 1797310313811749437
+DEFINED_RELEVANT_SYMBOLS:
+00000000 t tflite::(anonymous namespace)::MirrorPadEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::MirrorPadInit(TfLiteContext*, char const*, unsigned int)
+00000000 t tflite::(anonymous namespace)::MirrorPadPrepare(TfLiteContext*, TfLiteNode*)
+00000000 T tflite::Register_MIRROR_PAD()
+RELEVANT_FLAGS: -O3 -Os -mcpu=cortex-m55 -mfpu=auto -mfloat-abi=hard
+
+===== KERNEL 2 =====
+SOURCE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pad.cc
+OBJECT: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pad.cc.obj
+SOURCE_SHA256: 1a99fad0facde3a6a5c077ba2145570b792d02acf0177af0e70c5b1ff22eaa02
+SOURCE_BYTES: 9263
+OBJECT_SHA256: 1172d5363460df90175083175b54165549b0280e200024b6e60ff94abd3a1cbb
+OBJECT_BYTES: 95588
+OBJECT_MTIME_NS: 1797310317419655826
+DEFINED_RELEVANT_SYMBOLS:
+00000000 T tflite::PadPrepare(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::PadEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::PadInit(TfLiteContext*, char const*, unsigned int)
+00000000 T tflite::Register_PAD()
+00000000 W void tflite::reference_ops::PadImpl<signed char, signed char>(tflite::PadParams const&, tflite::RuntimeShape const&, signed char const*, signed char const*, tflite::RuntimeShape const&, signed char*)
+00000000 W void tflite::reference_ops::PadImpl<float, float>(tflite::PadParams const&, tflite::RuntimeShape const&, float const*, float const*, tflite::RuntimeShape const&, float*)
+00000000 W void tflite::reference_ops::PadImpl<int, int>(tflite::PadParams const&, tflite::RuntimeShape const&, int const*, int const*, tflite::RuntimeShape const&, int*)
+00000000 W void tflite::reference_ops::PadImpl<short, short>(tflite::PadParams const&, tflite::RuntimeShape const&, short const*, short const*, tflite::RuntimeShape const&, short*)
+00000000 T tflite::Register_PADV2()
+RELEVANT_FLAGS: -O3 -Os -mcpu=cortex-m55 -mfpu=auto -mfloat-abi=hard
+
+===== KERNEL 3 =====
+SOURCE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc
+OBJECT: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc.obj
+SOURCE_SHA256: 5f9f063329c1581f7934f65edeb6efd80a843575cb539a41a7f4374034369f7f
+SOURCE_BYTES: 2788
+OBJECT_SHA256: d580c3525996228058681b006b453b2dd259b8cf93025dab393114b2c8dc9c30
+OBJECT_BYTES: 40392
+OBJECT_MTIME_NS: 1797310324337476336
+DEFINED_RELEVANT_SYMBOLS:
+00000000 T tflite::InitReduce(TfLiteContext*, char const*, unsigned int)
+00000000 T tflite::Register_MEAN()
+00000000 T tflite::PrepareMeanOrSum(TfLiteContext*, TfLiteNode*)
+00000000 T tflite::Register_REDUCE_MAX()
+00000000 T tflite::EvalMean(TfLiteContext*, TfLiteNode*)
+RELEVANT_FLAGS: -O3 -Os -mcpu=cortex-m55 -mfpu=auto -mfloat-abi=hard
+
+===== KERNEL 4 =====
+SOURCE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc
+OBJECT: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc.obj
+SOURCE_SHA256: 8878f6cd7e7072db3d0b1a8479f2fa4fc87de00bea3e1298b6dbd975da320a33
+SOURCE_BYTES: 15008
+OBJECT_SHA256: adeb1286e3f9fbd55443849fa8101f103bb474120e358ec471e974229fe35869
+OBJECT_BYTES: 141912
+OBJECT_MTIME_NS: 1797310323970485858
+DEFINED_RELEVANT_SYMBOLS:
+00000000 T tflite::ResolveAxis(int const*, int, tflite::MeanParams*)
+00000000 T tflite::EvalMaxHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 T tflite::EvalSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 t bool tflite::reference_ops::ReduceGeneric<float>(float const*, int const*, int, float*, int const*, int, int const*, long long, bool, int*, int*, float, float (*)(float, float)) [clone .isra.0]
+00000000 W tflite::reference_ops::Mean(tflite::MeanParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)
+00000000 t bool tflite::reference_ops::Reduce<float, float>(float const*, int const*, int const*, int, int, int const*, int, int*, float (*)(float, float), float*) [clone .isra.0]
+00000000 T tflite::EvalMeanHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 T tflite::PrepareMaxHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 t TfLiteStatus tflite::QuantizedMeanOrSum<signed char>(TfLiteContext*, TfLiteNode*, int*, int*, int*, tflite::OpDataReduce*, bool) [clone .isra.0]
+00000000 t TfLiteStatus tflite::QuantizedMeanOrSum<short>(TfLiteContext*, TfLiteNode*, int*, int*, int*, tflite::OpDataReduce*, bool) [clone .isra.0]
+00000000 W tflite::ReducedOutputOffset(int, int const*, int const*, int, int const*)
+00000000 T tflite::PrepareMeanOrSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 R tflite::kMaxNumberOfReducedAxis
+00000000 t tflite::EvalMaxHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)::{lambda(float, float)#1}::_FUN(float, float)
+00000000 t tflite::EvalSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)::{lambda(float, float)#1}::_FUN(float, float)
+00000000 W tflite::reference_ops::ReduceSumImpl<float, float>(float const*, int const*, int const*, int, int, int const*, int, int*, float*)::{lambda(float, float)#1}::_FUN(float, float)
+RELEVANT_FLAGS: -O3 -Os -mcpu=cortex-m55 -mfpu=auto -mfloat-abi=hard
+
+===== SOURCE IMPLEMENTATION EXCERPTS =====
+
+===== SOURCE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc =====
+...
+   19: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   20: 
+   21: namespace tflite {
+   22: namespace {
+   23: 
+   24: struct OpDataMirrorPad {
+   25:   int input_dims;
+   26:   int output_size;
+   27:   int offset;
+   28:   int output_dims_num_elements_buffer_index;
+   29:   int input_dims_num_elements_buffer_index;
+   30: };
+   31: 
+   32: // Helper method that fills the left and right pads.
+   33: template <typename T>
+   34: inline void GetPadding(const T* data, int offset, int64_t* left_pad,
+   35:                        int64_t* right_pad) {
+   36:   *left_pad = static_cast<int64_t>(*(data + offset * 2));
+   37:   *right_pad = static_cast<int64_t>(*(data + offset * 2 + 1));
+   38: }
+   39: 
+   40: // Given dimension index and the left/right padding.
+   41: // Returns the corresponding dimension in the input array.
+   42: inline int GetInputDimension(int padded_dimension, int left_pad, int right_pad,
+   43:                              int input_dim_size, int offset) {
+   44:   if (padded_dimension < left_pad) {
+   45:     const int original_ind = left_pad + offset - 1;
+   46:     return original_ind - (std::min(padded_dimension, original_ind - offset));
+   47:   }
+   48:   padded_dimension -= left_pad;
+   49:   if (padded_dimension >= input_dim_size) {
+   50:     padded_dimension -= input_dim_size;
+   51:     const int original_ind = input_dim_size - (1 + offset);
+   52:     return original_ind - std::min(padded_dimension, original_ind);
+   53:   }
+   54:   return padded_dimension;
+   55: }
+   56: 
+   57: // Given and index in output array, returns the index of the value
+   58: // in input array.
+   59: int GetFlatIndex(int index, int num_dims,
+   60:                  const TfLiteEvalTensor* padding_matrix,
+   61:                  const TfLiteIntArray* input_dims,
+   62:                  int* output_dims_num_elements, int* input_dims_num_elements,
+   63:                  const int offset) {
+   64:   int flat_index = 0;
+   65:   int64_t left_pad = 0, right_pad = 0, dimension_index, index_in_input;
+   66: 
+   67:   for (int i = 0; i < num_dims; ++i) {
+   68:     switch (padding_matrix->type) {
+   69:       case kTfLiteInt32:
+   70:         GetPadding(padding_matrix->data.i32, i, &left_pad, &right_pad);
+   71:         break;
+   72:       case kTfLiteInt64:
+   73:         GetPadding(padding_matrix->data.i64, i, &left_pad, &right_pad);
+   74:         break;
+   75:       default:
+   76:         break;
+   77:     }
+   78:     dimension_index = index / output_dims_num_elements[i];
+   79: 
+   80:     index_in_input = GetInputDimension(dimension_index, left_pad, right_pad,
+   81:                                        input_dims->data[i], offset);
+   82: 
+   83:     flat_index += index_in_input * (input_dims_num_elements)[i];
+   84:     index %= output_dims_num_elements[i];
+   85:   }
+   86: 
+   87:   return flat_index;
+   88: }
+   89: 
+   90: template <typename T>
+   91: void MirrorPad(const TfLiteEvalTensor* padding_matrix,
+   92:                const TfLiteIntArray* input_dims, int* output_dims_num_elements,
+   93:                int* input_dims_num_elements, const T* input_data,
+   94:                T* output_data, const int offset, const int num_dims,
+   95:                const int output_size) {
+   96:   for (int i = 0; i < output_size; ++i) {
+   97:     output_data[i] = input_data[GetFlatIndex(
+   98:         i, num_dims, padding_matrix, input_dims, output_dims_num_elements,
+   99:         input_dims_num_elements, offset)];
+  100:   }
+  101: }
+  102: 
+  103: TfLiteStatus MirrorPadEval(TfLiteContext* context, TfLiteNode* node) {
+  104:   TFLITE_DCHECK(node->user_data != nullptr);
+  105:   TfLiteStatus status = kTfLiteOk;
+  106:   const OpDataMirrorPad* data =
+  107:       static_cast<const OpDataMirrorPad*>(node->user_data);
+  108: 
+  109:   const TfLiteEvalTensor* input_tensor =
+  110:       tflite::micro::GetEvalInput(context, node, 0);
+  111:   const TfLiteEvalTensor* padding_matrix =
+  112:       tflite::micro::GetEvalInput(context, node, 1);
+  113: 
+  114:   TfLiteEvalTensor* output_tensor =
+  115:       tflite::micro::GetEvalOutput(context, node, 0);
+  116:   const int input_dims = data->input_dims;
+  117:   const int output_size = data->output_size;
+  118: 
+  119:   int* input_dims_num_elements = (int*)context->GetScratchBuffer(
+  120:       context, data->input_dims_num_elements_buffer_index);
+  121:   int* output_dims_num_elements = (int*)context->GetScratchBuffer(
+  122:       context, data->output_dims_num_elements_buffer_index);
+  123: 
+  124:   for (int i = 0; i < input_dims; i++) {
+  125:     output_dims_num_elements[i] = 1;
+  126:     input_dims_num_elements[i] = 1;
+  127:   }
+  128: 
+  129:   for (int i = input_dims - 2; i >= 0; i--) {
+  130:     output_dims_num_elements[i] =
+  131:         output_dims_num_elements[i + 1] * output_tensor->dims->data[i + 1];
+  132: 
+...
+  134:         input_dims_num_elements[i + 1] * input_tensor->dims->data[i + 1];
+  135:   }
+  136: 
+  137:   switch (output_tensor->type) {
+  138:     case kTfLiteFloat32: {
+  139:       MirrorPad(padding_matrix, input_tensor->dims, output_dims_num_elements,
+  140:                 input_dims_num_elements,
+  141:                 tflite::micro::GetTensorData<float>(input_tensor),
+  142:                 tflite::micro::GetTensorData<float>(output_tensor),
+  143:                 data->offset, input_dims, output_size);
+  144:       break;
+  145:     }
+  146:     case kTfLiteInt8: {
+  147:       MirrorPad(padding_matrix, input_tensor->dims, output_dims_num_elements,
+  148:                 input_dims_num_elements,
+  149:                 tflite::micro::GetTensorData<int8_t>(input_tensor),
+  150:                 tflite::micro::GetTensorData<int8_t>(output_tensor),
+  151:                 data->offset, input_dims, output_size);
+  152:       break;
+  153:     }
+  154:     default:
+  155:       status = kTfLiteError;
+  156:       break;
+  157:   }
+  158: 
+  159: #undef TF_LITE_MIRROR_PAD
+  160: 
+  161:   return status;
+  162: }
+  163: 
+  164: void* MirrorPadInit(TfLiteContext* context, const char* buffer, size_t length) {
+  165:   TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
+  166:   return context->AllocatePersistentBuffer(context, sizeof(OpDataMirrorPad));
+  167: }
+  168: 
+  169: TfLiteStatus MirrorPadPrepare(TfLiteContext* context, TfLiteNode* node) {
+  170:   MicroContext* micro_context = GetMicroContext(context);
+  171: 
+  172:   TFLITE_DCHECK(node->user_data != nullptr);
+  173:   OpDataMirrorPad* data = static_cast<OpDataMirrorPad*>(node->user_data);
+  174: 
+  175:   TfLiteTensor* input_tensor = micro_context->AllocateTempInputTensor(node, 0);
+  176:   TfLiteTensor* padding_matrix =
+  177:       micro_context->AllocateTempInputTensor(node, 1);
+  178:   TfLiteTensor* output_tensor =
+  179:       micro_context->AllocateTempOutputTensor(node, 0);
+  180: 
+  181:   TF_LITE_ENSURE_EQ(context, NumDimensions(padding_matrix), 2);
+  182:   TF_LITE_ENSURE_EQ(context, SizeOfDimension(padding_matrix, 0),
+  183:                     NumDimensions(input_tensor));
+  184:   auto* params =
+  185:       reinterpret_cast<TfLiteMirrorPaddingParams*>(node->builtin_data);
+  186:   if (params == nullptr) {
+  187:     return kTfLiteError;
+  188:   }
+  189: 
+  190:   data->offset =
+  191:       params->mode != TfLiteMirrorPaddingMode::kTfLiteMirrorPaddingReflect ? 0
+  192:                                                                            : 1;
+  193:   data->input_dims = NumDimensions(input_tensor);
+  194:   data->output_size = NumElements(output_tensor);
+  195: 
+  196:   TF_LITE_ENSURE_STATUS(context->RequestScratchBufferInArena(
+  197:       context, data->input_dims * sizeof(int),
+  198:       &data->output_dims_num_elements_buffer_index));
+  199:   TF_LITE_ENSURE_STATUS(context->RequestScratchBufferInArena(
+  200:       context, data->input_dims * sizeof(int),
+  201:       &data->input_dims_num_elements_buffer_index));
+  202: 
+  203:   micro_context->DeallocateTempTfLiteTensor(input_tensor);
+  204:   micro_context->DeallocateTempTfLiteTensor(padding_matrix);
+  205:   micro_context->DeallocateTempTfLiteTensor(output_tensor);
+  206:   return kTfLiteOk;
+  207: }
+  208: 
+  209: }  // namespace
+  210: 
+  211: TFLMRegistration Register_MIRROR_PAD() {
+  212:   return tflite::micro::RegisterOp(MirrorPadInit, MirrorPadPrepare,
+  213:                                    MirrorPadEval);
+  214: }
+  215: 
+  216: }  // namespace tflite
+
+===== SOURCE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pad.cc =====
+...
+   10: distributed under the License is distributed on an "AS IS" BASIS,
+   11: WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   12: See the License for the specific language governing permissions and
+   13: limitations under the License.
+   14: ==============================================================================*/
+   15: #include "tensorflow/lite/kernels/internal/reference/pad.h"
+   16: 
+   17: #include <string.h>
+   18: 
+   19: #include "tensorflow/lite/c/builtin_op_data.h"
+   20: #include "tensorflow/lite/c/common.h"
+   21: #include "tensorflow/lite/kernels/internal/types.h"
+   22: #include "tensorflow/lite/kernels/kernel_util.h"
+   23: #include "tensorflow/lite/kernels/op_macros.h"
+   24: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   25: #include "tensorflow/lite/micro/micro_log.h"
+   26: 
+   27: namespace tflite {
+   28: namespace {
+   29: 
+   30: struct OpData {
+   31:   PadParams params;
+   32:   int32_t output_zero_point;
+   33: };
+   34: 
+   35: void* PadInit(TfLiteContext* context, const char* buffer, size_t length) {
+   36:   TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
+   37:   return context->AllocatePersistentBuffer(context, sizeof(OpData));
+   38: }
+   39: 
+   40: TfLiteStatus PadEval(TfLiteContext* context, TfLiteNode* node) {
+   41:   TFLITE_DCHECK(node->user_data != nullptr);
+   42:   const OpData* data = static_cast<const OpData*>(node->user_data);
+   43: 
+   44:   const TfLiteEvalTensor* input =
+   45:       tflite::micro::GetEvalInput(context, node, /*index=*/0);
+   46:   const TfLiteEvalTensor* constant_values =
+   47:       NumInputs(node) == 3
+   48:           ? tflite::micro::GetEvalInput(context, node, /*index=*/2)
+   49:           : nullptr;
+   50:   TfLiteEvalTensor* output =
+   51:       tflite::micro::GetEvalOutput(context, node, /*index=*/0);
+   52: 
+   53:   switch (input->type) {
+   54:     case kTfLiteFloat32: {
+   55:       float pad_value =
+   56:           constant_values == nullptr
+   57:               ? 0.f
+   58:               : *tflite::micro::GetTensorData<float>(constant_values);
+   59:       if (data->params.resizing_category == ResizingCategory::kImageStyle) {
+   60:         reference_ops::PadImageStyle(
+   61:             data->params, tflite::micro::GetTensorShape(input),
+   62:             tflite::micro::GetTensorData<float>(input), &pad_value,
+   63:             tflite::micro::GetTensorShape(output),
+   64:             tflite::micro::GetTensorData<float>(output));
+   65:       } else {
+   66:         reference_ops::Pad(data->params, tflite::micro::GetTensorShape(input),
+   67:                            tflite::micro::GetTensorData<float>(input),
+   68:                            &pad_value, tflite::micro::GetTensorShape(output),
+   69:                            tflite::micro::GetTensorData<float>(output));
+   70:       }
+   71:     } break;
+   72:     case kTfLiteInt8: {
+   73:       int8_t pad_value;
+   74:       if (constant_values == nullptr) {
+   75:         pad_value = static_cast<uint8_t>(data->output_zero_point);
+   76:       } else {
+   77:         pad_value = *tflite::micro::GetTensorData<int8_t>(constant_values);
+   78:       }
+   79:       if (data->params.resizing_category == ResizingCategory::kImageStyle) {
+   80:         reference_ops::PadImageStyle(
+   81:             data->params, tflite::micro::GetTensorShape(input),
+   82:             tflite::micro::GetTensorData<int8_t>(input), &pad_value,
+   83:             tflite::micro::GetTensorShape(output),
+   84:             tflite::micro::GetTensorData<int8_t>(output));
+   85:       } else {
+   86:         reference_ops::Pad(data->params, tflite::micro::GetTensorShape(input),
+   87:                            tflite::micro::GetTensorData<int8_t>(input),
+   88:                            &pad_value, tflite::micro::GetTensorShape(output),
+   89:                            tflite::micro::GetTensorData<int8_t>(output));
+   90:       }
+   91:     } break;
+   92:     case kTfLiteInt16: {
+   93:       int16_t pad_value =
+   94:           constant_values == nullptr
+   95:               ? 0
+   96:               : *tflite::micro::GetTensorData<int16_t>(constant_values);
+   97:       reference_ops::Pad(data->params, tflite::micro::GetTensorShape(input),
+   98:                          tflite::micro::GetTensorData<int16_t>(input),
+   99:                          &pad_value, tflite::micro::GetTensorShape(output),
+  100:                          tflite::micro::GetTensorData<int16_t>(output));
+  101:     } break;
+  102:     case kTfLiteInt32: {
+  103:       int32_t pad_value =
+  104:           constant_values == nullptr
+  105:               ? 0
+  106:               : *tflite::micro::GetTensorData<int32_t>(constant_values);
+  107:       reference_ops::Pad(data->params, tflite::micro::GetTensorShape(input),
+  108:                          tflite::micro::GetTensorData<int32_t>(input),
+  109:                          &pad_value, tflite::micro::GetTensorShape(output),
+  110:                          tflite::micro::GetTensorData<int32_t>(output));
+  111:     } break;
+  112:     default:
+  113: 
+  114:       MicroPrintf("Type %s not currently supported by Pad.",
+  115:                   TfLiteTypeGetName(input->type));
+  116:       return kTfLiteError;
+  117:   }
+  118:   return kTfLiteOk;
+  119: }
+  120: 
+  121: }  // namespace
+  122: 
+  123: TfLiteStatus PadPrepare(TfLiteContext* context, TfLiteNode* node) {
+  124:   MicroContext* micro_context = GetMicroContext(context);
+  125: 
+  126:   TFLITE_DCHECK(node->user_data != nullptr);
+  127:   OpData* data = static_cast<OpData*>(node->user_data);
+  128: 
+  129:   TF_LITE_ENSURE(context, NumInputs(node) == 2 || NumInputs(node) == 3);
+  130:   TF_LITE_ENSURE_EQ(context, NumOutputs(node), 1);
+  131: 
+  132:   TfLiteTensor* input =
+  133:       micro_context->AllocateTempInputTensor(node, /*index=*/0);
+  134:   TF_LITE_ENSURE(context, input != nullptr);
+  135:   TfLiteTensor* paddings =
+  136:       micro_context->AllocateTempInputTensor(node, /*index=*/1);
+  137:   TF_LITE_ENSURE(context, paddings != nullptr);
+  138:   TfLiteTensor* constant_values =
+  139:       NumInputs(node) == 3
+  140:           ? micro_context->AllocateTempInputTensor(node, /*index=*/2)
+  141:           : nullptr;
+  142:   TfLiteTensor* output =
+  143:       micro_context->AllocateTempOutputTensor(node, /*index=*/0);
+  144:   TF_LITE_ENSURE(context, output != nullptr);
+  145: 
+  146:   TF_LITE_ENSURE_EQ(context, input->type, output->type);
+  147: 
+  148:   // Current implementations rely on the inputs being <= 4D.
+  149:   TF_LITE_ENSURE(context, NumDimensions(input) <=
+  150:                               reference_ops::PadKernelMaxDimensionCount());
+  151: 
+  152:   if (constant_values != nullptr) {
+  153:     TF_LITE_ENSURE_EQ(context, input->type, constant_values->type);
+  154:     // Ensure that constant_values is a scalar.
+  155:     TF_LITE_ENSURE_EQ(context, NumElements(constant_values), 1);
+  156:   }
+  157: 
+  158:   // There must be a pair of paddings for each output dimension.
+  159:   TF_LITE_ENSURE_EQ(context, GetTensorShape(paddings).FlatSize(),
+  160:                     output->dims->size * 2);
+  161: 
+  162:   // On Micro, outputs must be properly sized by the converter.
+  163:   // NOTE: This data is only available because the paddings buffer is stored in
+  164:   // the flatbuffer:
+  165:   TF_LITE_ENSURE(context, IsConstantTensor(paddings));
+  166:   const int32_t* paddings_data = GetTensorData<int32_t>(paddings);
+  167:   for (int i = 0; i < output->dims->size; i++) {
+  168:     int output_dim = output->dims->data[i];
+  169:     int expected_dim =
+  170:         input->dims->data[i] + paddings_data[i * 2] + paddings_data[i * 2 + 1];
+  171:     TF_LITE_ENSURE_EQ(context, output_dim, expected_dim);
+  172:   }
+  173: 
+  174:   // Calculate OpData:
+  175:   data->params.resizing_category = ResizingCategory::kGenericResize;
+  176:   const int paddings_total = GetTensorShape(paddings).FlatSize();
+  177:   if (paddings_total == 8 && (paddings_data[0] == 0 && paddings_data[1] == 0) &&
+  178:       (paddings_data[6] == 0 && paddings_data[7] == 0)) {
+  179:     data->params.resizing_category = ResizingCategory::kImageStyle;
+  180:   }
+  181: 
+  182:   const int num_input_dimensions = NumDimensions(input);
+  183:   data->params.left_padding_count = num_input_dimensions;
+  184:   data->params.right_padding_count = num_input_dimensions;
+  185: 
+  186:   for (int idx = num_input_dimensions - 1; idx >= 0; --idx) {
+  187:     data->params.left_padding[idx] = paddings_data[idx * 2];
+  188:     data->params.right_padding[idx] = paddings_data[idx * 2 + 1];
+  189:   }
+  190: 
+  191:   if (input->type == kTfLiteInt8) {
+  192:     if (constant_values == nullptr) {
+  193:       // Quantized Pad requires that 0 is represented in the quantized
+  194:       // range.
+  195:       TF_LITE_ENSURE(context, output->params.zero_point >=
+  196:                                   std::numeric_limits<int8_t>::min());
+  197:       TF_LITE_ENSURE(context, output->params.zero_point <=
+  198:                                   std::numeric_limits<int8_t>::max());
+  199:     } else {
+  200:       // Quantized Pad requires that 'constant_values' is represented in the
+  201:       // same quantized range as the input and output tensors.
+  202:       TF_LITE_ENSURE_EQ(context, output->params.zero_point,
+  203:                         constant_values->params.zero_point);
+  204:       TF_LITE_ENSURE_EQ(context, static_cast<double>(output->params.scale),
+  205:                         static_cast<double>(constant_values->params.scale));
+  206:     }
+  207:     data->output_zero_point = output->params.zero_point;
+  208:   }
+  209: 
+  210:   micro_context->DeallocateTempTfLiteTensor(input);
+  211:   micro_context->DeallocateTempTfLiteTensor(paddings);
+  212:   if (constant_values != nullptr) {
+  213:     micro_context->DeallocateTempTfLiteTensor(constant_values);
+  214:   }
+  215:   micro_context->DeallocateTempTfLiteTensor(output);
+  216: 
+  217:   return kTfLiteOk;
+  218: }
+  219: 
+  220: TFLMRegistration Register_PAD() {
+  221:   return tflite::micro::RegisterOp(PadInit, PadPrepare, PadEval);
+  222: }
+  223: 
+  224: // Also register Pad as PadV2.
+  225: TFLMRegistration Register_PADV2() {
+  226:   return tflite::micro::RegisterOp(PadInit, PadPrepare, PadEval);
+  227: }
+  228: 
+  229: }  // namespace tflite
+
+===== SOURCE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc =====
+...
+   11: WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   12: See the License for the specific language governing permissions and
+   13: limitations under the License.
+   14: ==============================================================================*/
+   15: 
+   16: #include "tensorflow/lite/kernels/internal/reference/reduce.h"
+   17: 
+   18: #include "tensorflow/lite/c/builtin_op_data.h"
+   19: #include "tensorflow/lite/c/common.h"
+   20: #include "tensorflow/lite/kernels/internal/quantization_util.h"
+   21: #include "tensorflow/lite/kernels/internal/reference/integer_ops/mean.h"
+   22: #include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+   23: #include "tensorflow/lite/kernels/internal/types.h"
+   24: #include "tensorflow/lite/kernels/kernel_util.h"
+   25: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   26: #include "tensorflow/lite/micro/kernels/reduce.h"
+   27: #include "tensorflow/lite/micro/micro_utils.h"
+   28: 
+   29: namespace tflite {
+   30: 
+   31: void* InitReduce(TfLiteContext* context, const char* buffer, size_t length) {
+   32:   void* op_data =
+   33:       context->AllocatePersistentBuffer(context, sizeof(OpDataReduce));
+   34:   return new (op_data) OpDataReduce();
+   35: }
+   36: 
+   37: TfLiteStatus PrepareMax(TfLiteContext* context, TfLiteNode* node) {
+   38:   return PrepareMaxHelper(context, node,
+   39:                           static_cast<OpDataReduce*>(node->user_data));
+   40: }
+   41: 
+   42: TfLiteStatus PrepareMeanOrSum(TfLiteContext* context, TfLiteNode* node) {
+   43:   return PrepareMeanOrSumHelper(context, node,
+   44:                                 static_cast<OpDataReduce*>(node->user_data));
+   45: }
+   46: 
+   47: TfLiteStatus EvalMean(TfLiteContext* context, TfLiteNode* node) {
+   48:   return EvalMeanHelper(context, node,
+   49:                         static_cast<OpDataReduce*>(node->user_data));
+   50: }
+   51: 
+   52: TfLiteStatus EvalMax(TfLiteContext* context, TfLiteNode* node) {
+   53:   OpDataReduce* op_data = static_cast<OpDataReduce*>(node->user_data);
+   54:   return EvalMaxHelper(context, node, op_data);
+   55: }
+   56: 
+   57: TfLiteStatus EvalSum(TfLiteContext* context, TfLiteNode* node) {
+   58:   return EvalSumHelper(context, node,
+   59:                        static_cast<OpDataReduce*>(node->user_data));
+   60: }
+   61: 
+   62: TFLMRegistration Register_MEAN() {
+   63:   return tflite::micro::RegisterOp(InitReduce, PrepareMeanOrSum, EvalMean);
+   64: }
+   65: 
+   66: TFLMRegistration Register_REDUCE_MAX() {
+   67:   return tflite::micro::RegisterOp(InitReduce, PrepareMax, EvalMax);
+   68: }
+   69: 
+   70: TFLMRegistration Register_SUM() {
+   71:   return tflite::micro::RegisterOp(InitReduce, PrepareMeanOrSum, EvalSum);
+   72: }
+   73: 
+   74: }  // namespace tflite
+
+===== SOURCE: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc =====
+...
+   14: ==============================================================================*/
+   15: 
+   16: #include "tensorflow/lite/c/builtin_op_data.h"
+   17: #include "tensorflow/lite/c/common.h"
+   18: #include "tensorflow/lite/kernels/internal/quantization_util.h"
+   19: #include "tensorflow/lite/kernels/internal/reference/integer_ops/mean.h"
+   20: #include "tensorflow/lite/kernels/internal/reference/reduce.h"
+   21: #include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+   22: #include "tensorflow/lite/kernels/internal/types.h"
+   23: #include "tensorflow/lite/kernels/kernel_util.h"
+   24: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   25: #include "tensorflow/lite/micro/kernels/reduce.h"
+   26: #include "tensorflow/lite/micro/micro_log.h"
+   27: #include "tensorflow/lite/micro/micro_utils.h"
+   28: 
+   29: namespace tflite {
+   30: 
+   31: const int kMaxNumberOfAxis = 5;
+   32: const int kMaxNumberOfReducedAxis = 2;
+   33: 
+   34: TfLiteStatus PrepareSimple(TfLiteContext* context, TfLiteNode* node,
+   35:                            int32_t* multiplier, int* shift) {
+   36:   MicroContext* micro_context = GetMicroContext(context);
+   37: 
+   38:   // Inputs Tensor (dtype depends on quantization):
+   39:   // [0] = Input
+   40:   // [1] = Axis
+   41:   TfLiteTensor* input = micro_context->AllocateTempInputTensor(node, 0);
+   42: 
+   43:   // Outputs Tensor (dtype depends on quantization):
+   44:   // [0] = Output
+   45: 
+   46:   // Validate number of inputs and outputs
+   47:   TF_LITE_ENSURE_EQ(context, node->inputs->size, 2);
+   48:   TF_LITE_ENSURE_EQ(context, node->outputs->size, 1);
+   49: 
+...
+   63:   micro_context->DeallocateTempTfLiteTensor(input);
+   64:   return kTfLiteOk;
+   65: }
+   66: 
+   67: TfLiteStatus PrepareMaxHelper(TfLiteContext* context, TfLiteNode* node,
+   68:                               OpDataReduce* op_data) {
+   69:   TF_LITE_ENSURE_OK(context, PrepareSimple(context, node, &op_data->multiplier,
+   70:                                            &op_data->shift));
+   71: 
+   72:   MicroContext* micro_context = GetMicroContext(context);
+   73:   TfLiteTensor* input = micro_context->AllocateTempInputTensor(node, 0);
+   74:   TfLiteTensor* output = micro_context->AllocateTempOutputTensor(node, 0);
+   75:   TfLiteTensor* axis = micro_context->AllocateTempInputTensor(node, 1);
+   76: 
+   77:   op_data->input_zp = input->params.zero_point;
+   78:   op_data->input_scale = input->params.scale;
+   79:   op_data->output_zp = output->params.zero_point;
+   80:   op_data->output_scale = output->params.scale;
+   81:   op_data->num_output_elements = NumElements(output);
+   82: 
+   83:   context->RequestScratchBufferInArena(context, sizeof(int) * input->dims->size,
+   84:                                        &op_data->temp_buffer_idx);
+   85:   context->RequestScratchBufferInArena(
+...
+   90:   micro_context->DeallocateTempTfLiteTensor(output);
+   91:   micro_context->DeallocateTempTfLiteTensor(axis);
+   92:   return kTfLiteOk;
+   93: }
+   94: 
+   95: TfLiteStatus PrepareMeanOrSumHelper(TfLiteContext* context, TfLiteNode* node,
+   96:                                     OpDataReduce* op_data) {
+   97:   MicroContext* micro_context = GetMicroContext(context);
+   98:   TfLiteTensor* input = micro_context->AllocateTempInputTensor(node, 0);
+   99:   TfLiteTensor* output = micro_context->AllocateTempOutputTensor(node, 0);
+  100:   TfLiteTensor* axis = micro_context->AllocateTempInputTensor(node, 1);
+  101:   if (input->type == kTfLiteInt8 || input->type == kTfLiteInt16) {
+  102:     const double real_multiplier = static_cast<double>(input->params.scale) /
+  103:                                    static_cast<double>(output->params.scale);
+  104:     QuantizeMultiplier(real_multiplier, &op_data->multiplier, &op_data->shift);
+  105:   }
+  106: 
+  107:   int output_size = NumElements(output);
+  108:   op_data->num_axis = NumElements(axis);
+  109: 
+  110:   if (input->type == kTfLiteInt8 || input->type == kTfLiteInt16) {
+  111:     context->RequestScratchBufferInArena(context, output_size * sizeof(int32_t),
+  112:                                          &op_data->temp_buffer_idx);
+  113:     op_data->input_zp = input->params.zero_point;
+...
+  125:   micro_context->DeallocateTempTfLiteTensor(axis);
+  126:   return kTfLiteOk;
+  127: }
+  128: 
+  129: void ResolveAxis(const int* axis_data, int axis_count,
+  130:                  tflite::MeanParams* op_params) {
+  131:   int i = 0;
+  132:   for (; i < axis_count; ++i) {
+  133:     op_params->axis[i] = static_cast<int16_t>(axis_data[i]);
+  134:   }
+  135:   for (; i < 4; ++i) {
+  136:     op_params->axis[i] = 1;
+  137:   }
+  138:   op_params->axis_count = axis_count;
+  139: }
+  140: 
+  141: template <typename T>
+  142: TfLiteStatus QuantizedMeanOrSum(TfLiteContext* context, TfLiteNode* node,
+  143:                                 int* temp_index, int* resolved_axis,
+  144:                                 int32_t* temp_sum, OpDataReduce* op_data,
+  145:                                 bool compute_sum) {
+  146:   const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+  147:   const TfLiteEvalTensor* axis = tflite::micro::GetEvalInput(context, node, 1);
+  148:   TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
+  149:   TfLiteReducerParams* params =
+  150:       static_cast<TfLiteReducerParams*>(node->builtin_data);
+  151: 
+  152:   bool result = reference_ops::QuantizedMeanOrSumExtraArgs<T, int32_t>(
+  153:       tflite::micro::GetTensorData<T>(input), op_data->input_zp,
+  154:       op_data->input_scale, &input->dims->data[0], input->dims->size,
+  155:       tflite::micro::GetTensorData<T>(output), op_data->output_scale,
+  156:       op_data->multiplier, op_data->shift, op_data->output_zp,
+  157:       &output->dims->data[0], output->dims->size,
+  158:       tflite::micro::GetTensorData<int>(axis), op_data->num_axis,
+  159:       params->keep_dims, temp_index, resolved_axis, temp_sum, compute_sum);
+  160:   TF_LITE_ENSURE(context, result);
+  161: 
+  162:   return kTfLiteOk;
+  163: }
+  164: 
+  165: template <typename integer_type>
+  166: TfLiteStatus EvalIntegerMean(TfLiteContext* context, TfLiteNode* node,
+  167:                              int num_axis, OpDataReduce* op_data,
+  168:                              int* temp_index, int* resolved_axis) {
+  169:   int32_t* temp_sum = static_cast<int32_t*>(
+  170:       context->GetScratchBuffer(context, op_data->temp_buffer_idx));
+  171: 
+  172:   QuantizedMeanOrSum<integer_type>(context, node, temp_index, resolved_axis,
+  173:                                    temp_sum, op_data, /*compute_sum=*/false);
+  174: 
+  175:   return kTfLiteOk;
+  176: }
+  177: 
+  178: TfLiteStatus EvalMeanHelper(TfLiteContext* context, TfLiteNode* node,
+  179:                             OpDataReduce* op_data) {
+  180:   const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+  181:   const TfLiteEvalTensor* axis = tflite::micro::GetEvalInput(context, node, 1);
+  182:   TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
+  183:   TfLiteReducerParams* params =
+  184:       reinterpret_cast<TfLiteReducerParams*>(node->builtin_data);
+  185: 
+  186:   int num_axis = static_cast<int>(ElementCount(*axis->dims));
+  187:   int temp_index[kMaxNumberOfAxis];
+  188:   int resolved_axis[kMaxNumberOfReducedAxis];
+  189: 
+  190:   switch (input->type) {
+  191:     case kTfLiteFloat32: {
+  192:       tflite::MeanParams op_params;
+  193:       ResolveAxis(tflite::micro::GetTensorData<int>(axis), num_axis,
+  194:                   &op_params);
+  195: 
+  196:       // Special case mean implementation exists for 4D mean across axes 1
+  197:       // and 2.
+  198:       bool special_case_4d_axes_1_and_2 =
+  199:           input->dims->size == 4 && op_params.axis_count == 2 &&
+  200:           ((op_params.axis[0] == 1 && op_params.axis[1] == 2) ||
+  201:            (op_params.axis[0] == 2 && op_params.axis[1] == 1));
+  202: 
+  203:       // Defer to specialized implementation for 4D Mean across axes 1 & 2.
+  204:       if (params->keep_dims && special_case_4d_axes_1_and_2) {
+  205:         reference_ops::Mean(op_params, tflite::micro::GetTensorShape(input),
+  206:                             tflite::micro::GetTensorData<float>(input),
+  207:                             tflite::micro::GetTensorShape(output),
+  208:                             tflite::micro::GetTensorData<float>(output));
+  209:       } else {
+  210:         TF_LITE_ENSURE(
+  211:             context,
+  212:             reference_ops::Mean(
+  213:                 tflite::micro::GetTensorData<float>(input), input->dims->data,
+  214:                 input->dims->size, tflite::micro::GetTensorData<float>(output),
+  215:                 output->dims->data, output->dims->size,
+  216:                 tflite::micro::GetTensorData<int>(axis), num_axis,
+  217:                 params->keep_dims, temp_index, resolved_axis,
+  218:                 tflite::micro::GetTensorData<float>(output)));
+  219:       }
+  220:     } break;
+  221:     case kTfLiteInt8: {
+  222:       TF_LITE_ENSURE_OK(
+  223:           context, EvalIntegerMean<int8_t>(context, node, num_axis, op_data,
+  224:                                            temp_index, resolved_axis));
+  225:     } break;
+  226:     case kTfLiteInt16: {
+  227:       TF_LITE_ENSURE_OK(
+  228:           context, EvalIntegerMean<int16_t>(context, node, num_axis, op_data,
+  229:                                             temp_index, resolved_axis));
+  230:     } break;
+  231:     default:
+  232:       TF_LITE_ENSURE_MSG(context, false,
+  233:                          "Currently, only float32, int8 or int16 input type "
+  234:                          "is supported.");
+  235:   }
+  236:   return kTfLiteOk;
+  237: }
+  238: 
+  239: TfLiteStatus EvalMaxHelper(TfLiteContext* context, TfLiteNode* node,
+  240:                            OpDataReduce* op_data) {
+  241:   const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+  242:   const TfLiteEvalTensor* axis = tflite::micro::GetEvalInput(context, node, 1);
+  243:   TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
+  244:   TF_LITE_ENSURE_TYPES_EQ(context, input->type, output->type);
+  245:   TfLiteReducerParams* params =
+  246:       static_cast<TfLiteReducerParams*>(node->builtin_data);
+  247: 
+  248:   // Interpret an axis tensor with null dimensions as a scalar
+  249:   int num_axis = static_cast<int>(ElementCount(*axis->dims));
+  250:   int* temp_buffer = static_cast<int*>(
+  251:       context->GetScratchBuffer(context, op_data->temp_buffer_idx));
+  252:   int* resolved_axis = static_cast<int*>(
+  253:       context->GetScratchBuffer(context, op_data->resolved_axis_idx));
+  254:   switch (input->type) {
+  255:     case kTfLiteFloat32:
+  256:       TF_LITE_ENSURE(
+  257:           context,
+  258:           reference_ops::ReduceGeneric<float>(
+  259:               tflite::micro::GetTensorData<float>(input), input->dims->data,
+  260:               input->dims->size, tflite::micro::GetTensorData<float>(output),
+  261:               output->dims->data, output->dims->size,
+  262:               tflite::micro::GetTensorData<int>(axis), num_axis,
+  263:               params->keep_dims, temp_buffer, resolved_axis,
+  264:               std::numeric_limits<float>::lowest(),
+  265:               [](const float current, const float in) -> float {
+  266:                 return (in > current) ? in : current;
+  267:               }));
+  268:       break;
+  269:     case kTfLiteInt8:
+  270:       TF_LITE_ENSURE_EQ(context, static_cast<double>(op_data->input_scale),
+  271:                         static_cast<double>(op_data->output_scale));
+  272:       TF_LITE_ENSURE_EQ(context, op_data->input_zp, op_data->output_zp);
+  273:       TF_LITE_ENSURE(
+  274:           context,
+  275:           reference_ops::ReduceGeneric<int8_t>(
+  276:               tflite::micro::GetTensorData<int8_t>(input), input->dims->data,
+  277:               input->dims->size, tflite::micro::GetTensorData<int8_t>(output),
+  278:               output->dims->data, output->dims->size,
+  279:               tflite::micro::GetTensorData<int>(axis), num_axis,
+  280:               params->keep_dims, temp_buffer, resolved_axis,
+  281:               std::numeric_limits<int8_t>::lowest(),
+  282:               [](const int8_t current, const int8_t in) -> int8_t {
+  283:                 return (in > current) ? in : current;
+  284:               }));
+  285:       break;
+  286:     default:
+  287:       MicroPrintf("Only float32 and int8 types are supported.");
+  288:       return kTfLiteError;
+  289:   }
+  290:   return kTfLiteOk;
+  291: }
+  292: 
+  293: TfLiteStatus EvalSumHelper(TfLiteContext* context, TfLiteNode* node,
+  294:                            OpDataReduce* op_data) {
+  295:   const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+  296:   const TfLiteEvalTensor* axis = tflite::micro::GetEvalInput(context, node, 1);
+  297:   TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
+  298:   TF_LITE_ENSURE_TYPES_EQ(context, input->type, output->type);
+  299:   TfLiteReducerParams* params =
+  300:       static_cast<TfLiteReducerParams*>(node->builtin_data);
+  301: 
+... excerpt limit reached ...
+
+===== APPLICATION PROFILE AND MODEL METADATA CODE =====
+
+PROFILE SOURCE: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/micro_interpreter_graph.cc
+387-            (best < 0 ||
+388-             tcn_v6_top[j].cycles > tcn_v6_top[best].cycles)) {
+389-          best = j;
+390-        }
+391-      }
+392-
+393-      if (best < 0) {
+394-        break;
+395-      }
+396-
+397-      tcn_v6_printed[best] = true;
+398-
+399:      printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+400-             "op_index=%u class=%s cycles=%u name=%s\n",
+401-             static_cast<uint32_t>(rank + 1),
+402-             tcn_v6_top[best].operator_index,
+403-             tcn_v6_top[best].is_ethosu ? "ETHOSU_CALL" : "MCU_KERNEL",
+404-             tcn_v6_top[best].cycles,
+405-             tcn_v6_top[best].name);
+406-    }
+407-  }
+408-
+409-  current_subgraph_index_ = previous_subgraph_idx;
+410-  current_operator_index_ = previous_operator_idx;
+411-  return kTfLiteOk;
+412-}
+413-
+414-TfLiteStatus MicroInterpreterGraph::ResetVariableTensors() {
+415-  for (size_t subgraph_idx = 0; subgraph_idx < subgraphs_->size();
+416-       subgraph_idx++) {
+417-    const SubGraph* subgraph = (*subgraphs_)[subgraph_idx];
+418-    for (size_t i = 0; i < subgraph->tensors()->size(); ++i) {
+419-      auto* tensor = subgraph->tensors()->Get(i);
+420-      if (tensor->is_variable()) {
+421-        size_t buffer_size;
+422-        TF_LITE_ENSURE_STATUS(TfLiteEvalTensorByteLength(
+423-            &subgraph_allocations_[subgraph_idx].tensors[i], &buffer_size));
+424-
+425-        int value = 0;
+426-        if (tensor->type() == tflite::TensorType_INT8) {
+427-          value = tensor->quantization()->zero_point()->Get(0);
+428-        }
+429-        memset(subgraph_allocations_[subgraph_idx].tensors[i].data.raw, value,
+430-               buffer_size);
+431-      }
+432-    }
+433-  }
+434-  if (resource_variables_ != nullptr) {
+
+===== MODEL / PACK CANDIDATE FILES =====
+
+SEARCH ROOT: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831
+
+SEARCH ROOT: /home/user/sdk-alif/beeinventor/test_heatstroke
+11022736 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/vela_output_e8_u55_128_v5_2_0_control_20261117/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite
+9789936 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/deployment/heatstroke_tcn_v6_e8_u55_128_20261121_220242/program/ospi1.bin
+9689984 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+80112760 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32.tflite
+18638128 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Size/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+18652944 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+20633416 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL.tflite
+18694096 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/vela_e8_hp_u55_256/Size/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+18660688 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/vela_e8_hp_u55_256/Performance/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+20631312 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL.tflite
+20027936 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage2_fp32.tflite
+20027936 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage1_fp32.tflite
+20027936 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3b_fp32.tflite
+20027936 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3a_fp32.tflite
+21600 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/sample317_model_variant_comparison_20261205_193750/primary_model_cpu_output.bin
+9690576 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry6_pre_isr_pipeline_backup_20261213_152544/zephyr/ospi1.bin
+39586336 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_build_backup_fcfix_20261123_153726/ospi1.bin
+39586336 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162251/zephyr/ospi1.bin
+39586336 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_ethosu_u55_backup_20261123_164834/zephyr/ospi1.bin
+39586336 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_pre_fc_rebuild_20261123_153945/ospi1.bin
+11026432 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/vela_heatstroke_rtss_he_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_vela.tflite
+39586336 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_broadcast_to_build_backup_20261123_161034/ospi1.bin
+9690576 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+39586336 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162002/zephyr/ospi1.bin
+9690576 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509/zephyr/ospi1.bin
+11844184 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/model_candidates/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp.tflite
+11025968 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/model_candidates/vela_rank4_mean_shapes_fixed_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite
+11844264 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/model_candidates/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold.tflite
+11844184 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/model_candidates/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_noreshape_exp.tflite
+11026208 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp_ethosu_aligned16_20261111.tflite
+11025096 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp.tflite
+11023200 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/model_candidates/vela_e8_hp_u55_256_20261117.tflite
+9690576 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/checkpoints/heatstroke_tcn_v6_op75_verified_before_mirrorpad_stageA_20261205_175028/ospi1.bin
+11023200 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/vela_output_e8_hp_u55_256_v5_2_0_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite
+
+SEARCH ROOT: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514
+45476028 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/heatstroke_model1_reg.tflite
+11026208 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_live_range_inspection_20261109_140426/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+11844344 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_conv5_live_debug.tflite
+11844336 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_fc_input_debug.tflite
+11844352 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/qdq_both_variance_eps_preprocess_fp32_v2_gather_nonnegative.tflite
+11844344 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_conv7_live_debug.tflite
+11844344 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_pool_debug.tflite
+11844328 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_fc_debug.tflite
+11844320 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_val390_tanh_debug.tflite
+11844312 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_cat4_gelu8_factor_mul_debug.tflite
+11025408 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_u55_scheduling_compare_20261109_135406/disable_cascading/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+11025632 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_u55_scheduling_compare_20261109_135406/disable_buffering/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+11026432 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_u55_scheduling_compare_20261109_135406/baseline/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+11844328 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_dequant_debug.tflite
+11844328 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_val389_inputs_debug.tflite
+11844288 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_layernorm_debug.tflite
+43534216 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/combined_static_model_gelu_tanh_int32_indices_fp32.tflite
+11026432 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_vela.tflite
+11844328 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu_inputs_debug.tflite
+11844344 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_stack1_live_debug.tflite
+11844280 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_layernorm_input_int8_live_debug.tflite
+11844288 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_cat4_inputs_debug.tflite
+11026208 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+11844304 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_cat4_gelu_boundaries_debug.tflite
+11844352 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_where5_live_debug.tflite
+11025968 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_bilstm_rank4_noreshape_20261109_150728/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_noreshape_exp_vela.tflite
+11844360 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_six_gemm_debug.tflite
+11844320 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_add373_debug.tflite
+11026432 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_size_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+11844288 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32.tflite
+11844320 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu_debug.tflite
+11844344 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_conv6_live_debug.tflite
+11844384 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_stack1_prerequant_debug.tflite
+11844360 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_linear19_stack1_channels_debug.tflite
+11844312 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_layernorm_full_debug.tflite
+11026656 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_vela.tflite
+11026432 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_allocator_compare_20261109_113916/HillClimb/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+11026432 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_allocator_compare_20261109_113916/LinearAlloc/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+11026432 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_allocator_compare_20261109_113916/Greedy/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+11844320 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/psi_gelu8_tanh_add_inputs_debug.tflite
+9685696 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_v5_2_0_retest_20261202_u55_128_regor_performance/symmetric394_int8mask_cast_vela.tflite
+10321144 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+10317408 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_int8mask_cast_gather_audit_20261124_151459/symmetric394_int8mask_cast.tflite
+10301952 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_reflect_gather_rewrite_20261202_retry4/symmetric394_cvf1_gather.tflite
+39612056 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_tcn_dw_qdqpair_dup_20261122_221133/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup.tflite
+10137856 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_testdev_gemm_only_20261211_111733/size/heatstroke_tcn_reg_testdev_gemm_only_vela.tflite
+10137856 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_testdev_gemm_only_20261211_111733/performance/heatstroke_tcn_reg_testdev_gemm_only_vela.tflite
+10630504 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/tflite_testdev_gemm_only_20261211_111301/heatstroke_tcn_reg_testdev_gemm_only.tflite
+39586336 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_tcn_dw_qdqpair_dup_legacy_u55_128_size_20261122_223746/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup_vela.tflite
+2610488 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/heatstroke_model1_cla.tflite
+
+===== FLATBUFFER TOOL AVAILABILITY =====
+flatbuffers NOT AVAILABLE: ModuleNotFoundError
+tflite NOT AVAILABLE: ModuleNotFoundError
+tensorflow NOT AVAILABLE: ModuleNotFoundError
+
+===== DISASSEMBLY SYMBOL INVENTORY =====
+
+===== DISASSEMBLY SYMBOLS: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc.obj =====
+/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc.obj:     file format elf32-littlearm
+00000000 l    df *ABS*	00000000 mirror_pad.cc
+00000000 l    d  .text._ZN6tflite12_GLOBAL__N_113MirrorPadInitEP13TfLiteContextPKcj	00000000 .text._ZN6tflite12_GLOBAL__N_113MirrorPadInitEP13TfLiteContextPKcj
+00000000 l     F .text._ZN6tflite12_GLOBAL__N_113MirrorPadInitEP13TfLiteContextPKcj	00000006 tflite::(anonymous namespace)::MirrorPadInit(TfLiteContext*, char const*, unsigned int)
+00000000 l    d  .text._ZN6tflite12_GLOBAL__N_113MirrorPadEvalEP13TfLiteContextP10TfLiteNode	00000000 .text._ZN6tflite12_GLOBAL__N_113MirrorPadEvalEP13TfLiteContextP10TfLiteNode
+00000000 l     F .text._ZN6tflite12_GLOBAL__N_113MirrorPadEvalEP13TfLiteContextP10TfLiteNode	0000012a tflite::(anonymous namespace)::MirrorPadEval(TfLiteContext*, TfLiteNode*)
+00000000 l    d  .rodata._ZN6tflite12_GLOBAL__N_116MirrorPadPrepareEP13TfLiteContextP10TfLiteNode.str1.1	00000000 .rodata._ZN6tflite12_GLOBAL__N_116MirrorPadPrepareEP13TfLiteContextP10TfLiteNode.str1.1
+00000000 l    d  .text._ZN6tflite12_GLOBAL__N_116MirrorPadPrepareEP13TfLiteContextP10TfLiteNode	00000000 .text._ZN6tflite12_GLOBAL__N_116MirrorPadPrepareEP13TfLiteContextP10TfLiteNode
+00000000 l     F .text._ZN6tflite12_GLOBAL__N_116MirrorPadPrepareEP13TfLiteContextP10TfLiteNode	00000110 tflite::(anonymous namespace)::MirrorPadPrepare(TfLiteContext*, TfLiteNode*)
+00000000 l    d  .text._ZN6tflite19Register_MIRROR_PADEv	00000000 .text._ZN6tflite19Register_MIRROR_PADEv
+00000000 g     F .text._ZN6tflite19Register_MIRROR_PADEv	00000028 tflite::Register_MIRROR_PAD()
+
+===== DISASSEMBLY SYMBOLS: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pad.cc.obj =====
+/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pad.cc.obj:     file format elf32-littlearm
+00000000 l    df *ABS*	00000000 pad.cc
+00000000 l    d  .text._ZN6tflite12_GLOBAL__N_17PadInitEP13TfLiteContextPKcj	00000000 .text._ZN6tflite12_GLOBAL__N_17PadInitEP13TfLiteContextPKcj
+00000000 l     F .text._ZN6tflite12_GLOBAL__N_17PadInitEP13TfLiteContextPKcj	00000006 tflite::(anonymous namespace)::PadInit(TfLiteContext*, char const*, unsigned int)
+00000000 l    d  .rodata._ZN6tflite10PadPrepareEP13TfLiteContextP10TfLiteNode.str1.1	00000000 .rodata._ZN6tflite10PadPrepareEP13TfLiteContextP10TfLiteNode.str1.1
+00000000 l    d  .text._ZN6tflite10PadPrepareEP13TfLiteContextP10TfLiteNode	00000000 .text._ZN6tflite10PadPrepareEP13TfLiteContextP10TfLiteNode
+00000000 l    d  .text._ZN6tflite12Register_PADEv	00000000 .text._ZN6tflite12Register_PADEv
+00000000 l     F .text._ZN6tflite12_GLOBAL__N_17PadEvalEP13TfLiteContextP10TfLiteNode	00000140 tflite::(anonymous namespace)::PadEval(TfLiteContext*, TfLiteNode*)
+00000000 l    d  .text._ZN6tflite14Register_PADV2Ev	00000000 .text._ZN6tflite14Register_PADV2Ev
+00000000 l    d  .text._ZN6tflite13reference_ops7PadImplIiiEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_	00000000 .text._ZN6tflite13reference_ops7PadImplIiiEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_
+00000000 l    d  .text._ZN6tflite13reference_ops7PadImplIffEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_	00000000 .text._ZN6tflite13reference_ops7PadImplIffEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_
+00000000 l    d  .text._ZN6tflite13reference_ops7PadImplIaaEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_	00000000 .text._ZN6tflite13reference_ops7PadImplIaaEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_
+00000000 l    d  .text._ZN6tflite13reference_ops7PadImplIssEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_	00000000 .text._ZN6tflite13reference_ops7PadImplIssEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_
+00000000 l    d  .rodata._ZN6tflite12_GLOBAL__N_17PadEvalEP13TfLiteContextP10TfLiteNode.str1.1	00000000 .rodata._ZN6tflite12_GLOBAL__N_17PadEvalEP13TfLiteContextP10TfLiteNode.str1.1
+00000000 l    d  .text._ZN6tflite12_GLOBAL__N_17PadEvalEP13TfLiteContextP10TfLiteNode	00000000 .text._ZN6tflite12_GLOBAL__N_17PadEvalEP13TfLiteContextP10TfLiteNode
+00000000 g     F .text._ZN6tflite10PadPrepareEP13TfLiteContextP10TfLiteNode	00000398 tflite::PadPrepare(TfLiteContext*, TfLiteNode*)
+00000000 g     F .text._ZN6tflite12Register_PADEv	00000028 tflite::Register_PAD()
+00000000 g     F .text._ZN6tflite14Register_PADV2Ev	0000000c tflite::Register_PADV2()
+00000000  w    F .text._ZN6tflite13reference_ops7PadImplIiiEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_	00000166 void tflite::reference_ops::PadImpl<int, int>(tflite::PadParams const&, tflite::RuntimeShape const&, int const*, int const*, tflite::RuntimeShape const&, int*)
+00000000  w    F .text._ZN6tflite13reference_ops7PadImplIffEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_	00000172 void tflite::reference_ops::PadImpl<float, float>(tflite::PadParams const&, tflite::RuntimeShape const&, float const*, float const*, tflite::RuntimeShape const&, float*)
+00000000  w    F .text._ZN6tflite13reference_ops7PadImplIaaEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_	00000168 void tflite::reference_ops::PadImpl<signed char, signed char>(tflite::PadParams const&, tflite::RuntimeShape const&, signed char const*, signed char const*, tflite::RuntimeShape const&, signed char*)
+00000000  w    F .text._ZN6tflite13reference_ops7PadImplIssEEvRKNS_9PadParamsERKNS_12RuntimeShapeEPKT_PKT0_S7_PS8_	00000166 void tflite::reference_ops::PadImpl<short, short>(tflite::PadParams const&, tflite::RuntimeShape const&, short const*, short const*, tflite::RuntimeShape const&, short*)
+
+===== DISASSEMBLY SYMBOLS: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc.obj =====
+/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc.obj:     file format elf32-littlearm
+00000000 l    df *ABS*	00000000 reduce.cc
+00000000 l    d  .text._ZN6tflite10InitReduceEP13TfLiteContextPKcj	00000000 .text._ZN6tflite10InitReduceEP13TfLiteContextPKcj
+00000000 l    d  .text._ZN6tflite16PrepareMeanOrSumEP13TfLiteContextP10TfLiteNode	00000000 .text._ZN6tflite16PrepareMeanOrSumEP13TfLiteContextP10TfLiteNode
+00000000 l    d  .text._ZN6tflite8EvalMeanEP13TfLiteContextP10TfLiteNode	00000000 .text._ZN6tflite8EvalMeanEP13TfLiteContextP10TfLiteNode
+00000000 l    d  .text._ZN6tflite13Register_MEANEv	00000000 .text._ZN6tflite13Register_MEANEv
+00000000 l    d  .text._ZN6tflite19Register_REDUCE_MAXEv	00000000 .text._ZN6tflite19Register_REDUCE_MAXEv
+00000000 g     F .text._ZN6tflite10InitReduceEP13TfLiteContextPKcj	00000018 tflite::InitReduce(TfLiteContext*, char const*, unsigned int)
+00000000         *UND*	00000000 tflite::PrepareMaxHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 g     F .text._ZN6tflite16PrepareMeanOrSumEP13TfLiteContextP10TfLiteNode	00000006 tflite::PrepareMeanOrSum(TfLiteContext*, TfLiteNode*)
+00000000         *UND*	00000000 tflite::PrepareMeanOrSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 g     F .text._ZN6tflite8EvalMeanEP13TfLiteContextP10TfLiteNode	00000006 tflite::EvalMean(TfLiteContext*, TfLiteNode*)
+00000000         *UND*	00000000 tflite::EvalMeanHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000         *UND*	00000000 tflite::EvalMaxHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000         *UND*	00000000 tflite::EvalSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 g     F .text._ZN6tflite13Register_MEANEv	00000028 tflite::Register_MEAN()
+00000000 g     F .text._ZN6tflite19Register_REDUCE_MAXEv	00000028 tflite::Register_REDUCE_MAX()
+
+===== DISASSEMBLY SYMBOLS: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc.obj =====
+/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc.obj:     file format elf32-littlearm
+00000000 l    df *ABS*	00000000 reduce_common.cc
+00000000 l    d  .text._ZZN6tflite13EvalMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff	00000000 .text._ZZN6tflite13EvalMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff
+00000000 l     F .text._ZZN6tflite13EvalMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff	00000010 tflite::EvalMaxHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)::{lambda(float, float)#1}::_FUN(float, float)
+00000000 l    d  .text._ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff	00000000 .text._ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff
+00000000 l     F .text._ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff	00000006 tflite::EvalSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)::{lambda(float, float)#1}::_FUN(float, float)
+00000000 l    d  .text._ZZN6tflite13reference_ops13ReduceSumImplIffEEbPKT_PKiS6_iiS6_iPiPT0_ENUlffE_4_FUNEff	00000000 .text._ZZN6tflite13reference_ops13ReduceSumImplIffEEbPKT_PKiS6_iiS6_iPiPT0_ENUlffE_4_FUNEff
+00000000 l    d  .text._ZN6tflite19ReducedOutputOffsetEiPKiS1_iS1_	00000000 .text._ZN6tflite19ReducedOutputOffsetEiPKiS1_iS1_
+00000000 l    d  .text._ZN6tflite13reference_ops4MeanERKNS_10MeanParamsERKNS_12RuntimeShapeEPKfS6_Pf	00000000 .text._ZN6tflite13reference_ops4MeanERKNS_10MeanParamsERKNS_12RuntimeShapeEPKfS6_Pf
+00000000 l    d  .text._ZN6tflite16PrepareMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	00000000 .text._ZN6tflite16PrepareMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE
+00000000 l    d  .text._ZN6tflite22PrepareMeanOrSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	00000000 .text._ZN6tflite22PrepareMeanOrSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE
+00000000 l    d  .text._ZN6tflite11ResolveAxisEPKiiPNS_10MeanParamsE	00000000 .text._ZN6tflite11ResolveAxisEPKiiPNS_10MeanParamsE
+00000000 l    d  .rodata._ZN6tflite18QuantizedMeanOrSumIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0.str1.1	00000000 .rodata._ZN6tflite18QuantizedMeanOrSumIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0.str1.1
+00000000 l    d  .text._ZN6tflite18QuantizedMeanOrSumIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0	00000000 .text._ZN6tflite18QuantizedMeanOrSumIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0
+00000000 l     F .text._ZN6tflite18QuantizedMeanOrSumIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0	0000024c TfLiteStatus tflite::QuantizedMeanOrSum<short>(TfLiteContext*, TfLiteNode*, int*, int*, int*, tflite::OpDataReduce*, bool) [clone .isra.0]
+00000000 l    d  .text._ZN6tflite18QuantizedMeanOrSumIaEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0	00000000 .text._ZN6tflite18QuantizedMeanOrSumIaEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0
+00000000 l     F .text._ZN6tflite18QuantizedMeanOrSumIaEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0	00000240 TfLiteStatus tflite::QuantizedMeanOrSum<signed char>(TfLiteContext*, TfLiteNode*, int*, int*, int*, tflite::OpDataReduce*, bool) [clone .isra.0]
+00000000 l    d  .text._ZN6tflite13reference_ops6ReduceIffEEbPKT_PKiS6_iiS6_iPiPFT0_S8_S2_EPS8_.isra.0	00000000 .text._ZN6tflite13reference_ops6ReduceIffEEbPKT_PKiS6_iiS6_iPiPFT0_S8_S2_EPS8_.isra.0
+00000000 l     F .text._ZN6tflite13reference_ops6ReduceIffEEbPKT_PKiS6_iiS6_iPiPFT0_S8_S2_EPS8_.isra.0	00000072 bool tflite::reference_ops::Reduce<float, float>(float const*, int const*, int const*, int, int, int const*, int, int*, float (*)(float, float), float*) [clone .isra.0]
+00000000 l    d  .rodata._ZN6tflite14EvalMeanHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE.str1.1	00000000 .rodata._ZN6tflite14EvalMeanHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE.str1.1
+00000000 l    d  .text._ZN6tflite14EvalMeanHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	00000000 .text._ZN6tflite14EvalMeanHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE
+00000000 l    d  .text._ZN6tflite13reference_ops13ReduceGenericIfEEbPKT_PKiiPS2_S6_iS6_xbPiS8_S2_PFS2_S2_S2_E.isra.0	00000000 .text._ZN6tflite13reference_ops13ReduceGenericIfEEbPKT_PKiiPS2_S6_iS6_xbPiS8_S2_PFS2_S2_S2_E.isra.0
+00000000 l     F .text._ZN6tflite13reference_ops13ReduceGenericIfEEbPKT_PKiiPS2_S6_iS6_xbPiS8_S2_PFS2_S2_S2_E.isra.0	000000c4 bool tflite::reference_ops::ReduceGeneric<float>(float const*, int const*, int, float*, int const*, int, int const*, long long, bool, int*, int*, float, float (*)(float, float)) [clone .isra.0]
+00000000 l    d  .rodata._ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE.str1.1	00000000 .rodata._ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE.str1.1
+00000000 l    d  .text._ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	00000000 .text._ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE
+00000000 l    d  .rodata._ZN6tflite13EvalMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE.str1.1	00000000 .rodata._ZN6tflite13EvalMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE.str1.1
+00000000 l    d  .text._ZN6tflite13EvalMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	00000000 .text._ZN6tflite13EvalMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE
+00000000 l    d  .rodata._ZN6tflite23kMaxNumberOfReducedAxisE	00000000 .rodata._ZN6tflite23kMaxNumberOfReducedAxisE
+00000000  w    F .text._ZZN6tflite13reference_ops13ReduceSumImplIffEEbPKT_PKiS6_iiS6_iPiPT0_ENUlffE_4_FUNEff	00000006 tflite::reference_ops::ReduceSumImpl<float, float>(float const*, int const*, int const*, int, int, int const*, int, int*, float*)::{lambda(float, float)#1}::_FUN(float, float)
+00000000  w    F .text._ZN6tflite19ReducedOutputOffsetEiPKiS1_iS1_	0000004e tflite::ReducedOutputOffset(int, int const*, int const*, int, int const*)
+00000000  w    F .text._ZN6tflite13reference_ops4MeanERKNS_10MeanParamsERKNS_12RuntimeShapeEPKfS6_Pf	00000100 tflite::reference_ops::Mean(tflite::MeanParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)
+00000000 g     F .text._ZN6tflite16PrepareMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	000000c2 tflite::PrepareMaxHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 g     F .text._ZN6tflite22PrepareMeanOrSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	000000f4 tflite::PrepareMeanOrSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 g     F .text._ZN6tflite11ResolveAxisEPKiiPNS_10MeanParamsE	00000042 tflite::ResolveAxis(int const*, int, tflite::MeanParams*)
+00000000 g     F .text._ZN6tflite14EvalMeanHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	000001e8 tflite::EvalMeanHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 g     F .text._ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	00000138 tflite::EvalSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 g     F .text._ZN6tflite13EvalMaxHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE	0000024c tflite::EvalMaxHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+00000000 g     O .rodata._ZN6tflite23kMaxNumberOfReducedAxisE	00000004 tflite::kMaxNumberOfReducedAxis
+
+===== AUDIT COMPLETE =====
+No source files changed.
+No object files rebuilt.
+No firmware rebuilt.
+No flash or OSPI operation.
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_mean_mirror_kernel_audit_20261215_135535.log

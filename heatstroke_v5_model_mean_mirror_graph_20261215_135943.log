@@ -1,0 +1,110 @@
+===== V5 MEAN / MIRROR_PAD MODEL GRAPH AUDIT =====
+MODEL=/home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_model_mean_mirror_graph_20261215_135943.log
+
+===== MODEL IDENTITY =====
+9689984 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+
+===== OSPI1 IMAGE IDENTITY AND MODEL MATCH =====
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+OSPI1_MATCHED_BASELINE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+MODEL_BYTES: 9689984
+OSPI_BYTES: 9690576
+MODEL_OFFSET_IN_OSPI: -1
+OSPI_TFL3_IDENTIFIER_OFFSETS: [4]
+EXACT_MODEL_MATCH_IN_OSPI=NOT_ESTABLISHED
+
+===== LOCATE TFLITE SCHEMA AND FLATBUFFERS HEADERS =====
+SCHEMA=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/schema/schema_generated.h
+TFLM_ROOT=/home/user/sdk-alif/optional/modules/lib/tflite-micro
+FLATBUFFERS_INCLUDE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include
+
+===== CREATE TEMPORARY MODEL GRAPH PARSER =====
+
+===== COMPILE HOST PARSER =====
+
+===== PARSE MEAN AND MIRROR_PAD OPERATORS =====
+MODEL_BYTES=9689984
+MODEL_VERSION=3
+SUBGRAPHS=1
+
+===== SUBGRAPH 0 OPERATORS=199 =====
+
+--- OPERATOR 16 NAME=MIRROR_PAD BUILTIN_CODE=100 OPTIONS_TYPE=77 ---
+INPUT_INDICES=[28,29] OUTPUT_INDICES=[30]
+DATA_INPUT_TENSOR=28 name=/Where_3_output_0 type=0 shape=[1,900,6] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+PADDING_TENSOR=29 name=paddings_ type=2 shape=[3,2] buffer=11
+  CONSTANT_DATA_BYTES=24 INT32_VALUES=[0,0,1,1,0,0]
+OUTPUT_TENSOR=30 name=/cvf/cvf.0/Pad_output_0 type=0 shape=[1,902,6] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+MIRROR_MODE=0 (0=REFLECT, 1=SYMMETRIC)
+
+--- OPERATOR 35 NAME=MEAN BUILTIN_CODE=40 OPTIONS_TYPE=27 ---
+INPUT_INDICES=[61,62] OUTPUT_INDICES=[63]
+DATA_INPUT_TENSOR=61 name=/cvf/cvf.1/Conv_output_0_DequantizeLinear_Output_transposed_ type=0 shape=[1,32,900] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+AXIS_TENSOR=62 name=axes4 type=2 shape=[1] buffer=23
+  CONSTANT_DATA_BYTES=4 INT32_VALUES=[-1]
+OUTPUT_TENSOR=63 name=/cvf/cvf.2/ReduceMean_output_00 type=0 shape=[1,32,1] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+MEAN_KEEP_DIMS=1
+
+--- OPERATOR 40 NAME=MEAN BUILTIN_CODE=40 OPTIONS_TYPE=27 ---
+INPUT_INDICES=[69,70] OUTPUT_INDICES=[71]
+DATA_INPUT_TENSOR=69 name=/cvf/cvf.2/Mul_output_0_transposed_ type=0 shape=[1,32,900] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+AXIS_TENSOR=70 name=axes6 type=2 shape=[1] buffer=26
+  CONSTANT_DATA_BYTES=4 INT32_VALUES=[-1]
+OUTPUT_TENSOR=71 name=/cvf/cvf.2/ReduceMean_1_output_00 type=0 shape=[1,32,1] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+MEAN_KEEP_DIMS=1
+
+--- OPERATOR 72 NAME=MIRROR_PAD BUILTIN_CODE=100 OPTIONS_TYPE=77 ---
+INPUT_INDICES=[119,120] OUTPUT_INDICES=[121]
+DATA_INPUT_TENSOR=119 name=/cvf/cvf.3/Mul_11_output_0 type=0 shape=[1,900,32] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+PADDING_TENSOR=120 name=paddings_1 type=2 shape=[3,2] buffer=44
+  CONSTANT_DATA_BYTES=24 INT32_VALUES=[0,0,3,3,0,0]
+OUTPUT_TENSOR=121 name=/cvf/cvf.4/Pad_output_0 type=0 shape=[1,906,32] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+MIRROR_MODE=0 (0=REFLECT, 1=SYMMETRIC)
+
+--- OPERATOR 77 NAME=MEAN BUILTIN_CODE=40 OPTIONS_TYPE=27 ---
+INPUT_INDICES=[127,128] OUTPUT_INDICES=[129]
+DATA_INPUT_TENSOR=127 name=/cvf/cvf.5/Conv_output_0_DequantizeLinear_Output_transposed_ type=0 shape=[1,128,900] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+AXIS_TENSOR=128 name=axes8 type=2 shape=[1] buffer=47
+  CONSTANT_DATA_BYTES=4 INT32_VALUES=[-1]
+OUTPUT_TENSOR=129 name=/cvf/cvf.6/ReduceMean_output_00 type=0 shape=[1,128,1] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+MEAN_KEEP_DIMS=1
+
+--- OPERATOR 82 NAME=MEAN BUILTIN_CODE=40 OPTIONS_TYPE=27 ---
+INPUT_INDICES=[135,136] OUTPUT_INDICES=[137]
+DATA_INPUT_TENSOR=135 name=/cvf/cvf.6/Mul_output_0_transposed_ type=0 shape=[1,128,900] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+AXIS_TENSOR=136 name=axes10 type=2 shape=[1] buffer=50
+  CONSTANT_DATA_BYTES=4 INT32_VALUES=[-1]
+OUTPUT_TENSOR=137 name=/cvf/cvf.6/ReduceMean_1_output_00 type=0 shape=[1,128,1] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+MEAN_KEEP_DIMS=1
+
+--- OPERATOR 114 NAME=MIRROR_PAD BUILTIN_CODE=100 OPTIONS_TYPE=77 ---
+INPUT_INDICES=[185,186] OUTPUT_INDICES=[187]
+DATA_INPUT_TENSOR=185 name=/cvf/cvf.7/Mul_11_output_0 type=0 shape=[1,900,128] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+PADDING_TENSOR=186 name=paddings_3 type=2 shape=[3,2] buffer=68
+  CONSTANT_DATA_BYTES=24 INT32_VALUES=[0,0,5,5,0,0]
+OUTPUT_TENSOR=187 name=/cvf/cvf.8/Pad_output_0 type=0 shape=[1,910,128] buffer=0
+  CONSTANT_DATA=EMPTY_OR_NOT_CONSTANT
+MIRROR_MODE=0 (0=REFLECT, 1=SYMMETRIC)
+
+===== AUDIT COMPLETE =====
+No SDK sources modified.
+No build objects modified.
+No firmware rebuilt.
+No flash operation.
+No OSPI1 programming.
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_model_mean_mirror_graph_20261215_135943.log

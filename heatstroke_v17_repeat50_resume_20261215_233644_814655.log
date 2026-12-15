@@ -1,0 +1,40 @@
+============================================================
+HEAT-STROKE V17 MVE - REPEAT-50 BUILD RESUME
+============================================================
+BASE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525
+BUILD=/home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525
+SOAK_CYCLES=50
+SAMPLES_PER_CYCLE=3
+EXPECTED_INFERENCES=150
+SAMPLE_IDS=0,164,317
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v17_repeat50_resume_20261215_233644_814655.log
+
+WEST=/home/user/zephyrproject/.py3.12_venv/bin/west
+West version: v1.5.0
+Python 3.12.16
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  149G  113G  58% /
+V17_BIN_SHA=4284d6d01d625d161b5b9b2252de436037562f06c353434d61e897e392abb376
+MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+V17_DEQUANTIZE_SHA=c7965817fe305eea22f5393eaa3391ba4862ed1d758641165ceb5bc8a0845f19
+V18_RESUME_PREFLIGHT=PASS
+
+===== 2. VERIFY EXISTING V18 WORKSPACE =====
+BASE_MAIN_SHA=6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352
+V18_MAIN_SHA=6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352
+BASE_GRAPH_SHA=6540fa9bc68ef0e1e11d36ea2c88a264bfbe94cfcdb1672ef5aa13dbb6782637
+V18_GRAPH_SHA=6540fa9bc68ef0e1e11d36ea2c88a264bfbe94cfcdb1672ef5aa13dbb6782637
+V18_PARTIAL_WORKSPACE_IS_UNPATCHED=PASS
+
+===== 3. LOCATE kExpectedRuns DECLARATION =====
+V18_KEXPECTEDRUNS_REFERENCES=4
+V18_KEXPECTEDRUNS_REFERENCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc:466
+V18_KEXPECTEDRUNS_REFERENCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc:473
+V18_KEXPECTEDRUNS_REFERENCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc:655
+V18_KEXPECTEDRUNS_REFERENCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc:657
+V18_KEXPECTEDRUNS_DEFINITIONS=0
+ERROR: Expected exactly one kExpectedRuns definition across the workspace, found 0. No constant or MainLoop source was modified.
+V18_RESUME_ERROR line=191 rc=1

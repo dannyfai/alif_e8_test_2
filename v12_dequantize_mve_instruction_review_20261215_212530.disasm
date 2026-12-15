@@ -1,0 +1,245 @@
+
+/home/user/sdk-alif/build_heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/source/dequantize.cc.obj:     file format elf32-littlearm
+
+
+Disassembly of section .text._ZN6tflite14DequantizeInitEP13TfLiteContextPKcj:
+
+00000000 <tflite::DequantizeInit(TfLiteContext*, char const*, unsigned int)>:
+   0:	2120      	movs	r1, #32
+   2:	6b83      	ldr	r3, [r0, #56]	; 0x38
+   4:	4718      	bx	r3
+
+Disassembly of section .text._ZNK6tflite12RuntimeShape8FlatSizeEv:
+
+00000000 <tflite::RuntimeShape::FlatSize() const>:
+   0:	b510      	push	{r4, lr}
+   2:	4603      	mov	r3, r0
+   4:	6801      	ldr	r1, [r0, #0]
+   6:	2001      	movs	r0, #1
+   8:	2900      	cmp	r1, #0
+   a:	eb01 0200 	add.w	r2, r1, r0
+   e:	bfb8      	it	lt
+  10:	4602      	movlt	r2, r0
+  12:	3a01      	subs	r2, #1
+  14:	d100      	bne.n	18 <tflite::RuntimeShape::FlatSize() const+0x18>
+  16:	bd10      	pop	{r4, pc}
+  18:	f853 1f04 	ldr.w	r1, [r3, #4]!
+  1c:	4348      	muls	r0, r1
+  1e:	e7f8      	b.n	12 <tflite::RuntimeShape::FlatSize() const+0x12>
+
+Disassembly of section .text._ZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNode:
+
+00000000 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)>:
+   0:	b5f0      	push	{r4, r5, r6, r7, lr}
+   2:	ed2d 8b04 	vpush	{d8-d9}
+   6:	2200      	movs	r2, #0
+   8:	b08f      	sub	sp, #60	; 0x3c
+   a:	460d      	mov	r5, r1
+   c:	4607      	mov	r7, r0
+   e:	690e      	ldr	r6, [r1, #16]
+  10:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+  14:	4629      	mov	r1, r5
+  16:	4604      	mov	r4, r0
+  18:	2200      	movs	r2, #0
+  1a:	4638      	mov	r0, r7
+  1c:	f7ff fffe 	bl	0 <tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)>
+  20:	4605      	mov	r5, r0
+  22:	7a20      	ldrb	r0, [r4, #8]
+  24:	2807      	cmp	r0, #7
+  26:	f000 80c1 	beq.w	1ac <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x1ac>
+  2a:	2809      	cmp	r0, #9
+  2c:	d02a      	beq.n	84 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x84>
+  2e:	2803      	cmp	r0, #3
+  30:	f040 80e4 	bne.w	1fc <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x1fc>
+  34:	4621      	mov	r1, r4
+  36:	4668      	mov	r0, sp
+  38:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+  3c:	4629      	mov	r1, r5
+  3e:	a807      	add	r0, sp, #28
+  40:	6824      	ldr	r4, [r4, #0]
+  42:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+  46:	682d      	ldr	r5, [r5, #0]
+  48:	4668      	mov	r0, sp
+  4a:	f7ff fffe 	bl	0 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)>
+  4e:	4629      	mov	r1, r5
+  50:	2500      	movs	r5, #0
+  52:	42a8      	cmp	r0, r5
+  54:	f100 0201 	add.w	r2, r0, #1
+  58:	ed96 8b00 	vldr	d8, [r6]
+  5c:	bfb8      	it	lt
+  5e:	2201      	movlt	r2, #1
+  60:	68b7      	ldr	r7, [r6, #8]
+  62:	3a01      	subs	r2, #1
+  64:	f000 8083 	beq.w	16e <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x16e>
+  68:	5d63      	ldrb	r3, [r4, r5]
+  6a:	3501      	adds	r5, #1
+  6c:	1bdb      	subs	r3, r3, r7
+  6e:	ee07 3a10 	vmov	s14, r3
+  72:	eeb8 7bc7 	vcvt.f64.s32	d7, s14
+  76:	ee27 7b08 	vmul.f64	d7, d7, d8
+  7a:	eeb7 7bc7 	vcvt.f32.f64	s14, d7
+  7e:	eca1 7a01 	vstmia	r1!, {s14}
+  82:	e7ee      	b.n	62 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x62>
+  84:	4621      	mov	r1, r4
+  86:	4668      	mov	r0, sp
+  88:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+  8c:	4629      	mov	r1, r5
+  8e:	a807      	add	r0, sp, #28
+  90:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+  94:	9b00      	ldr	r3, [sp, #0]
+  96:	ed96 8b00 	vldr	d8, [r6]
+  9a:	2b03      	cmp	r3, #3
+  9c:	68b6      	ldr	r6, [r6, #8]
+  9e:	682d      	ldr	r5, [r5, #0]
+  a0:	6824      	ldr	r4, [r4, #0]
+  a2:	d169      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  a4:	9a07      	ldr	r2, [sp, #28]
+  a6:	4633      	mov	r3, r6
+  a8:	2a03      	cmp	r2, #3
+  aa:	d165      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  ac:	9a01      	ldr	r2, [sp, #4]
+  ae:	2a01      	cmp	r2, #1
+  b0:	d162      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  b2:	9a02      	ldr	r2, [sp, #8]
+  b4:	f5b2 7f61 	cmp.w	r2, #900	; 0x384
+  b8:	d15e      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  ba:	9a03      	ldr	r2, [sp, #12]
+  bc:	2a80      	cmp	r2, #128	; 0x80
+  be:	d15b      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  c0:	9a08      	ldr	r2, [sp, #32]
+  c2:	2a01      	cmp	r2, #1
+  c4:	d158      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  c6:	9a09      	ldr	r2, [sp, #36]	; 0x24
+  c8:	f5b2 7f61 	cmp.w	r2, #900	; 0x384
+  cc:	d154      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  ce:	9a0a      	ldr	r2, [sp, #40]	; 0x28
+  d0:	2a80      	cmp	r2, #128	; 0x80
+  d2:	d151      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  d4:	2e00      	cmp	r6, #0
+  d6:	d14f      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  d8:	eef7 7bc8 	vcvt.f32.f64	s15, d8
+  dc:	eef5 7ac0 	vcmpe.f32	s15, #0.0
+  e0:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+  e4:	dd48      	ble.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  e6:	eeb7 6ae7 	vcvt.f64.f32	d6, s15
+  ea:	eeb4 6b48 	vcmp.f64	d6, d8
+  ee:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+  f2:	d141      	bne.n	178 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x178>
+  f4:	ee17 2a90 	vmov	r2, s15
+  f8:	f44f 5ee1 	mov.w	lr, #7200	; 0x1c20
+  fc:	eea2 2b10 	vdup.32	q1, r2
+ 100:	4629      	mov	r1, r5
+ 102:	f04e e001 	dls	lr, lr
+ 106:	18e2      	adds	r2, r4, r3
+ 108:	ed92 5e00 	ldc	14, cr5, [r2]
+ 10c:	eea8 6f44 	cdp	15, 10, cr6, cr8, cr4, {2}
+ 110:	eea8 5f44 	cdp	15, 10, cr5, cr8, cr4, {2}
+ 114:	eeb0 0f46 	cdp	15, 11, cr0, cr0, cr6, {2}
+ 118:	eeb0 8f44 	cdp	15, 11, cr8, cr0, cr4, {2}
+ 11c:	eeb0 7f46 	cdp	15, 11, cr7, cr0, cr6, {2}
+ 120:	eeb0 5f44 	cdp	15, 11, cr5, cr0, cr4, {2}
+ 124:	ffbb 0640 	vcvt.f32.s32	q0, q0
+ 128:	460a      	mov	r2, r1
+ 12a:	ff00 0d52 	vmul.f32	q0, q0, q1
+ 12e:	ffbb 6646 	vcvt.f32.s32	q3, q3
+ 132:	ffbb 8648 	vcvt.f32.s32	q4, q4
+ 136:	ffbb 4644 	vcvt.f32.s32	q2, q2
+ 13a:	eca2 1f04 	stc	15, cr1, [r2], #16
+ 13e:	ff06 6d52 	vmul.f32	q3, q3, q1
+ 142:	ff08 8d52 	vmul.f32	q4, q4, q1
+ 146:	ff04 4d52 	vmul.f32	q2, q2, q1
+ 14a:	ed82 7f00 	stc	15, cr7, [r2]
+ 14e:	3310      	adds	r3, #16
+ 150:	ed81 9f08 	stc	15, cr9, [r1, #32]
+ 154:	ed81 5f0c 	stc	15, cr5, [r1, #48]	; 0x30
+ 158:	3140      	adds	r1, #64	; 0x40
+ 15a:	f00f c02d 	le	lr, 106 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x106>
+ 15e:	4c2e      	ldr	r4, [pc, #184]	; (218 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x218>)
+ 160:	7823      	ldrb	r3, [r4, #0]
+ 162:	b923      	cbnz	r3, 16e <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x16e>
+ 164:	482d      	ldr	r0, [pc, #180]	; (21c <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x21c>)
+ 166:	f7ff fffe 	bl	0 <MicroPrintf(char const*, ...)>
+ 16a:	2301      	movs	r3, #1
+ 16c:	7023      	strb	r3, [r4, #0]
+ 16e:	2000      	movs	r0, #0
+ 170:	b00f      	add	sp, #60	; 0x3c
+ 172:	ecbd 8b04 	vpop	{d8-d9}
+ 176:	bdf0      	pop	{r4, r5, r6, r7, pc}
+ 178:	4668      	mov	r0, sp
+ 17a:	f7ff fffe 	bl	0 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)>
+ 17e:	4629      	mov	r1, r5
+ 180:	2500      	movs	r5, #0
+ 182:	42a8      	cmp	r0, r5
+ 184:	f100 0201 	add.w	r2, r0, #1
+ 188:	bfb8      	it	lt
+ 18a:	2201      	movlt	r2, #1
+ 18c:	3a01      	subs	r2, #1
+ 18e:	d0ee      	beq.n	16e <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x16e>
+ 190:	5763      	ldrsb	r3, [r4, r5]
+ 192:	3501      	adds	r5, #1
+ 194:	1b9b      	subs	r3, r3, r6
+ 196:	ee07 3a10 	vmov	s14, r3
+ 19a:	eeb8 7bc7 	vcvt.f64.s32	d7, s14
+ 19e:	ee27 7b08 	vmul.f64	d7, d7, d8
+ 1a2:	eeb7 7bc7 	vcvt.f32.f64	s14, d7
+ 1a6:	eca1 7a01 	vstmia	r1!, {s14}
+ 1aa:	e7ef      	b.n	18c <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x18c>
+ 1ac:	4621      	mov	r1, r4
+ 1ae:	4668      	mov	r0, sp
+ 1b0:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 1b4:	4629      	mov	r1, r5
+ 1b6:	a807      	add	r0, sp, #28
+ 1b8:	6824      	ldr	r4, [r4, #0]
+ 1ba:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 1be:	682d      	ldr	r5, [r5, #0]
+ 1c0:	4668      	mov	r0, sp
+ 1c2:	f7ff fffe 	bl	0 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)>
+ 1c6:	4629      	mov	r1, r5
+ 1c8:	2500      	movs	r5, #0
+ 1ca:	42a8      	cmp	r0, r5
+ 1cc:	f100 0201 	add.w	r2, r0, #1
+ 1d0:	ed96 8b00 	vldr	d8, [r6]
+ 1d4:	bfb8      	it	lt
+ 1d6:	2201      	movlt	r2, #1
+ 1d8:	68b7      	ldr	r7, [r6, #8]
+ 1da:	3a01      	subs	r2, #1
+ 1dc:	d0c7      	beq.n	16e <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x16e>
+ 1de:	f934 3015 	ldrsh.w	r3, [r4, r5, lsl #1]
+ 1e2:	3501      	adds	r5, #1
+ 1e4:	1bdb      	subs	r3, r3, r7
+ 1e6:	ee07 3a10 	vmov	s14, r3
+ 1ea:	eeb8 7bc7 	vcvt.f64.s32	d7, s14
+ 1ee:	ee27 7b08 	vmul.f64	d7, d7, d8
+ 1f2:	eeb7 7bc7 	vcvt.f32.f64	s14, d7
+ 1f6:	eca1 7a01 	vstmia	r1!, {s14}
+ 1fa:	e7ee      	b.n	1da <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x1da>
+ 1fc:	f7ff fffe 	bl	0 <TfLiteTypeGetName>
+ 200:	4604      	mov	r4, r0
+ 202:	7a28      	ldrb	r0, [r5, #8]
+ 204:	f7ff fffe 	bl	0 <TfLiteTypeGetName>
+ 208:	4621      	mov	r1, r4
+ 20a:	4602      	mov	r2, r0
+ 20c:	4804      	ldr	r0, [pc, #16]	; (220 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x220>)
+ 20e:	f7ff fffe 	bl	0 <MicroPrintf(char const*, ...)>
+ 212:	2001      	movs	r0, #1
+ 214:	e7ac      	b.n	170 <tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)+0x170>
+ 216:	bf00      	nop
+	...
+ 220:	0000002b 	.word	0x0000002b
+
+Disassembly of section .text._ZN6tflite19Register_DEQUANTIZEEv:
+
+00000000 <tflite::Register_DEQUANTIZE()>:
+   0:	2300      	movs	r3, #0
+   2:	b513      	push	{r0, r1, r4, lr}
+   4:	4604      	mov	r4, r0
+   6:	e9cd 3300 	strd	r3, r3, [sp]
+   a:	4a04      	ldr	r2, [pc, #16]	; (1c <tflite::Register_DEQUANTIZE()+0x1c>)
+   c:	4b04      	ldr	r3, [pc, #16]	; (20 <tflite::Register_DEQUANTIZE()+0x20>)
+   e:	4905      	ldr	r1, [pc, #20]	; (24 <tflite::Register_DEQUANTIZE()+0x24>)
+  10:	f7ff fffe 	bl	0 <tflite::micro::RegisterOp(void* (*)(TfLiteContext*, char const*, unsigned int), TfLiteStatus (*)(TfLiteContext*, TfLiteNode*), TfLiteStatus (*)(TfLiteContext*, TfLiteNode*), void (*)(TfLiteContext*, void*), void (*)(TfLiteContext*, void*))>
+  14:	4620      	mov	r0, r4
+  16:	b002      	add	sp, #8
+  18:	bd10      	pop	{r4, pc}
+  1a:	bf00      	nop
+	...

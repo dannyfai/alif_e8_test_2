@@ -1,0 +1,93 @@
+V12 DEQUANTIZE MVE OBJECT REVIEW
+TIME=2026-12-15 21:25:30 +0800
+BUILD=/home/user/sdk-alif/build_heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725
+OBJECT=/home/user/sdk-alif/build_heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/source/dequantize.cc.obj
+
+===== CONFIGURATION =====
+CONFIG_FPU=y
+CONFIG_ARMV8_1_M_MVEI=y
+CONFIG_ARMV8_1_M_MVEF=y
+
+===== COMPILER MVE MACROS =====
+#define __ARM_FEATURE_MVE 3
+
+===== COMPILE DATABASE FLAGS =====
+LOCAL_SOURCE_COMPILE_COUNT = 1
+-I/home/user/sdk-alif/build_heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/zephyr/include/generated/zephyr
+-I/home/user/sdk-alif/build_heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/zephyr/include/generated
+/home/user/sdk-alif/build_heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/zephyr/include/generated/zephyr/autoconf.h
+-mcpu=cortex-m55
+-mthumb
+-mfpu=auto
+-mfloat-abi=hard
+-fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/application=CMAKE_SOURCE_DIR
+modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/source/dequantize.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/source/dequantize.cc
+
+===== OBJECT SYMBOLS =====
+/home/user/sdk-alif/build_heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/source/dequantize.cc.obj:     file format elf32-littlearm
+00000000 l    df *ABS*	00000000 dequantize.cc
+00000000 l    d  .text._ZN6tflite14DequantizeInitEP13TfLiteContextPKcj	00000000 .text._ZN6tflite14DequantizeInitEP13TfLiteContextPKcj
+00000000 l    d  .rodata._ZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNode.str1.1	00000000 .rodata._ZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNode.str1.1
+00000000 l    d  .text._ZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNode	00000000 .text._ZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNode
+00000000 l     O .bss._ZZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNodeE14marker_emitted	00000001 tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)::marker_emitted
+00000000 l    d  .text._ZN6tflite19Register_DEQUANTIZEEv	00000000 .text._ZN6tflite19Register_DEQUANTIZEEv
+00000000 l    d  .bss._ZZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNodeE14marker_emitted	00000000 .bss._ZZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNodeE14marker_emitted
+00000000 g     F .text._ZN6tflite14DequantizeInitEP13TfLiteContextPKcj	00000006 tflite::DequantizeInit(TfLiteContext*, char const*, unsigned int)
+00000000 g     F .text._ZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNode	00000224 tflite::DequantizeEval(TfLiteContext*, TfLiteNode*)
+00000000         *UND*	00000000 tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)
+00000000         *UND*	00000000 tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)
+00000000         *UND*	00000000 tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
+00000000 g     F .text._ZN6tflite19Register_DEQUANTIZEEv	00000028 tflite::Register_DEQUANTIZE()
+00000000         *UND*	00000000 tflite::DequantizePrepare(TfLiteContext*, TfLiteNode*)
+
+===== FULL OBJECT DISASSEMBLY =====
+DISASSEMBLY_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/v12_dequantize_mve_instruction_review_20261215_212530.disasm
+DISASSEMBLY_BYTES=10707
+
+===== VECTOR / FLOAT INSTRUCTION CANDIDATES =====
+2:/home/user/sdk-alif/build_heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/source/dequantize.cc.obj:     file format elf32-littlearm
+68:  58:	ed96 8b00 	vldr	d8, [r6]
+77:  6e:	ee07 3a10 	vmov	s14, r3
+78:  72:	eeb8 7bc7 	vcvt.f64.s32	d7, s14
+79:  76:	ee27 7b08 	vmul.f64	d7, d7, d8
+80:  7a:	eeb7 7bc7 	vcvt.f32.f64	s14, d7
+81:  7e:	eca1 7a01 	vstmia	r1!, {s14}
+90:  96:	ed96 8b00 	vldr	d8, [r6]
+120:  d8:	eef7 7bc8 	vcvt.f32.f64	s15, d8
+124:  e6:	eeb7 6ae7 	vcvt.f64.f32	d6, s15
+128:  f4:	ee17 2a90 	vmov	r2, s15
+130:  fc:	eea2 2b10 	vdup.32	q1, r2
+141: 124:	ffbb 0640 	vcvt.f32.s32	q0, q0
+143: 12a:	ff00 0d52 	vmul.f32	q0, q0, q1
+144: 12e:	ffbb 6646 	vcvt.f32.s32	q3, q3
+145: 132:	ffbb 8648 	vcvt.f32.s32	q4, q4
+146: 136:	ffbb 4644 	vcvt.f32.s32	q2, q2
+148: 13e:	ff06 6d52 	vmul.f32	q3, q3, q1
+149: 142:	ff08 8d52 	vmul.f32	q4, q4, q1
+150: 146:	ff04 4d52 	vmul.f32	q2, q2, q1
+163: 16c:	7023      	strb	r3, [r4, #0]
+178: 190:	5763      	ldrsb	r3, [r4, r5]
+181: 196:	ee07 3a10 	vmov	s14, r3
+182: 19a:	eeb8 7bc7 	vcvt.f64.s32	d7, s14
+183: 19e:	ee27 7b08 	vmul.f64	d7, d7, d8
+184: 1a2:	eeb7 7bc7 	vcvt.f32.f64	s14, d7
+185: 1a6:	eca1 7a01 	vstmia	r1!, {s14}
+201: 1d0:	ed96 8b00 	vldr	d8, [r6]
+210: 1e6:	ee07 3a10 	vmov	s14, r3
+211: 1ea:	eeb8 7bc7 	vcvt.f64.s32	d7, s14
+212: 1ee:	ee27 7b08 	vmul.f64	d7, d7, d8
+213: 1f2:	eeb7 7bc7 	vcvt.f32.f64	s14, d7
+214: 1f6:	eca1 7a01 	vstmia	r1!, {s14}
+236:   6:	e9cd 3300 	strd	r3, r3, [sp]
+
+===== MVE INSTRUCTION COUNTS =====
+vldrb=0
+vmovl=0
+vcvt=12
+vmul=7
+vstrw=0
+
+READ_ONLY_DIAGNOSTIC=PASS
+NO_BUILD=YES
+NO_FLASH=YES

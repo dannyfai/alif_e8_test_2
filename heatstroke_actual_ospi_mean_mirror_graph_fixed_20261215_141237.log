@@ -1,0 +1,30 @@
+===== FIXED ACTUAL OSPI MODEL GRAPH AUDIT =====
+Timestamp=20261215_141237
+
+===== VERIFY INPUT IDENTITIES =====
+9ff1a3a6de0ad3321a9700ab1ef33df0a3a44bf4f185eb68fa1875c5f228c85f  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_actual_ospi_model_parser_20261215_140904.cpp
+4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+Input identities: PASS
+
+===== CREATE CORRECTED PARSER COPY =====
+Original parser unchanged.
+Unsupported MeanOptions access removed from the copy.
+MirrorPadOptions inspection retained.
+Corrected parser: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_actual_ospi_model_parser_fixed_20261215_141237.cpp
+
+===== COMPILE CORRECTED HOST PARSER =====
+PARSER_COMPILE=PASS
+
+===== LOCATE TFL3 IDENTIFIERS AND CHECK EMBEDDING =====
+CANDIDATE_TFL3_IDENTIFIER_OFFSETS=[4]
+OSPI1_TFL3_IDENTIFIER_OFFSETS=[4]
+EXACT_CANDIDATE_BYTE_OFFSET_IN_OSPI1= -1
+EXACT_CANDIDATE_MODEL_EMBEDDED=NO
+
+===== PARSE CANDIDATE MODEL =====
+ERROR: No valid TFLite FlatBuffer with TFL3 identifier found.
+
+===== SCRIPT EXIT CODE: 1 =====
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_actual_ospi_mean_mirror_graph_fixed_20261215_141237.log
+The terminal will remain open.

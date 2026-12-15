@@ -1,0 +1,40 @@
+===== HEAT-STROKE V4 CHANNEL RECIPROCAL BUILD =====
+START=2026-12-15T10:49:26+08:00
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757
+APP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application
+BUILD_DIR=/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_resume_corrected_20261215_104926.log
+
+
+===== VERIFY V4 SOURCE =====
+SHA256 f4a4535eb1eb0a433d425a421e81a0d6ad8f3a3a39142a898213ea542b8dc056  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/source/div.cc
+SHA256 6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application/src/MainLoop.cc
+V4_PATCH_SOURCE_AUDIT=PASS
+
+===== VERIFY SHARED SDK DIV SOURCE =====
+SHA256 b80039c51ba22d1c2e476a263eadc08cfdb17856f0d7bc37b9766e840b13a582  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc
+
+===== VERIFY V3 OSPI1 BASELINE =====
+SHA256 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/zephyr/ospi1.bin
+
+===== DISK SPACE CHECK =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  145G  116G  56% /
+
+===== ACTIVATE ZEPHYR ENVIRONMENT =====
+
+===== CREATE BUILD DIRECTORY =====
+BUILD_DIRECTORY_READY=/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757
+
+===== RUN FULL ALIF E8 BUILD =====
+SOURCE_DIRECTORY=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application
+-- west build: generating a build system
+CMake Error: Parse error in command line argument: ETHOSU_TARGET_NPU_CONFIG
+ Should be: VAR:type=value
+
+CMake Error: Run 'cmake --help' for all supported options.
+FATAL ERROR: command exited with status 1: /home/user/zephyrproject/.py3.12_venv/bin/cmake -DWEST_PYTHON=/home/user/zephyrproject/.py3.12_venv/bin/python3.12 -B/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757 -GNinja -DBOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he -DEXTRA_DTC_OVERLAY_FILE=sleep.overlay -DETHOSU_TARGET_NPU_CONFIG -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DSNIPPET=ethos-u85-enable -S/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/application
+
+===== V4 BUILD SCRIPT FINISHED: exit=1 =====
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_resume_corrected_20261215_104926.log

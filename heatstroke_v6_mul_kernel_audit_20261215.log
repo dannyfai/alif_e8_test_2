@@ -1,0 +1,1258 @@
+===== V6 MUL KERNEL AUDIT =====
+MODE=READ_ONLY
+V6_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/mean_mirror_v6_contiguous_kernels_20261215_142953
+V6_BUILD=/home/user/sdk-alif/build_heatstroke_mean_mirror_v6_contiguous_kernels_20261215_142953
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v6_mul_kernel_audit_20261215.log
+EXPECTED_V6_SHA=db95f1811ff2fd1e0e4ddeee124058346d207db85f5f72228135feedb8d5e1bf
+ACTUAL_V6_SHA=db95f1811ff2fd1e0e4ddeee124058346d207db85f5f72228135feedb8d5e1bf
+
+===== SHARED SOURCE IDENTITIES =====
+5694f6bb766231846391aeb9ad81f8dfb112ca8bd18283ef208b6dfa6ed31b59  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc
+526b639368759dd5eab5594f75408fa6d03ac07236319cd1b27ca54f1c3c0e3f  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/mul.h
+
+===== MUL KERNEL SOURCE =====
+/* Copyright 2022 The TensorFlow Authors. All Rights Reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+
+#include "tensorflow/lite/micro/kernels/mul.h"
+
+#include "tensorflow/lite/c/common.h"
+#include "tensorflow/lite/kernels/internal/quantization_util.h"
+#include "tensorflow/lite/kernels/internal/reference/integer_ops/mul.h"
+#include "tensorflow/lite/kernels/internal/reference/mul.h"
+#include "tensorflow/lite/kernels/internal/reference/process_broadcast_shapes.h"
+#include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+#include "tensorflow/lite/kernels/kernel_util.h"
+#include "tensorflow/lite/micro/kernels/kernel_util.h"
+#include "tensorflow/lite/micro/memory_helpers.h"
+#include "tensorflow/lite/micro/micro_log.h"
+
+namespace tflite {
+
+TfLiteStatus MulEval(TfLiteContext* context, TfLiteNode* node) {
+  TFLITE_DCHECK(node->builtin_data != nullptr);
+  auto* params = reinterpret_cast<TfLiteMulParams*>(node->builtin_data);
+
+  TFLITE_DCHECK(node->user_data != nullptr);
+  const OpDataMul* data = static_cast<const OpDataMul*>(node->user_data);
+
+  const TfLiteEvalTensor* input1 =
+      tflite::micro::GetEvalInput(context, node, kMulInput1Tensor);
+  const TfLiteEvalTensor* input2 =
+      tflite::micro::GetEvalInput(context, node, kMulInput2Tensor);
+  TfLiteEvalTensor* output =
+      tflite::micro::GetEvalOutput(context, node, kMulOutputTensor);
+
+  switch (input1->type) {
+    case kTfLiteInt8:
+    case kTfLiteInt16:
+    case kTfLiteInt32:
+      EvalMulQuantizedReference(context, node, data, input1, input2, output);
+      break;
+    case kTfLiteFloat32:
+      EvalMulFloatReference(context, node, params, data, input1, input2,
+                            output);
+      break;
+    default:
+      MicroPrintf("Type %s (%d) not supported.",
+                  TfLiteTypeGetName(input1->type), input1->type);
+      return kTfLiteError;
+  }
+
+  return kTfLiteOk;
+}
+
+TFLMRegistration Register_MUL() {
+  return tflite::micro::RegisterOp(MulInit, MulPrepare, MulEval);
+}
+
+}  // namespace tflite
+
+===== REFERENCE MUL IMPLEMENTATION =====
+/* Copyright 2023 The TensorFlow Authors. All Rights Reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+#ifndef TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_MUL_H_
+#define TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_MUL_H_
+
+#include <algorithm>
+#include <complex>
+
+#include "tensorflow/lite/kernels/internal/common.h"
+
+namespace tflite {
+
+namespace reference_ops {
+
+// Maximum dimension supported by the broadcast mul operation.
+constexpr int kMaxMulBroadcastDim = 6;
+
+// Element-wise mul that can often be used for inner loop of broadcast Mul as
+// well as the non-broadcast Mul.
+inline void MulElementwise(int size, const ArithmeticParams& params,
+                           const uint8_t* input1_data,
+                           const uint8_t* input2_data, uint8_t* output_data) {
+  for (int i = 0; i < size; ++i) {
+    const int32_t input1_val = params.input1_offset + input1_data[i];
+    const int32_t input2_val = params.input2_offset + input2_data[i];
+    const int32_t unclamped_result =
+        params.output_offset +
+        MultiplyByQuantizedMultiplier(input1_val * input2_val,
+                                      params.output_multiplier,
+                                      params.output_shift);
+    const int32_t clamped_output =
+        std::min(params.quantized_activation_max,
+                 std::max(params.quantized_activation_min, unclamped_result));
+    output_data[i] = static_cast<uint8_t>(clamped_output);
+  }
+}
+
+template <typename T>
+inline void Mul(const ArithmeticParams& params,
+                const RuntimeShape& input1_shape, const T* input1_data,
+                const RuntimeShape& input2_shape, const T* input2_data,
+                const RuntimeShape& output_shape, T* output_data) {
+  T output_activation_min;
+  T output_activation_max;
+  GetActivationParams(params, &output_activation_min, &output_activation_max);
+
+  const int flat_size =
+      MatchingExtendedShapeFlatSize(input1_shape, input2_shape, output_shape);
+  for (int i = 0; i < flat_size; ++i) {
+    output_data[i] = ActivationFunctionWithMinMax<T>(
+        input1_data[i] * input2_data[i], output_activation_min,
+        output_activation_max);
+  }
+}
+
+inline void Mul(const ArithmeticParams& params,
+                const RuntimeShape& input1_shape,
+                const std::complex<float>* input1_data,
+                const RuntimeShape& input2_shape,
+                const std::complex<float>* input2_data,
+                const RuntimeShape& output_shape,
+                std::complex<float>* output_data) {
+  const int flat_size =
+      MatchingExtendedShapeFlatSize(input1_shape, input2_shape, output_shape);
+  for (int i = 0; i < flat_size; ++i) {
+    output_data[i] = input1_data[i] * input2_data[i];
+  }
+}
+
+inline void Mul(const ArithmeticParams& params,
+                const RuntimeShape& input1_shape, const uint8_t* input1_data,
+                const RuntimeShape& input2_shape, const uint8_t* input2_data,
+                const RuntimeShape& output_shape, uint8_t* output_data) {
+  TFLITE_DCHECK_LE(params.quantized_activation_min,
+                   params.quantized_activation_max);
+  const int flat_size =
+      MatchingExtendedShapeFlatSize(input1_shape, input2_shape, output_shape);
+
+  MulElementwise(flat_size, params, input1_data, input2_data, output_data);
+}
+
+template <typename T, typename F>
+void BroadcastMulRecursiveDimensions(
+    const ArithmeticParams& params, int dimension, const T* input1_data,
+    const T* input2_data, T* output_data, size_t* input1_offset_p,
+    size_t* input2_offset_p, size_t* output_offset,
+    const NdArrayDesc<kMaxMulBroadcastDim>& desc1,
+    const NdArrayDesc<kMaxMulBroadcastDim>& desc2,
+    const int32_t extended_output_shape_dims[kMaxMulBroadcastDim],
+    F binary_func) {
+  if (dimension == kMaxMulBroadcastDim - 1) {
+    for (int c = 0; c < extended_output_shape_dims[dimension]; ++c) {
+      const T input1_val = input1_data[*input1_offset_p];
+      const T input2_val = input2_data[*input2_offset_p];
+      output_data[*output_offset] = binary_func(params, input1_val, input2_val);
+      *input1_offset_p += desc1.strides[dimension];
+      *input2_offset_p += desc2.strides[dimension];
+      ++(*output_offset);
+    }
+  } else {
+    for (int a = 0; a < extended_output_shape_dims[dimension]; ++a) {
+      size_t input1_offset_c = *input1_offset_p;
+      size_t input2_offset_c = *input2_offset_p;
+      BroadcastMulRecursiveDimensions(
+          params, dimension + 1, input1_data, input2_data, output_data,
+          &input1_offset_c, &input2_offset_c, output_offset, desc1, desc2,
+          extended_output_shape_dims, binary_func);
+      *input1_offset_p += desc1.strides[dimension];
+      *input2_offset_p += desc2.strides[dimension];
+    }
+  }
+}
+
+inline void BroadcastMul6DSlow(const ArithmeticParams& params,
+                               const RuntimeShape& input1_shape,
+                               const uint8_t* input1_data,
+                               const RuntimeShape& input2_shape,
+                               const uint8_t* input2_data,
+                               const RuntimeShape& output_shape,
+                               uint8_t* output_data) {
+  NdArrayDesc<kMaxMulBroadcastDim> desc1;
+  NdArrayDesc<kMaxMulBroadcastDim> desc2;
+  NdArrayDescsForElementwiseBroadcast(input1_shape, input2_shape, &desc1,
+                                      &desc2);
+  const RuntimeShape extended_output_shape =
+      RuntimeShape::ExtendedShape(kMaxMulBroadcastDim, output_shape);
+  // Cache output shape dimensions.
+  int32_t extended_output_shape_dims[kMaxMulBroadcastDim];
+  std::memcpy(extended_output_shape_dims, extended_output_shape.DimsData(),
+              sizeof(extended_output_shape_dims));
+
+  size_t input1_offset = 0;
+  size_t input2_offset = 0;
+  size_t output_offset = 0;
+  BroadcastMulRecursiveDimensions(
+      params, 0, input1_data, input2_data, output_data, &input1_offset,
+      &input2_offset, &output_offset, desc1, desc2, extended_output_shape_dims,
+      [](const ArithmeticParams& params, const uint8_t input1_val,
+         const uint8_t input2_val) {
+        const int32_t offsetted_input1_val = params.input1_offset + input1_val;
+        const int32_t offsetted_input2_val = params.input2_offset + input2_val;
+        const int32_t unclamped_result =
+            params.output_offset +
+            MultiplyByQuantizedMultiplier(
+                offsetted_input1_val * offsetted_input2_val,
+                params.output_multiplier, params.output_shift);
+        const int32_t clamped_output = std::min(
+            params.quantized_activation_max,
+            std::max(params.quantized_activation_min, unclamped_result));
+        return static_cast<uint8_t>(clamped_output);
+      });
+}
+
+template <typename T,
+          // For unquantized mul on small integers, explicitly set to true.
+          bool enable_for_short_integers = false>
+inline typename std::enable_if<
+    !is_small_integer<T>::value || enable_for_short_integers, void>::type
+BroadcastMul6DSlow(const ArithmeticParams& params,
+                   const RuntimeShape& unextended_input1_shape,
+                   const T* input1_data,
+                   const RuntimeShape& unextended_input2_shape,
+                   const T* input2_data,
+                   const RuntimeShape& unextended_output_shape,
+                   T* output_data) {
+  TFLITE_DCHECK_LE(unextended_input1_shape.DimensionsCount(), 6);
+  TFLITE_DCHECK_LE(unextended_input2_shape.DimensionsCount(), 6);
+  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), 6);
+  NdArrayDesc<kMaxMulBroadcastDim> desc1;
+  NdArrayDesc<kMaxMulBroadcastDim> desc2;
+  NdArrayDescsForElementwiseBroadcast(unextended_input1_shape,
+                                      unextended_input2_shape, &desc1, &desc2);
+  const RuntimeShape extended_output_shape =
+      RuntimeShape::ExtendedShape(kMaxMulBroadcastDim, unextended_output_shape);
+  // Cache output shape dimensions.
+  int32_t extended_output_shape_dims[kMaxMulBroadcastDim];
+  std::memcpy(extended_output_shape_dims, extended_output_shape.DimsData(),
+              sizeof(extended_output_shape_dims));
+
+  // In Tensorflow, the dimensions are canonically named (batch_number, row,
+  // col, channel), with extents (batches, height, width, depth), with the
+  // trailing dimension changing most rapidly (channels has the smallest
+  // stride, typically 1 element).
+  //
+  // In generated C code, we store arrays with the dimensions reversed. The
+  // first dimension has smallest stride.
+  //
+  // We name our variables by their Tensorflow convention, but generate C code
+  // nesting loops such that the innermost loop has the smallest stride for
+  // the best cache behavior.
+  size_t input1_offset = 0;
+  size_t input2_offset = 0;
+  size_t output_offset = 0;
+  BroadcastMulRecursiveDimensions(
+      params, 0, input1_data, input2_data, output_data, &input1_offset,
+      &input2_offset, &output_offset, desc1, desc2, extended_output_shape_dims,
+      [](const ArithmeticParams& params, const T input1_val,
+         const T input2_val) {
+        T output_activation_min;
+        T output_activation_max;
+        GetActivationParams(params, &output_activation_min,
+                            &output_activation_max);
+        return ActivationFunctionWithMinMax<T>(input1_val * input2_val,
+                                               output_activation_min,
+                                               output_activation_max);
+      });
+}
+
+inline void BroadcastMul6DSlow(const ArithmeticParams& params,
+                               const RuntimeShape& unextended_input1_shape,
+                               const std::complex<float>* input1_data,
+                               const RuntimeShape& unextended_input2_shape,
+                               const std::complex<float>* input2_data,
+                               const RuntimeShape& unextended_output_shape,
+                               std::complex<float>* output_data) {
+  TFLITE_DCHECK_LE(unextended_input1_shape.DimensionsCount(), 6);
+  TFLITE_DCHECK_LE(unextended_input2_shape.DimensionsCount(), 6);
+  TFLITE_DCHECK_LE(unextended_output_shape.DimensionsCount(), 6);
+
+  NdArrayDesc<kMaxMulBroadcastDim> desc1;
+  NdArrayDesc<kMaxMulBroadcastDim> desc2;
+  NdArrayDescsForElementwiseBroadcast(unextended_input1_shape,
+                                      unextended_input2_shape, &desc1, &desc2);
+  const RuntimeShape extended_output_shape =
+      RuntimeShape::ExtendedShape(kMaxMulBroadcastDim, unextended_output_shape);
+  // Cache output shape dimensions.
+  int32_t extended_output_shape_dims[kMaxMulBroadcastDim];
+  std::memcpy(extended_output_shape_dims, extended_output_shape.DimsData(),
+              sizeof(extended_output_shape_dims));
+
+  size_t input1_offset = 0;
+  size_t input2_offset = 0;
+  size_t output_offset = 0;
+  BroadcastMulRecursiveDimensions(
+      params, 0, input1_data, input2_data, output_data, &input1_offset,
+      &input2_offset, &output_offset, desc1, desc2, extended_output_shape_dims,
+      [](const ArithmeticParams& params, const std::complex<float> input1_val,
+         const std::complex<float> input2_val) {
+        return input1_val * input2_val;
+      });
+}
+
+template <typename T>
+inline void BroadcastMul4DSlow(
+    const ArithmeticParams& params, const RuntimeShape& input1_shape,
+    const T* input1_data, const RuntimeShape& input2_shape,
+    const T* input2_data, const RuntimeShape& output_shape, T* output_data) {
+  return BroadcastMul6DSlow(params, input1_shape, input1_data, input2_shape,
+                            input2_data, output_shape, output_data);
+}
+
+}  // namespace reference_ops
+}  // namespace tflite
+
+#endif  // TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_MUL_H_
+
+===== COMPARISON KERNEL SOURCE =====
+d451476250b618f51525deadeb2fce8c5b5f531c82b9f4117f6f37bd824f8a9b  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc
+36:TfLiteStatus EqualEval(TfLiteContext* context, TfLiteNode* node) {
+40:  const TfLiteEvalTensor* input1 =
+41:      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+42:  const TfLiteEvalTensor* input2 =
+43:      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+44:  TfLiteEvalTensor* output =
+45:      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+56:          ? reference_ops::Broadcast4DSlowEqualNoScaling(
+61:          : reference_ops::EqualNoScaling(
+69:          ? reference_ops::Broadcast4DSlowEqualNoScaling(
+74:          : reference_ops::EqualNoScaling(
+82:          ? reference_ops::Broadcast4DSlowEqualNoScaling(
+87:          : reference_ops::EqualNoScaling(
+95:          ? reference_ops::Broadcast4DSlowEqualNoScaling(
+100:          : reference_ops::EqualNoScaling(
+108:          ? reference_ops::Broadcast4DSlowEqualWithScaling(
+113:          : reference_ops::EqualWithScaling(
+128:TfLiteStatus NotEqualEval(TfLiteContext* context, TfLiteNode* node) {
+132:  const TfLiteEvalTensor* input1 =
+133:      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+134:  const TfLiteEvalTensor* input2 =
+135:      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+136:  TfLiteEvalTensor* output =
+137:      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+148:          ? reference_ops::Broadcast4DSlowNotEqualNoScaling(
+153:          : reference_ops::NotEqualNoScaling(
+161:          ? reference_ops::Broadcast4DSlowNotEqualNoScaling(
+166:          : reference_ops::NotEqualNoScaling(
+174:          ? reference_ops::Broadcast4DSlowNotEqualNoScaling(
+179:          : reference_ops::NotEqualNoScaling(
+187:          ? reference_ops::Broadcast4DSlowNotEqualNoScaling(
+192:          : reference_ops::NotEqualNoScaling(
+200:          ? reference_ops::Broadcast4DSlowNotEqualWithScaling(
+205:          : reference_ops::NotEqualWithScaling(
+219:TfLiteStatus GreaterEval(TfLiteContext* context, TfLiteNode* node) {
+223:  const TfLiteEvalTensor* input1 =
+224:      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+225:  const TfLiteEvalTensor* input2 =
+226:      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+227:  TfLiteEvalTensor* output =
+228:      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+239:          ? reference_ops::Broadcast4DSlowGreaterNoScaling(
+244:          : reference_ops::GreaterNoScaling(
+252:          ? reference_ops::Broadcast4DSlowGreaterNoScaling(
+257:          : reference_ops::GreaterNoScaling(
+265:          ? reference_ops::Broadcast4DSlowGreaterNoScaling(
+270:          : reference_ops::GreaterNoScaling(
+278:          ? reference_ops::Broadcast4DSlowGreaterWithScaling(
+283:          : reference_ops::GreaterWithScaling(
+297:TfLiteStatus GreaterEqualEval(TfLiteContext* context, TfLiteNode* node) {
+301:  const TfLiteEvalTensor* input1 =
+302:      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+303:  const TfLiteEvalTensor* input2 =
+304:      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+305:  TfLiteEvalTensor* output =
+306:      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+317:          ? reference_ops::Broadcast4DSlowGreaterEqualNoScaling(
+322:          : reference_ops::GreaterEqualNoScaling(
+330:          ? reference_ops::Broadcast4DSlowGreaterEqualNoScaling(
+335:          : reference_ops::GreaterEqualNoScaling(
+343:          ? reference_ops::Broadcast4DSlowGreaterEqualNoScaling(
+348:          : reference_ops::GreaterEqualNoScaling(
+356:          ? reference_ops::Broadcast4DSlowGreaterEqualWithScaling(
+361:          : reference_ops::GreaterEqualWithScaling(
+375:TfLiteStatus LessEval(TfLiteContext* context, TfLiteNode* node) {
+379:  const TfLiteEvalTensor* input1 =
+380:      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+381:  const TfLiteEvalTensor* input2 =
+382:      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+383:  TfLiteEvalTensor* output =
+384:      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+395:          ? reference_ops::Broadcast4DSlowLessNoScaling(
+400:          : reference_ops::LessNoScaling(
+408:          ? reference_ops::Broadcast4DSlowLessNoScaling(
+413:          : reference_ops::LessNoScaling(
+421:          ? reference_ops::Broadcast4DSlowLessNoScaling(
+426:          : reference_ops::LessNoScaling(
+434:          ? reference_ops::Broadcast4DSlowLessWithScaling(
+439:          : reference_ops::LessWithScaling(
+453:TfLiteStatus LessEqualEval(TfLiteContext* context, TfLiteNode* node) {
+457:  const TfLiteEvalTensor* input1 =
+458:      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+459:  const TfLiteEvalTensor* input2 =
+460:      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+461:  TfLiteEvalTensor* output =
+462:      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+473:          ? reference_ops::Broadcast4DSlowLessEqualNoScaling(
+478:          : reference_ops::LessEqualNoScaling(
+486:          ? reference_ops::Broadcast4DSlowLessEqualNoScaling(
+491:          : reference_ops::LessEqualNoScaling(
+499:          ? reference_ops::Broadcast4DSlowLessEqualNoScaling(
+504:          : reference_ops::LessEqualNoScaling(
+512:          ? reference_ops::Broadcast4DSlowLessEqualWithScaling(
+517:          : reference_ops::LessEqualWithScaling(
+582:TFLMRegistration Register_EQUAL() {
+583:  return tflite::micro::RegisterOp(Init, ComparisonsPrepare, EqualEval);
+586:TFLMRegistration Register_NOT_EQUAL() {
+587:  return tflite::micro::RegisterOp(Init, ComparisonsPrepare, NotEqualEval);
+590:TFLMRegistration Register_GREATER() {
+591:  return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEval);
+594:TFLMRegistration Register_GREATER_EQUAL() {
+595:  return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEqualEval);
+598:TFLMRegistration Register_LESS() {
+599:  return tflite::micro::RegisterOp(Init, ComparisonsPrepare, LessEval);
+602:TFLMRegistration Register_LESS_EQUAL() {
+603:  return tflite::micro::RegisterOp(Init, ComparisonsPrepare, LessEqualEval);
+/* Copyright 2023 The TensorFlow Authors. All Rights Reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+#include "tensorflow/lite/kernels/internal/reference/comparisons.h"
+
+#include "tensorflow/lite/c/common.h"
+#include "tensorflow/lite/kernels/internal/quantization_util.h"
+#include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+#include "tensorflow/lite/kernels/kernel_util.h"
+#include "tensorflow/lite/micro/kernels/kernel_util.h"
+#include "tensorflow/lite/micro/micro_log.h"
+
+namespace tflite {
+
+namespace {
+
+struct OpData {
+  ComparisonParams params;
+};
+
+constexpr int kInputTensor1 = 0;
+constexpr int kInputTensor2 = 1;
+constexpr int kOutputTensor = 0;
+
+TfLiteStatus EqualEval(TfLiteContext* context, TfLiteNode* node) {
+  TFLITE_DCHECK(node->user_data != nullptr);
+  const OpData* data = static_cast<const OpData*>(node->user_data);
+
+  const TfLiteEvalTensor* input1 =
+      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+  const TfLiteEvalTensor* input2 =
+      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+  TfLiteEvalTensor* output =
+      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+
+  RuntimeShape input1_shape = tflite::micro::GetTensorShape(input1);
+  RuntimeShape input2_shape = tflite::micro::GetTensorShape(input2);
+  RuntimeShape output_shape = tflite::micro::GetTensorShape(output);
+  bool* output_data = tflite::micro::GetTensorData<bool>(output);
+
+  bool requires_broadcast = !tflite::micro::HaveSameShapes(input1, input2);
+  switch (input1->type) {
+    case kTfLiteBool:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<bool>(input1), input2_shape,
+                tflite::micro::GetTensorData<bool>(input2), output_shape,
+                output_data)
+          : reference_ops::EqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<bool>(input1), input2_shape,
+                tflite::micro::GetTensorData<bool>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteFloat32:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<float>(input1), input2_shape,
+                tflite::micro::GetTensorData<float>(input2), output_shape,
+                output_data)
+          : reference_ops::EqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<float>(input1), input2_shape,
+                tflite::micro::GetTensorData<float>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteInt32:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int32_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int32_t>(input2), output_shape,
+                output_data)
+          : reference_ops::EqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int32_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int32_t>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteInt64:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int64_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int64_t>(input2), output_shape,
+                output_data)
+          : reference_ops::EqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int64_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int64_t>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteInt8:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowEqualWithScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+                output_data)
+          : reference_ops::EqualWithScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+                output_data);
+      break;
+    default:
+      MicroPrintf("Type %s (%d) not supported.",
+                  TfLiteTypeGetName(input1->type), input1->type);
+      return kTfLiteError;
+  }
+  return kTfLiteOk;
+}
+
+// TODO(renjieliu): Refactor the logic to avoid duplications.
+TfLiteStatus NotEqualEval(TfLiteContext* context, TfLiteNode* node) {
+  TFLITE_DCHECK(node->user_data != nullptr);
+  const OpData* data = static_cast<const OpData*>(node->user_data);
+
+  const TfLiteEvalTensor* input1 =
+      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+  const TfLiteEvalTensor* input2 =
+      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+  TfLiteEvalTensor* output =
+      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+
+  RuntimeShape input1_shape = tflite::micro::GetTensorShape(input1);
+  RuntimeShape input2_shape = tflite::micro::GetTensorShape(input2);
+  RuntimeShape output_shape = tflite::micro::GetTensorShape(output);
+  bool* output_data = tflite::micro::GetTensorData<bool>(output);
+
+  bool requires_broadcast = !tflite::micro::HaveSameShapes(input1, input2);
+  switch (input1->type) {
+    case kTfLiteBool:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowNotEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<bool>(input1), input2_shape,
+                tflite::micro::GetTensorData<bool>(input2), output_shape,
+                output_data)
+          : reference_ops::NotEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<bool>(input1), input2_shape,
+                tflite::micro::GetTensorData<bool>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteFloat32:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowNotEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<float>(input1), input2_shape,
+                tflite::micro::GetTensorData<float>(input2), output_shape,
+                output_data)
+          : reference_ops::NotEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<float>(input1), input2_shape,
+                tflite::micro::GetTensorData<float>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteInt32:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowNotEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int32_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int32_t>(input2), output_shape,
+                output_data)
+          : reference_ops::NotEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int32_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int32_t>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteInt64:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowNotEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int64_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int64_t>(input2), output_shape,
+                output_data)
+          : reference_ops::NotEqualNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int64_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int64_t>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteInt8:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowNotEqualWithScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+                output_data)
+          : reference_ops::NotEqualWithScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+                output_data);
+      break;
+    default:
+      MicroPrintf("Type %s (%d) not supported.",
+                  TfLiteTypeGetName(input1->type), input1->type);
+      return kTfLiteError;
+  }
+  return kTfLiteOk;
+}
+
+TfLiteStatus GreaterEval(TfLiteContext* context, TfLiteNode* node) {
+  TFLITE_DCHECK(node->user_data != nullptr);
+  const OpData* data = static_cast<const OpData*>(node->user_data);
+
+  const TfLiteEvalTensor* input1 =
+      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+  const TfLiteEvalTensor* input2 =
+      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+  TfLiteEvalTensor* output =
+      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+
+  RuntimeShape input1_shape = tflite::micro::GetTensorShape(input1);
+  RuntimeShape input2_shape = tflite::micro::GetTensorShape(input2);
+  RuntimeShape output_shape = tflite::micro::GetTensorShape(output);
+  bool* output_data = tflite::micro::GetTensorData<bool>(output);
+
+  bool requires_broadcast = !tflite::micro::HaveSameShapes(input1, input2);
+  switch (input1->type) {
+    case kTfLiteFloat32:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowGreaterNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<float>(input1), input2_shape,
+                tflite::micro::GetTensorData<float>(input2), output_shape,
+                output_data)
+          : reference_ops::GreaterNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<float>(input1), input2_shape,
+                tflite::micro::GetTensorData<float>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteInt32:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowGreaterNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int32_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int32_t>(input2), output_shape,
+                output_data)
+          : reference_ops::GreaterNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int32_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int32_t>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteInt64:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowGreaterNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int64_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int64_t>(input2), output_shape,
+                output_data)
+          : reference_ops::GreaterNoScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int64_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int64_t>(input2), output_shape,
+                output_data);
+      break;
+    case kTfLiteInt8:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowGreaterWithScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+                output_data)
+          : reference_ops::GreaterWithScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+                output_data);
+      break;
+    default:
+      MicroPrintf("Type %s (%d) not supported.",
+                  TfLiteTypeGetName(input1->type), input1->type);
+      return kTfLiteError;
+  }
+  return kTfLiteOk;
+}
+
+TfLiteStatus GreaterEqualEval(TfLiteContext* context, TfLiteNode* node) {
+  TFLITE_DCHECK(node->user_data != nullptr);
+  const OpData* data = static_cast<const OpData*>(node->user_data);
+
+
+===== REFERENCE COMPARISON IMPLEMENTATION =====
+e4508905984d7fdd941a1f5ce64b8ccfdb128bf9789527a599287e2460301d2d  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.h
+41:inline bool GreaterFn(T lhs, T rhs) {
+45:inline bool GreaterEqualFn(T lhs, T rhs) {
+58:using ComparisonFn = bool (*)(T, T);
+60:template <typename T, ComparisonFn<T> F>
+61:inline void ComparisonImpl(
+62:    const ComparisonParams& op_params, const RuntimeShape& input1_shape,
+72:template <ComparisonFn<float> F>
+73:inline void Comparison(const ComparisonParams& op_params,
+79:  ComparisonImpl<float, F>(op_params, input1_shape, input1_data, input2_shape,
+83:template <typename T, ComparisonFn<int32_t> F>
+84:inline void ComparisonWithScaling(
+85:    const ComparisonParams& op_params, const RuntimeShape& input1_shape,
+113:struct BroadcastComparison4DSlowCommon {
+120:BroadcastComparison4DSlowCommon BroadcastComparison4DSlowPreprocess(
+125:template <typename T, ComparisonFn<T> F>
+126:inline void BroadcastComparison4DSlowImpl(
+127:    const ComparisonParams& op_params,
+131:  const BroadcastComparison4DSlowCommon dims =
+132:      BroadcastComparison4DSlowPreprocess(unextended_input1_shape,
+149:template <ComparisonFn<float> F>
+150:inline void BroadcastComparison4DSlow(const ComparisonParams& op_params,
+157:  BroadcastComparison4DSlowImpl<float, F>(op_params, input1_shape, input1_data,
+162:template <typename T, ComparisonFn<int32_t> F>
+163:inline void BroadcastComparison4DSlowWithScaling(
+164:    const ComparisonParams& op_params,
+168:  const BroadcastComparison4DSlowCommon dims =
+169:      BroadcastComparison4DSlowPreprocess(unextended_input1_shape,
+208:  inline void name(const ComparisonParams& op_params,                          \
+212:    Comparison<name##Fn>(op_params, input1_shape, input1_data, input2_shape,   \
+217:      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+221:    ComparisonImpl<T, name##Fn>(op_params, input1_shape, input1_data,          \
+227:      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+231:    ComparisonWithScaling<T, name##Fn>(op_params, input1_shape, input1_data,   \
+236:  inline void Broadcast4DSlow##name##NoScaling(                                \
+237:      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+241:    BroadcastComparison4DSlowImpl<T, name##Fn>(                                \
+245:  inline void Broadcast4DSlow##name(                                           \
+246:      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+250:    BroadcastComparison4DSlow<name##Fn>(op_params, input1_shape, input1_data,  \
+255:  inline void Broadcast4DSlow##name##WithScaling(                              \
+256:      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+260:    BroadcastComparison4DSlowWithScaling<T, name##Fn>(                         \
+266:TFLITE_COMPARISON_OP(Greater)
+267:TFLITE_COMPARISON_OP(GreaterEqual)
+/* Copyright 2019 The TensorFlow Authors. All Rights Reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+#ifndef TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_COMPARISONS_H_
+#define TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_COMPARISONS_H_
+
+#include <cstdint>
+
+#include "tensorflow/lite/core/c/common.h"
+#include "tensorflow/lite/core/macros.h"
+#include "tensorflow/lite/kernels/internal/common.h"
+#include "tensorflow/lite/kernels/internal/runtime_shape.h"
+#include "tensorflow/lite/kernels/internal/types.h"
+
+namespace tflite {
+
+namespace reference_ops {
+
+template <typename T>
+inline bool EqualFn(T lhs, T rhs) {
+  return lhs == rhs;
+}
+
+template <typename T>
+inline bool NotEqualFn(T lhs, T rhs) {
+  return lhs != rhs;
+}
+
+template <typename T>
+inline bool GreaterFn(T lhs, T rhs) {
+  return lhs > rhs;
+}
+template <typename T>
+inline bool GreaterEqualFn(T lhs, T rhs) {
+  return lhs >= rhs;
+}
+template <typename T>
+inline bool LessFn(T lhs, T rhs) {
+  return lhs < rhs;
+}
+template <typename T>
+inline bool LessEqualFn(T lhs, T rhs) {
+  return lhs <= rhs;
+}
+
+template <typename T>
+using ComparisonFn = bool (*)(T, T);
+
+template <typename T, ComparisonFn<T> F>
+inline void ComparisonImpl(
+    const ComparisonParams& op_params, const RuntimeShape& input1_shape,
+    const T* input1_data, const RuntimeShape& input2_shape,
+    const T* input2_data, const RuntimeShape& output_shape, bool* output_data) {
+  const int64_t flatsize =
+      MatchingFlatSize(input1_shape, input2_shape, output_shape);
+  for (int64_t i = 0; i < flatsize; ++i) {
+    output_data[i] = F(input1_data[i], input2_data[i]);
+  }
+}
+
+template <ComparisonFn<float> F>
+inline void Comparison(const ComparisonParams& op_params,
+                       const RuntimeShape& input1_shape,
+                       const float* input1_data,
+                       const RuntimeShape& input2_shape,
+                       const float* input2_data,
+                       const RuntimeShape& output_shape, bool* output_data) {
+  ComparisonImpl<float, F>(op_params, input1_shape, input1_data, input2_shape,
+                           input2_data, output_shape, output_data);
+}
+
+template <typename T, ComparisonFn<int32_t> F>
+inline void ComparisonWithScaling(
+    const ComparisonParams& op_params, const RuntimeShape& input1_shape,
+    const T* input1_data, const RuntimeShape& input2_shape,
+    const T* input2_data, const RuntimeShape& output_shape, bool* output_data) {
+  int left_shift = op_params.left_shift;
+  int32_t input1_offset = op_params.input1_offset;
+  int32_t input1_multiplier = op_params.input1_multiplier;
+  int input1_shift = op_params.input1_shift;
+  int32_t input2_offset = op_params.input2_offset;
+  int32_t input2_multiplier = op_params.input2_multiplier;
+  int input2_shift = op_params.input2_shift;
+
+  const int64_t flatsize =
+      MatchingFlatSize(input1_shape, input2_shape, output_shape);
+  for (int64_t i = 0; i < flatsize; ++i) {
+    const int32_t input1_val = input1_offset + input1_data[i];
+    const int32_t input2_val = input2_offset + input2_data[i];
+    const int32_t shifted_input1_val = input1_val * (1 << left_shift);
+    const int32_t shifted_input2_val = input2_val * (1 << left_shift);
+    const int32_t scaled_input1_val =
+        MultiplyByQuantizedMultiplierSmallerThanOneExp(
+            shifted_input1_val, input1_multiplier, input1_shift);
+    const int32_t scaled_input2_val =
+        MultiplyByQuantizedMultiplierSmallerThanOneExp(
+            shifted_input2_val, input2_multiplier, input2_shift);
+    output_data[i] = F(scaled_input1_val, scaled_input2_val);
+  }
+}
+
+struct BroadcastComparison4DSlowCommon {
+  const RuntimeShape output_shape;
+  NdArrayDesc<4> desc1;
+  NdArrayDesc<4> desc2;
+};
+
+TFLITE_NOINLINE
+BroadcastComparison4DSlowCommon BroadcastComparison4DSlowPreprocess(
+    const RuntimeShape& unextended_input1_shape,
+    const RuntimeShape& unextended_input2_shape,
+    const RuntimeShape& unextended_output_shape);
+
+template <typename T, ComparisonFn<T> F>
+inline void BroadcastComparison4DSlowImpl(
+    const ComparisonParams& op_params,
+    const RuntimeShape& unextended_input1_shape, const T* input1_data,
+    const RuntimeShape& unextended_input2_shape, const T* input2_data,
+    const RuntimeShape& unextended_output_shape, bool* output_data) {
+  const BroadcastComparison4DSlowCommon dims =
+      BroadcastComparison4DSlowPreprocess(unextended_input1_shape,
+                                          unextended_input2_shape,
+                                          unextended_output_shape);
+
+  for (int b = 0; b < dims.output_shape.Dims(0); ++b) {
+    for (int y = 0; y < dims.output_shape.Dims(1); ++y) {
+      for (int x = 0; x < dims.output_shape.Dims(2); ++x) {
+        for (int c = 0; c < dims.output_shape.Dims(3); ++c) {
+          output_data[Offset(dims.output_shape, b, y, x, c)] =
+              F(input1_data[SubscriptToIndex(dims.desc1, b, y, x, c)],
+                input2_data[SubscriptToIndex(dims.desc2, b, y, x, c)]);
+        }
+      }
+    }
+  }
+}
+
+template <ComparisonFn<float> F>
+inline void BroadcastComparison4DSlow(const ComparisonParams& op_params,
+                                      const RuntimeShape& input1_shape,
+                                      const float* input1_data,
+                                      const RuntimeShape& input2_shape,
+                                      const float* input2_data,
+                                      const RuntimeShape& output_shape,
+                                      bool* output_data) {
+  BroadcastComparison4DSlowImpl<float, F>(op_params, input1_shape, input1_data,
+                                          input2_shape, input2_data,
+                                          output_shape, output_data);
+}
+
+template <typename T, ComparisonFn<int32_t> F>
+inline void BroadcastComparison4DSlowWithScaling(
+    const ComparisonParams& op_params,
+    const RuntimeShape& unextended_input1_shape, const T* input1_data,
+    const RuntimeShape& unextended_input2_shape, const T* input2_data,
+    const RuntimeShape& unextended_output_shape, bool* output_data) {
+  const BroadcastComparison4DSlowCommon dims =
+      BroadcastComparison4DSlowPreprocess(unextended_input1_shape,
+                                          unextended_input2_shape,
+                                          unextended_output_shape);
+
+  int left_shift = op_params.left_shift;
+  int32_t input1_offset = op_params.input1_offset;
+  int32_t input1_multiplier = op_params.input1_multiplier;
+  int input1_shift = op_params.input1_shift;
+  int32_t input2_offset = op_params.input2_offset;
+  int32_t input2_multiplier = op_params.input2_multiplier;
+  int input2_shift = op_params.input2_shift;
+
+  for (int b = 0; b < dims.output_shape.Dims(0); ++b) {
+    for (int y = 0; y < dims.output_shape.Dims(1); ++y) {
+      for (int x = 0; x < dims.output_shape.Dims(2); ++x) {
+        for (int c = 0; c < dims.output_shape.Dims(3); ++c) {
+          const int32_t input1_val =
+              input1_offset +
+              input1_data[SubscriptToIndex(dims.desc1, b, y, x, c)];
+          const int32_t input2_val =
+              input2_offset +
+              input2_data[SubscriptToIndex(dims.desc2, b, y, x, c)];
+          const int32_t shifted_input1_val = input1_val * (1 << left_shift);
+          const int32_t shifted_input2_val = input2_val * (1 << left_shift);
+          const int32_t scaled_input1_val =
+              MultiplyByQuantizedMultiplierSmallerThanOneExp(
+                  shifted_input1_val, input1_multiplier, input1_shift);
+          const int32_t scaled_input2_val =
+              MultiplyByQuantizedMultiplierSmallerThanOneExp(
+                  shifted_input2_val, input2_multiplier, input2_shift);
+          output_data[Offset(dims.output_shape, b, y, x, c)] =
+              F(scaled_input1_val, scaled_input2_val);
+        }
+      }
+    }
+  }
+}
+
+#define TFLITE_COMPARISON_OP(name)                                             \
+  inline void name(const ComparisonParams& op_params,                          \
+                   const RuntimeShape& input1_shape, const float* input1_data, \
+                   const RuntimeShape& input2_shape, const float* input2_data, \
+                   const RuntimeShape& output_shape, bool* output_data) {      \
+    Comparison<name##Fn>(op_params, input1_shape, input1_data, input2_shape,   \
+                         input2_data, output_shape, output_data);              \
+  }                                                                            \
+  template <typename T>                                                        \
+  inline void name##NoScaling(                                                 \
+      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+      const T* input1_data, const RuntimeShape& input2_shape,                  \
+      const T* input2_data, const RuntimeShape& output_shape,                  \
+      bool* output_data) {                                                     \
+    ComparisonImpl<T, name##Fn>(op_params, input1_shape, input1_data,          \
+                                input2_shape, input2_data, output_shape,       \
+                                output_data);                                  \
+  }                                                                            \
+  template <typename T>                                                        \
+  inline void name##WithScaling(                                               \
+      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+      const T* input1_data, const RuntimeShape& input2_shape,                  \
+      const T* input2_data, const RuntimeShape& output_shape,                  \
+      bool* output_data) {                                                     \
+    ComparisonWithScaling<T, name##Fn>(op_params, input1_shape, input1_data,   \
+                                       input2_shape, input2_data,              \
+                                       output_shape, output_data);             \
+  }                                                                            \
+  template <typename T>                                                        \
+  inline void Broadcast4DSlow##name##NoScaling(                                \
+      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+      const T* input1_data, const RuntimeShape& input2_shape,                  \
+      const T* input2_data, const RuntimeShape& output_shape,                  \
+      bool* output_data) {                                                     \
+    BroadcastComparison4DSlowImpl<T, name##Fn>(                                \
+        op_params, input1_shape, input1_data, input2_shape, input2_data,       \
+        output_shape, output_data);                                            \
+  }                                                                            \
+  inline void Broadcast4DSlow##name(                                           \
+      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+      const float* input1_data, const RuntimeShape& input2_shape,              \
+      const float* input2_data, const RuntimeShape& output_shape,              \
+      bool* output_data) {                                                     \
+    BroadcastComparison4DSlow<name##Fn>(op_params, input1_shape, input1_data,  \
+                                        input2_shape, input2_data,             \
+                                        output_shape, output_data);            \
+  }                                                                            \
+  template <typename T>                                                        \
+  inline void Broadcast4DSlow##name##WithScaling(                              \
+      const ComparisonParams& op_params, const RuntimeShape& input1_shape,     \
+      const T* input1_data, const RuntimeShape& input2_shape,                  \
+      const T* input2_data, const RuntimeShape& output_shape,                  \
+      bool* output_data) {                                                     \
+    BroadcastComparison4DSlowWithScaling<T, name##Fn>(                         \
+        op_params, input1_shape, input1_data, input2_shape, input2_data,       \
+        output_shape, output_data);                                            \
+  }
+TFLITE_COMPARISON_OP(Equal)
+TFLITE_COMPARISON_OP(NotEqual)
+TFLITE_COMPARISON_OP(Greater)
+TFLITE_COMPARISON_OP(GreaterEqual)
+TFLITE_COMPARISON_OP(Less)
+TFLITE_COMPARISON_OP(LessEqual)
+#undef TFLITE_COMPARISON_OP
+
+}  // namespace reference_ops
+}  // namespace tflite
+
+#endif  // TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_COMPARISONS_H_
+
+===== V6 CMAKE SOURCE ROUTING =====
+359-# ------------------------------------------------------------
+360-if(NOT TARGET modules__tflite-micro)
+361-    message(FATAL_ERROR "TFLM target modules__tflite-micro is unavailable")
+362-endif()
+363-
+364:function(_heatstroke_v6_replace_tflm_source ORIGINAL CANDIDATE LABEL)
+365-    if(NOT EXISTS "${CANDIDATE}")
+366-        message(FATAL_ERROR "V6 candidate source does not exist: ${CANDIDATE}")
+367-    endif()
+368-
+369-    get_filename_component(_original_abs "${ORIGINAL}" ABSOLUTE)
+370-    get_filename_component(_candidate_abs "${CANDIDATE}" ABSOLUTE)
+371-
+372-    get_target_property(_current_sources modules__tflite-micro SOURCES)
+373-    if(NOT _current_sources)
+374-        message(FATAL_ERROR "Could not read TFLM source list for ${LABEL}")
+375-    endif()
+376-
+377-    set(_new_sources "")
+378-    set(_removed_count 0)
+379-
+380-    foreach(_source IN LISTS _current_sources)
+381-        get_filename_component(_source_abs "${_source}" ABSOLUTE)
+382-        if("${_source_abs}" STREQUAL "${_original_abs}")
+383-            math(EXPR _removed_count "${_removed_count} + 1")
+384-            list(APPEND _new_sources "${_candidate_abs}")
+385-        else()
+386-            list(APPEND _new_sources "${_source}")
+387-        endif()
+388-    endforeach()
+389-
+390-    if(NOT _removed_count EQUAL 1)
+391-        message(FATAL_ERROR
+392-            "${LABEL}: expected exactly one original source; found ${_removed_count}")
+393-    endif()
+394-
+395-    set_property(
+396-        TARGET modules__tflite-micro
+397-        PROPERTY SOURCES "${_new_sources}")
+398-
+399-    get_target_property(_final_sources modules__tflite-micro SOURCES)
+400-    set(_candidate_count 0)
+401-    set(_original_count 0)
+402-
+403-    foreach(_source IN LISTS _final_sources)
+404-        get_filename_component(_source_abs "${_source}" ABSOLUTE)
+405-        if("${_source_abs}" STREQUAL "${_candidate_abs}")
+406-            math(EXPR _candidate_count "${_candidate_count} + 1")
+407-        endif()
+408-        if("${_source_abs}" STREQUAL "${_original_abs}")
+409-            math(EXPR _original_count "${_original_count} + 1")
+410-        endif()
+411-    endforeach()
+412-
+413-    if(NOT _candidate_count EQUAL 1 OR NOT _original_count EQUAL 0)
+414-        message(FATAL_ERROR "${LABEL}: final source-list verification failed")
+415-    endif()
+416-
+417-    message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE_SWAP=PASS")
+418-    message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE=${_candidate_abs}")
+419-endfunction()
+420-
+421-get_filename_component(
+422-    _heatstroke_v6_workspace "${CMAKE_CURRENT_SOURCE_DIR}" DIRECTORY)
+423-
+424:_heatstroke_v6_replace_tflm_source(
+425-    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc"
+426-    "${_heatstroke_v6_workspace}/source/reduce_common.cc"
+427-    "MEAN")
+428-
+429:_heatstroke_v6_replace_tflm_source(
+430-    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+431-    "${_heatstroke_v6_workspace}/source/mirror_pad.cc"
+432-    "MIRROR_PAD")
+433-
+434-# ------------------------------------------------------------
+435-# End isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+436-# ------------------------------------------------------------
+437-
+438-set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+439-
+440-target_include_directories(app PRIVATE
+441-    "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+442-    "${INC_GEN_DIR}"
+443-)
+444-
+445-target_compile_definitions(app PRIVATE
+446-    ACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ
+447-)
+448-
+449-target_sources(app PRIVATE
+450-    src/Main.cc
+451-    src/MainLoop.cc
+452-    src/MultisampleDataPack.cc
+453-    src/TcnV6Model.cc
+454-    "${POLYU_MODEL_CPP}"
+455-)
+456-
+457-target_link_libraries(app PRIVATE
+458-    mlek::ml_framework_impl
+459-)
+460-
+461-
+462-# ------------------------------------------------------------
+463-# Isolated quiet TFLM Ethos-U kernel source replacement.
+464-# Only the per-invocation UART profile printk is suppressed.
+465-# The shared TFLM checkout remains unchanged.
+466-# ------------------------------------------------------------
+467-
+468-set(_heatstroke_tflm_original_ethosu
+469-    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ethos_u/ethosu.cc")
+470-
+471-set(_heatstroke_tflm_candidate_ethosu
+472-    "/home/user/sdk-alif/beeinventor/test_heatstroke/mean_mirror_v6_contiguous_kernels_20261215_142953/source/ethos_u_quiet/ethosu.cc")
+473-
+474-if(NOT TARGET modules__tflite-micro)
+475-    message(FATAL_ERROR "TFLM target unavailable for Ethos-U replacement")
+476-endif()
+477-
+478-if(NOT EXISTS "${_heatstroke_tflm_candidate_ethosu}")
+479-    message(FATAL_ERROR
+480-        "Quiet Ethos-U source missing: ${_heatstroke_tflm_candidate_ethosu}")
+481-endif()
+482-
+483-get_target_property(
+484-    _heatstroke_tflm_ethosu_original_sources
+485-    modules__tflite-micro
+486-    SOURCES)
+487-
+488-if(NOT _heatstroke_tflm_ethosu_original_sources)
+489-    message(FATAL_ERROR "Could not read TFLM SOURCES for Ethos-U replacement")
+490-endif()
+491-
+492-set(_heatstroke_tflm_ethosu_replaced_sources "")
+493-set(_heatstroke_tflm_ethosu_removed_count 0)
+494-
+495-foreach(_heatstroke_tflm_ethosu_source IN LISTS
+496-        _heatstroke_tflm_ethosu_original_sources)
+497-
+498-    get_filename_component(
+499-        _heatstroke_tflm_ethosu_source_abs
+500-        "${_heatstroke_tflm_ethosu_source}"
+501-        ABSOLUTE)
+502-
+503-    if("${_heatstroke_tflm_ethosu_source_abs}"
+504-       STREQUAL "${_heatstroke_tflm_original_ethosu}")
+
+===== V6 MUL COMPILE DATABASE ENTRY =====
+MUL_SOURCE_COMPILE_COUNT=1
+MUL_SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc
+MUL_COMPILE_DIRECTORY=/home/user/sdk-alif/build_heatstroke_mean_mirror_v6_contiguous_kernels_20261215_142953
+MUL_COMPILE_COMMAND_BEGIN
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_mean_mirror_v6_contiguous_kernels_20261215_142953/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_mean_mirror_v6_contiguous_kernels_20261215_142953/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_mean_mirror_v6_contiguous_kernels_20261215_142953/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/mean_mirror_v6_contiguous_kernels_20261215_142953/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc.obj -c /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc
+MUL_COMPILE_COMMAND_END
+MUL_OBJECT=/home/user/sdk-alif/build_heatstroke_mean_mirror_v6_contiguous_kernels_20261215_142953/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc.obj
+MUL_OBJECT_PRESENT=PASS
+MUL_COMPILE_DATABASE_AUDIT=PASS
+
+===== V6 RUNTIME BASELINE =====
+V6_AVERAGE_INFERENCE_US=2159946
+V6_CPU_KERNEL_AVERAGE_CYCLES=326812736
+V6_MUL_HOT_OPERATOR_CYCLES_APPROX=66300000
+V6_GREATER_EQUAL_OP111_CYCLES_APPROX=17822000
+V6_EXP_OP95_CYCLES_APPROX=10900000
+
+===== AUDIT RESULT =====
+MUL_KERNEL_AUDIT=PASS
+V6_FIRMWARE_MODIFIED=NO
+V6_WORKSPACE_MODIFIED=NO
+SHARED_SDK_SOURCE_MODIFIED=NO
+MODEL_MODIFIED=NO
+BUILD_PERFORMED=NO
+FLASH_PERFORMED=NO
+OSPI1_PROGRAMMED=NO
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v6_mul_kernel_audit_20261215.log

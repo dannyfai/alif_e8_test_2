@@ -1,0 +1,95 @@
+============================================================
+HEAT-STROKE V18 REPEAT-50 FINAL BUILD
+============================================================
+BASE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525
+BUILD=/home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525
+SOAK_CYCLES=50
+SAMPLES_PER_CYCLE=3
+EXPECTED_INFERENCES=150
+SAMPLE_ORDER=0,164,317
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_final_20261215_235522.log
+
+===== 1. FILE AND TOOL PREFLIGHT =====
+PREFLIGHT_FILES=PASS
+
+===== 2. VERIFY V17 FIRMWARE, MODEL AND SOURCE BASELINES =====
+V17_BIN_SHA=4284d6d01d625d161b5b9b2252de436037562f06c353434d61e897e392abb376
+MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+MAIN_SHA=6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352
+GRAPH_SHA=6540fa9bc68ef0e1e11d36ea2c88a264bfbe94cfcdb1672ef5aa13dbb6782637
+DEQUANTIZE_SHA=c7965817fe305eea22f5393eaa3391ba4862ed1d758641165ceb5bc8a0845f19
+V17_BASELINE_VERIFICATION=PASS
+
+===== 3. PATCH REPEAT LOOP AND UART DIAGNOSTICS =====
+CHECK_SAMPLE_COUNT_COUNT=1
+CHECK_PASS_COUNT_COUNT=1
+CHECK_EXPECTED_RUNS_COUNT=1
+CHECK_REPEAT_LOOP_COUNT=1
+CHECK_SAMPLE_INDEX_COUNT=1
+EXISTING_QUIET_DIAGNOSTIC=MULTISAMPLE_RECORD:PASS
+EXISTING_QUIET_DIAGNOSTIC=MULTISAMPLE_INPUTS:PASS
+EXISTING_QUIET_DIAGNOSTIC=MULTISAMPLE_CHANNEL:PASS
+CHECK_PASS_COUNT_50_COUNT=1
+CHECK_MODULO_SAMPLE_INDEX_COUNT=1
+REPEAT_COUNT=50
+EXPECTED_INFERENCES=150
+SAMPLE_ORDER=0,164,317
+EXISTING_MAINLOOP_DIAGNOSTICS=PRESERVED_AS_ALREADY_DISABLED
+POST_INFERENCE_DIV_TRACE=DISABLED
+GRAPH_OPERATOR_PROFILE_PRINTS=DISABLED
+V17_DEQUANTIZE_SOURCE=UNCHANGED
+V18_MAINLOOP_SHA256=8ae1c525902304994bfc3e7c56111ed04c22380fb7befa22825f7133d550933f
+V18_GRAPH_SHA256=6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f
+V18_TWO_FILE_PATCH=PASS
+
+===== 4. POST-PATCH SOURCE AUDIT =====
+457:    constexpr uint32_t kSampleCount = 3U;
+458:    constexpr uint32_t kPassCount = 50U;
+462:           kSampleCount,
+466:    constexpr uint32_t kExpectedRuns = kSampleCount * kPassCount;
+473:    for (uint32_t pass = 0U; pass < kExpectedRuns; ++pass) {
+475:        const uint32_t sample_id = kSampleIds[pass % kSampleCount];
+477:        if ((pass % kSampleCount) == 0U) {
+480:                   (pass / kSampleCount) + 1U,
+481:                   kPassCount, kSampleCount);
+601:        if (((pass + 1U) % kSampleCount) == 0U) {
+603:                   (pass + 1U) / kSampleCount,
+657:           completed_runs, kExpectedRuns);
+659:    if (completed_runs != kExpectedRuns) {
+681:           kSampleCount, completed_runs);
+682:    printk("MULTISAMPLE_REPEAT50_RESULT: PASS total_inferences=%u\n",
+
+DIV trace preprocessor guard:
+613-    // Drain the 32-record DIV V3 ring only after all three inferences.
+614-    // This keeps diagnostic UART traffic outside the inference windows.
+615:#if 0 /* V18 repeat-50: disable post-inference DIV trace */
+616-    {
+617-        static unsigned int tcn_div_trace_v3[32U * 32U] = {};
+618-        const unsigned int tcn_div_trace_count_v3 =
+--
+652-        k_sleep(K_MSEC(250));
+653-    }
+654:#endif /* V18 repeat-50 DIV trace disabled */
+655-
+656-    printk("MULTISAMPLE_SAMPLES_COMPLETE: count=%u expected=%u\n",
+657-           completed_runs, kExpectedRuns);
+
+Operator-profile guards:
+361:    if (false) printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
+399:      if (false) printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+
+===== 5. REVERIFY INFERENCE KERNEL AND MODEL =====
+FINAL_DEQUANTIZE_SHA=c7965817fe305eea22f5393eaa3391ba4862ed1d758641165ceb5bc8a0845f19
+FINAL_MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+V17_INFERENCE_KERNEL_AND_MODEL_PRESERVED=PASS
+
+===== 6. BUILD V18 =====
+WEST=West version: v1.5.0
+PYTHON=Python 3.12.16
+ERROR: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525 doesn't contain a CMakeLists.txt
+FATAL ERROR: refusing to proceed without --force due to above error
+V18_BUILD_EXIT_CODE=1
+V18_BUILD_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_final_20261215_235522.log

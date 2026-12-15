@@ -1,0 +1,30 @@
+===== ACTUAL OSPI1 MEAN / MIRROR_PAD GRAPH AUDIT =====
+Timestamp=20261215_140904
+V5_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831
+V5_BUILD=/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831
+CANDIDATE_MODEL=/home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+OSPI1=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_actual_ospi_mean_mirror_graph_20261215_140904.log
+
+===== PREFLIGHT =====
+
+===== MODEL AND OSPI1 IDENTITIES =====
+4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+9689984 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+9690576 bytes | /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+Candidate model identity: PASS
+OSPI1 baseline identity: PASS
+
+===== CREATE TEMPORARY HOST MODEL PARSER =====
+
+===== COMPILE HOST PARSER =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_actual_ospi_model_parser_20261215_140904.cpp: In function ‘bool ParseAt(const std::vector<unsigned char>&, size_t, const std::string&)’:
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_actual_ospi_model_parser_20261215_140904.cpp:193:49: error: ‘BuiltinOptions_MeanOptions’ is not a member of ‘tflite’; did you mean ‘BuiltinOptions_SignOptions’?
+  193 |           op->builtin_options_type() == tflite::BuiltinOptions_MeanOptions) {
+      |                                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                                 BuiltinOptions_SignOptions
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_actual_ospi_model_parser_20261215_140904.cpp:194:35: error: ‘const struct tflite::Operator’ has no member named ‘builtin_options_as_MeanOptions’; did you mean ‘builtin_options_as_MulOptions’?
+  194 |         const auto* options = op->builtin_options_as_MeanOptions();
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                   builtin_options_as_MulOptions

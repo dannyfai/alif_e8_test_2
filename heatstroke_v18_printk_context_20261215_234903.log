@@ -1,0 +1,289 @@
+============================================================
+V18 PRINTK CONTEXT DIAGNOSTIC - READ ONLY
+============================================================
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_printk_context_20261215_234903.log
+MAIN_SHA=6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352
+EXPECTED_MAIN_SHA=6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352
+GRAPH_SHA=6540fa9bc68ef0e1e11d36ea2c88a264bfbe94cfcdb1672ef5aa13dbb6782637
+EXPECTED_GRAPH_SHA=6540fa9bc68ef0e1e11d36ea2c88a264bfbe94cfcdb1672ef5aa13dbb6782637
+
+==========================================================================================
+FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc
+==========================================================================================
+
+MARKER=MULTISAMPLE_RECORD
+OCCURRENCES=1
+--- Context: lines 491-519 ---
+       491:             return;
+       492:         }
+       493: 
+       494:         if (sample.sample_id != sample_id ||
+       495:             sample.seed != (kExpectedSeedBase + sample_id)) {
+       496:             printk("MULTISAMPLE_ABORT: sample=%u record_id=%u "
+       497:                    "seed=%u expected_seed=%u reason=record_identity\n",
+       498:                    sample_id,
+       499:                    sample.sample_id,
+       500:                    sample.seed,
+       501:                    kExpectedSeedBase + sample_id);
+       502:             return;
+       503:         }
+       504: 
+ >>>   505:         if (false) printk("MULTISAMPLE_RECORD: sample=%u seed=%u "
+       506:                "missing=%u,%u,%u,%u,%u,%u "
+       507:                "valid=%u,%u,%u,%u,%u,%u crc=PASS\n",
+       508:                sample.sample_id,
+       509:                sample.seed,
+       510:                static_cast<unsigned int>(sample.missing_count[0]),
+       511:                static_cast<unsigned int>(sample.missing_count[1]),
+       512:                static_cast<unsigned int>(sample.missing_count[2]),
+       513:                static_cast<unsigned int>(sample.missing_count[3]),
+       514:                static_cast<unsigned int>(sample.missing_count[4]),
+       515:                static_cast<unsigned int>(sample.missing_count[5]),
+       516:                static_cast<unsigned int>(sample.valid_count[0]),
+       517:                static_cast<unsigned int>(sample.valid_count[1]),
+       518:                static_cast<unsigned int>(sample.valid_count[2]),
+       519:                static_cast<unsigned int>(sample.valid_count[3]),
+
+MARKER=MULTISAMPLE_INPUTS
+OCCURRENCES=1
+--- Context: lines 141-169 ---
+       141:         }
+       142: 
+       143:         if (tensor->bytes != expected_bytes[i]) {
+       144:             printk("MULTISAMPLE_ERROR: sample=%u input=%u bytes=%u expected=%u\n",
+       145:                    sample.sample_id,
+       146:                    static_cast<unsigned int>(i),
+       147:                    static_cast<unsigned int>(tensor->bytes),
+       148:                    static_cast<unsigned int>(expected_bytes[i]));
+       149:             return false;
+       150:         }
+       151: 
+       152:         std::memcpy(tensor->data.raw, source_data[i], expected_bytes[i]);
+       153:     }
+       154: 
+ >>>   155:     if (false) printk("MULTISAMPLE_INPUTS: sample=%u all_five_inputs_copied=1\n",
+       156:            sample.sample_id);
+       157: 
+       158:     return true;
+       159: }
+       160: 
+       161: bool ValidateOutput(tflite::MicroInterpreter* interpreter)
+       162: {
+       163:     if (interpreter == nullptr) {
+       164:         return false;
+       165:     }
+       166: 
+       167:     TfLiteTensor* output = interpreter->output(0);
+       168: 
+       169:     if (output == nullptr ||
+
+MARKER=MULTISAMPLE_CHANNEL
+OCCURRENCES=1
+--- Context: lines 303-331 ---
+       303:            static_cast<unsigned int>(maximum_error_index));
+       304: 
+       305:     for (size_t c = 0U; c < 6U; ++c) {
+       306:         const double channel_mae = channel_count[c]
+       307:             ? channel_absolute_error[c] /
+       308:                   static_cast<double>(channel_count[c])
+       309:             : 0.0;
+       310: 
+       311:         const double channel_rmse = channel_count[c]
+       312:             ? std::sqrt(
+       313:                   channel_squared_error[c] /
+       314:                   static_cast<double>(channel_count[c]))
+       315:             : 0.0;
+       316: 
+ >>>   317:         if (false) printk("MULTISAMPLE_CHANNEL: sample=%u c=%u count=%u "
+       318:                "MAE=%f RMSE=%f max_abs=%f\n",
+       319:                sample.sample_id,
+       320:                static_cast<unsigned int>(c),
+       321:                static_cast<unsigned int>(channel_count[c]),
+       322:                channel_mae,
+       323:                channel_rmse,
+       324:                channel_maximum_absolute_error[c]);
+       325:     }
+       326: 
+       327:     return finite_count == kOutputElements &&
+       328:            nonfinite_actual == 0U &&
+       329:            nonfinite_reference == 0U;
+       330: }
+       331: 
+
+MARKER=TCN_DIV_TRACE_V3_DRAIN
+OCCURRENCES=1
+--- Context: lines 606-634 ---
+       606: 
+       607:         // Give deferred UART output time to drain between inferences.
+       608:         k_sleep(K_MSEC(100));
+       609:     }
+       610: 
+       611:     printk("\n");
+       612: 
+       613:     // Drain the 32-record DIV V3 ring only after all three inferences.
+       614:     // This keeps diagnostic UART traffic outside the inference windows.
+       615:     {
+       616:         static unsigned int tcn_div_trace_v3[32U * 32U] = {};
+       617:         const unsigned int tcn_div_trace_count_v3 =
+       618:             TcnDivDiagGetTraceV3(tcn_div_trace_v3, 32U);
+       619: 
+ >>>   620:         printk("TCN_DIV_TRACE_V3_DRAIN: count=%u capacity=32 expected=18\n",
+       621:                tcn_div_trace_count_v3);
+       622: 
+       623:         for (unsigned int tcn_i = 0;
+       624:              tcn_i < tcn_div_trace_count_v3; ++tcn_i) {
+       625:             const unsigned int* r =
+       626:                 &tcn_div_trace_v3[tcn_i * 32U];
+       627: 
+       628:             printk(
+       629:                 "TCN_DIV_TRACE_V3: seq=%u op=%d type=%u "
+       630:                 "i1=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+       631:                 "i2=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+       632:                 "o=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+       633:                 "why=%u br=%u divcy=%u opcy=%u\n",
+       634:                 r[0], (int)r[1], r[2],
+
+MARKER=TCN_DIV_TRACE_V3: seq=
+OCCURRENCES=1
+--- Context: lines 615-643 ---
+       615:     {
+       616:         static unsigned int tcn_div_trace_v3[32U * 32U] = {};
+       617:         const unsigned int tcn_div_trace_count_v3 =
+       618:             TcnDivDiagGetTraceV3(tcn_div_trace_v3, 32U);
+       619: 
+       620:         printk("TCN_DIV_TRACE_V3_DRAIN: count=%u capacity=32 expected=18\n",
+       621:                tcn_div_trace_count_v3);
+       622: 
+       623:         for (unsigned int tcn_i = 0;
+       624:              tcn_i < tcn_div_trace_count_v3; ++tcn_i) {
+       625:             const unsigned int* r =
+       626:                 &tcn_div_trace_v3[tcn_i * 32U];
+       627: 
+       628:             printk(
+ >>>   629:                 "TCN_DIV_TRACE_V3: seq=%u op=%d type=%u "
+       630:                 "i1=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+       631:                 "i2=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+       632:                 "o=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+       633:                 "why=%u br=%u divcy=%u opcy=%u\n",
+       634:                 r[0], (int)r[1], r[2],
+       635:                 (int)r[3], r[6], r[7],
+       636:                 r[8], r[9], r[10], r[11], r[12],
+       637:                 (int)r[4], r[13], r[14],
+       638:                 r[15], r[16], r[17], r[18], r[19],
+       639:                 (int)r[5], r[20], r[21],
+       640:                 r[22], r[23], r[24], r[25], r[26],
+       641:                 r[27], r[28], r[29], r[30]);
+       642: 
+       643:             // Allow the deferred logger/UART backend to drain between records.
+
+MARKER=TCN_DIV_TRACE_V3_RESULT
+OCCURRENCES=1
+--- Context: lines 633-661 ---
+       633:                 "why=%u br=%u divcy=%u opcy=%u\n",
+       634:                 r[0], (int)r[1], r[2],
+       635:                 (int)r[3], r[6], r[7],
+       636:                 r[8], r[9], r[10], r[11], r[12],
+       637:                 (int)r[4], r[13], r[14],
+       638:                 r[15], r[16], r[17], r[18], r[19],
+       639:                 (int)r[5], r[20], r[21],
+       640:                 r[22], r[23], r[24], r[25], r[26],
+       641:                 r[27], r[28], r[29], r[30]);
+       642: 
+       643:             // Allow the deferred logger/UART backend to drain between records.
+       644:             k_sleep(K_MSEC(100));
+       645:         }
+       646: 
+ >>>   647:         printk("TCN_DIV_TRACE_V3_RESULT: records=%u expected=18 result=%s\n",
+       648:                tcn_div_trace_count_v3,
+       649:                tcn_div_trace_count_v3 == 18U ? "PASS" : "FAIL");
+       650: 
+       651:         k_sleep(K_MSEC(250));
+       652:     }
+       653: 
+       654:     printk("MULTISAMPLE_SAMPLES_COMPLETE: count=%u expected=%u\n",
+       655:            completed_runs, kExpectedRuns);
+       656: 
+       657:     if (completed_runs != kExpectedRuns) {
+       658:         printk("MULTISAMPLE_TEST_FAILED\n");
+       659:         return;
+       660:     }
+       661: 
+
+==========================================================================================
+FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/source/micro_interpreter_graph.cc
+==========================================================================================
+
+MARKER=TCN_V6_OPERATOR_PROFILE_SUMMARY
+OCCURRENCES=1
+--- Context: lines 347-375 ---
+       347:     const uint32_t tcn_v6_cpu_pct_x100 =
+       348:         tcn_v6_operator_total_cycles == 0
+       349:             ? 0
+       350:             : static_cast<uint32_t>(
+       351:                   (tcn_v6_cpu_kernel_cycles * 10000ULL) /
+       352:                   tcn_v6_operator_total_cycles);
+       353: 
+       354:     const uint32_t tcn_v6_ethosu_pct_x100 =
+       355:         tcn_v6_operator_total_cycles == 0
+       356:             ? 0
+       357:             : static_cast<uint32_t>(
+       358:                   (tcn_v6_ethosu_call_cycles * 10000ULL) /
+       359:                   tcn_v6_operator_total_cycles);
+       360: 
+ >>>   361:     printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
+       362:            "cpu_kernel_ops=%u ethosu_custom_ops=%u "
+       363:            "cpu_cycles_hi=%u cpu_cycles_lo=%u "
+       364:            "ethosu_call_cycles_hi=%u ethosu_call_cycles_lo=%u "
+       365:            "operator_cycles_hi=%u operator_cycles_lo=%u "
+       366:            "cpu_pct_x100=%u ethosu_call_pct_x100=%u "
+       367:            "graph_elapsed_ms=%lld status=%d\n",
+       368:            tcn_v6_cpu_kernel_count, tcn_v6_ethosu_call_count,
+       369:            static_cast<uint32_t>(tcn_v6_cpu_kernel_cycles >> 32),
+       370:            static_cast<uint32_t>(tcn_v6_cpu_kernel_cycles),
+       371:            static_cast<uint32_t>(tcn_v6_ethosu_call_cycles >> 32),
+       372:            static_cast<uint32_t>(tcn_v6_ethosu_call_cycles),
+       373:            static_cast<uint32_t>(tcn_v6_operator_total_cycles >> 32),
+       374:            static_cast<uint32_t>(tcn_v6_operator_total_cycles),
+       375:            tcn_v6_cpu_pct_x100, tcn_v6_ethosu_pct_x100,
+
+MARKER=TCN_V6_OPERATOR_PROFILE_TOP
+OCCURRENCES=1
+--- Context: lines 385-413 ---
+       385:         if (!tcn_v6_printed[j] &&
+       386:             tcn_v6_top[j].name != nullptr &&
+       387:             (best < 0 ||
+       388:              tcn_v6_top[j].cycles > tcn_v6_top[best].cycles)) {
+       389:           best = j;
+       390:         }
+       391:       }
+       392: 
+       393:       if (best < 0) {
+       394:         break;
+       395:       }
+       396: 
+       397:       tcn_v6_printed[best] = true;
+       398: 
+ >>>   399:       printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+       400:              "op_index=%u class=%s cycles=%u name=%s\n",
+       401:              static_cast<uint32_t>(rank + 1),
+       402:              tcn_v6_top[best].operator_index,
+       403:              tcn_v6_top[best].is_ethosu ? "ETHOSU_CALL" : "MCU_KERNEL",
+       404:              tcn_v6_top[best].cycles,
+       405:              tcn_v6_top[best].name);
+       406:     }
+       407:   }
+       408: 
+       409:   current_subgraph_index_ = previous_subgraph_idx;
+       410:   current_operator_index_ = previous_operator_idx;
+       411:   return kTfLiteOk;
+       412: }
+       413: 
+
+SOURCE_FILES_MODIFIED=NO
+
+BUILD_STARTED=NO
+FLASH=NO
+OSPI1_WRITE=NO
+CONTEXT_DIAGNOSTIC=PASS
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_printk_context_20261215_234903.log

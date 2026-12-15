@@ -1,0 +1,307 @@
+===== V5 EXISTING BUILD AUDIT =====
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc
+BUILD=/home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_existing_build_audit_20261215_134816.log
+
+===== SOURCE IDENTITY =====
+0634a13df04dca43504348399d2dedd6a56e32a169390b3534ef9c1801ede316  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc
+V5 direct-loop source markers: PASS
+
+===== BUILD ARTIFACTS =====
+2026-12-15 12:51:00.107142863 +0800 | 35167 bytes | /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/CMakeCache.txt
+2026-12-15 12:51:00.226139775 +0800 | 3941162 bytes | /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/build.ninja
+2026-12-15 12:51:00.226139775 +0800 | 2380336 bytes | /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/compile_commands.json
+2026-12-15 12:50:56.873226770 +0800 | 98424 bytes | /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.dts
+2026-12-15 12:50:57.938461375 +0800 | 45077 bytes | /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/.config
+2026-12-15 12:52:54.575172863 +0800 | 28915920 bytes | /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.elf
+2026-12-15 12:52:54.919163938 +0800 | 155232 bytes | /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.bin
+
+===== CMAKE SOURCE AND NPU CONFIGURATION =====
+CACHED_SNIPPET:STRING=ospi-flash;ethos-u55-enable
+ETHOSU_TARGET_NPU_CONFIG:STRING=ethos-u55-128
+SNIPPET:STRING=ospi-flash;ethos-u55-enable
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/application
+
+===== COMPILE DATABASE PROVENANCE =====
+div.cc entries: 1
+Compiled source: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc
+Expected source: /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc
+Expected object: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc.obj
+COMPILE_PROVENANCE=PASS
+
+===== OBJECT FRESHNESS AND HASH =====
+Object count: 1
+SOURCE mtime: 2026-12-15 12:50:54.660446147 +0800
+OBJECT mtime: 2026-12-15 12:51:32.073313465 +0800
+5f2a88903eadb7f37c655491d331abf2e4abffaf4eeef71ff84d6b9d4e981ee5  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc.obj
+1797310254660446147  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc
+1797310292073313465  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc.obj
+1797310374575172863  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.elf
+1797310374919163938  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.bin
+OBJECT_FRESHNESS=PASS
+LINK_FRESHNESS=PASS
+
+===== U55 / U85 DEVICETREE =====
+U55: okay
+U85: disabled
+DEVICETREE_NPU=PASS
+
+===== FPU CONFIGURATION =====
+CONFIG_FPU=y
+CONFIG_CPU_CORTEX_M55=y
+CONFIG_CPU_HAS_FPU=y
+
+===== OBJECT DISASSEMBLY =====
+VDIV instruction count:
+6
+Generic broadcast helper references:
+  22:	ea50 90d0 			; <UNDEFINED> instruction: 0xea5090d0
+  26:	bd38      	pop	{r3, r4, r5, pc}
+
+Disassembly of section .text._ZN6tflite16SubscriptToIndexERKNS_11NdArrayDescILi5EEEPi:
+
+00000000 <tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)>:
+   0:	b530      	push	{r4, r5, lr}
+   2:	684b      	ldr	r3, [r1, #4]
+   4:	6985      	ldr	r5, [r0, #24]
+   6:	6944      	ldr	r4, [r0, #20]
+--
+   c:	460f      	mov	r7, r1
+   e:	f8d3 8000 	ldr.w	r8, [r3]
+  12:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+			12: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  16:	6875      	ldr	r5, [r6, #4]
+  18:	f918 3000 	ldrsb.w	r3, [r8, r0]
+  1c:	4639      	mov	r1, r7
+  1e:	441d      	add	r5, r3
+--
+  22:	6920      	ldr	r0, [r4, #16]
+  24:	f8d3 9000 	ldr.w	r9, [r3]
+  28:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+			28: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  2c:	f8d6 8008 	ldr.w	r8, [r6, #8]
+  30:	f919 0000 	ldrsb.w	r0, [r9, r0]
+  34:	aa01      	add	r2, sp, #4
+  36:	eb10 0008 	adds.w	r0, r0, r8
+--
+  76:	4639      	mov	r1, r7
+  78:	f8d3 9000 	ldr.w	r9, [r3]
+  7c:	f7ff fffe 	bl	0 <tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const>
+			7c: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  80:	6af3      	ldr	r3, [r6, #44]	; 0x2c
+  82:	4445      	add	r5, r8
+  84:	429d      	cmp	r5, r3
+  86:	bfb8      	it	lt
+--
+ 140:	00000000 	.word	0x00000000
+			140: R_ARM_ABS32	.rodata._ZN6tflite12_GLOBAL__N_113EvalQuantizedEP13TfLiteContextP10TfLiteNodeP15TfLiteDivParamsPKNS0_9OpDataDivEPK16TfLiteEvalTensorSC_PSA_.constprop.0.str1.1
+
+Disassembly of section .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIfLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_:
+
+00000000 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)>:
+   0:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+   2:	4606      	mov	r6, r0
+   4:	ed2d 8b02 	vpush	{d8}
+   8:	460c      	mov	r4, r1
+--
+   e:	60eb      	str	r3, [r5, #12]
+  10:	68f2      	ldr	r2, [r6, #12]
+  12:	429a      	cmp	r2, r3
+  14:	dc3f      	bgt.n	96 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)+0x96>
+  16:	ecbd 8b02 	vpop	{d8}
+  1a:	bdf8      	pop	{r3, r4, r5, r6, r7, pc}
+  1c:	68a3      	ldr	r3, [r4, #8]
+  1e:	4629      	mov	r1, r5
+  20:	68e0      	ldr	r0, [r4, #12]
+  22:	681f      	ldr	r7, [r3, #0]
+  24:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)>
+			24: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  28:	6923      	ldr	r3, [r4, #16]
+  2a:	eb07 0780 	add.w	r7, r7, r0, lsl #2
+  2e:	4629      	mov	r1, r5
+  30:	6960      	ldr	r0, [r4, #20]
+  32:	ed97 8a00 	vldr	s16, [r7]
+  36:	681f      	ldr	r7, [r3, #0]
+  38:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)>
+			38: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  3c:	eb07 0780 	add.w	r7, r7, r0, lsl #2
+  40:	ed97 7a00 	vldr	s14, [r7]
+  44:	69a3      	ldr	r3, [r4, #24]
+  46:	eec8 7a07 	vdiv.f32	s15, s16, s14
+--
+  70:	681f      	ldr	r7, [r3, #0]
+  72:	bf58      	it	pl
+  74:	eeb0 8a67 	vmovpl.f32	s16, s15
+  78:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)>
+			78: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  7c:	eb07 0780 	add.w	r7, r7, r0, lsl #2
+  80:	ed87 8a00 	vstr	s16, [r7]
+  84:	692b      	ldr	r3, [r5, #16]
+  86:	3301      	adds	r3, #1
+  88:	612b      	str	r3, [r5, #16]
+  8a:	6932      	ldr	r2, [r6, #16]
+  8c:	429a      	cmp	r2, r3
+  8e:	dcc5      	bgt.n	1c <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)+0x1c>
+  90:	68eb      	ldr	r3, [r5, #12]
+  92:	3301      	adds	r3, #1
+  94:	e7bb      	b.n	e <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)+0xe>
+  96:	2300      	movs	r3, #0
+  98:	e7f6      	b.n	88 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)+0x88>
+
+Disassembly of section .text._ZN6tflite12_GLOBAL__N_17EvalDivIfEEvP13TfLiteContextP10TfLiteNodeP15TfLiteDivParamsPKNS0_9OpDataDivEPK16TfLiteEvalTensorSD_PSB_.constprop.0:
+
+00000000 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]>:
+--
+ 4d8:	aa11      	add	r2, sp, #68	; 0x44
+ 4da:	a940      	add	r1, sp, #256	; 0x100
+ 4dc:	f7ff fffe 	bl	0 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]>
+			4dc: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)
+ 4e0:	9b13      	ldr	r3, [sp, #76]	; 0x4c
+ 4e2:	3301      	adds	r3, #1
+ 4e4:	f8d9 2008 	ldr.w	r2, [r9, #8]
+ 4e8:	9313      	str	r3, [sp, #76]	; 0x4c
+--
+			5a4: R_ARM_ABS32	tcn_div_diag_v2::finite_denominator_hits
+			5a8: R_ARM_ABS32	tcn_div_diag_v2::finite_reciprocal_hits
+
+Disassembly of section .text._ZN6tflite15NDOpsHelperImplILi5ELi3EZNS_13reference_ops16BroadcastDivSlowIiLi5EEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlPiE_EENSt9enable_ifIXneT0_miT_Li1EEvE4typeERKNS_11NdArrayDescIXT_EEERKT1_SD_:
+
+00000000 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)>:
+   0:	e92d 41f0 	stmdb	sp!, {r4, r5, r6, r7, r8, lr}
+   4:	2300      	movs	r3, #0
+   6:	4607      	mov	r7, r0
+   8:	460c      	mov	r4, r1
+--
+   c:	60eb      	str	r3, [r5, #12]
+   e:	68fa      	ldr	r2, [r7, #12]
+  10:	429a      	cmp	r2, r3
+  12:	dc30      	bgt.n	76 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)+0x76>
+  14:	e8bd 81f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, pc}
+  18:	68a3      	ldr	r3, [r4, #8]
+  1a:	4629      	mov	r1, r5
+  1c:	68e0      	ldr	r0, [r4, #12]
+  1e:	681e      	ldr	r6, [r3, #0]
+  20:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)>
+			20: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  24:	6923      	ldr	r3, [r4, #16]
+  26:	f856 6020 	ldr.w	r6, [r6, r0, lsl #2]
+  2a:	4629      	mov	r1, r5
+  2c:	6960      	ldr	r0, [r4, #20]
+  2e:	f8d3 8000 	ldr.w	r8, [r3]
+  32:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)>
+			32: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  36:	f858 3020 	ldr.w	r3, [r8, r0, lsl #2]
+  3a:	4629      	mov	r1, r5
+  3c:	fb96 f6f3 	sdiv	r6, r6, r3
+  40:	69a3      	ldr	r3, [r4, #24]
+--
+  54:	461e      	movge	r6, r3
+  56:	6823      	ldr	r3, [r4, #0]
+  58:	f8d3 8000 	ldr.w	r8, [r3]
+  5c:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)>
+			5c: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  60:	f848 6020 	str.w	r6, [r8, r0, lsl #2]
+  64:	692b      	ldr	r3, [r5, #16]
+  66:	3301      	adds	r3, #1
+  68:	612b      	str	r3, [r5, #16]
+  6a:	693a      	ldr	r2, [r7, #16]
+  6c:	429a      	cmp	r2, r3
+  6e:	dcd3      	bgt.n	18 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)+0x18>
+  70:	68eb      	ldr	r3, [r5, #12]
+  72:	3301      	adds	r3, #1
+  74:	e7ca      	b.n	c <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)+0xc>
+  76:	2300      	movs	r3, #0
+  78:	e7f6      	b.n	68 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)+0x68>
+
+Disassembly of section .text._ZN6tflite12_GLOBAL__N_17EvalDivIiEEvP13TfLiteContextP10TfLiteNodeP15TfLiteDivParamsPKNS0_9OpDataDivEPK16TfLiteEvalTensorSD_PSB_.constprop.0:
+
+00000000 <void tflite::(anonymous namespace)::EvalDiv<int>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]>:
+--
+ 216:	aa15      	add	r2, sp, #84	; 0x54
+ 218:	a944      	add	r1, sp, #272	; 0x110
+ 21a:	f7ff fffe 	bl	0 <void tflite::(anonymous namespace)::EvalDiv<int>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]>
+			21a: R_ARM_THM_CALL	std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)
+ 21e:	9b17      	ldr	r3, [sp, #92]	; 0x5c
+ 220:	3301      	adds	r3, #1
+ 222:	9a62      	ldr	r2, [sp, #392]	; 0x188
+ 224:	9317      	str	r3, [sp, #92]	; 0x5c
+Scalar division instructions:
+  e0:	edd7 7a03 	vldr	s15, [r7, #12]
+  e4:	ee67 7a87 	vmul.f32	s15, s15, s14
+  e8:	ed98 7a03 	vldr	s14, [r8, #12]
+  ec:	ee87 0a27 	vdiv.f32	s0, s14, s15
+  f0:	f109 0118 	add.w	r1, r9, #24
+  f4:	eeb7 0ac0 	vcvt.f64.f32	d0, s0
+  f8:	f109 0014 	add.w	r0, r9, #20
+  fc:	f7ff fffe 	bl	0 <tflite::QuantizeMultiplier(double, int*, int*)>
+--
+  3c:	eb07 0780 	add.w	r7, r7, r0, lsl #2
+  40:	ed97 7a00 	vldr	s14, [r7]
+  44:	69a3      	ldr	r3, [r4, #24]
+  46:	eec8 7a07 	vdiv.f32	s15, s16, s14
+  4a:	ed93 7a00 	vldr	s14, [r3]
+  4e:	eef4 7a47 	vcmp.f32	s15, s14
+  52:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+  56:	69e3      	ldr	r3, [r4, #28]
+--
+ 186:	eeb5 7a40 	vcmp.f32	s14, #0.0
+ 18a:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 18e:	d038      	beq.n	202 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x202>
+ 190:	eec5 7a87 	vdiv.f32	s15, s11, s14
+ 194:	eef4 7ae6 	vcmpe.f32	s15, s13
+ 198:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 19c:	f340 81f3 	ble.w	586 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x586>
+ 1a0:	eef4 7ac6 	vcmpe.f32	s15, s12
+--
+ 3b6:	2201      	movs	r2, #1
+ 3b8:	e6d0      	b.n	15c <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x15c>
+ 3ba:	ecb2 6a01 	vldmia	r2!, {s12}
+ 3be:	eec8 7a06 	vdiv.f32	s15, s16, s12
+ 3c2:	eef4 7a47 	vcmp.f32	s15, s14
+ 3c6:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 3ca:	bf48      	it	mi
+ 3cc:	eef0 7a47 	vmovmi.f32	s15, s14
+--
+ 426:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 42a:	d050      	beq.n	4ce <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x4ce>
+ 42c:	eeb7 6a00 	vmov.f32	s12, #112	; 0x3f800000  1.0
+ 430:	ee86 8a27 	vdiv.f32	s16, s12, s15
+ 434:	eeb4 8ae6 	vcmpe.f32	s16, s13
+ 438:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 43c:	4a59      	ldr	r2, [pc, #356]	; (5a4 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x5a4>)
+ 43e:	6813      	ldr	r3, [r2, #0]
+--
+ 558:	e70a      	b.n	370 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x370>
+ 55a:	ecf5 6a01 	vldmia	r5!, {s13}
+ 55e:	ecb7 7a01 	vldmia	r7!, {s14}
+ 562:	eec6 7a87 	vdiv.f32	s15, s13, s14
+ 566:	eeb4 8a67 	vcmp.f32	s16, s15
+ 56a:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 56e:	fe78 7a27 	vselgt.f32	s15, s16, s15
+ 572:	eef4 8a67 	vcmp.f32	s17, s15
+
+===== OBJECT UNDEFINED SYMBOLS =====
+         U abort
+         U __clrsbsi2
+         U memcmp
+         U memcpy
+         U memset
+         U sys_clock_cycle_get_32
+         U TfLiteTypeGetName
+         U _Z11MicroPrintfPKcz
+         U _ZN6tflite12MicroContext23AllocateTempInputTensorEPK10TfLiteNodei
+         U _ZN6tflite12MicroContext24AllocateTempOutputTensorEPK10TfLiteNodei
+         U _ZN6tflite18QuantizeMultiplierEdPiS0_
+         U _ZN6tflite33CalculateActivationRangeQuantizedEP13TfLiteContext21TfLiteFusedActivationP12TfLiteTensorPiS5_
+         U _ZN6tflite5micro10RegisterOpEPFPvP13TfLiteContextPKcjEPF12TfLiteStatusS3_P10TfLiteNodeESC_PFvS3_S1_ESE_
+         U _ZN6tflite5micro12GetEvalInputEPK13TfLiteContextPK10TfLiteNodei
+         U _ZN6tflite5micro13GetEvalOutputEPK13TfLiteContextPK10TfLiteNodei
+         U _ZN6tflite5micro14GetTensorShapeEPK16TfLiteEvalTensor
+
+===== FIRMWARE HASHES =====
+b1920584d571e863ed28adb9b98849bc8a3a0561bb51724c64ebedb4e79b2de0  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.elf
+16b4dc69eaf4e7107aeca43e760115be42d69e63da21fa8c53966f8cbcccc479  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.bin
+
+===== AUDIT COMPLETE =====
+No source files or firmware images were modified.
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_existing_build_audit_20261215_134816.log

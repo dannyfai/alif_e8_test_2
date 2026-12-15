@@ -1,0 +1,975 @@
+============================================================
+V11 EXP VECTOR / MVE / LIBM AUDIT
+============================================================
+TIME=2026-12-15 17:49:43 +0800
+V10_BUILD=/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459
+CMSIS_DSP=/home/user/sdk-alif/modules/lib/cmsis-dsp
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v11_exp_vector_audit_20261215_174943.log
+MODE=READ_ONLY
+BUILD=NO
+FLASH=NO
+OSPI1=NO
+
+===== 1. VERIFY BASELINES =====
+V10_FIRMWARE_SHA=ac5287a5b7fb66b74abf3bd4e43e09feec9e7d2b6f320b4dec5bc87cd81465d2
+MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+BASELINE_HASH_CHECK=PASS
+
+===== 2. CMSIS-DSP EXPONENTIAL API AVAILABILITY =====
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/arm_math_f16.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/arm_math.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/arm_math_memory.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/arm_math_types_f16.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/arm_math_types.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/arm_vec_math_f16.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/arm_vec_math.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/dsp/basic_math_functions_f16.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/dsp/basic_math_functions.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/dsp/complex_math_functions_f16.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/dsp/complex_math_functions.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/dsp/fast_math_functions_f16.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/dsp/fast_math_functions.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/dsp/quaternion_math_functions.h
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/BasicMathFunctions.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/BasicMathFunctionsF16.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/ComplexMathFunctions.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/ComplexMathFunctionsF16.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f16.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f32.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f64.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/FastMathFunctions.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/FastMathFunctionsF16.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/QuaternionMathFunctions/QuaternionMathFunctions.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_dot_prod_f16.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_dot_prod_f32.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_f16.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_f32.c
+
+===== CMSIS VECTOR EXP SYMBOL SEARCH =====
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/dsp/fast_math_functions_f16.h:92:  void arm_vexp_f16(
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Include/dsp/fast_math_functions.h:180:  void arm_vexp_f32(
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f32.c:57:ARM_DSP_ATTRIBUTE void arm_vexp_f32(
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/FastMathFunctionsF16.c:29:#include "arm_vexp_f16.c"
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/FastMathFunctions.c:47:#include "arm_vexp_f32.c"
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f16.c:48:ARM_DSP_ATTRIBUTE void arm_vexp_f16(
+
+===== 3. CMSIS-DSP EXP IMPLEMENTATION FILES =====
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f16.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f32.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f64.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_dot_prod_f16.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_dot_prod_f32.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_f16.c
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_f32.c
+
+===== 4. M55 COMPILER FEATURE MACROS =====
+COMPILER_VERSION:
+arm-zephyr-eabi-g++ (Zephyr SDK 0.17.0) 12.2.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+
+#define __ARM_ARCH 8
+#define __ARM_ARCH_8M_MAIN__ 1
+#define __ARM_ARCH_EXT_IDIV__ 1
+#define __ARM_ARCH_ISA_THUMB 2
+#define __ARM_ARCH_PROFILE 77
+#define __ARM_FEATURE_DSP 1
+#define __ARM_FEATURE_FMA 1
+#define __ARM_FEATURE_FP16_SCALAR_ARITHMETIC 1
+#define __ARM_FEATURE_MVE 3
+#define __ARM_PCS_VFP 1
+
+===== 5. ZEPHYR MVE / CMSIS / FPU CONFIGURATION =====
+CONFIG_FPU=y
+CONFIG_ZEPHYR_CMSIS_MODULE=y
+CONFIG_HAS_CMSIS_CORE=y
+CONFIG_HAS_CMSIS_CORE_M=y
+# CONFIG_CMSIS_M_CHECK_DEVICE_DEFINES is not set
+# CONFIG_TENSORFLOW_LITE_MICRO_CMSIS_NN_KERNELS is not set
+CONFIG_ZEPHYR_CMSIS_DSP_MODULE=y
+CONFIG_CMSIS_DSP=y
+CONFIG_CMSIS_DSP_BASICMATH=y
+CONFIG_CMSIS_DSP_COMPLEXMATH=y
+# CONFIG_CMSIS_DSP_CONTROLLER is not set
+CONFIG_CMSIS_DSP_FASTMATH=y
+# CONFIG_CMSIS_DSP_FILTERING is not set
+# CONFIG_CMSIS_DSP_INTERPOLATION is not set
+# CONFIG_CMSIS_DSP_MATRIX is not set
+# CONFIG_CMSIS_DSP_QUATERNIONMATH is not set
+CONFIG_CMSIS_DSP_STATISTICS=y
+# CONFIG_CMSIS_DSP_SUPPORT is not set
+CONFIG_CMSIS_DSP_TRANSFORM=y
+# CONFIG_CMSIS_DSP_SVM is not set
+# CONFIG_CMSIS_DSP_BAYES is not set
+# CONFIG_CMSIS_DSP_DISTANCE is not set
+# CONFIG_CMSIS_DSP_WINDOW is not set
+# CONFIG_CMSIS_DSP_HELIUM_EXPERIMENTAL is not set
+# CONFIG_CMSIS_DSP_LOOPUNROLL is not set
+# CONFIG_CMSIS_DSP_ROUNDING is not set
+# CONFIG_CMSIS_DSP_MATRIXCHECK is not set
+# CONFIG_CMSIS_DSP_AUTOVECTORIZE is not set
+CONFIG_CMSIS_DSP_FLOAT16=y
+CONFIG_CMSIS_DSP_LAX_VECTOR_CONVERSIONS=y
+CONFIG_ARMV8_1_M_MVEI=y
+CONFIG_ARMV8_1_M_MVEF=y
+CONFIG_CPU_HAS_FPU=y
+CONFIG_FPU_SHARING=y
+# CONFIG_REQUIRES_FLOAT_PRINTF is not set
+CONFIG_PICOLIBC_IO_FLOAT=y
+CONFIG_SIZE_OPTIMIZATIONS=y
+# CONFIG_SIZE_OPTIMIZATIONS_AGGRESSIVE is not set
+# CONFIG_SPEED_OPTIMIZATIONS is not set
+# CONFIG_DEBUG_OPTIMIZATIONS is not set
+# CONFIG_NO_OPTIMIZATIONS is not set
+CONFIG_COMPILER_OPT=""
+
+===== 6. ACTUAL CMSIS-DSP COMPILE DATABASE ENTRIES =====
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_fast_q15.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f32.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f64.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f16.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_dot_prod_f32.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_f32.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_dot_prod_f16.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_f16.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_f32.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_init_f32.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_f64.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_init_f64.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_f16.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_SOURCE=/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_init_f16.c
+CMSIS_RELEVANT_FLAGS=-O3 -Os -mcpu=cortex-m55 -mfpu=auto -Ofast
+CMSIS_EXP_OR_FAST_COMPILE_ENTRIES=14
+CMSIS_SOURCE_ENTRIES_AUDIT=PASS
+
+===== 7. LINKED EXPF SYMBOL ADDRESS AND SIZE =====
+80014e54 0000019c T expf
+
+===== 8. LINKED EXPF DISASSEMBLY =====
+
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+80014e54 <expf>:
+80014e54:	ee10 2a10 	vmov	r2, s0
+80014e58:	f022 4300 	bic.w	r3, r2, #2147483648	; 0x80000000
+80014e5c:	f1b3 4fff 	cmp.w	r3, #2139095040	; 0x7f800000
+80014e60:	d902      	bls.n	80014e68 <expf+0x14>
+80014e62:	ee30 0a00 	vadd.f32	s0, s0, s0
+80014e66:	4770      	bx	lr
+80014e68:	ea4f 71d2 	mov.w	r1, r2, lsr #31
+80014e6c:	d105      	bne.n	80014e7a <expf+0x26>
+80014e6e:	2900      	cmp	r1, #0
+80014e70:	eddf 7a4d 	vldr	s15, [pc, #308]	; 80014fa8 <expf+0x154>
+80014e74:	fe00 0a27 	vseleq.f32	s0, s0, s15
+80014e78:	4770      	bx	lr
+80014e7a:	484c      	ldr	r0, [pc, #304]	; (80014fac <expf+0x158>)
+80014e7c:	4282      	cmp	r2, r0
+80014e7e:	dd02      	ble.n	80014e86 <expf+0x32>
+80014e80:	2000      	movs	r0, #0
+80014e82:	f000 b8c3 	b.w	8001500c <__math_oflowf>
+80014e86:	2a00      	cmp	r2, #0
+80014e88:	da05      	bge.n	80014e96 <expf+0x42>
+80014e8a:	4a49      	ldr	r2, [pc, #292]	; (80014fb0 <expf+0x15c>)
+80014e8c:	4293      	cmp	r3, r2
+80014e8e:	d902      	bls.n	80014e96 <expf+0x42>
+80014e90:	2000      	movs	r0, #0
+80014e92:	f000 b8ad 	b.w	80014ff0 <__math_uflowf>
+80014e96:	4a47      	ldr	r2, [pc, #284]	; (80014fb4 <expf+0x160>)
+80014e98:	eef7 5a00 	vmov.f32	s11, #112	; 0x3f800000  1.0
+80014e9c:	4293      	cmp	r3, r2
+80014e9e:	d952      	bls.n	80014f46 <expf+0xf2>
+80014ea0:	4a45      	ldr	r2, [pc, #276]	; (80014fb8 <expf+0x164>)
+80014ea2:	4293      	cmp	r3, r2
+80014ea4:	ea4f 0281 	mov.w	r2, r1, lsl #2
+80014ea8:	d834      	bhi.n	80014f14 <expf+0xc0>
+80014eaa:	4b44      	ldr	r3, [pc, #272]	; (80014fbc <expf+0x168>)
+80014eac:	4413      	add	r3, r2
+80014eae:	edd3 6a00 	vldr	s13, [r3]
+80014eb2:	4b43      	ldr	r3, [pc, #268]	; (80014fc0 <expf+0x16c>)
+80014eb4:	ee70 6a66 	vsub.f32	s13, s0, s13
+80014eb8:	4413      	add	r3, r2
+80014eba:	f1c1 0201 	rsb	r2, r1, #1
+80014ebe:	edd3 7a00 	vldr	s15, [r3]
+80014ec2:	1a52      	subs	r2, r2, r1
+80014ec4:	ee36 0ae7 	vsub.f32	s0, s13, s15
+80014ec8:	ee20 7a00 	vmul.f32	s14, s0, s0
+80014ecc:	ed9f 5a3d 	vldr	s10, [pc, #244]	; 80014fc4 <expf+0x170>
+80014ed0:	ed9f 6a3d 	vldr	s12, [pc, #244]	; 80014fc8 <expf+0x174>
+80014ed4:	ee17 6a05 	vnmls.f32	s12, s14, s10
+80014ed8:	ed9f 5a3c 	vldr	s10, [pc, #240]	; 80014fcc <expf+0x178>
+80014edc:	ee06 5a07 	vmla.f32	s10, s12, s14
+80014ee0:	ed9f 6a3b 	vldr	s12, [pc, #236]	; 80014fd0 <expf+0x17c>
+80014ee4:	ee15 6a07 	vnmls.f32	s12, s10, s14
+80014ee8:	ed9f 5a3a 	vldr	s10, [pc, #232]	; 80014fd4 <expf+0x180>
+80014eec:	ee06 5a07 	vmla.f32	s10, s12, s14
+80014ef0:	eeb0 6a40 	vmov.f32	s12, s0
+80014ef4:	ee05 6a47 	vmls.f32	s12, s10, s14
+80014ef8:	eeb0 7a00 	vmov.f32	s14, #0	; 0x40000000  2.0
+80014efc:	ee20 5a06 	vmul.f32	s10, s0, s12
+80014f00:	bb92      	cbnz	r2, 80014f68 <expf+0x114>
+80014f02:	ee36 6a47 	vsub.f32	s12, s12, s14
+80014f06:	eec5 7a06 	vdiv.f32	s15, s10, s12
+80014f0a:	ee37 0ac0 	vsub.f32	s0, s15, s0
+80014f0e:	ee35 0ac0 	vsub.f32	s0, s11, s0
+80014f12:	4770      	bx	lr
+80014f14:	4b30      	ldr	r3, [pc, #192]	; (80014fd8 <expf+0x184>)
+80014f16:	eef0 6a40 	vmov.f32	s13, s0
+80014f1a:	ed9f 7a30 	vldr	s14, [pc, #192]	; 80014fdc <expf+0x188>
+80014f1e:	4413      	add	r3, r2
+80014f20:	edd3 7a00 	vldr	s15, [r3]
+80014f24:	ee40 7a07 	vmla.f32	s15, s0, s14
+80014f28:	ed9f 7a2d 	vldr	s14, [pc, #180]	; 80014fe0 <expf+0x18c>
+80014f2c:	eefd 7ae7 	vcvt.s32.f32	s15, s15
+80014f30:	ee17 2a90 	vmov	r2, s15
+80014f34:	eef8 7ae7 	vcvt.f32.s32	s15, s15
+80014f38:	ee47 6ac7 	vmls.f32	s13, s15, s14
+80014f3c:	ed9f 7a29 	vldr	s14, [pc, #164]	; 80014fe4 <expf+0x190>
+80014f40:	ee67 7a87 	vmul.f32	s15, s15, s14
+80014f44:	e7be      	b.n	80014ec4 <expf+0x70>
+80014f46:	f1b3 5f50 	cmp.w	r3, #872415232	; 0x34000000
+80014f4a:	d20b      	bcs.n	80014f64 <expf+0x110>
+80014f4c:	ed9f 7a26 	vldr	s14, [pc, #152]	; 80014fe8 <expf+0x194>
+80014f50:	ee30 7a07 	vadd.f32	s14, s0, s14
+80014f54:	eeb4 7ae5 	vcmpe.f32	s14, s11
+80014f58:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+80014f5c:	dd02      	ble.n	80014f64 <expf+0x110>
+80014f5e:	ee30 0a25 	vadd.f32	s0, s0, s11
+80014f62:	4770      	bx	lr
+80014f64:	2200      	movs	r2, #0
+80014f66:	e7af      	b.n	80014ec8 <expf+0x74>
+80014f68:	ee37 7a46 	vsub.f32	s14, s14, s12
+80014f6c:	f112 0f7d 	cmn.w	r2, #125	; 0x7d
+80014f70:	bfb8      	it	lt
+80014f72:	3264      	addlt	r2, #100	; 0x64
+80014f74:	ee85 6a07 	vdiv.f32	s12, s10, s14
+80014f78:	ee77 7ac6 	vsub.f32	s15, s15, s12
+80014f7c:	ee77 7ae6 	vsub.f32	s15, s15, s13
+80014f80:	ee75 7ae7 	vsub.f32	s15, s11, s15
+80014f84:	ee17 3a90 	vmov	r3, s15
+80014f88:	bfb5      	itete	lt
+80014f8a:	eddf 7a18 	vldrlt	s15, [pc, #96]	; 80014fec <expf+0x198>
+80014f8e:	eb03 53c2 	addge.w	r3, r3, r2, lsl #23
+80014f92:	eb03 53c2 	addlt.w	r3, r3, r2, lsl #23
+80014f96:	ee00 3a10 	vmovge	s0, r3
+80014f9a:	bfbc      	itt	lt
+80014f9c:	ee00 3a10 	vmovlt	s0, r3
+80014fa0:	ee20 0a27 	vmullt.f32	s0, s0, s15
+80014fa4:	4770      	bx	lr
+80014fa6:	bf00      	nop
+80014fa8:	00000000 	.word	0x00000000
+80014fac:	42b17217 	.word	0x42b17217
+80014fb0:	42cff1b5 	.word	0x42cff1b5
+80014fb4:	3eb17218 	.word	0x3eb17218
+80014fb8:	3f851591 	.word	0x3f851591
+80014fbc:	800209cc 	.word	0x800209cc
+80014fc0:	800209c4 	.word	0x800209c4
+80014fc4:	3331bb4c 	.word	0x3331bb4c
+80014fc8:	35ddea0e 	.word	0x35ddea0e
+80014fcc:	388ab355 	.word	0x388ab355
+80014fd0:	3b360b61 	.word	0x3b360b61
+80014fd4:	3e2aaaab 	.word	0x3e2aaaab
+80014fd8:	800209d4 	.word	0x800209d4
+80014fdc:	3fb8aa3b 	.word	0x3fb8aa3b
+80014fe0:	3f317180 	.word	0x3f317180
+80014fe4:	3717f7d1 	.word	0x3717f7d1
+80014fe8:	7149f2ca 	.word	0x7149f2ca
+80014fec:	0d800000 	.word	0x0d800000
+
+===== 9. LINKER MAP FILES =====
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/zephyr.map
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/zephyr_final.map
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/zephyr_pre0.map
+
+===== MAP: /home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/zephyr.map =====
+124-                              (--whole-archive)
+125-zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a(arm_core_mpu.c.obj)
+126-                              (--whole-archive)
+127-zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a(arm_mpu.c.obj)
+128-                              (--whole-archive)
+129:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(assert.c.obj)
+130-                              (--whole-archive)
+131:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(cbprintf.c.obj)
+132-                              (--whole-archive)
+133:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(chk_fail.c.obj)
+134-                              (--whole-archive)
+135:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(errno_wrap.c.obj)
+136-                              (--whole-archive)
+137:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(exit.c.obj)
+138-                              (--whole-archive)
+139:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(locks.c.obj)
+140-                              (--whole-archive)
+141:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(stdio.c.obj)
+142-                              (--whole-archive)
+143-zephyr/lib/libc/common/liblib__libc__common.a(abort.c.obj)
+144-                              (--whole-archive)
+145-zephyr/lib/libc/common/liblib__libc__common.a(malloc.c.obj)
+146-                              (--whole-archive)
+--
+1057-zephyr/kernel/libkernel.a(init_static.c.obj)
+1058-                              zephyr/kernel/libkernel.a(init.c.obj) (z_init_static)
+1059-zephyr/kernel/libkernel.a(idle.c.obj)
+1060-                              zephyr/kernel/libkernel.a(init.c.obj) (idle)
+1061-zephyr/kernel/libkernel.a(mutex.c.obj)
+1062:                              zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(locks.c.obj) (z_impl_k_mutex_init)
+1063-zephyr/kernel/libkernel.a(sem.c.obj)
+1064-                              zephyr/libzephyr.a(sem.c.obj) (z_impl_k_sem_init)
+1065-zephyr/kernel/libkernel.a(thread.c.obj)
+1066-                              zephyr/libzephyr.a(mpsc_pbuf.c.obj) (k_is_in_isr)
+1067-zephyr/kernel/libkernel.a(sched.c.obj)
+--
+1154-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(cow-stdexcept.o) (std::__sso_string::__sso_string(char const*, unsigned int))
+1155-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_call.o)
+1156-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_personality.o) (__cxa_call_terminate)
+1157-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_term_handler.o)
+1158-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_terminate.o) (__cxxabiv1::__terminate_handler)
+1159:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(strcmp.S.o)
+1160-                              app/libapp.a(MainLoop.cc.obj) (strcmp)
+1161:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memchr.c.o)
+1162-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(string-inst.o) (memchr)
+1163:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memcpy.c.o)
+1164-                              app/libapp.a(MainLoop.cc.obj) (memcpy)
+1165:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memmove.c.o)
+1166-                              modules/tflite-micro/libmodules__tflite-micro.a(circular_buffer.cc.obj) (memmove)
+1167:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memset.c.o)
+1168-                              app/libapp.a(MainLoop.cc.obj) (memset)
+1169:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(strlen.S.o)
+1170-                              zephyr/libzephyr.a(cbprintf_packaged.c.obj) (strlen)
+1171:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_ctype_isprint.c.o)
+1172-                              modules/tflite-micro/libmodules__tflite-micro.a(hexdump.cc.obj) (isprint)
+1173:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_errno_errno.c.o)
+1174-                              zephyr/libzephyr.a(timeutil.c.obj) (errno)
+1175:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_search_bsearch.c.o)
+1176-                              modules/tflite-micro/libmodules__tflite-micro.a(rfft.cc.obj) (bsearch)
+1177:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_memcmp.c.o)
+1178-                              app/libapp.a(MultisampleDataPack.cc.obj) (memcmp)
+1179:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strncmp.c.o)
+1180-                              modules/tflite-micro/libmodules__tflite-micro.a(micro_allocation_info.cc.obj) (strncmp)
+1181:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strncpy.c.o)
+1182-                              modules/alif/se_services/lib..__modules__hal__alif__se_services.a(se_service.c.obj) (strncpy)
+1183:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strnlen.c.o)
+1184-                              zephyr/libzephyr.a(cbprintf_complete.c.obj) (strnlen)
+1185:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_fprintf.c.o)
+1186-                              modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a(ethosu_driver.c.obj) (fprintf)
+1187:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_fputs.c.o)
+1188-                              modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a(ethosu_driver.c.obj) (fputs)
+1189:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_puts.c.o)
+1190:                              zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(exit.c.obj) (puts)
+1191:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_snprintf.c.o)
+1192-                              zephyr/libzephyr.a(log_output.c.obj) (snprintf)
+1193:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_strtoll.c.o)
+1194-                              modules/tflite-micro/libmodules__tflite-micro.a(rfft.cc.obj) (strtoll)
+1195:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_strtoul.c.o)
+1196-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(random.o) (strtoul)
+1197:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_strtoull.c.o)
+1198-                              modules/tflite-micro/libmodules__tflite-micro.a(detection_postprocess.cc.obj) (strtoull)
+1199:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfprintf.c.o)
+1200-                              (__d_vfprintf)
+1201:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o)
+1202-                              (__d_vfscanf)
+1203:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vsnprintf.c.o)
+1204-                              modules/tflite-micro/libmodules__tflite-micro.a(debug_log.cc.obj) (vsnprintf)
+1205:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o)
+1206:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (__atod_engine)
+1207:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atof_ryu.c.o)
+1208:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (__atof_engine)
+1209:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtoa_ryu.c.o)
+1210:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfprintf.c.o) (__dtoa_engine)
+1211:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_divpow2.c.o)
+1212:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atof_ryu.c.o) (__mulPow5InvDivPow2)
+1213:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_log10.c.o)
+1214:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtoa_ryu.c.o) (__log10Pow2)
+1215:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_log2pow5.c.o)
+1216:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o) (__log2pow5)
+1217:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_pow5bits.c.o)
+1218:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtoa_ryu.c.o) (__pow5bits)
+1219:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_table.c.o)
+1220:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o) (__pow5Factor)
+1221:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_umul128.c.o)
+1222:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o) (__umul128)
+1223:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_machine_arm_sf_sqrt.c.o)
+1224-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (sqrtf)
+1225:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o)
+1226-                              modules/tflite-micro/libmodules__tflite-micro.a(kiss_fft_float.cc.obj) (cos)
+1227:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_exp.c.o)
+1228-                              modules/tflite-micro/libmodules__tflite-micro.a(detection_postprocess.cc.obj) (exp)
+1229:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_frexp.c.o)
+1230-                              modules/tflite-micro/libmodules__tflite-micro.a(quantization_util.cc.obj) (frexp)
+1231:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_log.c.o)
+1232-                              modules/cmsis-dsp/libmodules__cmsis-dsp.a(arm_vlog_f64.c.obj) (log)
+1233:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_pow.c.o)
+1234-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (pow)
+1235:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_rem_pio2.c.o)
+1236:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__rem_pio2)
+1237:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_sin.c.o)
+1238-                              modules/tflite-micro/libmodules__tflite-micro.a(kiss_fft_float.cc.obj) (sin)
+1239:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o)
+1240-                              modules/tflite-micro/libmodules__tflite-micro.a(elementwise.cc.obj) (cosf)
+1241:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_exp.c.o)
+1242-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (expf)
+1243:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_fmod.c.o)
+1244-                              modules/tflite-micro/libmodules__tflite-micro.a(floor_mod.cc.obj) (fmodf)
+1245:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_log.c.o)
+1246-                              modules/tflite-micro/libmodules__tflite-micro.a(quantization_util.cc.obj) (logf)
+1247:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_rem_pio2.c.o)
+1248:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o) (__rem_pio2f)
+1249:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_sin.c.o)
+1250-                              modules/tflite-micro/libmodules__tflite-micro.a(elementwise.cc.obj) (sinf)
+1251:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_tanh.c.o)
+1252-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (tanhf)
+1253:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_s_scalbn.c.o)
+1254:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_pow.c.o) (scalbn)
+1255:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_s_expm1.c.o)
+1256-                              modules/tflite-micro/libmodules__tflite-micro.a(elu.cc.obj) (expm1)
+1257:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_uflow.c.o)
+1258:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_exp.c.o) (__math_uflow)
+1259:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_oflow.c.o)
+1260:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_exp.c.o) (__math_oflow)
+1261:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_divzero.c.o)
+1262:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_log.c.o) (__math_divzero)
+1263:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_invalid.c.o)
+1264:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__math_invalid)
+1265:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_inexactf.c.o)
+1266:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_tanh.c.o) (__math_inexactf)
+1267:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_sf_expm1.c.o)
+1268:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_tanh.c.o) (expm1f)
+1269:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_sf_fpclassify.c.o)
+1270:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_fmod.c.o) (__fpclassifyf)
+1271:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_uflowf.c.o)
+1272:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_exp.c.o) (__math_uflowf)
+1273:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_oflowf.c.o)
+1274:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_exp.c.o) (__math_oflowf)
+1275:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_divzerof.c.o)
+1276:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_log.c.o) (__math_divzerof)
+1277:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_invalidf.c.o)
+1278:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o) (__math_invalidf)
+1279:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strchr.c.o)
+1280:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (strchr)
+1281:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtox_engine.c.o)
+1282:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfprintf.c.o) (__dtox_engine)
+1283:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_fgetc.c.o)
+1284:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (fgetc)
+1285:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_filestrput.c.o)
+1286:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_snprintf.c.o) (__file_str_put)
+1287:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ungetc.c.o)
+1288:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (ungetc)
+1289:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_k_cos.c.o)
+1290:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__kernel_cos)
+1291:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_k_rem_pio2.c.o)
+1292:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_rem_pio2.c.o) (__kernel_rem_pio2)
+1293:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_k_sin.c.o)
+1294:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__kernel_sin)
+1295:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_kf_cos.c.o)
+1296:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o) (__kernel_cosf)
+1297:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_kf_rem_pio2.c.o)
+
+===== MAP: /home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/zephyr_final.map =====
+124-                              (--whole-archive)
+125-zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a(arm_core_mpu.c.obj)
+126-                              (--whole-archive)
+127-zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a(arm_mpu.c.obj)
+128-                              (--whole-archive)
+129:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(assert.c.obj)
+130-                              (--whole-archive)
+131:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(cbprintf.c.obj)
+132-                              (--whole-archive)
+133:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(chk_fail.c.obj)
+134-                              (--whole-archive)
+135:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(errno_wrap.c.obj)
+136-                              (--whole-archive)
+137:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(exit.c.obj)
+138-                              (--whole-archive)
+139:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(locks.c.obj)
+140-                              (--whole-archive)
+141:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(stdio.c.obj)
+142-                              (--whole-archive)
+143-zephyr/lib/libc/common/liblib__libc__common.a(abort.c.obj)
+144-                              (--whole-archive)
+145-zephyr/lib/libc/common/liblib__libc__common.a(malloc.c.obj)
+146-                              (--whole-archive)
+--
+1057-zephyr/kernel/libkernel.a(init_static.c.obj)
+1058-                              zephyr/kernel/libkernel.a(init.c.obj) (z_init_static)
+1059-zephyr/kernel/libkernel.a(idle.c.obj)
+1060-                              zephyr/kernel/libkernel.a(init.c.obj) (idle)
+1061-zephyr/kernel/libkernel.a(mutex.c.obj)
+1062:                              zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(locks.c.obj) (z_impl_k_mutex_init)
+1063-zephyr/kernel/libkernel.a(sem.c.obj)
+1064-                              zephyr/libzephyr.a(sem.c.obj) (z_impl_k_sem_init)
+1065-zephyr/kernel/libkernel.a(thread.c.obj)
+1066-                              zephyr/libzephyr.a(mpsc_pbuf.c.obj) (k_is_in_isr)
+1067-zephyr/kernel/libkernel.a(sched.c.obj)
+--
+1154-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(cow-stdexcept.o) (std::__sso_string::__sso_string(char const*, unsigned int))
+1155-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_call.o)
+1156-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_personality.o) (__cxa_call_terminate)
+1157-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_term_handler.o)
+1158-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_terminate.o) (__cxxabiv1::__terminate_handler)
+1159:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(strcmp.S.o)
+1160-                              app/libapp.a(MainLoop.cc.obj) (strcmp)
+1161:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memchr.c.o)
+1162-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(string-inst.o) (memchr)
+1163:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memcpy.c.o)
+1164-                              app/libapp.a(MainLoop.cc.obj) (memcpy)
+1165:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memmove.c.o)
+1166-                              modules/tflite-micro/libmodules__tflite-micro.a(circular_buffer.cc.obj) (memmove)
+1167:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memset.c.o)
+1168-                              app/libapp.a(MainLoop.cc.obj) (memset)
+1169:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(strlen.S.o)
+1170-                              zephyr/libzephyr.a(cbprintf_packaged.c.obj) (strlen)
+1171:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_ctype_isprint.c.o)
+1172-                              modules/tflite-micro/libmodules__tflite-micro.a(hexdump.cc.obj) (isprint)
+1173:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_errno_errno.c.o)
+1174-                              zephyr/libzephyr.a(timeutil.c.obj) (errno)
+1175:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_search_bsearch.c.o)
+1176-                              modules/tflite-micro/libmodules__tflite-micro.a(rfft.cc.obj) (bsearch)
+1177:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_memcmp.c.o)
+1178-                              app/libapp.a(MultisampleDataPack.cc.obj) (memcmp)
+1179:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strncmp.c.o)
+1180-                              modules/tflite-micro/libmodules__tflite-micro.a(micro_allocation_info.cc.obj) (strncmp)
+1181:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strncpy.c.o)
+1182-                              modules/alif/se_services/lib..__modules__hal__alif__se_services.a(se_service.c.obj) (strncpy)
+1183:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strnlen.c.o)
+1184-                              zephyr/libzephyr.a(cbprintf_complete.c.obj) (strnlen)
+1185:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_fprintf.c.o)
+1186-                              modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a(ethosu_driver.c.obj) (fprintf)
+1187:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_fputs.c.o)
+1188-                              modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a(ethosu_driver.c.obj) (fputs)
+1189:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_puts.c.o)
+1190:                              zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(exit.c.obj) (puts)
+1191:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_snprintf.c.o)
+1192-                              zephyr/libzephyr.a(log_output.c.obj) (snprintf)
+1193:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_strtoll.c.o)
+1194-                              modules/tflite-micro/libmodules__tflite-micro.a(rfft.cc.obj) (strtoll)
+1195:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_strtoul.c.o)
+1196-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(random.o) (strtoul)
+1197:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_strtoull.c.o)
+1198-                              modules/tflite-micro/libmodules__tflite-micro.a(detection_postprocess.cc.obj) (strtoull)
+1199:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfprintf.c.o)
+1200-                              (__d_vfprintf)
+1201:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o)
+1202-                              (__d_vfscanf)
+1203:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vsnprintf.c.o)
+1204-                              modules/tflite-micro/libmodules__tflite-micro.a(debug_log.cc.obj) (vsnprintf)
+1205:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o)
+1206:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (__atod_engine)
+1207:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atof_ryu.c.o)
+1208:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (__atof_engine)
+1209:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtoa_ryu.c.o)
+1210:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfprintf.c.o) (__dtoa_engine)
+1211:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_divpow2.c.o)
+1212:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atof_ryu.c.o) (__mulPow5InvDivPow2)
+1213:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_log10.c.o)
+1214:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtoa_ryu.c.o) (__log10Pow2)
+1215:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_log2pow5.c.o)
+1216:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o) (__log2pow5)
+1217:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_pow5bits.c.o)
+1218:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtoa_ryu.c.o) (__pow5bits)
+1219:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_table.c.o)
+1220:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o) (__pow5Factor)
+1221:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_umul128.c.o)
+1222:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o) (__umul128)
+1223:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_machine_arm_sf_sqrt.c.o)
+1224-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (sqrtf)
+1225:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o)
+1226-                              modules/tflite-micro/libmodules__tflite-micro.a(kiss_fft_float.cc.obj) (cos)
+1227:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_exp.c.o)
+1228-                              modules/tflite-micro/libmodules__tflite-micro.a(detection_postprocess.cc.obj) (exp)
+1229:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_frexp.c.o)
+1230-                              modules/tflite-micro/libmodules__tflite-micro.a(quantization_util.cc.obj) (frexp)
+1231:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_log.c.o)
+1232-                              modules/cmsis-dsp/libmodules__cmsis-dsp.a(arm_vlog_f64.c.obj) (log)
+1233:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_pow.c.o)
+1234-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (pow)
+1235:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_rem_pio2.c.o)
+1236:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__rem_pio2)
+1237:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_sin.c.o)
+1238-                              modules/tflite-micro/libmodules__tflite-micro.a(kiss_fft_float.cc.obj) (sin)
+1239:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o)
+1240-                              modules/tflite-micro/libmodules__tflite-micro.a(elementwise.cc.obj) (cosf)
+1241:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_exp.c.o)
+1242-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (expf)
+1243:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_fmod.c.o)
+1244-                              modules/tflite-micro/libmodules__tflite-micro.a(floor_mod.cc.obj) (fmodf)
+1245:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_log.c.o)
+1246-                              modules/tflite-micro/libmodules__tflite-micro.a(quantization_util.cc.obj) (logf)
+1247:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_rem_pio2.c.o)
+1248:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o) (__rem_pio2f)
+1249:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_sin.c.o)
+1250-                              modules/tflite-micro/libmodules__tflite-micro.a(elementwise.cc.obj) (sinf)
+1251:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_tanh.c.o)
+1252-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (tanhf)
+1253:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_s_scalbn.c.o)
+1254:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_pow.c.o) (scalbn)
+1255:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_s_expm1.c.o)
+1256-                              modules/tflite-micro/libmodules__tflite-micro.a(elu.cc.obj) (expm1)
+1257:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_uflow.c.o)
+1258:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_exp.c.o) (__math_uflow)
+1259:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_oflow.c.o)
+1260:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_exp.c.o) (__math_oflow)
+1261:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_divzero.c.o)
+1262:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_log.c.o) (__math_divzero)
+1263:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_invalid.c.o)
+1264:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__math_invalid)
+1265:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_inexactf.c.o)
+1266:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_tanh.c.o) (__math_inexactf)
+1267:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_sf_expm1.c.o)
+1268:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_tanh.c.o) (expm1f)
+1269:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_sf_fpclassify.c.o)
+1270:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_fmod.c.o) (__fpclassifyf)
+1271:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_uflowf.c.o)
+1272:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_exp.c.o) (__math_uflowf)
+1273:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_oflowf.c.o)
+1274:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_exp.c.o) (__math_oflowf)
+1275:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_divzerof.c.o)
+1276:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_log.c.o) (__math_divzerof)
+1277:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_invalidf.c.o)
+1278:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o) (__math_invalidf)
+1279:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strchr.c.o)
+1280:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (strchr)
+1281:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtox_engine.c.o)
+1282:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfprintf.c.o) (__dtox_engine)
+1283:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_fgetc.c.o)
+1284:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (fgetc)
+1285:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_filestrput.c.o)
+1286:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_snprintf.c.o) (__file_str_put)
+1287:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ungetc.c.o)
+1288:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (ungetc)
+1289:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_k_cos.c.o)
+1290:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__kernel_cos)
+1291:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_k_rem_pio2.c.o)
+1292:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_rem_pio2.c.o) (__kernel_rem_pio2)
+1293:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_k_sin.c.o)
+1294:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__kernel_sin)
+1295:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_kf_cos.c.o)
+1296:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o) (__kernel_cosf)
+1297:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_kf_rem_pio2.c.o)
+
+===== MAP: /home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/zephyr_pre0.map =====
+124-                              (--whole-archive)
+125-zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a(arm_core_mpu.c.obj)
+126-                              (--whole-archive)
+127-zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a(arm_mpu.c.obj)
+128-                              (--whole-archive)
+129:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(assert.c.obj)
+130-                              (--whole-archive)
+131:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(cbprintf.c.obj)
+132-                              (--whole-archive)
+133:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(chk_fail.c.obj)
+134-                              (--whole-archive)
+135:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(errno_wrap.c.obj)
+136-                              (--whole-archive)
+137:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(exit.c.obj)
+138-                              (--whole-archive)
+139:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(locks.c.obj)
+140-                              (--whole-archive)
+141:zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(stdio.c.obj)
+142-                              (--whole-archive)
+143-zephyr/lib/libc/common/liblib__libc__common.a(abort.c.obj)
+144-                              (--whole-archive)
+145-zephyr/lib/libc/common/liblib__libc__common.a(malloc.c.obj)
+146-                              (--whole-archive)
+--
+1057-zephyr/kernel/libkernel.a(init_static.c.obj)
+1058-                              zephyr/kernel/libkernel.a(init.c.obj) (z_init_static)
+1059-zephyr/kernel/libkernel.a(idle.c.obj)
+1060-                              zephyr/kernel/libkernel.a(init.c.obj) (idle)
+1061-zephyr/kernel/libkernel.a(mutex.c.obj)
+1062:                              zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(locks.c.obj) (z_impl_k_mutex_init)
+1063-zephyr/kernel/libkernel.a(sem.c.obj)
+1064-                              zephyr/libzephyr.a(sem.c.obj) (z_impl_k_sem_init)
+1065-zephyr/kernel/libkernel.a(thread.c.obj)
+1066-                              zephyr/libzephyr.a(mpsc_pbuf.c.obj) (k_is_in_isr)
+1067-zephyr/kernel/libkernel.a(sched.c.obj)
+--
+1156-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(cow-stdexcept.o) (std::__sso_string::__sso_string(char const*, unsigned int))
+1157-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_call.o)
+1158-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_personality.o) (__cxa_call_terminate)
+1159-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_term_handler.o)
+1160-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(eh_terminate.o) (__cxxabiv1::__terminate_handler)
+1161:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(strcmp.S.o)
+1162-                              app/libapp.a(MainLoop.cc.obj) (strcmp)
+1163:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memchr.c.o)
+1164-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(string-inst.o) (memchr)
+1165:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memcpy.c.o)
+1166-                              app/libapp.a(MainLoop.cc.obj) (memcpy)
+1167:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memmove.c.o)
+1168-                              modules/tflite-micro/libmodules__tflite-micro.a(circular_buffer.cc.obj) (memmove)
+1169:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(memset.c.o)
+1170-                              app/libapp.a(MainLoop.cc.obj) (memset)
+1171:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(strlen.S.o)
+1172-                              zephyr/libzephyr.a(cbprintf_packaged.c.obj) (strlen)
+1173:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_ctype_isprint.c.o)
+1174-                              modules/tflite-micro/libmodules__tflite-micro.a(hexdump.cc.obj) (isprint)
+1175:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_errno_errno.c.o)
+1176-                              zephyr/libzephyr.a(timeutil.c.obj) (errno)
+1177:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_search_bsearch.c.o)
+1178-                              modules/tflite-micro/libmodules__tflite-micro.a(rfft.cc.obj) (bsearch)
+1179:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_memcmp.c.o)
+1180-                              app/libapp.a(MultisampleDataPack.cc.obj) (memcmp)
+1181:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strncmp.c.o)
+1182-                              modules/tflite-micro/libmodules__tflite-micro.a(micro_allocation_info.cc.obj) (strncmp)
+1183:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strncpy.c.o)
+1184-                              modules/alif/se_services/lib..__modules__hal__alif__se_services.a(se_service.c.obj) (strncpy)
+1185:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strnlen.c.o)
+1186-                              zephyr/libzephyr.a(cbprintf_complete.c.obj) (strnlen)
+1187:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_fprintf.c.o)
+1188-                              modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a(ethosu_driver.c.obj) (fprintf)
+1189:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_fputs.c.o)
+1190-                              modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a(ethosu_driver.c.obj) (fputs)
+1191:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_puts.c.o)
+1192:                              zephyr/lib/libc/picolibc/liblib__libc__picolibc.a(exit.c.obj) (puts)
+1193:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_snprintf.c.o)
+1194-                              zephyr/libzephyr.a(log_output.c.obj) (snprintf)
+1195:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_strtoll.c.o)
+1196-                              modules/tflite-micro/libmodules__tflite-micro.a(rfft.cc.obj) (strtoll)
+1197:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_strtoul.c.o)
+1198-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(random.o) (strtoul)
+1199:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_strtoull.c.o)
+1200-                              modules/tflite-micro/libmodules__tflite-micro.a(detection_postprocess.cc.obj) (strtoull)
+1201:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfprintf.c.o)
+1202-                              (__d_vfprintf)
+1203:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o)
+1204-                              (__d_vfscanf)
+1205:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vsnprintf.c.o)
+1206-                              modules/tflite-micro/libmodules__tflite-micro.a(debug_log.cc.obj) (vsnprintf)
+1207:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o)
+1208:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (__atod_engine)
+1209:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atof_ryu.c.o)
+1210:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (__atof_engine)
+1211:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtoa_ryu.c.o)
+1212:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfprintf.c.o) (__dtoa_engine)
+1213:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_divpow2.c.o)
+1214:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atof_ryu.c.o) (__mulPow5InvDivPow2)
+1215:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_log10.c.o)
+1216:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtoa_ryu.c.o) (__log10Pow2)
+1217:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_log2pow5.c.o)
+1218:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o) (__log2pow5)
+1219:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_pow5bits.c.o)
+1220:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtoa_ryu.c.o) (__pow5bits)
+1221:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_table.c.o)
+1222:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o) (__pow5Factor)
+1223:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ryu_umul128.c.o)
+1224:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_atod_ryu.c.o) (__umul128)
+1225:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_machine_arm_sf_sqrt.c.o)
+1226-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (sqrtf)
+1227:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o)
+1228-                              modules/tflite-micro/libmodules__tflite-micro.a(kiss_fft_float.cc.obj) (cos)
+1229:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_exp.c.o)
+1230-                              modules/tflite-micro/libmodules__tflite-micro.a(detection_postprocess.cc.obj) (exp)
+1231:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_frexp.c.o)
+1232-                              modules/tflite-micro/libmodules__tflite-micro.a(quantization_util.cc.obj) (frexp)
+1233:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_log.c.o)
+1234-                              modules/cmsis-dsp/libmodules__cmsis-dsp.a(arm_vlog_f64.c.obj) (log)
+1235:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_pow.c.o)
+1236-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (pow)
+1237:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_rem_pio2.c.o)
+1238:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__rem_pio2)
+1239:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_sin.c.o)
+1240-                              modules/tflite-micro/libmodules__tflite-micro.a(kiss_fft_float.cc.obj) (sin)
+1241:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o)
+1242-                              modules/tflite-micro/libmodules__tflite-micro.a(elementwise.cc.obj) (cosf)
+1243:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_exp.c.o)
+1244-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (expf)
+1245:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_fmod.c.o)
+1246-                              modules/tflite-micro/libmodules__tflite-micro.a(floor_mod.cc.obj) (fmodf)
+1247:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_log.c.o)
+1248-                              modules/tflite-micro/libmodules__tflite-micro.a(quantization_util.cc.obj) (logf)
+1249:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_rem_pio2.c.o)
+1250:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o) (__rem_pio2f)
+1251:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_sin.c.o)
+1252-                              modules/tflite-micro/libmodules__tflite-micro.a(elementwise.cc.obj) (sinf)
+1253:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_tanh.c.o)
+1254-                              modules/tflite-micro/libmodules__tflite-micro.a(portable_tensor_utils.cc.obj) (tanhf)
+1255:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_s_scalbn.c.o)
+1256:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_pow.c.o) (scalbn)
+1257:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_s_expm1.c.o)
+1258-                              modules/tflite-micro/libmodules__tflite-micro.a(elu.cc.obj) (expm1)
+1259:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_uflow.c.o)
+1260:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_exp.c.o) (__math_uflow)
+1261:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_oflow.c.o)
+1262:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_exp.c.o) (__math_oflow)
+1263:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_divzero.c.o)
+1264:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_log.c.o) (__math_divzero)
+1265:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_err_invalid.c.o)
+1266:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__math_invalid)
+1267:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_inexactf.c.o)
+1268:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_tanh.c.o) (__math_inexactf)
+1269:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_sf_expm1.c.o)
+1270:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_tanh.c.o) (expm1f)
+1271:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_sf_fpclassify.c.o)
+1272:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_fmod.c.o) (__fpclassifyf)
+1273:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_uflowf.c.o)
+1274:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_exp.c.o) (__math_uflowf)
+1275:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_oflowf.c.o)
+1276:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_exp.c.o) (__math_oflowf)
+1277:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_divzerof.c.o)
+1278:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_log.c.o) (__math_divzerof)
+1279:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_common_math_errf_invalidf.c.o)
+1280:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o) (__math_invalidf)
+1281:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_string_strchr.c.o)
+1282:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (strchr)
+1283:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_dtox_engine.c.o)
+1284:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfprintf.c.o) (__dtox_engine)
+1285:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_fgetc.c.o)
+1286:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (fgetc)
+1287:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_filestrput.c.o)
+1288:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_snprintf.c.o) (__file_str_put)
+1289:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_ungetc.c.o)
+1290:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libc_tinystdio_vfscanf.c.o) (ungetc)
+1291:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_k_cos.c.o)
+1292:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__kernel_cos)
+1293:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_k_rem_pio2.c.o)
+1294:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_rem_pio2.c.o) (__kernel_rem_pio2)
+1295:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_k_sin.c.o)
+1296:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_s_cos.c.o) (__kernel_sin)
+1297:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_kf_cos.c.o)
+1298:                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_sf_cos.c.o) (__kernel_cosf)
+1299:/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/../../picolibc/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(libm_math_kf_rem_pio2.c.o)
+
+===== 10. EXP OBJECT FINAL LOOP DISASSEMBLY =====
+
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc.obj:     file format elf32-littlearm
+
+
+Disassembly of section .text._ZN6tflite12_GLOBAL__N_17ExpEvalEP13TfLiteContextP10TfLiteNode:
+
+00000000 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)>:
+   0:	b570      	push	{r4, r5, r6, lr}
+   2:	2200      	movs	r2, #0
+   4:	b08e      	sub	sp, #56	; 0x38
+   6:	4605      	mov	r5, r0
+   8:	460e      	mov	r6, r1
+   a:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+   e:	2200      	movs	r2, #0
+  10:	4631      	mov	r1, r6
+  12:	4604      	mov	r4, r0
+  14:	4628      	mov	r0, r5
+  16:	f7ff fffe 	bl	0 <tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)>
+  1a:	4606      	mov	r6, r0
+  1c:	4621      	mov	r1, r4
+  1e:	4668      	mov	r0, sp
+  20:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+  24:	4631      	mov	r1, r6
+  26:	a807      	add	r0, sp, #28
+  28:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+  2c:	2301      	movs	r3, #1
+  2e:	9900      	ldr	r1, [sp, #0]
+  30:	466d      	mov	r5, sp
+  32:	2900      	cmp	r1, #0
+  34:	eb01 0203 	add.w	r2, r1, r3
+  38:	bfb8      	it	lt
+  3a:	461a      	movlt	r2, r3
+  3c:	3a01      	subs	r2, #1
+  3e:	d10b      	bne.n	58 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x58>
+  40:	7a20      	ldrb	r0, [r4, #8]
+  42:	2801      	cmp	r0, #1
+  44:	d113      	bne.n	6e <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x6e>
+  46:	6825      	ldr	r5, [r4, #0]
+  48:	6836      	ldr	r6, [r6, #0]
+  4a:	eb05 0483 	add.w	r4, r5, r3, lsl #2
+  4e:	42a5      	cmp	r5, r4
+  50:	d106      	bne.n	60 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x60>
+  52:	2000      	movs	r0, #0
+  54:	b00e      	add	sp, #56	; 0x38
+  56:	bd70      	pop	{r4, r5, r6, pc}
+  58:	f855 1f04 	ldr.w	r1, [r5, #4]!
+  5c:	434b      	muls	r3, r1
+  5e:	e7ed      	b.n	3c <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x3c>
+  60:	ecb5 0a01 	vldmia	r5!, {s0}
+  64:	f7ff fffe 	bl	0 <expf>
+  68:	eca6 0a01 	vstmia	r6!, {s0}
+  6c:	e7ef      	b.n	4e <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x4e>
+  6e:	f7ff fffe 	bl	0 <TfLiteTypeGetName>
+  72:	7a22      	ldrb	r2, [r4, #8]
+  74:	4601      	mov	r1, r0
+  76:	4802      	ldr	r0, [pc, #8]	; (80 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x80>)
+  78:	f7ff fffe 	bl	0 <MicroPrintf(char const*, ...)>
+  7c:	2001      	movs	r0, #1
+  7e:	e7e9      	b.n	54 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x54>
+  80:	00000000 	.word	0x00000000
+
+Disassembly of section .text._ZN6tflite12_GLOBAL__N_110ExpPrepareEP13TfLiteContextP10TfLiteNode:
+
+00000000 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)>:
+   0:	e92d 41ff 	stmdb	sp!, {r0, r1, r2, r3, r4, r5, r6, r7, r8, lr}
+   4:	680b      	ldr	r3, [r1, #0]
+   6:	4604      	mov	r4, r0
+   8:	460f      	mov	r7, r1
+   a:	f8d0 800c 	ldr.w	r8, [r0, #12]
+   e:	b113      	cbz	r3, 16 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x16>
+  10:	681b      	ldr	r3, [r3, #0]
+  12:	2b01      	cmp	r3, #1
+  14:	d010      	beq.n	38 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x38>
+  16:	2201      	movs	r2, #1
+  18:	e9cd 3202 	strd	r3, r2, [sp, #8]
+  1c:	4b51      	ldr	r3, [pc, #324]	; (164 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x164>)
+  1e:	9301      	str	r3, [sp, #4]
+  20:	4b51      	ldr	r3, [pc, #324]	; (168 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x168>)
+  22:	9300      	str	r3, [sp, #0]
+  24:	2321      	movs	r3, #33	; 0x21
+  26:	6965      	ldr	r5, [r4, #20]
+  28:	4620      	mov	r0, r4
+  2a:	4a50      	ldr	r2, [pc, #320]	; (16c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x16c>)
+  2c:	4950      	ldr	r1, [pc, #320]	; (170 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x170>)
+  2e:	47a8      	blx	r5
+  30:	2001      	movs	r0, #1
+  32:	b004      	add	sp, #16
+  34:	e8bd 81f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, pc}
+  38:	684e      	ldr	r6, [r1, #4]
+  3a:	b116      	cbz	r6, 42 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x42>
+  3c:	6836      	ldr	r6, [r6, #0]
+  3e:	2e01      	cmp	r6, #1
+  40:	d009      	beq.n	56 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x56>
+  42:	2301      	movs	r3, #1
+  44:	e9cd 6302 	strd	r6, r3, [sp, #8]
+  48:	4b46      	ldr	r3, [pc, #280]	; (164 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x164>)
+  4a:	9301      	str	r3, [sp, #4]
+  4c:	4b49      	ldr	r3, [pc, #292]	; (174 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x174>)
+  4e:	9300      	str	r3, [sp, #0]
+  50:	6965      	ldr	r5, [r4, #20]
+  52:	2322      	movs	r3, #34	; 0x22
+  54:	e7e8      	b.n	28 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+  56:	2200      	movs	r2, #0
+  58:	4640      	mov	r0, r8
+  5a:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)>
+  5e:	4605      	mov	r5, r0
+  60:	b940      	cbnz	r0, 74 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x74>
+  62:	4b45      	ldr	r3, [pc, #276]	; (178 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x178>)
+  64:	9300      	str	r3, [sp, #0]
+  66:	2325      	movs	r3, #37	; 0x25
+  68:	6965      	ldr	r5, [r4, #20]
+  6a:	4620      	mov	r0, r4
+  6c:	4a3f      	ldr	r2, [pc, #252]	; (16c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x16c>)
+  6e:	4943      	ldr	r1, [pc, #268]	; (17c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x17c>)
+  70:	47a8      	blx	r5
+
+===== 11. EXP SOURCE / LIBRARY HASHES =====
+1a16a19a8a5ecbd05acc5e5d10e5c8464db36a5f22e16739331cbef4357ea456  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc
+f167b366a0fa1eedfcb8a21ee276a8b2b997e5dea522a98816669bfe0a6fb077  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/exp.h
+
+===== 12. VERIFY BASELINES REMAIN UNCHANGED =====
+V10_FIRMWARE_UNCHANGED=PASS
+MODEL_UNCHANGED=PASS
+SOURCE_MODIFICATION=NO
+BUILD_PERFORMED=NO
+FLASH_PERFORMED=NO
+OSPI1_OPERATION=NO
+
+V11_EXP_VECTOR_AUDIT=PASS

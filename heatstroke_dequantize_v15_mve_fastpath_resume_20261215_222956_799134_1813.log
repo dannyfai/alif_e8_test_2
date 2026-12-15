@@ -1,0 +1,205 @@
+============================================================
+HEAT-STROKE V15 PRODUCTION MVE DEQUANTIZE FASTPATH - RESUME
+============================================================
+V15_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353
+V15_BUILD=/home/user/sdk-alif/build_heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353
+TARGET_OPERATOR=77
+TARGET_SHAPE=[1,900,128]
+TARGET_SCALE=0.0562053f
+TARGET_ZERO_POINT=0
+FLASH=NO
+OSPI1_WRITE=NO
+V15_BASELINE_AND_CLEAN_SOURCE_CHECKS=PASS
+
+===== 1. PATCH PRODUCTION MVE FASTPATH =====
+V15_HELPER_INSERTED_BEFORE_DEQUANTIZE_EVAL=PASS
+V15_TARGET_GUARD=PASS
+V15_CORRECTED_LANE_ORDER=q0,q2,q1,q3
+V15_VST4_STORE=PASS
+V15_MVE_OUTPUT_USED_BY_MODEL=YES
+V15_SCALAR_FALLBACK_PRESERVED=PASS
+V15_INT16_UINT8_REFERENCE_PRESERVED=PASS
+V15_LOCAL_DEQUANTIZE_SHA=81e70181caa314e91c540274b7d2c954ad0155d9197e8e0e5528021ed0fea42b
+
+===== 2. REGISTER LOCAL SOURCE =====
+V15_CMAKE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/application/CMakeLists.txt
+V15_EXP_REGISTRATION_PRESERVED=PASS
+V15_DEQUANTIZE_REGISTRATION=PASS
+
+===== 3. CMAKE CONFIGURATION =====
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/application
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_he
+-- Snippet(s): ospi-flash ethos-u55-enable
+-- ZEPHYR_TOOLCHAIN_VARIANT not set, trying to locate Zephyr SDK
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found Dtc: /home/user/zephyr-sdk-0.17.0/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.6.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_he.dts
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/application/boards/alif_e8_common.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ospi-flash/e8_ospi1.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ethos-u55-enable/snippet.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/sleep.overlay
+-- Generated zephyr.dts: /home/user/sdk-alif/build_heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/zephyr/zephyr.dts
+-- Generated pickled edt: /home/user/sdk-alif/build_heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /home/user/sdk-alif/build_heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /home/user/sdk-alif/build_heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/zephyr/dts.cmake
+Parsing /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/application/Kconfig
+Loaded configuration '/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_he_defconfig'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/application/prj.conf'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/application/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf'
+Merged configuration '/home/user/sdk-alif/build_heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/zephyr/misc/generated/extra_kconfig_options.conf'
+Configuration saved to '/home/user/sdk-alif/build_heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/zephyr/.config'
+Kconfig header saved to '/home/user/sdk-alif/build_heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+CMake Warning at /home/user/sdk-alif/zephyr/soc/alif/ensemble/common/debug_metadata.cmake:23 (message):
+  Alif SVD file not found:
+  /home/user/sdk-alif/tools/alif_ensemble-cmsis-dfp/Debug/SVD/AE822FA0E5597BS0_CM55_HE_View.svd
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:8 (include)
+
+
+-- *******************************************************
+-- PROJECT_NAME                           : ethosu_core_driver
+-- ETHOSU_TARGET_NPU_CONFIG               : ethos-u55-128
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- CMSIS_PATH                             : /home/user/sdk-alif/modules/hal/ethos_u/../cmsis
+-- ETHOSU_LOG_ENABLE                      : ON
+-- ETHOSU_LOG_SEVERITY                    : warning
+-- ETHOSU_INFERENCE_TIMEOUT               : Default (no timeout)
+-- *******************************************************
+-- Including default API config parameters...
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- MLEK log is disabled
+-- **************************************************
+-- Library:                mlek_log
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- **************************************************
+-- *******************************************************
+-- Library                    : arm_math
+-- CMAKE_SYSTEM_PROCESSOR     : arm
+-- *******************************************************
+-- Adding TensorFlow Lite Micro framework to the build...
+-- *******************************************************
+-- Library: ml_framework_tflm
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library: ml_framework_iface
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                common_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : asr_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : kws_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : noise_reduction_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : img_class_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : object_detection_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : vww_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : ad_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                inference_runner_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- Created interface target: mlek::asr_impl
+-- Created interface target: mlek::kws_impl
+-- Created interface target: mlek::noise_reduction_impl
+-- Created interface target: mlek::img_class_impl
+-- Created interface target: mlek::object_detection_impl
+-- Created interface target: mlek::vww_impl
+-- Created interface target: mlek::ad_impl
+-- Created interface target: mlek::inference_runner_impl
+CMake Warning at /home/user/sdk-alif/zephyr/CMakeLists.txt:2224 (message):
+  
+
+        The CMake build type was set to 'Release', but the optimization flag was set to '-Os'.
+        This may be intentional and the warning can be turned off by setting the CMake variable 'NO_BUILD_TYPE_WARNING'
+
+
+-- HEATSTROKE_DIV_SOURCE_SWAP=PASS
+-- HEATSTROKE_DIV_ORIGINAL_REMOVED=1
+-- HEATSTROKE_DIV_CANDIDATE_REGISTERED=1
+-- HEATSTROKE_DIV_ORIGINAL_REMAINING=0
+-- HEATSTROKE_TFLM_TOPK_REGISTERED=1
+-- HEATSTROKE_DIV_CANDIDATE_PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/div.cc
+-- HEATSTROKE_GRAPH_SOURCE_SWAP=PASS
+-- HEATSTROKE_GRAPH_ORIGINAL_REMOVED=1
+-- HEATSTROKE_GRAPH_CANDIDATE_REGISTERED=1
+-- HEATSTROKE_GRAPH_ORIGINAL_REMAINING=0
+-- HEATSTROKE_GRAPH_CANDIDATE_PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/micro_interpreter_graph.cc
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- TCN V6 model: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+-- Ethos-U config: H128
+-- Ethos-U memory mode: Shared_Sram
+-- Using /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+++ Converting symmetric394_int8mask_cast_cvf1_gather_vela.tflite to    symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+-- HEATSTROKE_V6_MEAN_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_MEAN_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/reduce_common.cc
+-- HEATSTROKE_V6_MIRROR_PAD_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_MIRROR_PAD_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/mirror_pad.cc
+-- HEATSTROKE_V6_MUL_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_MUL_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/mul.cc
+-- HEATSTROKE_V6_COMPARISONS_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_COMPARISONS_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/comparisons.cc
+-- HEATSTROKE_V6_EXP_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_EXP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/exp.cc
+-- HEATSTROKE_V6_EXP_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_EXP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/dequantize.cc
+-- HEATSTROKE_V6_ADD_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_ADD_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/add.cc
+-- HEATSTROKE_V6_SUB_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_SUB_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/sub.cc
+-- HEATSTROKE_ETHOSU_SOURCE_SWAP=PASS
+-- HEATSTROKE_ETHOSU_ORIGINAL_REMOVED=1
+-- HEATSTROKE_ETHOSU_CANDIDATE_REGISTERED=1
+-- HEATSTROKE_ETHOSU_ORIGINAL_REMAINING=0
+-- HEATSTROKE_ETHOSU_CANDIDATE_PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353/source/ethos_u_quiet/ethosu.cc
+-- Configuring done (5.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/user/sdk-alif/build_heatstroke_dequantize_v15_mve_fastpath_20261215_222516_799134_353
+V15_CMAKE_CONFIGURATION=PASS
+
+===== 4. VERIFY COMPILE ROUTING =====
+V15_LOCAL_DEQUANTIZE_COMPILE_COUNT=1
+V15_SHARED_DEQUANTIZE_COMPILE_COUNT=0
+V15_COMPILE_ROUTING=PASS
+V15_MVE_CONFIG=PASS
+
+===== 5. BUILD =====
+ERROR: source directory --build-only does not exist
+FATAL ERROR: refusing to proceed without --force due to above error
+V15_RESUME_ERROR line=337 rc=1

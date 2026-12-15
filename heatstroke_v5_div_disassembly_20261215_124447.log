@@ -1,0 +1,123 @@
+===== V5 DIV DISASSEMBLY AUDIT =====
+SOURCE OBJECT: /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/source/div.cc.obj
+feb82126d3b96fe1478d37639c96c696f212eed861d251215745c7b05f534f5e  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/source/div.cc.obj
+
+===== DIV INSTRUCTIONS AND HELPER CALLS =====
+  d4:	f7ff fffe 	bl	0 <tflite::CalculateActivationRangeQuantized(TfLiteContext*, TfLiteFusedActivation, TfLiteTensor*, int*, int*)>
+			d4: R_ARM_THM_CALL	tflite::CalculateActivationRangeQuantized(TfLiteContext*, TfLiteFusedActivation, TfLiteTensor*, int*, int*)
+  d8:	2800      	cmp	r0, #0
+  da:	d1a5      	bne.n	28 <tflite::(anonymous namespace)::DivPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+  dc:	ed95 7a03 	vldr	s14, [r5, #12]
+  e0:	edd7 7a03 	vldr	s15, [r7, #12]
+  e4:	ee67 7a87 	vmul.f32	s15, s15, s14
+  e8:	ed98 7a03 	vldr	s14, [r8, #12]
+  ec:	ee87 0a27 	vdiv.f32	s0, s14, s15
+  f0:	f109 0118 	add.w	r1, r9, #24
+  f4:	eeb7 0ac0 	vcvt.f64.f32	d0, s0
+  f8:	f109 0014 	add.w	r0, r9, #20
+  fc:	f7ff fffe 	bl	0 <tflite::QuantizeMultiplier(double, int*, int*)>
+			fc: R_ARM_THM_CALL	tflite::QuantizeMultiplier(double, int*, int*)
+ 100:	f8d8 3010 	ldr.w	r3, [r8, #16]
+ 104:	f8c9 3000 	str.w	r3, [r9]
+ 108:	693b      	ldr	r3, [r7, #16]
+--
+  30:	6960      	ldr	r0, [r4, #20]
+  32:	ed97 8a00 	vldr	s16, [r7]
+  36:	681f      	ldr	r7, [r3, #0]
+  38:	f7ff fffe 	bl	0 <std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)>
+			38: R_ARM_THM_CALL	tflite::SubscriptToIndex(tflite::NdArrayDesc<5> const&, int*)
+  3c:	eb07 0780 	add.w	r7, r7, r0, lsl #2
+  40:	ed97 7a00 	vldr	s14, [r7]
+  44:	69a3      	ldr	r3, [r4, #24]
+  46:	eec8 7a07 	vdiv.f32	s15, s16, s14
+  4a:	ed93 7a00 	vldr	s14, [r3]
+  4e:	eef4 7a47 	vcmp.f32	s15, s14
+  52:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+  56:	69e3      	ldr	r3, [r4, #28]
+  58:	bf48      	it	mi
+  5a:	eef0 7a47 	vmovmi.f32	s15, s14
+  5e:	ed93 8a00 	vldr	s16, [r3]
+  62:	eeb4 8ae7 	vcmpe.f32	s16, s15
+--
+ 170:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 174:	dd39      	ble.n	1ea <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x1ea>
+ 176:	eeb4 7ac6 	vcmpe.f32	s14, s12
+ 17a:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 17e:	d534      	bpl.n	1ea <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x1ea>
+ 180:	eeb5 7a40 	vcmp.f32	s14, #0.0
+ 184:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 188:	d02f      	beq.n	1ea <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x1ea>
+ 18a:	eec5 7a87 	vdiv.f32	s15, s11, s14
+ 18e:	eef4 7ae6 	vcmpe.f32	s15, s13
+ 192:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 196:	f340 818c 	ble.w	4b2 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x4b2>
+ 19a:	eef4 7ac6 	vcmpe.f32	s15, s12
+ 19e:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 1a2:	f140 8186 	bpl.w	4b2 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x4b2>
+ 1a6:	eef5 7a40 	vcmp.f32	s15, #0.0
+ 1aa:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+--
+ 240:	ed9f 7a31 	vldr	s14, [pc, #196]	; 308 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x308>
+ 244:	eef4 7ac7 	vcmpe.f32	s15, s14
+ 248:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 24c:	d566      	bpl.n	31c <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x31c>
+ 24e:	eef5 7a40 	vcmp.f32	s15, #0.0
+ 252:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 256:	d061      	beq.n	31c <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x31c>
+ 258:	eeb7 6a00 	vmov.f32	s12, #112	; 0x3f800000  1.0
+ 25c:	ee86 8a27 	vdiv.f32	s16, s12, s15
+ 260:	eeb4 8ae6 	vcmpe.f32	s16, s13
+ 264:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 268:	4a2a      	ldr	r2, [pc, #168]	; (314 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x314>)
+ 26a:	6813      	ldr	r3, [r2, #0]
+ 26c:	f103 0301 	add.w	r3, r3, #1
+ 270:	6013      	str	r3, [r2, #0]
+ 272:	f340 80c4 	ble.w	3fe <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x3fe>
+ 276:	eeb4 8ac7 	vcmpe.f32	s16, s14
+--
+ 47a:	bfb8      	it	lt
+ 47c:	2301      	movlt	r3, #1
+ 47e:	3b01      	subs	r3, #1
+ 480:	d101      	bne.n	486 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x486>
+ 482:	2200      	movs	r2, #0
+ 484:	e7b9      	b.n	3fa <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x3fa>
+ 486:	ecf2 6a01 	vldmia	r2!, {s13}
+ 48a:	ecb8 7a01 	vldmia	r8!, {s14}
+ 48e:	eec6 7a87 	vdiv.f32	s15, s13, s14
+ 492:	eeb4 8a67 	vcmp.f32	s16, s15
+ 496:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 49a:	fe78 7a27 	vselgt.f32	s15, s16, s15
+ 49e:	eef4 8a67 	vcmp.f32	s17, s15
+ 4a2:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 4a6:	bf48      	it	mi
+ 4a8:	eef0 7a68 	vmovmi.f32	s15, s17
+ 4ac:	ece1 7a01 	vstmia	r1!, {s15}
+
+===== UNDEFINED OBJECT SYMBOLS =====
+         U abort
+         U __clrsbsi2
+         U memcmp
+         U memcpy
+         U memset
+         U sys_clock_cycle_get_32
+         U TfLiteTypeGetName
+         U _Z11MicroPrintfPKcz
+         U _ZN6tflite12MicroContext23AllocateTempInputTensorEPK10TfLiteNodei
+         U _ZN6tflite12MicroContext24AllocateTempOutputTensorEPK10TfLiteNodei
+         U _ZN6tflite18QuantizeMultiplierEdPiS0_
+         U _ZN6tflite33CalculateActivationRangeQuantizedEP13TfLiteContext21TfLiteFusedActivationP12TfLiteTensorPiS5_
+         U _ZN6tflite5micro10RegisterOpEPFPvP13TfLiteContextPKcjEPF12TfLiteStatusS3_P10TfLiteNodeESC_PFvS3_S1_ESE_
+         U _ZN6tflite5micro12GetEvalInputEPK13TfLiteContextPK10TfLiteNodei
+         U _ZN6tflite5micro13GetEvalOutputEPK13TfLiteContextPK10TfLiteNodei
+         U _ZN6tflite5micro14GetTensorShapeEPK16TfLiteEvalTensor
+
+===== LINKED FIRMWARE DIVISION SYMBOLS =====
+
+===== COMPILER FEATURE MACROS =====
+#define __ARM_FP 14
+#define __ARM_FP16_FORMAT_IEEE 1
+#define __ARM_FEATURE_FP16_SCALAR_ARITHMETIC 1
+#define __ARM_FP16_ARGS 1
+#define __ARM_FEATURE_MVE 3
+
+===== AUDIT COMPLETE =====

@@ -1,0 +1,50 @@
+============================================================
+HEAT-STROKE V18 REPEAT-50 CORRECTED BUILD
+============================================================
+BASE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525
+BUILD=/home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525
+MAIN=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc
+GRAPH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/source/micro_interpreter_graph.cc
+SOAK_CYCLES=50
+SAMPLES_PER_CYCLE=3
+EXPECTED_INFERENCES=150
+SAMPLE_ORDER=0,164,317
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_corrected_20261215_234703.log
+
+===== 1. VERIFY V17 BASELINE =====
+V17_BIN_SHA=4284d6d01d625d161b5b9b2252de436037562f06c353434d61e897e392abb376
+MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+V18_MAIN_SHA=6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352
+
+===== 2. VERIFY GRAPH SOURCE COPY =====
+V17_GRAPH_SHA=6540fa9bc68ef0e1e11d36ea2c88a264bfbe94cfcdb1672ef5aa13dbb6782637
+V18_GRAPH_SHA=6540fa9bc68ef0e1e11d36ea2c88a264bfbe94cfcdb1672ef5aa13dbb6782637
+GRAPH_BASELINE_MATCH=PASS
+
+===== 3. VERIFY V17 DEQUANTIZE SOURCE =====
+DEQUANTIZE_RELATIVE_PATH=source/dequantize.cc
+V17_DEQUANTIZE_SHA=c7965817fe305eea22f5393eaa3391ba4862ed1d758641165ceb5bc8a0845f19
+V18_DEQUANTIZE_SHA=c7965817fe305eea22f5393eaa3391ba4862ed1d758641165ceb5bc8a0845f19
+DEQUANTIZE_BASELINE=PASS
+
+===== 4. PATCH BOTH SOURCE FILES =====
+MAIN_CHECK_SAMPLE_COUNT_COUNT=1
+MAIN_CHECK_PASS_COUNT_COUNT=1
+MAIN_CHECK_EXPECTED_RUNS_COUNT=1
+MAIN_CHECK_LOOP_COUNT=1
+MAIN_CHECK_SAMPLE_INDEX_COUNT=1
+MAIN_PRINTK_VALIDATED=MULTISAMPLE_RECORD
+MAIN_PRINTK_VALIDATED=MULTISAMPLE_INPUTS
+MAIN_PRINTK_VALIDATED=MULTISAMPLE_CHANNEL
+MAIN_PRINTK_VALIDATED=TCN_DIV_TRACE_V3_DRAIN
+MAIN_PRINTK_VALIDATED=TCN_DIV_TRACE_V3: seq=
+MAIN_PRINTK_VALIDATED=TCN_DIV_TRACE_V3_RESULT
+Traceback (most recent call last):
+  File "<stdin>", line 172, in <module>
+  File "<stdin>", line 154, in suppress_calls
+ValueError: printk for MULTISAMPLE_RECORD is not at start of its source line
+V18_BUILD_EXIT_CODE=1
+V18_BUILD_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_corrected_20261215_234703.log

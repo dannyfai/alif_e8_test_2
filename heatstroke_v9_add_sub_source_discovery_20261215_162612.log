@@ -1,0 +1,56 @@
+===== V9 ADD/SUB SOURCE DISCOVERY =====
+TIME=2026-12-15 16:26:12 +0800
+SDK=/home/user/sdk-alif
+V8_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_greater_equal_v8_scalar_broadcast_trial1
+V9_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959
+
+===== 1. V9 WORKSPACE SOURCE FILES =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/source/comparisons.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/source/add.cc
+
+===== 2. V8 WORKSPACE SOURCE FILES =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_greater_equal_v8_scalar_broadcast_trial1/source/comparisons.cc
+
+===== 3. SDK TFLM ADD/SUB SOURCE FILES =====
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/add.cc
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/sub.cc
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/arc_mli/add.cc
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub.cc
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/cmsis_nn/add.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/source/add.cc
+
+===== 4. V9 CMAKE SOURCE ROUTING =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/application/CMakeLists.txt:364:function(_heatstroke_v6_replace_tflm_source ORIGINAL CANDIDATE LABEL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/application/CMakeLists.txt:424:_heatstroke_v6_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/application/CMakeLists.txt:429:_heatstroke_v6_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/application/CMakeLists.txt:435:_heatstroke_v6_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/application/CMakeLists.txt:440:_heatstroke_v6_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/application/CMakeLists.txt:442:    "${_heatstroke_v6_workspace}/source/comparisons.cc"
+
+===== 5. V9 LOCAL SOURCE DIRECTORY =====
+total 176K
+drwxrwxr-x 3 user user 4.0K Dec 15 16:19 .
+drwxrwxr-x 5 user user 4.0K Dec 14 21:55 ..
+-rw-rw-r-- 1 user user  12K Dec 15 16:19 add.cc
+-rw-rw-r-- 1 user user  27K Dec 15 15:58 comparisons.cc
+-rw-rw-r-- 1 user user  24K Dec 15 12:50 div.cc
+-rw-rw-r-- 1 user user  18K Dec 14 21:33 div.cc.bak_pre_graphfix_20261214_214056
+drwxrwxr-x 2 user user 4.0K Dec 10 22:45 ethos_u_quiet
+-rw-rw-r-- 1 user user  18K Dec 14 21:40 micro_interpreter_graph.cc
+-rw-rw-r-- 1 user user  18K Dec 14 21:33 micro_interpreter_graph.cc.bak_pre_graphfix_20261214_214056
+-rw-rw-r-- 1 user user  12K Dec 15 14:29 mirror_pad.cc
+-rw-rw-r-- 1 user user 5.1K Dec 15 15:32 mul.cc
+-rw-rw-r-- 1 user user  17K Dec 15 14:29 reduce_common.cc
+
+===== 6. V9 ADD SOURCE PATCH MARKERS =====
+63:  // V9_ADD_BROADCAST_FASTPATH
+65:      data->requires_broadcast &&
+145:      if (data->requires_broadcast) {
+146:        reference_ops::BroadcastAdd4DSlow(
+166:      if (data->requires_broadcast) {
+167:        reference_ops::BroadcastAdd4DSlow(
+217:        reference_integer_ops::BroadcastAdd4DSlow(
+237:        reference_ops::BroadcastAdd4DSlow(
+
+===== DISCOVERY COMPLETE =====

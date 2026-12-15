@@ -1,0 +1,114 @@
+===== V6 CMAKE SOURCE REGISTRATION INSPECTION =====
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/mean_mirror_v6_contiguous_kernels_20261215_142953
+CMAKE=/home/user/sdk-alif/beeinventor/test_heatstroke/mean_mirror_v6_contiguous_kernels_20261215_142953/application/CMakeLists.txt
+bcb482b32455dc5c1141bad89be675b2ae10200e614a4541487fed7fd1ec4da3  /home/user/sdk-alif/beeinventor/test_heatstroke/mean_mirror_v6_contiguous_kernels_20261215_142953/application/CMakeLists.txt
+
+CMAKE_TOTAL_LINES=581
+
+===== MATCHES: _heatstroke_v6_replace_tflm_source (3) =====
+  364: function(_heatstroke_v6_replace_tflm_source ORIGINAL CANDIDATE LABEL)
+  424: _heatstroke_v6_replace_tflm_source(
+  429: _heatstroke_v6_replace_tflm_source(
+
+===== MATCHES: reduce_common\.cc (2) =====
+  425:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc"
+  426:     "${_heatstroke_v6_workspace}/source/reduce_common.cc"
+
+===== MATCHES: mirror_pad\.cc (2) =====
+  430:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+  431:     "${_heatstroke_v6_workspace}/source/mirror_pad.cc"
+
+===== MATCHES: MEAN (6) =====
+   51:     "/home/user/sdk-alif/beeinventor/test_heatstroke/mean_mirror_v6_contiguous_kernels_20261215_142953/source/div.cc")
+  197:     "/home/user/sdk-alif/beeinventor/test_heatstroke/mean_mirror_v6_contiguous_kernels_20261215_142953/source/micro_interpreter_graph.cc")
+  357: # Isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+  427:     "MEAN")
+  435: # End isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+  472:     "/home/user/sdk-alif/beeinventor/test_heatstroke/mean_mirror_v6_contiguous_kernels_20261215_142953/source/ethos_u_quiet/ethosu.cc")
+
+===== MATCHES: MIRROR_PAD (5) =====
+  357: # Isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+  430:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+  431:     "${_heatstroke_v6_workspace}/source/mirror_pad.cc"
+  432:     "MIRROR_PAD")
+  435: # End isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+
+===== COMPLETE HELPER FUNCTION =====
+  364: function(_heatstroke_v6_replace_tflm_source ORIGINAL CANDIDATE LABEL)
+  365:     if(NOT EXISTS "${CANDIDATE}")
+  366:         message(FATAL_ERROR "V6 candidate source does not exist: ${CANDIDATE}")
+  367:     endif()
+  368: 
+  369:     get_filename_component(_original_abs "${ORIGINAL}" ABSOLUTE)
+  370:     get_filename_component(_candidate_abs "${CANDIDATE}" ABSOLUTE)
+  371: 
+  372:     get_target_property(_current_sources modules__tflite-micro SOURCES)
+  373:     if(NOT _current_sources)
+  374:         message(FATAL_ERROR "Could not read TFLM source list for ${LABEL}")
+  375:     endif()
+  376: 
+  377:     set(_new_sources "")
+  378:     set(_removed_count 0)
+  379: 
+  380:     foreach(_source IN LISTS _current_sources)
+  381:         get_filename_component(_source_abs "${_source}" ABSOLUTE)
+  382:         if("${_source_abs}" STREQUAL "${_original_abs}")
+  383:             math(EXPR _removed_count "${_removed_count} + 1")
+  384:             list(APPEND _new_sources "${_candidate_abs}")
+  385:         else()
+  386:             list(APPEND _new_sources "${_source}")
+  387:         endif()
+  388:     endforeach()
+  389: 
+  390:     if(NOT _removed_count EQUAL 1)
+  391:         message(FATAL_ERROR
+  392:             "${LABEL}: expected exactly one original source; found ${_removed_count}")
+  393:     endif()
+  394: 
+  395:     set_property(
+  396:         TARGET modules__tflite-micro
+  397:         PROPERTY SOURCES "${_new_sources}")
+  398: 
+  399:     get_target_property(_final_sources modules__tflite-micro SOURCES)
+  400:     set(_candidate_count 0)
+  401:     set(_original_count 0)
+  402: 
+  403:     foreach(_source IN LISTS _final_sources)
+  404:         get_filename_component(_source_abs "${_source}" ABSOLUTE)
+  405:         if("${_source_abs}" STREQUAL "${_candidate_abs}")
+  406:             math(EXPR _candidate_count "${_candidate_count} + 1")
+  407:         endif()
+  408:         if("${_source_abs}" STREQUAL "${_original_abs}")
+  409:             math(EXPR _original_count "${_original_count} + 1")
+  410:         endif()
+  411:     endforeach()
+  412: 
+  413:     if(NOT _candidate_count EQUAL 1 OR NOT _original_count EQUAL 0)
+  414:         message(FATAL_ERROR "${LABEL}: final source-list verification failed")
+  415:     endif()
+  416: 
+  417:     message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE_SWAP=PASS")
+  418:     message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE=${_candidate_abs}")
+  419: endfunction()
+
+V6_ACTUAL_CALL_COUNT=2
+
+===== SOURCE REPLACEMENT CALL 1 =====
+  424: _heatstroke_v6_replace_tflm_source(
+  425:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc"
+  426:     "${_heatstroke_v6_workspace}/source/reduce_common.cc"
+  427:     "MEAN")
+
+===== SOURCE REPLACEMENT CALL 2 =====
+  429: _heatstroke_v6_replace_tflm_source(
+  430:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+  431:     "${_heatstroke_v6_workspace}/source/mirror_pad.cc"
+  432:     "MIRROR_PAD")
+
+===== INSPECTION COMPLETE =====
+
+INSPECTION_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/mean_mirror_v6_cmake_registration_inspection_20261215.log
+NO_SOURCE_FILES_CHANGED=YES
+NO_BUILD_PERFORMED=YES
+NO_FLASH_PERFORMED=YES
+NO_OSPI1_OPERATION=YES

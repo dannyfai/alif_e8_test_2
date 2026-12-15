@@ -1,0 +1,283 @@
+============================================================
+V18 REPEAT-50 LOOP SOURCE DIAGNOSTIC (READ ONLY)
+============================================================
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525
+MAIN=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_loop_source_diagnostic_20261215_233843.log
+EXPECTED_MAIN_SHA=6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352
+ACTUAL_MAIN_SHA=6ada28b742bbf1380235e3d4bf603b1a994d46ad3d478132b411f6dbe507c352
+
+========================================================================
+MAINLOOP OPENING / INCLUDES / GLOBAL DECLARATIONS
+========================================================================
+    1: #include "BufAttributes.hpp"
+    2: #include <stdint.h>
+    3: extern "C" void TcnDivReciprocalGetStatsV2(uint32_t* out);
+    4: extern "C" unsigned int TcnDivDiagGetTraceV3(
+    5:     unsigned int* out, unsigned int max_records);
+    6: 
+    7: #include "MultisampleDataPack.hpp"
+    8: #include "MultisampleOspiLayout.hpp"
+    9: #include "TcnV6Model.hpp"
+   10: 
+   11: #include <zephyr/kernel.h>
+   12: #include <zephyr/sys/printk.h>
+   13: 
+   14: #include <cmath>
+   15: #include <cstddef>
+   16: #include <cstdint>
+   17: #include <cstring>
+   18: 
+   19: #include "tensorflow/lite/c/common.h"
+   20: 
+   21: namespace arm::app::polyu_heatstroke {
+   22: extern const uint8_t* GetModelPointer();
+   23: extern size_t GetModelLen();
+   24: }
+   25: 
+   26: namespace {
+   27: 
+   28: static uint8_t activationBuf[ACTIVATION_BUF_SZ] ACTIVATION_BUF_ATTRIBUTE;
+   29: 
+   30: constexpr size_t kInputCount = 5U;
+   31: constexpr size_t kOutputElements = 900U * 6U;
+   32: 
+   33: constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+   34: constexpr size_t kExpectedModelBytes = 9690576U;
+   35: constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+   36: 
+   37: constexpr uint32_t kExpectedSeedBase = 20261210U;
+   38: 
+   39: const int kExpectedRanks[kInputCount] = {
+   40:     3, 3, 3, 2, 3
+   41: };
+   42: 
+   43: const int kExpectedDimensions[kInputCount][3] = {
+   44:     {1,  900,    6},
+   45:     {1,  900,    6},
+   46:     {1,  900,    3},
+   47:     {1,   18,    0},
+   48:     {1, 1800,    6}
+   49: };
+   50: 
+   51: const TfLiteType kExpectedTypes[kInputCount] = {
+   52:     kTfLiteFloat32,
+   53:     kTfLiteInt8,
+   54:     kTfLiteFloat32,
+   55:     kTfLiteFloat32,
+   56:     kTfLiteFloat32
+   57: };
+   58: 
+   59: uint32_t Crc32(const uint8_t* data, uint32_t bytes)
+   60: {
+   61:     uint32_t crc = 0xFFFFFFFFU;
+   62: 
+   63:     for (uint32_t i = 0U; i < bytes; ++i) {
+   64:         crc ^= static_cast<uint32_t>(data[i]);
+   65: 
+   66:         for (uint32_t bit = 0U; bit < 8U; ++bit) {
+   67:             const uint32_t mask = 0U - (crc & 1U);
+   68:             crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+   69:         }
+   70:     }
+   71: 
+   72:     return ~crc;
+   73: }
+   74: 
+   75: bool ValidateAndPopulateInputs(
+   76:     tflite::MicroInterpreter* interpreter,
+   77:     const multisample_pack::SampleView& sample)
+   78: {
+   79:     if (interpreter == nullptr) {
+   80:         printk("MULTISAMPLE_ERROR: null interpreter\n");
+   81:         return false;
+   82:     }
+   83: 
+   84:     const void* source_data[kInputCount] = {
+   85:         sample.x_values,
+   86:         sample.missing_mask,
+   87:         sample.x_mark,
+   88:         sample.worker_features_18,
+   89:         sample.compact_values
+   90:     };
+   91: 
+   92:     const size_t expected_bytes[kInputCount] = {
+   93:         900U * 6U * sizeof(float),
+   94:         900U * 6U * sizeof(int8_t),
+   95:         900U * 3U * sizeof(float),
+   96:         18U * sizeof(float),
+   97:         1800U * 6U * sizeof(float)
+   98:     };
+   99: 
+  100:     for (size_t i = 0U; i < kInputCount; ++i) {
+  101:         TfLiteTensor* tensor = interpreter->input(i);
+  102: 
+  103:         if (source_data[i] == nullptr ||
+  104:             tensor == nullptr ||
+  105:             tensor->dims == nullptr ||
+  106:             tensor->data.raw == nullptr) {
+  107:             printk("MULTISAMPLE_ERROR: sample=%u input=%u null pointer\n",
+  108:                    sample.sample_id,
+  109:                    static_cast<unsigned int>(i));
+  110:             return false;
+  111:         }
+  112: 
+  113:         if (tensor->type != kExpectedTypes[i]) {
+  114:             printk("MULTISAMPLE_ERROR: sample=%u input=%u type=%d expected=%d\n",
+  115:                    sample.sample_id,
+  116:                    static_cast<unsigned int>(i),
+  117:                    static_cast<int>(tensor->type),
+  118:                    static_cast<int>(kExpectedTypes[i]));
+  119:             return false;
+  120:         }
+  121: 
+  122:         if (tensor->dims->size != kExpectedRanks[i]) {
+  123:             printk("MULTISAMPLE_ERROR: sample=%u input=%u rank=%d expected=%d\n",
+  124:                    sample.sample_id,
+  125:                    static_cast<unsigned int>(i),
+  126:                    tensor->dims->size,
+  127:                    kExpectedRanks[i]);
+  128:             return false;
+  129:         }
+  130: 
+  131:         for (int d = 0; d < kExpectedRanks[i]; ++d) {
+  132:             if (tensor->dims->data[d] != kExpectedDimensions[i][d]) {
+  133:                 printk("MULTISAMPLE_ERROR: sample=%u input=%u dim=%d actual=%d expected=%d\n",
+  134:                        sample.sample_id,
+  135:                        static_cast<unsigned int>(i),
+  136:                        d,
+  137:                        tensor->dims->data[d],
+  138:                        kExpectedDimensions[i][d]);
+  139:                 return false;
+  140:             }
+
+========================================================================
+MAINLOOP REPEAT LOOP AND PASS SETUP
+========================================================================
+  430:     }
+  431: 
+  432:     if (model.GetNumInputs() != kInputCount ||
+  433:         model.GetNumOutputs() != 1U) {
+  434:         printk("MULTISAMPLE_ERROR: model interface count mismatch inputs=%u outputs=%u\n",
+  435:                static_cast<unsigned int>(model.GetNumInputs()),
+  436:                static_cast<unsigned int>(model.GetNumOutputs()));
+  437:         return;
+  438:     }
+  439: 
+  440:     auto* interpreter =
+  441:         model.GetBackendData().m_pInterpreter.get();
+  442: 
+  443:     if (interpreter == nullptr || !ValidateOutput(interpreter)) {
+  444:         printk("MULTISAMPLE_ERROR: interpreter/output validation failed\n");
+  445:         return;
+  446:     }
+  447: 
+  448:     printk("MULTISAMPLE_MODEL_READY: inputs=%u outputs=%u ethosu=%u\n",
+  449:            static_cast<unsigned int>(model.GetNumInputs()),
+  450:            static_cast<unsigned int>(model.GetNumOutputs()),
+  451:            model.ContainsEthosUOperator() ? 1U : 0U);
+  452: 
+  453:     printk("MULTISAMPLE_ARENA: used=%u capacity=%u bytes\n",
+  454:            static_cast<unsigned int>(interpreter->arena_used_bytes()),
+  455:            static_cast<unsigned int>(sizeof(activationBuf)));
+  456:     constexpr uint32_t kSampleIds[3] = {0U, 164U, 317U};
+  457:     constexpr uint32_t kSampleCount = 3U;
+  458:     constexpr uint32_t kPassCount = 1U;
+  459: 
+  460:     printk("MULTISAMPLE_RUN_MODE: selected_samples=%u "
+  461:            "ids=%u,%u,%u\n",
+  462:            kSampleCount,
+  463:            kSampleIds[0],
+  464:            kSampleIds[1],
+  465:            kSampleIds[2]);
+  466:     constexpr uint32_t kExpectedRuns = kSampleCount * kPassCount;
+  467: 
+  468:     uint32_t completed_runs = 0U;
+  469:     uint64_t total_inference_us = 0ULL;
+  470:     uint64_t minimum_inference_us = ~static_cast<uint64_t>(0ULL);
+  471:     uint64_t maximum_inference_us = 0ULL;
+  472: 
+  473:     for (uint32_t pass = 0U; pass < kExpectedRuns; ++pass) {
+  474:         const uint32_t run_number = pass + 1U;
+  475:         const uint32_t sample_id = kSampleIds[pass];
+  476: 
+  477:         if ((pass % kSampleCount) == 0U) {
+  478:             printk("MULTISAMPLE_PASS_BEGIN: pass=%u "
+  479:                    "total_passes=%u samples=%u\n",
+  480:                    (pass / kSampleCount) + 1U,
+  481:                    kPassCount, kSampleCount);
+  482:         }
+  483: 
+  484:         multisample_pack::SampleView sample = {};
+  485: 
+  486:         if (!pack_reader.GetSample(
+  487:                 sample_id, &sample, &pack_error)) {
+  488:             printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+  489:                    sample_id,
+  490:                    multisample_pack::ErrorName(pack_error));
+
+========================================================================
+MAINLOOP COMPLETION / EXPECTED COUNT CHECKS
+========================================================================
+  635:                 (int)r[3], r[6], r[7],
+  636:                 r[8], r[9], r[10], r[11], r[12],
+  637:                 (int)r[4], r[13], r[14],
+  638:                 r[15], r[16], r[17], r[18], r[19],
+  639:                 (int)r[5], r[20], r[21],
+  640:                 r[22], r[23], r[24], r[25], r[26],
+  641:                 r[27], r[28], r[29], r[30]);
+  642: 
+  643:             // Allow the deferred logger/UART backend to drain between records.
+  644:             k_sleep(K_MSEC(100));
+  645:         }
+  646: 
+  647:         printk("TCN_DIV_TRACE_V3_RESULT: records=%u expected=18 result=%s\n",
+  648:                tcn_div_trace_count_v3,
+  649:                tcn_div_trace_count_v3 == 18U ? "PASS" : "FAIL");
+  650: 
+  651:         k_sleep(K_MSEC(250));
+  652:     }
+  653: 
+  654:     printk("MULTISAMPLE_SAMPLES_COMPLETE: count=%u expected=%u\n",
+  655:            completed_runs, kExpectedRuns);
+  656: 
+  657:     if (completed_runs != kExpectedRuns) {
+  658:         printk("MULTISAMPLE_TEST_FAILED\n");
+  659:         return;
+  660:     }
+  661: 
+  662:     const uint64_t average_inference_us =
+  663:         total_inference_us / completed_runs;
+  664: 
+  665:     printk("MULTISAMPLE_TIMING_SUMMARY: count=%u "
+  666:            "total_us=%llu average_us=%llu min_us=%llu max_us=%llu\n",
+  667:            completed_runs,
+  668:            static_cast<unsigned long long>(total_inference_us),
+  669:            static_cast<unsigned long long>(average_inference_us),
+  670:            static_cast<unsigned long long>(minimum_inference_us),
+  671:            static_cast<unsigned long long>(maximum_inference_us));
+  672: 
+  673:     printk("MULTISAMPLE_ARENA_FINAL: used=%u capacity=%u bytes\n",
+  674:            static_cast<unsigned int>(interpreter->arena_used_bytes()),
+  675:            static_cast<unsigned int>(sizeof(activationBuf)));
+
+========================================================================
+ALL kExpectedRuns REFERENCES IN APPLICATION SOURCE
+========================================================================
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc:466: constexpr uint32_t kExpectedRuns = kSampleCount * kPassCount;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc:473: for (uint32_t pass = 0U; pass < kExpectedRuns; ++pass) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc:655: completed_runs, kExpectedRuns);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/src/MainLoop.cc:657: if (completed_runs != kExpectedRuns) {
+TOTAL_REFERENCES=4
+
+========================================================================
+RELATED PASS / CYCLE / COUNT DECLARATIONS IN MAINLOOP
+========================================================================
+  479:                    "total_passes=%u samples=%u\n",
+
+V18_READ_ONLY_DIAGNOSTIC=PASS
+SOURCE_MODIFICATIONS=NONE
+BUILD_STARTED=NO
+FLASH=NO
+OSPI1_WRITE=NO
+DIAGNOSTIC_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_loop_source_diagnostic_20261215_233843.log

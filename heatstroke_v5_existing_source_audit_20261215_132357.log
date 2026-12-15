@@ -1,0 +1,163 @@
+===== V5 EXISTING SOURCE AUDIT =====
+V4=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/source/div.cc
+V5=/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_existing_source_audit_20261215_132357.log
+
+===== SOURCE HASHES =====
+f4a4535eb1eb0a433d425a421e81a0d6ad8f3a3a39142a898213ea542b8dc056  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/source/div.cc
+0634a13df04dca43504348399d2dedd6a56e32a169390b3534ef9c1801ede316  /home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/source/div.cc
+
+===== PATCH MARKER AND CONTENT AUDIT =====
+TCN_DIV_CHANNELWISE_DENOM_RECIPROCAL_FASTPATH_V1: V4=1 V5=1
+TCN_DIV_SCALAR_DENOM_RECIPROCAL_FASTPATH_V1: V4=1 V5=1
+TCN_DIV_SCALAR_NUMERATOR_DIRECT_BROADCAST_FASTPATH_V1: V4=0 V5=1
+V5 v3_record(7, 1) count: 1
+V5 why=7 direct-loop record literal count: 1
+
+===== V5 REASON COMMENT =====
+268:   // Reason: 1=scalar-denominator fast path, 2=shape-ineligible,
+269:   // 3=invalid denominator, 4=invalid reciprocal, 5=int32 reference path,
+270:   // 6=channel-wise denominator broadcast reciprocal fast path,
+271:   // 7=scalar-numerator contiguous broadcast direct loop.
+272:   int v3_reason = std::is_same<T, float>::value ? 2 : 5;
+
+===== V5 DIRECT-LOOP BLOCK =====
+422:   // TCN_DIV_SCALAR_NUMERATOR_DIRECT_BROADCAST_FASTPATH_V1
+423:   // Specialize the measured scalar-numerator / contiguous-denominator
+424:   // float32 broadcast shapes used by DIV ops 54 and 98.
+425:   // Preserve ordinary float division and activation-clamping semantics,
+426:   // while bypassing generic multidimensional broadcast indexing.
+427:   if constexpr (std::is_same<T, float>::value) {
+428:     if (v3_input1_shape.FlatSize() == 1 &&
+429:         v3_input2_shape.DimensionsCount() == 3 &&
+430:         v3_output_shape.DimensionsCount() == 3 &&
+431:         v3_input2_shape.Dims(0) == 1 &&
+432:         v3_input2_shape.Dims(1) == 900 &&
+433:         (v3_input2_shape.Dims(2) == 32 ||
+434:          v3_input2_shape.Dims(2) == 128) &&
+435:         v3_output_shape.Dims(0) == v3_input2_shape.Dims(0) &&
+436:         v3_output_shape.Dims(1) == v3_input2_shape.Dims(1) &&
+437:         v3_output_shape.Dims(2) == v3_input2_shape.Dims(2) &&
+438:         v3_input2_shape.FlatSize() == v3_output_shape.FlatSize()) {
+439: 
+440:       const float numerator =
+441:           tflite::micro::GetTensorData<float>(input1)[0];
+442: 
+443:       const float* denominator_data =
+444:           tflite::micro::GetTensorData<float>(input2);
+445: 
+446:       float* output_data =
+447:           tflite::micro::GetTensorData<float>(output);
+448: 
+449:       float output_activation_min;
+450:       float output_activation_max;
+451: 
+452:       CalculateActivationRange(params->activation,
+453:                                &output_activation_min,
+454:                                &output_activation_max);
+455: 
+456:       const int flat_size = v3_output_shape.FlatSize();
+457: 
+458:       for (int i = 0; i < flat_size; ++i) {
+459:         const float quotient = numerator / denominator_data[i];
+460: 
+461:         output_data[i] = ActivationFunctionWithMinMax(
+462:             quotient,
+463:             output_activation_min,
+464:             output_activation_max);
+465:       }
+466: 
+467:       ++tcn_div_diag_v2::fast_path_hits;
+468: 
+469:       v3_record(7, 1);
+470:       return;
+471:     }
+472:   }
+473: 
+474:   // TCN_DIV_SCALAR_DENOM_RECIPROCAL_FASTPATH_V1
+475:   // Specialize float32 DIV when input2 is a single finite nonzero value.
+476:   // All other types and shapes retain the original reference implementation.
+
+===== COMPLETE V4 TO V5 SOURCE DIFF =====
+--- V4 div.cc
++++ V5 div.cc
+@@ -267,7 +267,8 @@
+ 
+   // Reason: 1=scalar-denominator fast path, 2=shape-ineligible,
+   // 3=invalid denominator, 4=invalid reciprocal, 5=int32 reference path,
+-  // 6=channel-wise denominator broadcast reciprocal fast path.
++  // 6=channel-wise denominator broadcast reciprocal fast path,
++  // 7=scalar-numerator contiguous broadcast direct loop.
+   int v3_reason = std::is_same<T, float>::value ? 2 : 5;
+ 
+   auto v3_record = [&](int reason, int requires_broadcast) {
+@@ -418,6 +419,58 @@
+     }
+   }
+ 
++  // TCN_DIV_SCALAR_NUMERATOR_DIRECT_BROADCAST_FASTPATH_V1
++  // Specialize the measured scalar-numerator / contiguous-denominator
++  // float32 broadcast shapes used by DIV ops 54 and 98.
++  // Preserve ordinary float division and activation-clamping semantics,
++  // while bypassing generic multidimensional broadcast indexing.
++  if constexpr (std::is_same<T, float>::value) {
++    if (v3_input1_shape.FlatSize() == 1 &&
++        v3_input2_shape.DimensionsCount() == 3 &&
++        v3_output_shape.DimensionsCount() == 3 &&
++        v3_input2_shape.Dims(0) == 1 &&
++        v3_input2_shape.Dims(1) == 900 &&
++        (v3_input2_shape.Dims(2) == 32 ||
++         v3_input2_shape.Dims(2) == 128) &&
++        v3_output_shape.Dims(0) == v3_input2_shape.Dims(0) &&
++        v3_output_shape.Dims(1) == v3_input2_shape.Dims(1) &&
++        v3_output_shape.Dims(2) == v3_input2_shape.Dims(2) &&
++        v3_input2_shape.FlatSize() == v3_output_shape.FlatSize()) {
++
++      const float numerator =
++          tflite::micro::GetTensorData<float>(input1)[0];
++
++      const float* denominator_data =
++          tflite::micro::GetTensorData<float>(input2);
++
++      float* output_data =
++          tflite::micro::GetTensorData<float>(output);
++
++      float output_activation_min;
++      float output_activation_max;
++
++      CalculateActivationRange(params->activation,
++                               &output_activation_min,
++                               &output_activation_max);
++
++      const int flat_size = v3_output_shape.FlatSize();
++
++      for (int i = 0; i < flat_size; ++i) {
++        const float quotient = numerator / denominator_data[i];
++
++        output_data[i] = ActivationFunctionWithMinMax(
++            quotient,
++            output_activation_min,
++            output_activation_max);
++      }
++
++      ++tcn_div_diag_v2::fast_path_hits;
++
++      v3_record(7, 1);
++      return;
++    }
++  }
++
+   // TCN_DIV_SCALAR_DENOM_RECIPROCAL_FASTPATH_V1
+   // Specialize float32 DIV when input2 is a single finite nonzero value.
+   // All other types and shapes retain the original reference implementation.
+
+
+===== AUDIT SUMMARY =====
+V5_SOURCE_STATE=DIRECT_LOOP_MARKER_PRESENT_ONCE
+
+===== EXISTING V5 BUILD DIRECTORIES =====
+drwxrwxr-x 8 user user 4096 Dec 15 12:52 /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831
+16b4dc69eaf4e7107aeca43e760115be42d69e63da21fa8c53966f8cbcccc479  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/zephyr/zephyr.bin
+
+===== AUDIT COMPLETE: NO SOURCE OR BUILD CHANGES =====
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_existing_source_audit_20261215_132357.log

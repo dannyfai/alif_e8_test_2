@@ -1,0 +1,339 @@
+============================================================
+V11 EXP KERNEL SOURCE AND COMPILER AUDIT
+============================================================
+TIME=2026-12-15 17:47:57 +0800
+V10_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459
+V10_BUILD=/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v11_exp_source_audit_20261215_174757.log
+MODE=READ_ONLY
+SOURCE_MODIFICATION=NO
+BUILD=NO
+FLASH=NO
+OSPI1=NO
+
+===== 1. VERIFY V10 AND MODEL BASELINES =====
+V10_FIRMWARE_SHA=ac5287a5b7fb66b74abf3bd4e43e09feec9e7d2b6f320b4dec5bc87cd81465d2
+MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+V10_FIRMWARE_AND_MODEL_CHECK=PASS
+
+===== 2. MODEL GRAPH FACTS FROM THE PREVIOUS AUDIT =====
+MODEL_OPERATOR_COUNT=201
+MODEL_TENSOR_COUNT=312
+EXP_OPERATOR_INDEX=95
+EXP_BUILTIN_CODE=47
+EXP_INPUT_TENSOR=156
+EXP_OUTPUT_TENSOR=157
+EXP_INPUT_TYPE=FLOAT32
+EXP_OUTPUT_TYPE=FLOAT32
+EXP_INPUT_SHAPE=1,900,128
+EXP_OUTPUT_SHAPE=1,900,128
+EXP_ELEMENT_COUNT=115200
+
+===== 3. FIND THE EXACT EXP SOURCE IN THE V10 COMPILE DATABASE =====
+EXP_CC_COMPILE_ENTRY_COUNT=1
+
+===== EXP COMPILE ENTRY 1 =====
+EXP_SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc
+EXP_SOURCE_EXISTS=True
+EXP_SOURCE_SIZE=3062
+EXP_SOURCE_SHA256=1a16a19a8a5ecbd05acc5e5d10e5c8464db36a5f22e16739331cbef4357ea456
+EXP_COMPILER_COMMAND=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc.obj -c /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc
+EXP_COMPILE_DIRECTORY=/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459
+EXP_RELEVANT_COMPILER_FLAGS:
+  -DAXI_LIMIT0_MAX_BEATS_BYTES=1
+  -DAXI_LIMIT0_MEM_TYPE=2
+  -DAXI_LIMIT1_MAX_BEATS_BYTES=1
+  -DAXI_LIMIT1_MEM_TYPE=2
+  -DAXI_LIMIT2_MAX_BEATS_BYTES=1
+  -DAXI_LIMIT2_MEM_TYPE=2
+  -DAXI_LIMIT3_MAX_BEATS_BYTES=1
+  -DAXI_LIMIT3_MEM_TYPE=2
+  -DETHOSU
+  -DETHOSU55
+  -DETHOSU_ARCH=u55
+  -DETHOSU_MACS=128
+  -DKERNEL
+  -DK_HEAP_MEM_POOL_SIZE=65536
+  -DPICOLIBC_DOUBLE_PRINTF_SCANF
+  -D__LINUX_ERRNO_EXTENSIONS__
+  -D__PROGRAM_START
+  -D__ZEPHYR__=1
+  -O3
+  -DNDEBUG
+  -Os
+  -mcpu=cortex-m55
+  -mthumb
+  -mfpu=auto
+  -mfloat-abi=hard
+EXP_OBJECT=/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc.obj
+EXP_OBJECT_EXISTS=True
+EXP_OBJECT_SIZE=46288
+
+===== 4. INSPECT THE EXACT EXP SOURCE =====
+EXP_SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc
+EXP_SOURCE_SHA256=1a16a19a8a5ecbd05acc5e5d10e5c8464db36a5f22e16739331cbef4357ea456
+
+===== SOURCE INCLUDE AND EXPONENTIAL IMPLEMENTATION REFERENCES =====
+16:#include "tensorflow/lite/kernels/internal/reference/exp.h"
+18:#include "tensorflow/lite/c/common.h"
+19:#include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+20:#include "tensorflow/lite/kernels/kernel_util.h"
+21:#include "tensorflow/lite/micro/kernels/kernel_util.h"
+22:#include "tensorflow/lite/micro/micro_log.h"
+63:    reference_ops::Exp(tflite::micro::GetTensorData<float>(input),
+
+===== COMPLETE EXP SOURCE (UP TO 450 LINES) =====
+EXP_SOURCE_LINES=79
+     1	/* Copyright 2021 The TensorFlow Authors. All Rights Reserved.
+     2	
+     3	Licensed under the Apache License, Version 2.0 (the "License");
+     4	you may not use this file except in compliance with the License.
+     5	You may obtain a copy of the License at
+     6	
+     7	    http://www.apache.org/licenses/LICENSE-2.0
+     8	
+     9	Unless required by applicable law or agreed to in writing, software
+    10	distributed under the License is distributed on an "AS IS" BASIS,
+    11	WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    12	See the License for the specific language governing permissions and
+    13	limitations under the License.
+    14	==============================================================================*/
+    15	
+    16	#include "tensorflow/lite/kernels/internal/reference/exp.h"
+    17	
+    18	#include "tensorflow/lite/c/common.h"
+    19	#include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+    20	#include "tensorflow/lite/kernels/kernel_util.h"
+    21	#include "tensorflow/lite/micro/kernels/kernel_util.h"
+    22	#include "tensorflow/lite/micro/micro_log.h"
+    23	
+    24	namespace tflite {
+    25	namespace {
+    26	
+    27	constexpr int kInputTensor = 0;
+    28	constexpr int kOutputTensor = 0;
+    29	
+    30	TfLiteStatus ExpPrepare(TfLiteContext* context, TfLiteNode* node) {
+    31	  MicroContext* micro_context = GetMicroContext(context);
+    32	
+    33	  TF_LITE_ENSURE_EQ(context, NumInputs(node), 1);
+    34	  TF_LITE_ENSURE_EQ(context, NumOutputs(node), 1);
+    35	  TfLiteTensor* input =
+    36	      micro_context->AllocateTempInputTensor(node, kInputTensor);
+    37	  TF_LITE_ENSURE(context, input != nullptr);
+    38	  TfLiteTensor* output =
+    39	      micro_context->AllocateTempOutputTensor(node, kOutputTensor);
+    40	  TF_LITE_ENSURE(context, output != nullptr);
+    41	  TF_LITE_ENSURE_TYPES_EQ(context, input->type, kTfLiteFloat32);
+    42	  TF_LITE_ENSURE_TYPES_EQ(context, output->type, input->type);
+    43	  TF_LITE_ENSURE_EQ(context, output->bytes, input->bytes);
+    44	  TF_LITE_ENSURE_EQ(context, output->dims->size, input->dims->size);
+    45	  for (int i = 0; i < output->dims->size; ++i) {
+    46	    TF_LITE_ENSURE_EQ(context, output->dims->data[i], input->dims->data[i]);
+    47	  }
+    48	  micro_context->DeallocateTempTfLiteTensor(input);
+    49	  micro_context->DeallocateTempTfLiteTensor(output);
+    50	
+    51	  return kTfLiteOk;
+    52	}
+    53	
+    54	TfLiteStatus ExpEval(TfLiteContext* context, TfLiteNode* node) {
+    55	  const TfLiteEvalTensor* input =
+    56	      tflite::micro::GetEvalInput(context, node, kInputTensor);
+    57	  TfLiteEvalTensor* output =
+    58	      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+    59	  int flat_size = MatchingFlatSize(tflite::micro::GetTensorShape(input),
+    60	                                   tflite::micro::GetTensorShape(output));
+    61	
+    62	  if (input->type == kTfLiteFloat32) {
+    63	    reference_ops::Exp(tflite::micro::GetTensorData<float>(input),
+    64	                       static_cast<size_t>(flat_size),
+    65	                       tflite::micro::GetTensorData<float>(output));
+    66	  } else {
+    67	    MicroPrintf("Type %s (%d) currently not supported by Exp.",
+    68	                TfLiteTypeGetName(input->type), input->type);
+    69	    return kTfLiteError;
+    70	  }
+    71	  return kTfLiteOk;
+    72	}
+    73	}  // namespace
+    74	
+    75	TFLMRegistration Register_EXP() {
+    76	  return tflite::micro::RegisterOp(nullptr, ExpPrepare, ExpEval);
+    77	}
+    78	
+    79	}  // namespace tflite
+
+===== 5. LOCATE REFERENCE EXPONENTIAL HEADERS =====
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/exp.h
+
+===== HEADER: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/exp.h =====
+f167b366a0fa1eedfcb8a21ee276a8b2b997e5dea522a98816669bfe0a6fb077  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/exp.h
+27:inline void Exp(const T* input_data, const size_t num_elements,
+30:  for (size_t idx = 0; idx < num_elements; ++idx) {
+31:    output_data[idx] = std::exp(input_data[idx]);
+===== HEADER CONTENT (UP TO 300 LINES) =====
+     1	/* Copyright 2020 The TensorFlow Authors. All Rights Reserved.
+     2	
+     3	Licensed under the Apache License, Version 2.0 (the "License");
+     4	you may not use this file except in compliance with the License.
+     5	You may obtain a copy of the License at
+     6	
+     7	    http://www.apache.org/licenses/LICENSE-2.0
+     8	
+     9	Unless required by applicable law or agreed to in writing, software
+    10	distributed under the License is distributed on an "AS IS" BASIS,
+    11	WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    12	See the License for the specific language governing permissions and
+    13	limitations under the License.
+    14	==============================================================================*/
+    15	#ifndef TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_EXP_H_
+    16	#define TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_EXP_H_
+    17	
+    18	#include <cmath>
+    19	
+    20	#include "ruy/profiler/instrumentation.h"  // from @ruy
+    21	#include "tensorflow/lite/kernels/internal/types.h"
+    22	
+    23	namespace tflite {
+    24	namespace reference_ops {
+    25	
+    26	template <typename T>
+    27	inline void Exp(const T* input_data, const size_t num_elements,
+    28	                T* output_data) {
+    29	  ruy::profiler::ScopeLabel label("Exp");
+    30	  for (size_t idx = 0; idx < num_elements; ++idx) {
+    31	    output_data[idx] = std::exp(input_data[idx]);
+    32	  }
+    33	}
+    34	
+    35	}  // namespace reference_ops
+    36	}  // namespace tflite
+    37	
+    38	#endif  // TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_EXP_H_
+
+===== 6. EXP OBJECT SYMBOL AUDIT =====
+EXP_OBJECT=/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc.obj
+EXP_OBJECT_SHA256=6826c52d4665d3205e74b2ce8d1df1bb65bb0240e5f1f4208957cb04e785f459
+
+===== EXP OBJECT DEFINED/REFERENCED SYMBOLS =====
+         U expf
+00000000 t tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)
+00000000 T tflite::Register_EXP()
+
+===== EXP OBJECT UNDEFINED SYMBOLS =====
+         U expf
+         U TfLiteTypeGetName
+         U MicroPrintf(char const*, ...)
+         U tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)
+         U tflite::MicroContext::AllocateTempOutputTensor(TfLiteNode const*, int)
+         U tflite::micro::RegisterOp(void* (*)(TfLiteContext*, char const*, unsigned int), TfLiteStatus (*)(TfLiteContext*, TfLiteNode*), TfLiteStatus (*)(TfLiteContext*, TfLiteNode*), void (*)(TfLiteContext*, void*), void (*)(TfLiteContext*, void*))
+         U tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)
+         U tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)
+         U tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
+
+===== EXP OBJECT DISASSEMBLY FUNCTION MATCHES =====
+7:00000000 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)>:
+34:  3e:	d10b      	bne.n	58 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x58>
+37:  44:	d113      	bne.n	6e <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x6e>
+42:  50:	d106      	bne.n	60 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x60>
+48:  5e:	e7ed      	b.n	3c <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x3c>
+50:  64:	f7ff fffe 	bl	0 <expf>
+52:  6c:	e7ef      	b.n	4e <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x4e>
+56:  76:	4802      	ldr	r0, [pc, #8]	; (80 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x80>)
+59:  7e:	e7e9      	b.n	54 <tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)+0x54>
+64:00000000 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)>:
+70:   e:	b113      	cbz	r3, 16 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x16>
+73:  14:	d010      	beq.n	38 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x38>
+76:  1c:	4b51      	ldr	r3, [pc, #324]	; (164 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x164>)
+78:  20:	4b51      	ldr	r3, [pc, #324]	; (168 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x168>)
+83:  2a:	4a50      	ldr	r2, [pc, #320]	; (16c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x16c>)
+84:  2c:	4950      	ldr	r1, [pc, #320]	; (170 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x170>)
+90:  3a:	b116      	cbz	r6, 42 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x42>
+93:  40:	d009      	beq.n	56 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x56>
+96:  48:	4b46      	ldr	r3, [pc, #280]	; (164 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x164>)
+98:  4c:	4b49      	ldr	r3, [pc, #292]	; (174 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x174>)
+102:  54:	e7e8      	b.n	28 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+107:  60:	b940      	cbnz	r0, 74 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x74>
+108:  62:	4b45      	ldr	r3, [pc, #276]	; (178 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x178>)
+113:  6c:	4a3f      	ldr	r2, [pc, #252]	; (16c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x16c>)
+114:  6e:	4943      	ldr	r1, [pc, #268]	; (17c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x17c>)
+116:  72:	e7dd      	b.n	30 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x30>
+122:  80:	b920      	cbnz	r0, 8c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x8c>
+123:  82:	4b3f      	ldr	r3, [pc, #252]	; (180 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x180>)
+127:  8a:	e7ee      	b.n	6a <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x6a>
+130:  90:	d012      	beq.n	b8 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0xb8>
+136:  a0:	4b38      	ldr	r3, [pc, #224]	; (184 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x184>)
+139:  a8:	4b37      	ldr	r3, [pc, #220]	; (188 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x188>)
+143:  b0:	4a2e      	ldr	r2, [pc, #184]	; (16c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x16c>)
+144:  b2:	4936      	ldr	r1, [pc, #216]	; (18c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x18c>)
+146:  b6:	e7bb      	b.n	30 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x30>
+149:  bc:	d00e      	beq.n	dc <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0xdc>
+155:  cc:	4b2e      	ldr	r3, [pc, #184]	; (188 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x188>)
+158:  d4:	4b2e      	ldr	r3, [pc, #184]	; (190 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x190>)
+161:  da:	e7e8      	b.n	ae <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0xae>
+165:  e2:	d008      	beq.n	f6 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0xf6>
+167:  e8:	4b2a      	ldr	r3, [pc, #168]	; (194 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x194>)
+169:  ec:	4b2a      	ldr	r3, [pc, #168]	; (198 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x198>)
+173:  f4:	e798      	b.n	28 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+179: 100:	d018      	beq.n	134 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x134>
+180: 102:	4b26      	ldr	r3, [pc, #152]	; (19c <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x19c>)
+183: 10a:	4b25      	ldr	r3, [pc, #148]	; (1a0 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x1a0>)
+187: 112:	e789      	b.n	28 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+192: 120:	d00f      	beq.n	142 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x142>
+193: 122:	4b20      	ldr	r3, [pc, #128]	; (1a4 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x1a4>)
+196: 12a:	4b1f      	ldr	r3, [pc, #124]	; (1a8 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x1a8>)
+200: 132:	e779      	b.n	28 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+208: 144:	d1e6      	bne.n	114 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x114>
+220: 160:	e767      	b.n	32 <tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)+0x32>
+
+===== EXP OBJECT DISASSEMBLY AROUND EXP FUNCTIONS =====
+
+===== 7. LINKED FIRMWARE EXPONENTIAL SYMBOL AUDIT =====
+80014e54 T expf
+8000c5a0 t tflite::(anonymous namespace)::ExpPrepare(TfLiteContext*, TfLiteNode*)
+8000c51c t tflite::(anonymous namespace)::ExpEval(TfLiteContext*, TfLiteNode*)
+8000c74c T tflite::Register_EXP()
+8001843a T tflite::QuantizeMultiplierSmallerThanOneExp(double, int*, int*)
+80008bd8 W tflite::MultiplyByQuantizedMultiplierSmallerThanOneExp(int, int, int)
+80018602 T tflite::ParseExp(tflite::Operator const*, tflite::ErrorReporter*, tflite::BuiltinDataAllocator*, void**)
+
+===== 8. BUILD OPTIMIZATION CONFIGURATION =====
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS:STRING=
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS_DEBUG:STRING=-g
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS_MINSIZEREL:STRING=-Os -DNDEBUG
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS:STRING=
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS_DEBUG:STRING=-g
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS_MINSIZEREL:STRING=-Os -DNDEBUG
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_BUILD_TYPE:INTERNAL=Release
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS_DEBUG-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS_RELEASE-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_CXX_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS_DEBUG-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS_RELEASE-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/CMakeCache.txt:CMAKE_C_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/.config:CONFIG_FPU=y
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/.config:CONFIG_FP_HARDABI=y
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/.config:CONFIG_CPU_CORTEX_M55=y
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/.config:CONFIG_FPU_SHARING=y
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/.config:CONFIG_SIZE_OPTIMIZATIONS=y
+/home/user/sdk-alif/build_heatstroke_add_sub_v10_shape_dispatch_trial2_20261215_173459/zephyr/.config:CONFIG_COMPILER_OPT=""
+
+===== 9. VERIFY NO SOURCE OR BUILD CHANGES =====
+V10_FIRMWARE_UNCHANGED=PASS
+MODEL_UNCHANGED=PASS
+SOURCE_MODIFICATION=NO
+BUILD_PERFORMED=NO
+FLASH_PERFORMED=NO
+OSPI1_OPERATION=NO
+
+===== EXP AUDIT COMPLETE =====

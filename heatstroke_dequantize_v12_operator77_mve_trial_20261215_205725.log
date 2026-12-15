@@ -1,0 +1,47 @@
+============================================================
+HEAT-STROKE V12 OPERATOR 77 DEQUANTIZE MVE TRIAL
+============================================================
+RUN_ID=20261215_205725
+START_TIME=2026-12-15 20:57:25 +0800
+V11_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_exp_v11_cmsis_mve_trial_20261215_175701
+V11_BUILD=/home/user/sdk-alif/build_heatstroke_exp_v11_cmsis_mve_trial_20261215_175701
+V12_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725
+V12_BUILD=/home/user/sdk-alif/build_heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725.log
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+NPU=ethos-u55-128
+TARGET_OPERATOR=77
+TARGET_INPUT_SHAPE=[1,900,128]
+TARGET_OUTPUT_SHAPE=[1,900,128]
+TARGET_ELEMENTS=115200
+FLASH=NO
+OSPI1_WRITE=NO
+SHARED_SDK_SOURCE_MODIFICATION=NO
+
+===== 1. PREFLIGHT =====
+V12_PREFLIGHT=PASS
+
+===== 2. DISK SPACE =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  148G  114G  57% /
+AVAILABLE_DISK_BYTES=122118881280
+
+===== 3. VERIFY V11 AND MODEL BASELINES =====
+V11_FIRMWARE_BASELINE=PASS
+MODEL_BACKUP_BASELINE=PASS
+SHARED_DEQUANTIZE_BASELINE=PASS
+REFERENCE_DEQUANTIZE_BASELINE=PASS
+V11_LOCAL_SOURCE_BASELINES=PASS
+V11_SOURCE_MANIFEST=/home/user/sdk-alif/beeinventor/test_heatstroke/log/v12_v11_source_manifest_20261215_205725.txt
+
+===== 4. COPY CLEAN V11 WORKSPACE =====
+V12_WORKSPACE_COPY=PASS
+V12_REBASE_FILES=1
+V12_REBASE_REFERENCES=3
+V12_WORKSPACE_REBASE=PASS
+
+===== 5. COPY LOCAL DEQUANTIZE SOURCE =====
+V12_LOCAL_DEQUANTIZE_BASE_COPY=PASS
+
+===== 6. PATCH OPERATOR 77 DEQUANTIZE FASTPATH =====
+Reference fallback count check failed

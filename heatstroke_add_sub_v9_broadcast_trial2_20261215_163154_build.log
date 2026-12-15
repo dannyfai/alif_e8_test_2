@@ -1,0 +1,94 @@
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154_build.log
+V9_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154
+V9_BUILD=/home/user/sdk-alif/build_heatstroke_add_sub_v9_broadcast_trial2_20261215_163154
+START_TIME=2026-12-15 16:31:54 +0800
+
+============================================================
+HEAT-STROKE V9 ADD/SUB BROADCAST OPTIMIZATION - TRIAL 2
+============================================================
+START_TIME=2026-12-15 16:31:54 +0800
+RUN_ID=20261215_163154
+V8_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_greater_equal_v8_scalar_broadcast_trial1
+V8_BUILD=/home/user/sdk-alif/build_heatstroke_greater_equal_v8_scalar_broadcast_trial1
+V9_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154
+V9_BUILD=/home/user/sdk-alif/build_heatstroke_add_sub_v9_broadcast_trial2_20261215_163154
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154_build.log
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+NPU=ethos-u55-128
+FLASH=NO
+OSPI1=NO
+
+===== 1. PREFLIGHT =====
+V9_PREFLIGHT_PATHS=PASS
+
+===== 2. DISK SPACE =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  147G  115G  57% /
+AVAILABLE_DISK_BYTES=123007770624
+
+===== 3. BASELINE AND SHARED SOURCE HASHES =====
+V8_FIRMWARE_SHA=f5331ea419083813a9b6da1ca288febe547cf8091b990c676eabfd2612eb1bbb
+V8_COMPARISONS_SHA=61cfad0c34bb1afb389d3399012c2958724962b86a620272125d63088b6a4225
+MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+SHARED_ADD_SHA=b87ae4e629a1efbaa8aaf71631a6149b41979f368613da4c2b48c70d95c9f764
+SHARED_SUB_SHA=21c058be7b947832ad94baa8b5cfca12a390c5d1feac7aa99f15892a509482ee
+SHARED_COMPARISONS_SHA=d451476250b618f51525deadeb2fce8c5b5f531c82b9f4117f6f37bd824f8a9b
+V8_BASELINE_AND_SHARED_SOURCE_HASH_CHECK=PASS
+
+===== 4. CREATE A CLEAN V9 WORKSPACE FROM V8 =====
+V9_WORKSPACE_COPY=PASS
+V9_WORKSPACE_REBASE_REFERENCES=3
+V9_WORKSPACE_REBASE_FILES=1
+V9_REBASED_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154/application/CMakeLists.txt
+V9_WORKSPACE_REBASE=PASS
+V9_INHERITED_COMPARISONS_SOURCE=PASS
+
+===== 5. COPY THE TWO GENERIC SDK KERNELS LOCALLY =====
+V9_LOCAL_ADD_BASE_SOURCE=PASS
+V9_LOCAL_SUB_BASE_SOURCE=PASS
+
+===== 6. PATCH THE EXACT AUDITED ADD/SUB FUNCTIONS =====
+V9_ADD_FUNCTION_MATCH=PASS
+V9_SUB_FUNCTION_MATCH=PASS
+V9_ADD_FASTPATH=PASS
+V9_SUB_FASTPATH=PASS
+V9_ADD_REFERENCE_FALLBACK=PASS
+V9_SUB_REFERENCE_FALLBACK=PASS
+V9_LOCAL_ADD_SHA256=0cae1323bbcbd2e0cd9bf7a2c4a32e51a8bb4ce1e9152b9cc96c09c85e433132
+V9_LOCAL_SUB_SHA256=faff93bb4a8177e914f6ce68db1c78c9257fdbfc890b6dac637bc3b12ba77ec9
+
+===== 7. ADD THE TWO CMAKE SOURCE REPLACEMENTS =====
+V9_CMAKE_SOURCE_SWAP_CALLS=PASS total=6
+V9_CMAKE_ADD_SOURCE_SWAP=PASS
+V9_CMAKE_SUB_SOURCE_SWAP=PASS
+V9_CMAKE_COMPARISONS_SOURCE_SWAP=PASS
+
+===== 8. PRE-BUILD SOURCE AUDIT =====
+0cae1323bbcbd2e0cd9bf7a2c4a32e51a8bb4ce1e9152b9cc96c09c85e433132  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154/source/add.cc
+faff93bb4a8177e914f6ce68db1c78c9257fdbfc890b6dac637bc3b12ba77ec9  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154/source/sub.cc
+61cfad0c34bb1afb389d3399012c2958724962b86a620272125d63088b6a4225  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154/source/comparisons.cc
+b87ae4e629a1efbaa8aaf71631a6149b41979f368613da4c2b48c70d95c9f764  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc
+21c058be7b947832ad94baa8b5cfca12a390c5d1feac7aa99f15892a509482ee  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub.cc
+d451476250b618f51525deadeb2fce8c5b5f531c82b9f4117f6f37bd824f8a9b  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154/source/add.cc:39:  // V9_ADD_BROADCAST_FASTPATH
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154/source/sub.cc:42:  // V9_SUB_BROADCAST_FASTPATH
+V9_PREBUILD_SOURCE_AUDIT=PASS
+
+===== 9. ACTIVATE ZEPHYR ENVIRONMENT =====
+/home/user/zephyrproject/.py3.12_venv/bin/west
+West version: v1.5.0
+
+===== 10. BUILD E8 RTSS-HE WITH ETHOS-U55-128 =====
+ERROR: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154 doesn't contain a CMakeLists.txt
+FATAL ERROR: refusing to proceed without --force due to above error
+V9_ERROR_LINE=543
+V9_ERROR_COMMAND=west build -p always -b "$BOARD" -d "$V9_BUILD" "$V9_WS" -S ethos-u55-enable -- -DEXTRA_DTC_OVERLAY_FILE="$SDK/beeinventor/test_heatstroke/sleep.overlay" -DETHOSU_TARGET_NPU_CONFIG=ethos-u55-128
+V9_ERROR_CODE=1
+
+============================================================
+V9_SCRIPT_EXIT_CODE=1
+V9_SCRIPT_RESULT=FAIL
+Review the error location and last successful audit above.
+V9_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_v9_broadcast_trial2_20261215_163154_build.log
+END_TIME=2026-12-15 16:31:54 +0800
+============================================================

@@ -1,0 +1,509 @@
+===== V9 EXACT ADD/SUB SOURCE AUDIT =====
+TIME=2026-12-15 16:27:32 +0800
+
+===== 1. SDK SOURCE FILES =====
+
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc
+-rw-rw-r-- 1 user user 8743 Oct  6 13:44 /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc
+b87ae4e629a1efbaa8aaf71631a6149b41979f368613da4c2b48c70d95c9f764  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc
+
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub.cc
+-rw-rw-r-- 1 user user 7244 Oct 30 16:34 /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub.cc
+21c058be7b947832ad94baa8b5cfca12a390c5d1feac7aa99f15892a509482ee  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub.cc
+
+===== 2. COMPLETE SDK SUB IMPLEMENTATION =====
+     1	/* Copyright 2021 The TensorFlow Authors. All Rights Reserved.
+     2	
+     3	Licensed under the Apache License, Version 2.0 (the "License");
+     4	you may not use this file except in compliance with the License.
+     5	You may obtain a copy of the License at
+     6	
+     7	    http://www.apache.org/licenses/LICENSE-2.0
+     8	
+     9	Unless required by applicable law or agreed to in writing, software
+    10	distributed under the License is distributed on an "AS IS" BASIS,
+    11	WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    12	See the License for the specific language governing permissions and
+    13	limitations under the License.
+    14	==============================================================================*/
+    15	
+    16	#include "tensorflow/lite/micro/kernels/sub.h"
+    17	
+    18	#include "tensorflow/lite/c/builtin_op_data.h"
+    19	#include "tensorflow/lite/c/common.h"
+    20	#include "tensorflow/lite/kernels/internal/common.h"
+    21	#include "tensorflow/lite/kernels/internal/quantization_util.h"
+    22	#include "tensorflow/lite/kernels/internal/reference/add.h"
+    23	#include "tensorflow/lite/kernels/internal/reference/process_broadcast_shapes.h"
+    24	#include "tensorflow/lite/kernels/internal/reference/sub.h"
+    25	#include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+    26	#include "tensorflow/lite/kernels/internal/types.h"
+    27	#include "tensorflow/lite/kernels/kernel_util.h"
+    28	#include "tensorflow/lite/kernels/op_macros.h"
+    29	#include "tensorflow/lite/micro/kernels/kernel_util.h"
+    30	#include "tensorflow/lite/micro/micro_log.h"
+    31	
+    32	namespace tflite {
+    33	
+    34	void* SubInit(TfLiteContext* context, const char* buffer, size_t length) {
+    35	  TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
+    36	  return context->AllocatePersistentBuffer(context, sizeof(OpDataSub));
+    37	}
+    38	
+    39	void EvalSub(TfLiteContext* context, TfLiteNode* node, TfLiteSubParams* params,
+    40	             const OpDataSub* data, const TfLiteEvalTensor* input1,
+    41	             const TfLiteEvalTensor* input2, TfLiteEvalTensor* output) {
+    42	  float output_activation_min, output_activation_max;
+    43	  CalculateActivationRange(params->activation, &output_activation_min,
+    44	                           &output_activation_max);
+    45	  tflite::ArithmeticParams op_params;
+    46	  SetActivationParams(output_activation_min, output_activation_max, &op_params);
+    47	  if (data->requires_broadcast) {
+    48	    tflite::reference_ops::BroadcastSubSlow(
+    49	        op_params, tflite::micro::GetTensorShape(input1),
+    50	        tflite::micro::GetTensorData<float>(input1),
+    51	        tflite::micro::GetTensorShape(input2),
+    52	        tflite::micro::GetTensorData<float>(input2),
+    53	        tflite::micro::GetTensorShape(output),
+    54	        tflite::micro::GetTensorData<float>(output));
+    55	  } else {
+    56	    tflite::reference_ops::SubWithActivation(
+    57	        op_params, tflite::micro::GetTensorShape(input1),
+    58	        tflite::micro::GetTensorData<float>(input1),
+    59	        tflite::micro::GetTensorShape(input2),
+    60	        tflite::micro::GetTensorData<float>(input2),
+    61	        tflite::micro::GetTensorShape(output),
+    62	        tflite::micro::GetTensorData<float>(output));
+    63	  }
+    64	}
+    65	
+    66	TfLiteStatus EvalSubQuantized(TfLiteContext* context, TfLiteNode* node,
+    67	                              TfLiteSubParams* params, const OpDataSub* data,
+    68	                              const TfLiteEvalTensor* input1,
+    69	                              const TfLiteEvalTensor* input2,
+    70	                              TfLiteEvalTensor* output) {
+    71	  tflite::ArithmeticParams op_params;
+    72	  op_params.left_shift = data->left_shift;
+    73	  op_params.input1_offset = data->input1_offset;
+    74	  op_params.input1_multiplier = data->input1_multiplier;
+    75	  op_params.input1_shift = data->input1_shift;
+    76	  op_params.input2_offset = data->input2_offset;
+    77	  op_params.input2_multiplier = data->input2_multiplier;
+    78	  op_params.input2_shift = data->input2_shift;
+    79	  op_params.output_offset = data->output_offset;
+    80	  op_params.output_multiplier = data->output_multiplier;
+    81	  op_params.output_shift = data->output_shift;
+    82	  SetActivationParams(data->output_activation_min, data->output_activation_max,
+    83	                      &op_params);
+    84	  bool need_broadcast = reference_ops::ProcessBroadcastShapes(
+    85	      tflite::micro::GetTensorShape(input1),
+    86	      tflite::micro::GetTensorShape(input2), &op_params);
+    87	
+    88	  switch (output->type) {
+    89	    case kTfLiteInt8: {
+    90	      if (need_broadcast) {
+    91	        tflite::reference_ops::BroadcastQuantSubSlow(
+    92	            op_params, tflite::micro::GetTensorShape(input1),
+    93	            tflite::micro::GetTensorData<int8_t>(input1),
+    94	            tflite::micro::GetTensorShape(input2),
+    95	            tflite::micro::GetTensorData<int8_t>(input2),
+    96	            tflite::micro::GetTensorShape(output),
+    97	            tflite::micro::GetTensorData<int8_t>(output));
+    98	      } else {
+    99	        tflite::reference_ops::Sub(
+   100	            op_params, tflite::micro::GetTensorShape(input1),
+   101	            tflite::micro::GetTensorData<int8_t>(input1),
+   102	            tflite::micro::GetTensorShape(input2),
+   103	            tflite::micro::GetTensorData<int8_t>(input2),
+   104	            tflite::micro::GetTensorShape(output),
+   105	            tflite::micro::GetTensorData<int8_t>(output));
+   106	      }
+   107	      break;
+   108	    }
+   109	    case kTfLiteInt16: {
+   110	      if (need_broadcast) {
+   111	        tflite::reference_ops::BroadcastQuantSubSlow(
+   112	            op_params, tflite::micro::GetTensorShape(input1),
+   113	            tflite::micro::GetTensorData<int16_t>(input1),
+   114	            tflite::micro::GetTensorShape(input2),
+   115	            tflite::micro::GetTensorData<int16_t>(input2),
+   116	            tflite::micro::GetTensorShape(output),
+   117	            tflite::micro::GetTensorData<int16_t>(output));
+   118	      } else {
+   119	        tflite::reference_ops::Sub(
+   120	            op_params, tflite::micro::GetTensorShape(input1),
+   121	            tflite::micro::GetTensorData<int16_t>(input1),
+   122	            tflite::micro::GetTensorShape(input2),
+   123	            tflite::micro::GetTensorData<int16_t>(input2),
+   124	            tflite::micro::GetTensorShape(output),
+   125	            tflite::micro::GetTensorData<int16_t>(output));
+   126	      }
+   127	      break;
+   128	    }
+   129	    default:
+   130	      MicroPrintf("Quantized type %s not currently supported.",
+   131	                  TfLiteTypeGetName(output->type));
+   132	      return kTfLiteError;
+   133	  }
+   134	  return kTfLiteOk;
+   135	}
+   136	
+   137	TfLiteStatus SubEval(TfLiteContext* context, TfLiteNode* node) {
+   138	  auto* params = reinterpret_cast<TfLiteSubParams*>(node->builtin_data);
+   139	
+   140	  const TfLiteEvalTensor* input1 =
+   141	      tflite::micro::GetEvalInput(context, node, kSubInputTensor1);
+   142	  const TfLiteEvalTensor* input2 =
+   143	      tflite::micro::GetEvalInput(context, node, kSubInputTensor2);
+   144	  TfLiteEvalTensor* output =
+   145	      tflite::micro::GetEvalOutput(context, node, kSubOutputTensor);
+   146	
+   147	  TFLITE_DCHECK(node->user_data != nullptr);
+   148	  const OpDataSub& data = *(static_cast<const OpDataSub*>(node->user_data));
+   149	
+   150	  if (output->type == kTfLiteFloat32) {
+   151	    EvalSub(context, node, params, &data, input1, input2, output);
+   152	  } else if (output->type == kTfLiteInt8 || output->type == kTfLiteInt16) {
+   153	    TF_LITE_ENSURE_OK(context, EvalSubQuantized(context, node, params, &data,
+   154	                                                input1, input2, output));
+   155	  } else {
+   156	    MicroPrintf("Type %s (%d) not supported.", TfLiteTypeGetName(output->type),
+   157	                output->type);
+   158	    return kTfLiteError;
+   159	  }
+   160	
+   161	  return kTfLiteOk;
+   162	}
+   163	
+   164	TFLMRegistration Register_SUB() {
+   165	  return tflite::micro::RegisterOp(SubInit, SubPrepare, SubEval);
+   166	}
+   167	
+   168	}  // namespace tflite
+
+===== 3. COMPLETE SDK ADD IMPLEMENTATION =====
+     1	/* Copyright 2021 The TensorFlow Authors. All Rights Reserved.
+     2	
+     3	Licensed under the Apache License, Version 2.0 (the "License");
+     4	you may not use this file except in compliance with the License.
+     5	You may obtain a copy of the License at
+     6	
+     7	    http://www.apache.org/licenses/LICENSE-2.0
+     8	
+     9	Unless required by applicable law or agreed to in writing, software
+    10	distributed under the License is distributed on an "AS IS" BASIS,
+    11	WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    12	See the License for the specific language governing permissions and
+    13	limitations under the License.
+    14	==============================================================================*/
+    15	
+    16	#include "tensorflow/lite/kernels/internal/reference/add.h"
+    17	
+    18	#include <limits>
+    19	
+    20	#include "tensorflow/lite/c/builtin_op_data.h"
+    21	#include "tensorflow/lite/c/common.h"
+    22	#include "tensorflow/lite/kernels/internal/quantization_util.h"
+    23	#include "tensorflow/lite/kernels/internal/reference/integer_ops/add.h"
+    24	#include "tensorflow/lite/kernels/internal/reference/process_broadcast_shapes.h"
+    25	#include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+    26	#include "tensorflow/lite/kernels/kernel_util.h"
+    27	#include "tensorflow/lite/kernels/op_macros.h"
+    28	#include "tensorflow/lite/micro/kernels/add.h"
+    29	#include "tensorflow/lite/micro/kernels/kernel_util.h"
+    30	#include "tensorflow/lite/micro/memory_helpers.h"
+    31	#include "tensorflow/lite/micro/micro_log.h"
+    32	
+    33	namespace tflite {
+    34	
+    35	TfLiteStatus EvalAdd(TfLiteContext* context, TfLiteNode* node,
+    36	                     TfLiteAddParams* params, const OpDataAdd* data,
+    37	                     const TfLiteEvalTensor* input1,
+    38	                     const TfLiteEvalTensor* input2, TfLiteEvalTensor* output) {
+    39	  switch (output->type) {
+    40	    case kTfLiteFloat32: {
+    41	      tflite::ArithmeticParams op_params = {};
+    42	      SetActivationParams(data->output_activation_min_f32,
+    43	                          data->output_activation_max_f32, &op_params);
+    44	      if (data->requires_broadcast) {
+    45	        reference_ops::BroadcastAdd4DSlow(
+    46	            op_params, tflite::micro::GetTensorShape(input1),
+    47	            tflite::micro::GetTensorData<float>(input1),
+    48	            tflite::micro::GetTensorShape(input2),
+    49	            tflite::micro::GetTensorData<float>(input2),
+    50	            tflite::micro::GetTensorShape(output),
+    51	            tflite::micro::GetTensorData<float>(output));
+    52	      } else {
+    53	        reference_ops::Add(op_params, tflite::micro::GetTensorShape(input1),
+    54	                           tflite::micro::GetTensorData<float>(input1),
+    55	                           tflite::micro::GetTensorShape(input2),
+    56	                           tflite::micro::GetTensorData<float>(input2),
+    57	                           tflite::micro::GetTensorShape(output),
+    58	                           tflite::micro::GetTensorData<float>(output));
+    59	      }
+    60	    } break;
+    61	    case kTfLiteInt32: {
+    62	      tflite::ArithmeticParams op_params = {};
+    63	      SetActivationParams(std::numeric_limits<int32_t>::lowest(),
+    64	                          std::numeric_limits<int32_t>::max(), &op_params);
+    65	      if (data->requires_broadcast) {
+    66	        reference_ops::BroadcastAdd4DSlow(
+    67	            op_params, tflite::micro::GetTensorShape(input1),
+    68	            tflite::micro::GetTensorData<int32_t>(input1),
+    69	            tflite::micro::GetTensorShape(input2),
+    70	            tflite::micro::GetTensorData<int32_t>(input2),
+    71	            tflite::micro::GetTensorShape(output),
+    72	            tflite::micro::GetTensorData<int32_t>(output));
+    73	      } else {
+    74	        reference_ops::Add(op_params, tflite::micro::GetTensorShape(input1),
+    75	                           tflite::micro::GetTensorData<int32_t>(input1),
+    76	                           tflite::micro::GetTensorShape(input2),
+    77	                           tflite::micro::GetTensorData<int32_t>(input2),
+    78	                           tflite::micro::GetTensorShape(output),
+    79	                           tflite::micro::GetTensorData<int32_t>(output));
+    80	      }
+    81	    } break;
+    82	    default:
+    83	      MicroPrintf("Type %s (%d) not supported.",
+    84	                  TfLiteTypeGetName(output->type), output->type);
+    85	      return kTfLiteError;
+    86	  }
+    87	
+    88	  return kTfLiteOk;
+    89	}
+    90	
+    91	TfLiteStatus EvalAddQuantized(TfLiteContext* context, TfLiteNode* node,
+    92	                              TfLiteAddParams* params, const OpDataAdd* data,
+    93	                              const TfLiteEvalTensor* input1,
+    94	                              const TfLiteEvalTensor* input2,
+    95	                              TfLiteEvalTensor* output) {
+    96	  tflite::ArithmeticParams op_params = {};
+    97	  op_params.left_shift = data->left_shift;
+    98	  op_params.input1_offset = data->input1_offset;
+    99	  op_params.input1_multiplier = data->input1_multiplier;
+   100	  op_params.input1_shift = data->input1_shift;
+   101	  op_params.input2_offset = data->input2_offset;
+   102	  op_params.input2_multiplier = data->input2_multiplier;
+   103	  op_params.input2_shift = data->input2_shift;
+   104	  op_params.output_offset = data->output_offset;
+   105	  op_params.output_multiplier = data->output_multiplier;
+   106	  op_params.output_shift = data->output_shift;
+   107	  SetActivationParams(data->output_activation_min, data->output_activation_max,
+   108	                      &op_params);
+   109	  bool need_broadcast = reference_ops::ProcessBroadcastShapes(
+   110	      tflite::micro::GetTensorShape(input1),
+   111	      tflite::micro::GetTensorShape(input2), &op_params);
+   112	
+   113	  switch (output->type) {
+   114	    case kTfLiteInt8: {
+   115	      if (need_broadcast) {
+   116	        reference_integer_ops::BroadcastAdd4DSlow(
+   117	            op_params, tflite::micro::GetTensorShape(input1),
+   118	            tflite::micro::GetTensorData<int8_t>(input1),
+   119	            tflite::micro::GetTensorShape(input2),
+   120	            tflite::micro::GetTensorData<int8_t>(input2),
+   121	            tflite::micro::GetTensorShape(output),
+   122	            tflite::micro::GetTensorData<int8_t>(output));
+   123	      } else {
+   124	        reference_integer_ops::Add(
+   125	            op_params, tflite::micro::GetTensorShape(input1),
+   126	            tflite::micro::GetTensorData<int8_t>(input1),
+   127	            tflite::micro::GetTensorShape(input2),
+   128	            tflite::micro::GetTensorData<int8_t>(input2),
+   129	            tflite::micro::GetTensorShape(output),
+   130	            tflite::micro::GetTensorData<int8_t>(output));
+   131	      }
+   132	      break;
+   133	    }
+   134	    case kTfLiteInt16: {
+   135	      if (need_broadcast) {
+   136	        reference_ops::BroadcastAdd4DSlow(
+   137	            op_params, tflite::micro::GetTensorShape(input1),
+   138	            tflite::micro::GetTensorData<int16_t>(input1),
+   139	            tflite::micro::GetTensorShape(input2),
+   140	            tflite::micro::GetTensorData<int16_t>(input2),
+   141	            tflite::micro::GetTensorShape(output),
+   142	            tflite::micro::GetTensorData<int16_t>(output));
+   143	      } else {
+   144	        reference_ops::Add(op_params, tflite::micro::GetTensorShape(input1),
+   145	                           tflite::micro::GetTensorData<int16_t>(input1),
+   146	                           tflite::micro::GetTensorShape(input2),
+   147	                           tflite::micro::GetTensorData<int16_t>(input2),
+   148	                           tflite::micro::GetTensorShape(output),
+   149	                           tflite::micro::GetTensorData<int16_t>(output),
+   150	                           false);
+   151	      }
+   152	      break;
+   153	    }
+   154	    default:
+   155	      MicroPrintf("Type %s (%d) not supported.",
+   156	                  TfLiteTypeGetName(output->type), output->type);
+   157	      return kTfLiteError;
+   158	  }
+   159	
+   160	  return kTfLiteOk;
+   161	}
+   162	
+   163	void* AddInit(TfLiteContext* context, const char* buffer, size_t length) {
+   164	  TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
+   165	  return context->AllocatePersistentBuffer(context, sizeof(OpDataAdd));
+   166	}
+   167	
+   168	TfLiteStatus AddEval(TfLiteContext* context, TfLiteNode* node) {
+   169	  auto* params = reinterpret_cast<TfLiteAddParams*>(node->builtin_data);
+   170	
+   171	  TFLITE_DCHECK(node->user_data != nullptr);
+   172	  const OpDataAdd* data = static_cast<const OpDataAdd*>(node->user_data);
+   173	
+   174	  const TfLiteEvalTensor* input1 =
+   175	      tflite::micro::GetEvalInput(context, node, kAddInputTensor1);
+   176	  const TfLiteEvalTensor* input2 =
+   177	      tflite::micro::GetEvalInput(context, node, kAddInputTensor2);
+   178	  TfLiteEvalTensor* output =
+   179	      tflite::micro::GetEvalOutput(context, node, kAddOutputTensor);
+   180	
+   181	  if (output->type == kTfLiteFloat32 || output->type == kTfLiteInt32) {
+   182	    TF_LITE_ENSURE_OK(
+   183	        context, EvalAdd(context, node, params, data, input1, input2, output));
+   184	  } else if (output->type == kTfLiteInt8 || output->type == kTfLiteInt16) {
+   185	    TF_LITE_ENSURE_OK(context, EvalAddQuantized(context, node, params, data,
+   186	                                                input1, input2, output));
+   187	  } else {
+   188	    MicroPrintf("Type %s (%d) not supported.", TfLiteTypeGetName(output->type),
+   189	                output->type);
+   190	    return kTfLiteError;
+   191	  }
+   192	
+   193	  return kTfLiteOk;
+   194	}
+   195	
+   196	TFLMRegistration Register_ADD() {
+   197	  return tflite::micro::RegisterOp(AddInit, AddPrepare, AddEval);
+   198	}
+   199	
+   200	}  // namespace tflite
+
+===== 4. V9 CMAKE SOURCE ROUTING =====
+   350	    DESTINATION "${SRC_GEN_DIR}"
+   351	    NAMESPACE "arm" "app" "polyu_heatstroke"
+   352	)
+   353	
+   354	get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+   355	set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+   356	# ------------------------------------------------------------
+   357	# Isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+   358	# The shared SDK checkout remains untouched.
+   359	# ------------------------------------------------------------
+   360	if(NOT TARGET modules__tflite-micro)
+   361	    message(FATAL_ERROR "TFLM target modules__tflite-micro is unavailable")
+   362	endif()
+   363	
+   364	function(_heatstroke_v6_replace_tflm_source ORIGINAL CANDIDATE LABEL)
+   365	    if(NOT EXISTS "${CANDIDATE}")
+   366	        message(FATAL_ERROR "V6 candidate source does not exist: ${CANDIDATE}")
+   367	    endif()
+   368	
+   369	    get_filename_component(_original_abs "${ORIGINAL}" ABSOLUTE)
+   370	    get_filename_component(_candidate_abs "${CANDIDATE}" ABSOLUTE)
+   371	
+   372	    get_target_property(_current_sources modules__tflite-micro SOURCES)
+   373	    if(NOT _current_sources)
+   374	        message(FATAL_ERROR "Could not read TFLM source list for ${LABEL}")
+   375	    endif()
+   376	
+   377	    set(_new_sources "")
+   378	    set(_removed_count 0)
+   379	
+   380	    foreach(_source IN LISTS _current_sources)
+   381	        get_filename_component(_source_abs "${_source}" ABSOLUTE)
+   382	        if("${_source_abs}" STREQUAL "${_original_abs}")
+   383	            math(EXPR _removed_count "${_removed_count} + 1")
+   384	            list(APPEND _new_sources "${_candidate_abs}")
+   385	        else()
+   386	            list(APPEND _new_sources "${_source}")
+   387	        endif()
+   388	    endforeach()
+   389	
+   390	    if(NOT _removed_count EQUAL 1)
+   391	        message(FATAL_ERROR
+   392	            "${LABEL}: expected exactly one original source; found ${_removed_count}")
+   393	    endif()
+   394	
+   395	    set_property(
+   396	        TARGET modules__tflite-micro
+   397	        PROPERTY SOURCES "${_new_sources}")
+   398	
+   399	    get_target_property(_final_sources modules__tflite-micro SOURCES)
+   400	    set(_candidate_count 0)
+   401	    set(_original_count 0)
+   402	
+   403	    foreach(_source IN LISTS _final_sources)
+   404	        get_filename_component(_source_abs "${_source}" ABSOLUTE)
+   405	        if("${_source_abs}" STREQUAL "${_candidate_abs}")
+   406	            math(EXPR _candidate_count "${_candidate_count} + 1")
+   407	        endif()
+   408	        if("${_source_abs}" STREQUAL "${_original_abs}")
+   409	            math(EXPR _original_count "${_original_count} + 1")
+   410	        endif()
+   411	    endforeach()
+   412	
+   413	    if(NOT _candidate_count EQUAL 1 OR NOT _original_count EQUAL 0)
+   414	        message(FATAL_ERROR "${LABEL}: final source-list verification failed")
+   415	    endif()
+   416	
+   417	    message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE_SWAP=PASS")
+   418	    message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE=${_candidate_abs}")
+   419	endfunction()
+   420	
+   421	get_filename_component(
+   422	    _heatstroke_v6_workspace "${CMAKE_CURRENT_SOURCE_DIR}" DIRECTORY)
+   423	
+   424	_heatstroke_v6_replace_tflm_source(
+   425	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc"
+   426	    "${_heatstroke_v6_workspace}/source/reduce_common.cc"
+   427	    "MEAN")
+   428	
+   429	_heatstroke_v6_replace_tflm_source(
+   430	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+   431	    "${_heatstroke_v6_workspace}/source/mirror_pad.cc"
+   432	    "MIRROR_PAD")
+   433	
+   434	# ------------------------------------------------------------
+   435	_heatstroke_v6_replace_tflm_source(
+   436	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc"
+   437	    "${_heatstroke_v6_workspace}/source/mul.cc"
+   438	    "MUL")
+   439	
+   440	_heatstroke_v6_replace_tflm_source(
+   441	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc"
+   442	    "${_heatstroke_v6_workspace}/source/comparisons.cc"
+   443	    "COMPARISONS")
+   444	
+   445	# End isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+   446	# ------------------------------------------------------------
+   447	
+   448	set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+   449	
+   450	target_include_directories(app PRIVATE
+   451	    "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+   452	    "${INC_GEN_DIR}"
+   453	)
+   454	
+   455	target_compile_definitions(app PRIVATE
+   456	    ACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ
+   457	)
+   458	
+   459	target_sources(app PRIVATE
+   460	    src/Main.cc
+   461	    src/MainLoop.cc
+   462	    src/MultisampleDataPack.cc
+   463	    src/TcnV6Model.cc
+   464	    "${POLYU_MODEL_CPP}"
+   465	)
+
+===== 5. EXISTING V9 LOCAL SOURCE STATUS =====
+ls: cannot access '/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/source/sub.cc': No such file or directory
+-rw-rw-r-- 1 user user 12022 Dec 15 16:19 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/source/add.cc
+-rw-rw-r-- 1 user user 27438 Dec 15 15:58 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_add_sub_v9_broadcast_trial_20261215_161959/source/comparisons.cc
+
+===== END OF AUDIT =====

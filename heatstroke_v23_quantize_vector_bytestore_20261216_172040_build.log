@@ -1,0 +1,45 @@
+============================================================
+HEATSTROKE V23 MVE VECTOR BYTE-STORE BUILD
+============================================================
+STAMP=20261216_172040
+V21_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544
+V23_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v23_quantize_vector_bytestore_20261216_172040
+V23_BUILD=/home/user/sdk-alif/build_heatstroke_v23_quantize_vector_bytestore_20261216_172040
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v23_quantize_vector_bytestore_20261216_172040_build.log
+
+===== 1. ENVIRONMENT AND BASELINE PREFLIGHT =====
+V18_FIRMWARE_SHA=4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+V21_FIRMWARE_SHA=af5bab6717bcad31c6fade98212630259378f38ed0170c8052c5bd96fc79d94b
+V21_SOURCE_SHA=79eb9df1db996e3310d453a41ca64f2ff025c2581d2d68f763f0e363c66d73ee
+SHARED_TFLM_SHA=3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275
+BASELINE_HASH_PREFLIGHT=PASS
+
+===== 2. DISK SPACE PREFLIGHT =====
+AVAILABLE_BYTES=119119712256
+REQUIRED_BYTES=900000000
+DISK_SPACE_PREFLIGHT=PASS
+
+===== 3. COMPILE-PROBE V23 MVE BYTE-PACK AND STORE =====
+/tmp/heatstroke_v23_mve_probe.QU9j85/v23_mve_probe.cc:28:52: error: macro "vqmovnbq_s32" requires 2 arguments, but only 1 given
+   28 |     const int16x8_t packed16 = vqmovnbq_s32(rounded);
+      |                                                    ^
+In file included from /tmp/heatstroke_v23_mve_probe.QU9j85/v23_mve_probe.cc:2:
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:1152: note: macro "vqmovnbq_s32" defined here
+ 1152 | #define vqmovnbq_s32(__a, __b) __arm_vqmovnbq_s32(__a, __b)
+      | 
+/tmp/heatstroke_v23_mve_probe.QU9j85/v23_mve_probe.cc:29:52: error: macro "vqmovnbq_s16" requires 2 arguments, but only 1 given
+   29 |     const int8x16_t packed8 = vqmovnbq_s16(packed16);
+      |                                                    ^
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:1087: note: macro "vqmovnbq_s16" defined here
+ 1087 | #define vqmovnbq_s16(__a, __b) __arm_vqmovnbq_s16(__a, __b)
+      | 
+/tmp/heatstroke_v23_mve_probe.QU9j85/v23_mve_probe.cc: In function 'void v23_mve_byte_store_probe(int8_t*, const float*, const int32_t*)':
+/tmp/heatstroke_v23_mve_probe.QU9j85/v23_mve_probe.cc:28:32: error: 'vqmovnbq_s32' was not declared in this scope
+   28 |     const int16x8_t packed16 = vqmovnbq_s32(rounded);
+      |                                ^~~~~~~~~~~~
+/tmp/heatstroke_v23_mve_probe.QU9j85/v23_mve_probe.cc:29:31: error: 'vqmovnbq_s16' was not declared in this scope
+   29 |     const int8x16_t packed8 = vqmovnbq_s16(packed16);
+      |                               ^~~~~~~~~~~~
+
+[ERROR] Line 149: "$CXX" -c "$PROBE_SRC" -o "$PROBE_OBJ" -std=c++17 -O3 -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee (exit=1)
+[ERROR] See /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v23_quantize_vector_bytestore_20261216_172040_build.log

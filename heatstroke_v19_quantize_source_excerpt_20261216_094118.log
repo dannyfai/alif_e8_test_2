@@ -1,0 +1,94 @@
+V19 EXACT QUANTIZE SOURCE INSPECTION
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc
+SOURCE_SHA256=1f606def4ef23162e96bd590f9a36f6a5cd3cb1565294cf348a22a64a49501a1
+TOTAL_LINES=427
+MATCHED_LINES=18
+
+...
+ 157: 
+ 158:   if (!(scale > 0.0f) || !std::isfinite(scale)) return false;
+ 159: 
+ 160:   const float inverse_scale = 1.0f / scale;
+ 161:   const float32x4_t inv = vdupq_n_f32(inverse_scale);
+ 162:   const float32x4_t lo = vdupq_n_f32(-128.5f);
+ 163:   const float32x4_t hi = vdupq_n_f32(127.5f);
+ 164: 
+ 165:   static uint32_t calls = 0;
+...
+ 179: 
+ 180:   for (int i = 0; i < kElementCount; i += 4) {
+ 181:     const float32x4_t x = vld1q_f32(input_data + i);
+ 182:     const float32x4_t approximate = vmulq_f32(x, inv);
+ 183: 
+ 184:     const float32x4_t bounded =
+ 185:         vminq_f32(vmaxq_f32(approximate, lo), hi);
+ 186: 
+ 187:     const int32x4_t rounded = vcvtaq_s32_f32(bounded);
+ 188: 
+ 189:     int32_t candidate[4];
+ 190:     float approximate_lanes[4];
+ 191: 
+ 192:     vst1q_s32(candidate, rounded);
+ 193:     vst1q_f32(approximate_lanes, approximate);
+ 194: 
+ 195:     for (int lane = 0; lane < 4; ++lane) {
+ 196:       const float value = input_data[i + lane];
+ 197:       ++total_values;
+ 198: 
+ 199:       if (!std::isfinite(value) ||
+ 200:           !std::isfinite(approximate_lanes[lane])) {
+ 201:         ++nonfinite;
+ 202:         continue;
+ 203:       }
+ 204: 
+ 205:       // Exact FP32 division used by reference_ops::AffineQuantize.
+ 206:       const float exact_q = value / scale;
+ 207: 
+ 208:       if (!std::isfinite(exact_q)) {
+ 209:         ++nonfinite;
+...
+ 213:       // Compare final saturating INT8 results.
+ 214:       // Clipping before rounding is equivalent after INT8 saturation
+ 215:       // for finite quotients within the int32 conversion range.
+ 216:       const float bounded_exact =
+ 217:           std::min(127.5f, std::max(-128.5f, exact_q));
+ 218: 
+ 219:       int32_t expected =
+ 220:           static_cast<int32_t>(TfLiteRound(bounded_exact));
+ 221: 
+ 222:       if (expected < -128) expected = -128;
+ 223:       if (expected > 127) expected = 127;
+ 224: 
+...
+ 230:       if (trial != expected) ++mismatches;
+ 231: 
+ 232:       const float q_error =
+ 233:           std::fabs(approximate_lanes[lane] - exact_q);
+ 234: 
+ 235:       if (q_error > max_q_error) max_q_error = q_error;
+ 236: 
+ 237:       const float nearest = TfLiteRound(bounded_exact);
+ 238:       const float half_margin =
+ 239:           std::fabs(std::fabs(bounded_exact - nearest) - 0.5f);
+ 240: 
+ 241:       if (half_margin < min_half_margin) {
+ 242:         min_half_margin = half_margin;
+ 243:       }
+...
+ 287:             node, input, output, data);
+ 288: #endif
+ 289:         // The exact scalar reference remains the output writer.
+ 290:         reference_ops::AffineQuantize(
+ 291:             data->quantization_params, tflite::micro::GetTensorShape(input),
+ 292:             tflite::micro::GetTensorData<float>(input),
+ 293:             tflite::micro::GetTensorShape(output),
+ 294:             tflite::micro::GetTensorData<int8_t>(output));
+ 295:         break;
+ 296:       case kTfLiteInt16:
+ 297:         reference_ops::AffineQuantize(
+ 298:             data->quantization_params, tflite::micro::GetTensorShape(input),
+ 299:             tflite::micro::GetTensorData<float>(input),
+ 300:             tflite::micro::GetTensorShape(output),
+ 301:             tflite::micro::GetTensorData<int16_t>(output));
+
+INSPECTION_COMPLETE=YES

@@ -1,0 +1,1143 @@
+============================================================
+FOCUSED V20 / V21 QUANTIZE ASSEMBLY EXTRACTION
+============================================================
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_quantize_focused_asm_20261216_150608.log
+
+===== 1. VERIFY FIRMWARE =====
+V20_FIRMWARE_SHA=5fa2fd0e6ada82121a86b709aa9bb66093561ab6bcdde24ba0343a36ea76f53d
+V21_FIRMWARE_SHA=af5bab6717bcad31c6fade98212630259378f38ed0170c8052c5bd96fc79d94b
+
+===== 2. CAPTURE SYMBOL TABLES AND RELOCATIONS =====
+V20_OBJECT_BYTES=98704
+V21_OBJECT_BYTES=107312
+
+===== 3. EXTRACT QUANTIZE / EVAL FUNCTION BODIES =====
+
+========== V20 SYMBOL CANDIDATES ==========
+00000000 00000001 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::marker_printed
+00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::mve_values
+00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::total_values
+00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::saturated_values
+00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::scalar_fallback_values
+00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::calls
+00000000 000001d4 T tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)
+00000000 000007c0 T tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)
+V20_TOTAL_FUNCTION_BLOCKS=3
+V20_MATCHING_FUNCTION_BLOCKS=2
+
+===== V20 FUNCTION 1: tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*) =====
+ADDRESS=00000000
+INSTRUCTIONS=178
+MVE_VECTOR_INSTRUCTIONS=7
+BYTE_STORES=0
+SCALAR_STORES=15
+CALLS=7
+BRANCHES=38
+FUNCTION_ASSEMBLY_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v20_function_1.txt
+00000000 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)>:
+tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:39
+   0:	e92d 43f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, lr}
+   4:	680b      	ldr	r3, [r1, #0]
+   6:	4604      	mov	r4, r0
+   8:	460d      	mov	r5, r1
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:40
+   a:	f8d1 9010 	ldr.w	r9, [r1, #16]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:39
+   e:	b085      	sub	sp, #20
+tflite::NumInputs(TfLiteNode const*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/kernels/kernel_util.h:159
+  10:	b113      	cbz	r3, 18 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x18>
+  12:	681b      	ldr	r3, [r3, #0]
+tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:43
+  14:	2b01      	cmp	r3, #1
+  16:	d010      	beq.n	3a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3a>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:43 (discriminator 1)
+  18:	2201      	movs	r2, #1
+  1a:	e9cd 3202 	strd	r3, r2, [sp, #8]
+  1e:	4b5e      	ldr	r3, [pc, #376]	; (198 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x198>)
+  20:	9301      	str	r3, [sp, #4]
+  22:	4b5e      	ldr	r3, [pc, #376]	; (19c <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x19c>)
+  24:	9300      	str	r3, [sp, #0]
+  26:	232b      	movs	r3, #43	; 0x2b
+  28:	6965      	ldr	r5, [r4, #20]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:44 (discriminator 1)
+  2a:	4620      	mov	r0, r4
+  2c:	4a5c      	ldr	r2, [pc, #368]	; (1a0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1a0>)
+  2e:	495d      	ldr	r1, [pc, #372]	; (1a4 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1a4>)
+  30:	47a8      	blx	r5
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:43
+  32:	2001      	movs	r0, #1
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:97
+  34:	b005      	add	sp, #20
+  36:	e8bd 83f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, pc}
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:44 (discriminator 2)
+  3a:	684e      	ldr	r6, [r1, #4]
+tflite::NumOutputs(TfLiteNode const*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/kernels/kernel_util.h:162 (discriminator 2)
+  3c:	b116      	cbz	r6, 44 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x44>
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/kernels/kernel_util.h:162
+  3e:	6836      	ldr	r6, [r6, #0]
+tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:44
+  40:	2e01      	cmp	r6, #1
+  42:	d009      	beq.n	58 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x58>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:44 (discriminator 1)
+  44:	2301      	movs	r3, #1
+  46:	e9cd 6302 	strd	r6, r3, [sp, #8]
+  4a:	4b53      	ldr	r3, [pc, #332]	; (198 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x198>)
+  4c:	9301      	str	r3, [sp, #4]
+  4e:	4b56      	ldr	r3, [pc, #344]	; (1a8 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1a8>)
+  50:	9300      	str	r3, [sp, #0]
+  52:	6965      	ldr	r5, [r4, #20]
+  54:	232c      	movs	r3, #44	; 0x2c
+  56:	e7e8      	b.n	2a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2a>
+tflite::GetMicroContext(TfLiteContext const*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/micro/micro_context.h:175
+  58:	f8d0 800c 	ldr.w	r8, [r0, #12]
+tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:48
+  5c:	2200      	movs	r2, #0
+  5e:	4640      	mov	r0, r8
+  60:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)>
+			60: R_ARM_THM_CALL	tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:49
+  64:	4607      	mov	r7, r0
+  66:	b940      	cbnz	r0, 7a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x7a>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:49 (discriminator 1)
+  68:	4b50      	ldr	r3, [pc, #320]	; (1ac <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1ac>)
+  6a:	9300      	str	r3, [sp, #0]
+  6c:	2331      	movs	r3, #49	; 0x31
+  6e:	6965      	ldr	r5, [r4, #20]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:67 (discriminator 7)
+  70:	4620      	mov	r0, r4
+  72:	4a4b      	ldr	r2, [pc, #300]	; (1a0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1a0>)
+  74:	494e      	ldr	r1, [pc, #312]	; (1b0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1b0>)
+  76:	47a8      	blx	r5
+  78:	e7db      	b.n	32 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x32>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:50 (discriminator 2)
+  7a:	4629      	mov	r1, r5
+  7c:	2200      	movs	r2, #0
+  7e:	4640      	mov	r0, r8
+  80:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempOutputTensor(TfLiteNode const*, int)>
+			80: R_ARM_THM_CALL	tflite::MicroContext::AllocateTempOutputTensor(TfLiteNode const*, int)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:51 (discriminator 2)
+  84:	4605      	mov	r5, r0
+  86:	b920      	cbnz	r0, 92 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x92>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:51 (discriminator 1)
+  88:	4b4a      	ldr	r3, [pc, #296]	; (1b4 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1b4>)
+  8a:	9300      	str	r3, [sp, #0]
+  8c:	6965      	ldr	r5, [r4, #20]
+  8e:	2333      	movs	r3, #51	; 0x33
+  90:	e7ee      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:55 (discriminator 2)
+  92:	6b03      	ldr	r3, [r0, #48]	; 0x30
+  94:	2b01      	cmp	r3, #1
+  96:	d008      	beq.n	aa <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xaa>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:55 (discriminator 1)
+  98:	e9cd 3602 	strd	r3, r6, [sp, #8]
+  9c:	4b46      	ldr	r3, [pc, #280]	; (1b8 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1b8>)
+  9e:	9301      	str	r3, [sp, #4]
+  a0:	4b46      	ldr	r3, [pc, #280]	; (1bc <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1bc>)
+  a2:	9300      	str	r3, [sp, #0]
+  a4:	6965      	ldr	r5, [r4, #20]
+  a6:	2337      	movs	r3, #55	; 0x37
+  a8:	e7bf      	b.n	2a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2a>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:57 (discriminator 2)
+  aa:	6b43      	ldr	r3, [r0, #52]	; 0x34
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:59 (discriminator 2)
+  ac:	b923      	cbnz	r3, b8 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xb8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:59 (discriminator 1)
+  ae:	4b44      	ldr	r3, [pc, #272]	; (1c0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1c0>)
+  b0:	9300      	str	r3, [sp, #0]
+  b2:	6965      	ldr	r5, [r4, #20]
+  b4:	233b      	movs	r3, #59	; 0x3b
+  b6:	e7db      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:60 (discriminator 2)
+  b8:	681b      	ldr	r3, [r3, #0]
+  ba:	b923      	cbnz	r3, c6 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xc6>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:60 (discriminator 1)
+  bc:	4b41      	ldr	r3, [pc, #260]	; (1c4 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1c4>)
+  be:	9300      	str	r3, [sp, #0]
+  c0:	6965      	ldr	r5, [r4, #20]
+  c2:	233c      	movs	r3, #60	; 0x3c
+  c4:	e7d4      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:61 (discriminator 2)
+  c6:	681b      	ldr	r3, [r3, #0]
+  c8:	2b01      	cmp	r3, #1
+  ca:	d004      	beq.n	d6 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xd6>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:61 (discriminator 1)
+  cc:	4b3e      	ldr	r3, [pc, #248]	; (1c8 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1c8>)
+  ce:	9300      	str	r3, [sp, #0]
+  d0:	6965      	ldr	r5, [r4, #20]
+  d2:	233d      	movs	r3, #61	; 0x3d
+  d4:	e7cc      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:63 (discriminator 2)
+  d6:	783b      	ldrb	r3, [r7, #0]
+  d8:	1e5a      	subs	r2, r3, #1
+  da:	2a01      	cmp	r2, #1
+  dc:	d90b      	bls.n	f6 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xf6>
+  de:	2b09      	cmp	r3, #9
+  e0:	d804      	bhi.n	ec <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xec>
+  e2:	f44f 7222 	mov.w	r2, #648	; 0x288
+  e6:	40da      	lsrs	r2, r3
+  e8:	07d2      	lsls	r2, r2, #31
+  ea:	d425      	bmi.n	138 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x138>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:63 (discriminator 7)
+  ec:	4b37      	ldr	r3, [pc, #220]	; (1cc <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1cc>)
+  ee:	9300      	str	r3, [sp, #0]
+  f0:	6965      	ldr	r5, [r4, #20]
+  f2:	233f      	movs	r3, #63	; 0x3f
+  f4:	e7bc      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:67
+  f6:	7802      	ldrb	r2, [r0, #0]
+  f8:	2a09      	cmp	r2, #9
+  fa:	d04a      	beq.n	192 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x192>
+  fc:	2a07      	cmp	r2, #7
+  fe:	d048      	beq.n	192 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x192>
+ 100:	2a02      	cmp	r2, #2
+ 102:	d143      	bne.n	18c <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x18c>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:89
+ 104:	692b      	ldr	r3, [r5, #16]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:94
+ 106:	4639      	mov	r1, r7
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:89
+ 108:	f8c9 3000 	str.w	r3, [r9]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:90
+ 10c:	ed95 7a03 	vldr	s14, [r5, #12]
+ 110:	eeb7 7ac7 	vcvt.f64.f32	d7, s14
+ 114:	ed89 7b02 	vstr	d7, [r9, #8]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:92
+ 118:	693b      	ldr	r3, [r7, #16]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:94
+ 11a:	4640      	mov	r0, r8
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:92
+ 11c:	f8c9 3018 	str.w	r3, [r9, #24]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:94
+ 120:	f8d8 3000 	ldr.w	r3, [r8]
+ 124:	699b      	ldr	r3, [r3, #24]
+ 126:	4798      	blx	r3
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:95
+ 128:	f8d8 3000 	ldr.w	r3, [r8]
+ 12c:	4640      	mov	r0, r8
+ 12e:	4629      	mov	r1, r5
+ 130:	699b      	ldr	r3, [r3, #24]
+ 132:	4798      	blx	r3
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:96
+ 134:	2000      	movs	r0, #0
+ 136:	e77d      	b.n	34 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x34>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:67 (discriminator 8)
+ 138:	7802      	ldrb	r2, [r0, #0]
+ 13a:	2a09      	cmp	r2, #9
+ 13c:	d022      	beq.n	184 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x184>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:67 (discriminator 1)
+ 13e:	2a07      	cmp	r2, #7
+ 140:	d00d      	beq.n	15e <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x15e>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:67 (discriminator 3)
+ 142:	2a02      	cmp	r2, #2
+ 144:	d00b      	beq.n	15e <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x15e>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:67 (discriminator 5)
+ 146:	2a03      	cmp	r2, #3
+ 148:	d004      	beq.n	154 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x154>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:67 (discriminator 7)
+ 14a:	4b21      	ldr	r3, [pc, #132]	; (1d0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1d0>)
+ 14c:	9300      	str	r3, [sp, #0]
+ 14e:	6965      	ldr	r5, [r4, #20]
+ 150:	2343      	movs	r3, #67	; 0x43
+ 152:	e78d      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:72
+ 154:	2b07      	cmp	r3, #7
+ 156:	d0d5      	beq.n	104 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x104>
+ 158:	2b09      	cmp	r3, #9
+ 15a:	d1d3      	bne.n	104 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x104>
+ 15c:	e001      	b.n	162 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x162>
+ 15e:	2b07      	cmp	r3, #7
+ 160:	d1fa      	bne.n	158 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x158>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:82
+ 162:	ed97 0a03 	vldr	s0, [r7, #12]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:83
+ 166:	ed95 7a03 	vldr	s14, [r5, #12]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:82
+ 16a:	eeb7 0ac0 	vcvt.f64.f32	d0, s0
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:83
+ 16e:	eeb7 7ac7 	vcvt.f64.f32	d7, s14
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:85
+ 172:	f109 0114 	add.w	r1, r9, #20
+ 176:	ee80 0b07 	vdiv.f64	d0, d0, d7
+ 17a:	f109 0010 	add.w	r0, r9, #16
+ 17e:	f7ff fffe 	bl	0 <tflite::QuantizeMultiplier(double, int*, int*)>
+			17e: R_ARM_THM_CALL	tflite::QuantizeMultiplier(double, int*, int*)
+ 182:	e7bf      	b.n	104 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x104>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:72
+ 184:	f003 02fb 	and.w	r2, r3, #251	; 0xfb
+ 188:	2a03      	cmp	r2, #3
+ 18a:	e7e9      	b.n	160 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x160>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:67
+ 18c:	2a03      	cmp	r2, #3
+ 18e:	d1dc      	bne.n	14a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x14a>
+ 190:	e7b8      	b.n	104 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x104>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:79
+ 192:	2b02      	cmp	r3, #2
+ 194:	e7e1      	b.n	15a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x15a>
+ 196:	bf00      	nop
+ 198:	00000093 	.word	0x00000093
+			198: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 19c:	00000095 	.word	0x00000095
+			19c: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1a0:	00000000 	.word	0x00000000
+			1a0: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1a4:	00000079 	.word	0x00000079
+			1a4: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1a8:	000000a5 	.word	0x000000a5
+			1a8: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1ac:	000000cd 	.word	0x000000cd
+			1ac: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1b0:	000000b6 	.word	0x000000b6
+... 20 additional lines saved in the function file
+
+===== V20 FUNCTION 2: tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*) =====
+ADDRESS=00000000
+INSTRUCTIONS=650
+MVE_VECTOR_INSTRUCTIONS=47
+BYTE_STORES=13
+SCALAR_STORES=36
+CALLS=27
+BRANCHES=88
+FUNCTION_ASSEMBLY_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v20_function_2.txt
+00000000 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)>:
+tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:299
+   0:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+   4:	ed2d 8b04 	vpush	{d8-d9}
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:303
+   8:	2200      	movs	r2, #0
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:299
+   a:	b09b      	sub	sp, #108	; 0x6c
+   c:	4605      	mov	r5, r0
+   e:	4688      	mov	r8, r1
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:300
+  10:	690c      	ldr	r4, [r1, #16]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:303
+  12:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+			12: R_ARM_THM_CALL	tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)
+  16:	4606      	mov	r6, r0
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:304
+  18:	2200      	movs	r2, #0
+  1a:	4628      	mov	r0, r5
+  1c:	4641      	mov	r1, r8
+  1e:	f7ff fffe 	bl	0 <tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)>
+			1e: R_ARM_THM_CALL	tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:306
+  22:	7a37      	ldrb	r7, [r6, #8]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:304
+  24:	4605      	mov	r5, r0
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:306
+  26:	2f01      	cmp	r7, #1
+  28:	f040 81cd 	bne.w	3c6 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3c6>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:307
+  2c:	7a03      	ldrb	r3, [r0, #8]
+  2e:	2b07      	cmp	r3, #7
+  30:	f000 818f 	beq.w	352 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x352>
+  34:	2b09      	cmp	r3, #9
+  36:	f040 83bd 	bne.w	7b4 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x7b4>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:129
+  3a:	f8d8 2000 	ldr.w	r2, [r8]
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:129
+  3e:	2a00      	cmp	r2, #0
+  40:	f000 8152 	beq.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:130
+  44:	f8d8 3004 	ldr.w	r3, [r8, #4]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:129
+  48:	2b00      	cmp	r3, #0
+  4a:	f000 814d 	beq.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:130
+  4e:	6811      	ldr	r1, [r2, #0]
+  50:	2901      	cmp	r1, #1
+  52:	f040 8149 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:131
+  56:	6819      	ldr	r1, [r3, #0]
+  58:	2901      	cmp	r1, #1
+  5a:	f040 8145 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:135
+  5e:	6852      	ldr	r2, [r2, #4]
+  60:	2abf      	cmp	r2, #191	; 0xbf
+  62:	f040 8141 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+  66:	685b      	ldr	r3, [r3, #4]
+  68:	2bc0      	cmp	r3, #192	; 0xc0
+  6a:	f040 813d 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:141
+  6e:	6872      	ldr	r2, [r6, #4]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:140
+  70:	2a00      	cmp	r2, #0
+  72:	f000 8139 	beq.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:141
+  76:	6843      	ldr	r3, [r0, #4]
+  78:	2b00      	cmp	r3, #0
+  7a:	f000 8135 	beq.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:147
+  7e:	6811      	ldr	r1, [r2, #0]
+  80:	2903      	cmp	r1, #3
+  82:	f040 8131 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+  86:	6819      	ldr	r1, [r3, #0]
+  88:	2903      	cmp	r1, #3
+  8a:	f040 812d 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+  8e:	6851      	ldr	r1, [r2, #4]
+  90:	2901      	cmp	r1, #1
+  92:	f040 8129 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:148
+  96:	f240 308e 	movw	r0, #910	; 0x38e
+  9a:	6891      	ldr	r1, [r2, #8]
+  9c:	4281      	cmp	r1, r0
+  9e:	f040 8123 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:149
+  a2:	68d2      	ldr	r2, [r2, #12]
+  a4:	2a80      	cmp	r2, #128	; 0x80
+  a6:	f040 811f 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:150
+  aa:	685a      	ldr	r2, [r3, #4]
+  ac:	2a01      	cmp	r2, #1
+  ae:	f040 811b 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:151
+  b2:	689a      	ldr	r2, [r3, #8]
+  b4:	428a      	cmp	r2, r1
+  b6:	f040 8117 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:152
+  ba:	68db      	ldr	r3, [r3, #12]
+  bc:	2b80      	cmp	r3, #128	; 0x80
+  be:	f040 8113 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:157
+  c2:	6823      	ldr	r3, [r4, #0]
+  c4:	2b00      	cmp	r3, #0
+  c6:	f040 810f 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+  ca:	ed94 6b02 	vldr	d6, [r4, #8]
+  ce:	ed9f 7bc6 	vldr	d7, [pc, #792]	; 3e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3e8>
+  d2:	eeb4 6b47 	vcmp.f64	d6, d7
+  d6:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+  da:	f040 8105 	bne.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+signed char* tflite::micro::GetTensorData<signed char>(TfLiteEvalTensor*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/micro/kernels/kernel_util.h:78
+  de:	682b      	ldr	r3, [r5, #0]
+float const* tflite::micro::GetTensorData<float>(TfLiteEvalTensor const*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/micro/kernels/kernel_util.h:85
+  e0:	6837      	ldr	r7, [r6, #0]
+signed char* tflite::micro::GetTensorData<signed char>(TfLiteEvalTensor*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/micro/kernels/kernel_util.h:78
+  e2:	9304      	str	r3, [sp, #16]
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:168
+  e4:	2f00      	cmp	r7, #0
+  e6:	f000 80ff 	beq.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+  ea:	2b00      	cmp	r3, #0
+  ec:	f000 80fc 	beq.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+__arm_vdupq_n_f32(float):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:16861
+  f0:	4bbf      	ldr	r3, [pc, #764]	; (3f0 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3f0>)
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:189
+  f2:	f8df 8338 	ldr.w	r8, [pc, #824]	; 42c <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x42c>
+__arm_vdupq_n_f32(float):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:16861
+  f6:	eea8 3b10 	vdup.32	q4, r3
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:189
+  fa:	f898 3000 	ldrb.w	r3, [r8]
+  fe:	b92b      	cbnz	r3, 10c <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x10c>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:190
+ 100:	48bc      	ldr	r0, [pc, #752]	; (3f4 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3f4>)
+ 102:	f7ff fffe 	bl	0 <MicroPrintf(char const*, ...)>
+			102: R_ARM_THM_CALL	MicroPrintf(char const*, ...)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:193
+ 106:	2301      	movs	r3, #1
+ 108:	f888 3000 	strb.w	r3, [r8]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:196
+ 10c:	463b      	mov	r3, r7
+ 10e:	f04f 0e00 	mov.w	lr, #0
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:210
+ 112:	eddf 6ab9 	vldr	s13, [pc, #740]	; 3f8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3f8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:217
+ 116:	ed9f 6ab9 	vldr	s12, [pc, #740]	; 3fc <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3fc>
+ 11a:	eddf 3ab9 	vldr	s7, [pc, #740]	; 400 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x400>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:220
+ 11e:	ed9f 3ab9 	vldr	s6, [pc, #740]	; 404 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x404>
+ 122:	f8df 8304 	ldr.w	r8, [pc, #772]	; 428 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x428>
+__arm_vld1q_f32(float const*):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:18871
+ 126:	ed93 5f00 	ldc	15, cr5, [r3]
+__arm_vmulq_f32(__simd128_float32_t, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17533
+ 12a:	ff04 4d58 	vmul.f32	q2, q2, q4
+__arm_vst1q_f32(float*, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:18997
+ 12e:	aa08      	add	r2, sp, #32
+ 130:	ed82 5f00 	stc	15, cr5, [r2]
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:209
+ 134:	4691      	mov	r9, r2
+__arm_vst1q_f32(float*, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:18997
+ 136:	4617      	mov	r7, r2
+ 138:	a90c      	add	r1, sp, #48	; 0x30
+ 13a:	f103 0210 	add.w	r2, r3, #16
+ 13e:	9207      	str	r2, [sp, #28]
+ 140:	4618      	mov	r0, r3
+ 142:	468c      	mov	ip, r1
+ 144:	2204      	movs	r2, #4
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:210
+ 146:	ecf0 7a01 	vldmia	r0!, {s15}
+std::isfinite(float):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/include/c++/12.2.0/cmath:563
+ 14a:	eef0 7ae7 	vabs.f32	s15, s15
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:210
+ 14e:	eef4 7a66 	vcmp.f32	s15, s13
+ 152:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 156:	f200 80c7 	bhi.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:211
+ 15a:	ecf7 7a01 	vldmia	r7!, {s15}
+std::isfinite(float):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/include/c++/12.2.0/cmath:563
+ 15e:	eeb0 7ae7 	vabs.f32	s14, s15
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:210
+ 162:	eeb4 7a66 	vcmp.f32	s14, s13
+ 166:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 16a:	f200 80bd 	bhi.w	2e8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2e8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:217
+ 16e:	eef4 7ac6 	vcmpe.f32	s15, s12
+ 172:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 176:	dd65      	ble.n	244 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x244>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:220
+ 178:	eef4 7ae3 	vcmpe.f32	s15, s7
+ 17c:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 180:	bf58      	it	pl
+ 182:	eef0 7a43 	vmovpl.f32	s15, s6
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:209
+ 186:	3a01      	subs	r2, #1
+ 188:	ece1 7a01 	vstmia	r1!, {s15}
+ 18c:	d1db      	bne.n	146 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x146>
+__arm_vld1q_f32(float const*):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:18871
+ 18e:	ed9c 5f00 	ldc	15, cr5, [ip]
+__arm_vcvtaq_s32_f32(__simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17022
+ 192:	ffbb 4044 	vcvta.s32.f32	q2, q2
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:228
+ 196:	2700      	movs	r7, #0
+__arm_vst1q_s32(int*, __simd128_int32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:13063
+ 198:	aa13      	add	r2, sp, #76	; 0x4c
+ 19a:	ed82 5f00 	stc	15, cr5, [r2]
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:228
+ 19e:	f8d8 2000 	ldr.w	r2, [r8]
+__arm_vst1q_s32(int*, __simd128_int32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:13063
+ 1a2:	46bc      	mov	ip, r7
+HeatstrokeV20QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:232
+ 1a4:	3201      	adds	r2, #1
+ 1a6:	9206      	str	r2, [sp, #24]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:239
+ 1a8:	2204      	movs	r2, #4
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:251
+ 1aa:	eef6 5a00 	vmov.f32	s11, #96	; 0x3f000000  0.5
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:254
+ 1ae:	ed9f 5a96 	vldr	s10, [pc, #600]	; 408 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x408>
+ 1b2:	4996      	ldr	r1, [pc, #600]	; (40c <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x40c>)
+ 1b4:	9804      	ldr	r0, [sp, #16]
+ 1b6:	6809      	ldr	r1, [r1, #0]
+ 1b8:	4470      	add	r0, lr
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:239
+ 1ba:	9205      	str	r2, [sp, #20]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:230
+ 1bc:	ecf9 7a01 	vldmia	r9!, {s15}
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:236
+ 1c0:	eef4 7ac6 	vcmpe.f32	s15, s12
+ 1c4:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:232
+ 1c8:	9a06      	ldr	r2, [sp, #24]
+ 1ca:	443a      	add	r2, r7
+ 1cc:	9203      	str	r2, [sp, #12]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:236
+ 1ce:	d83c      	bhi.n	24a <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x24a>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc:237
+... 902 additional lines saved in the function file
+
+========== V21 SYMBOL CANDIDATES ==========
+00000000 00000001 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::marker_printed
+00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::mve_values
+00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::total_values
+00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::saturated_values
+00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::scalar_fallback_values
+00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::calls
+00000000 000001d4 T tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)
+00000000 00000834 T tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)
+V21_TOTAL_FUNCTION_BLOCKS=3
+V21_MATCHING_FUNCTION_BLOCKS=2
+
+===== V21 FUNCTION 1: tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*) =====
+ADDRESS=00000000
+INSTRUCTIONS=178
+MVE_VECTOR_INSTRUCTIONS=7
+BYTE_STORES=0
+SCALAR_STORES=15
+CALLS=7
+BRANCHES=38
+FUNCTION_ASSEMBLY_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v21_function_1.txt
+00000000 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)>:
+tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:39
+   0:	e92d 43f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, lr}
+   4:	680b      	ldr	r3, [r1, #0]
+   6:	4604      	mov	r4, r0
+   8:	460d      	mov	r5, r1
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:40
+   a:	f8d1 9010 	ldr.w	r9, [r1, #16]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:39
+   e:	b085      	sub	sp, #20
+tflite::NumInputs(TfLiteNode const*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/kernels/kernel_util.h:159
+  10:	b113      	cbz	r3, 18 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x18>
+  12:	681b      	ldr	r3, [r3, #0]
+tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:43
+  14:	2b01      	cmp	r3, #1
+  16:	d010      	beq.n	3a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3a>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:43 (discriminator 1)
+  18:	2201      	movs	r2, #1
+  1a:	e9cd 3202 	strd	r3, r2, [sp, #8]
+  1e:	4b5e      	ldr	r3, [pc, #376]	; (198 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x198>)
+  20:	9301      	str	r3, [sp, #4]
+  22:	4b5e      	ldr	r3, [pc, #376]	; (19c <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x19c>)
+  24:	9300      	str	r3, [sp, #0]
+  26:	232b      	movs	r3, #43	; 0x2b
+  28:	6965      	ldr	r5, [r4, #20]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:44 (discriminator 1)
+  2a:	4620      	mov	r0, r4
+  2c:	4a5c      	ldr	r2, [pc, #368]	; (1a0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1a0>)
+  2e:	495d      	ldr	r1, [pc, #372]	; (1a4 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1a4>)
+  30:	47a8      	blx	r5
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:43
+  32:	2001      	movs	r0, #1
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:97
+  34:	b005      	add	sp, #20
+  36:	e8bd 83f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, pc}
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:44 (discriminator 2)
+  3a:	684e      	ldr	r6, [r1, #4]
+tflite::NumOutputs(TfLiteNode const*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/kernels/kernel_util.h:162 (discriminator 2)
+  3c:	b116      	cbz	r6, 44 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x44>
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/kernels/kernel_util.h:162
+  3e:	6836      	ldr	r6, [r6, #0]
+tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:44
+  40:	2e01      	cmp	r6, #1
+  42:	d009      	beq.n	58 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x58>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:44 (discriminator 1)
+  44:	2301      	movs	r3, #1
+  46:	e9cd 6302 	strd	r6, r3, [sp, #8]
+  4a:	4b53      	ldr	r3, [pc, #332]	; (198 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x198>)
+  4c:	9301      	str	r3, [sp, #4]
+  4e:	4b56      	ldr	r3, [pc, #344]	; (1a8 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1a8>)
+  50:	9300      	str	r3, [sp, #0]
+  52:	6965      	ldr	r5, [r4, #20]
+  54:	232c      	movs	r3, #44	; 0x2c
+  56:	e7e8      	b.n	2a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2a>
+tflite::GetMicroContext(TfLiteContext const*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/micro/micro_context.h:175
+  58:	f8d0 800c 	ldr.w	r8, [r0, #12]
+tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:48
+  5c:	2200      	movs	r2, #0
+  5e:	4640      	mov	r0, r8
+  60:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)>
+			60: R_ARM_THM_CALL	tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:49
+  64:	4607      	mov	r7, r0
+  66:	b940      	cbnz	r0, 7a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x7a>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:49 (discriminator 1)
+  68:	4b50      	ldr	r3, [pc, #320]	; (1ac <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1ac>)
+  6a:	9300      	str	r3, [sp, #0]
+  6c:	2331      	movs	r3, #49	; 0x31
+  6e:	6965      	ldr	r5, [r4, #20]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:67 (discriminator 7)
+  70:	4620      	mov	r0, r4
+  72:	4a4b      	ldr	r2, [pc, #300]	; (1a0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1a0>)
+  74:	494e      	ldr	r1, [pc, #312]	; (1b0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1b0>)
+  76:	47a8      	blx	r5
+  78:	e7db      	b.n	32 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x32>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:50 (discriminator 2)
+  7a:	4629      	mov	r1, r5
+  7c:	2200      	movs	r2, #0
+  7e:	4640      	mov	r0, r8
+  80:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempOutputTensor(TfLiteNode const*, int)>
+			80: R_ARM_THM_CALL	tflite::MicroContext::AllocateTempOutputTensor(TfLiteNode const*, int)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:51 (discriminator 2)
+  84:	4605      	mov	r5, r0
+  86:	b920      	cbnz	r0, 92 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x92>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:51 (discriminator 1)
+  88:	4b4a      	ldr	r3, [pc, #296]	; (1b4 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1b4>)
+  8a:	9300      	str	r3, [sp, #0]
+  8c:	6965      	ldr	r5, [r4, #20]
+  8e:	2333      	movs	r3, #51	; 0x33
+  90:	e7ee      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:55 (discriminator 2)
+  92:	6b03      	ldr	r3, [r0, #48]	; 0x30
+  94:	2b01      	cmp	r3, #1
+  96:	d008      	beq.n	aa <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xaa>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:55 (discriminator 1)
+  98:	e9cd 3602 	strd	r3, r6, [sp, #8]
+  9c:	4b46      	ldr	r3, [pc, #280]	; (1b8 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1b8>)
+  9e:	9301      	str	r3, [sp, #4]
+  a0:	4b46      	ldr	r3, [pc, #280]	; (1bc <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1bc>)
+  a2:	9300      	str	r3, [sp, #0]
+  a4:	6965      	ldr	r5, [r4, #20]
+  a6:	2337      	movs	r3, #55	; 0x37
+  a8:	e7bf      	b.n	2a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x2a>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:57 (discriminator 2)
+  aa:	6b43      	ldr	r3, [r0, #52]	; 0x34
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:59 (discriminator 2)
+  ac:	b923      	cbnz	r3, b8 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xb8>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:59 (discriminator 1)
+  ae:	4b44      	ldr	r3, [pc, #272]	; (1c0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1c0>)
+  b0:	9300      	str	r3, [sp, #0]
+  b2:	6965      	ldr	r5, [r4, #20]
+  b4:	233b      	movs	r3, #59	; 0x3b
+  b6:	e7db      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:60 (discriminator 2)
+  b8:	681b      	ldr	r3, [r3, #0]
+  ba:	b923      	cbnz	r3, c6 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xc6>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:60 (discriminator 1)
+  bc:	4b41      	ldr	r3, [pc, #260]	; (1c4 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1c4>)
+  be:	9300      	str	r3, [sp, #0]
+  c0:	6965      	ldr	r5, [r4, #20]
+  c2:	233c      	movs	r3, #60	; 0x3c
+  c4:	e7d4      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:61 (discriminator 2)
+  c6:	681b      	ldr	r3, [r3, #0]
+  c8:	2b01      	cmp	r3, #1
+  ca:	d004      	beq.n	d6 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xd6>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:61 (discriminator 1)
+  cc:	4b3e      	ldr	r3, [pc, #248]	; (1c8 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1c8>)
+  ce:	9300      	str	r3, [sp, #0]
+  d0:	6965      	ldr	r5, [r4, #20]
+  d2:	233d      	movs	r3, #61	; 0x3d
+  d4:	e7cc      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:63 (discriminator 2)
+  d6:	783b      	ldrb	r3, [r7, #0]
+  d8:	1e5a      	subs	r2, r3, #1
+  da:	2a01      	cmp	r2, #1
+  dc:	d90b      	bls.n	f6 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xf6>
+  de:	2b09      	cmp	r3, #9
+  e0:	d804      	bhi.n	ec <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0xec>
+  e2:	f44f 7222 	mov.w	r2, #648	; 0x288
+  e6:	40da      	lsrs	r2, r3
+  e8:	07d2      	lsls	r2, r2, #31
+  ea:	d425      	bmi.n	138 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x138>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:63 (discriminator 7)
+  ec:	4b37      	ldr	r3, [pc, #220]	; (1cc <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1cc>)
+  ee:	9300      	str	r3, [sp, #0]
+  f0:	6965      	ldr	r5, [r4, #20]
+  f2:	233f      	movs	r3, #63	; 0x3f
+  f4:	e7bc      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:67
+  f6:	7802      	ldrb	r2, [r0, #0]
+  f8:	2a09      	cmp	r2, #9
+  fa:	d04a      	beq.n	192 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x192>
+  fc:	2a07      	cmp	r2, #7
+  fe:	d048      	beq.n	192 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x192>
+ 100:	2a02      	cmp	r2, #2
+ 102:	d143      	bne.n	18c <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x18c>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:89
+ 104:	692b      	ldr	r3, [r5, #16]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:94
+ 106:	4639      	mov	r1, r7
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:89
+ 108:	f8c9 3000 	str.w	r3, [r9]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:90
+ 10c:	ed95 7a03 	vldr	s14, [r5, #12]
+ 110:	eeb7 7ac7 	vcvt.f64.f32	d7, s14
+ 114:	ed89 7b02 	vstr	d7, [r9, #8]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:92
+ 118:	693b      	ldr	r3, [r7, #16]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:94
+ 11a:	4640      	mov	r0, r8
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:92
+ 11c:	f8c9 3018 	str.w	r3, [r9, #24]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:94
+ 120:	f8d8 3000 	ldr.w	r3, [r8]
+ 124:	699b      	ldr	r3, [r3, #24]
+ 126:	4798      	blx	r3
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:95
+ 128:	f8d8 3000 	ldr.w	r3, [r8]
+ 12c:	4640      	mov	r0, r8
+ 12e:	4629      	mov	r1, r5
+ 130:	699b      	ldr	r3, [r3, #24]
+ 132:	4798      	blx	r3
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:96
+ 134:	2000      	movs	r0, #0
+ 136:	e77d      	b.n	34 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x34>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:67 (discriminator 8)
+ 138:	7802      	ldrb	r2, [r0, #0]
+ 13a:	2a09      	cmp	r2, #9
+ 13c:	d022      	beq.n	184 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x184>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:67 (discriminator 1)
+ 13e:	2a07      	cmp	r2, #7
+ 140:	d00d      	beq.n	15e <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x15e>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:67 (discriminator 3)
+ 142:	2a02      	cmp	r2, #2
+ 144:	d00b      	beq.n	15e <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x15e>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:67 (discriminator 5)
+ 146:	2a03      	cmp	r2, #3
+ 148:	d004      	beq.n	154 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x154>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:67 (discriminator 7)
+ 14a:	4b21      	ldr	r3, [pc, #132]	; (1d0 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x1d0>)
+ 14c:	9300      	str	r3, [sp, #0]
+ 14e:	6965      	ldr	r5, [r4, #20]
+ 150:	2343      	movs	r3, #67	; 0x43
+ 152:	e78d      	b.n	70 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x70>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:72
+ 154:	2b07      	cmp	r3, #7
+ 156:	d0d5      	beq.n	104 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x104>
+ 158:	2b09      	cmp	r3, #9
+ 15a:	d1d3      	bne.n	104 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x104>
+ 15c:	e001      	b.n	162 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x162>
+ 15e:	2b07      	cmp	r3, #7
+ 160:	d1fa      	bne.n	158 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x158>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:82
+ 162:	ed97 0a03 	vldr	s0, [r7, #12]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:83
+ 166:	ed95 7a03 	vldr	s14, [r5, #12]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:82
+ 16a:	eeb7 0ac0 	vcvt.f64.f32	d0, s0
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:83
+ 16e:	eeb7 7ac7 	vcvt.f64.f32	d7, s14
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:85
+ 172:	f109 0114 	add.w	r1, r9, #20
+ 176:	ee80 0b07 	vdiv.f64	d0, d0, d7
+ 17a:	f109 0010 	add.w	r0, r9, #16
+ 17e:	f7ff fffe 	bl	0 <tflite::QuantizeMultiplier(double, int*, int*)>
+			17e: R_ARM_THM_CALL	tflite::QuantizeMultiplier(double, int*, int*)
+ 182:	e7bf      	b.n	104 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x104>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:72
+ 184:	f003 02fb 	and.w	r2, r3, #251	; 0xfb
+ 188:	2a03      	cmp	r2, #3
+ 18a:	e7e9      	b.n	160 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x160>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:67
+ 18c:	2a03      	cmp	r2, #3
+ 18e:	d1dc      	bne.n	14a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x14a>
+ 190:	e7b8      	b.n	104 <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x104>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:79
+ 192:	2b02      	cmp	r3, #2
+ 194:	e7e1      	b.n	15a <tflite::PrepareQuantizeReference(TfLiteContext*, TfLiteNode*)+0x15a>
+ 196:	bf00      	nop
+ 198:	00000088 	.word	0x00000088
+			198: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 19c:	0000008a 	.word	0x0000008a
+			19c: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1a0:	00000000 	.word	0x00000000
+			1a0: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1a4:	0000006e 	.word	0x0000006e
+			1a4: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1a8:	0000009a 	.word	0x0000009a
+			1a8: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1ac:	000000c2 	.word	0x000000c2
+			1ac: R_ARM_ABS32	.rodata._ZN6tflite24PrepareQuantizeReferenceEP13TfLiteContextP10TfLiteNode.str1.1
+ 1b0:	000000ab 	.word	0x000000ab
+... 20 additional lines saved in the function file
+
+===== V21 FUNCTION 2: tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*) =====
+ADDRESS=00000000
+INSTRUCTIONS=689
+MVE_VECTOR_INSTRUCTIONS=34
+BYTE_STORES=12
+SCALAR_STORES=37
+CALLS=27
+BRANCHES=87
+FUNCTION_ASSEMBLY_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v21_function_2.txt
+00000000 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)>:
+tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:330
+   0:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+   4:	ed2d 8b10 	vpush	{d8-d15}
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:334
+   8:	2200      	movs	r2, #0
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:330
+   a:	b0b9      	sub	sp, #228	; 0xe4
+   c:	4605      	mov	r5, r0
+   e:	4688      	mov	r8, r1
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:331
+  10:	690c      	ldr	r4, [r1, #16]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:334
+  12:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+			12: R_ARM_THM_CALL	tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)
+  16:	4606      	mov	r6, r0
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:335
+  18:	2200      	movs	r2, #0
+  1a:	4628      	mov	r0, r5
+  1c:	4641      	mov	r1, r8
+  1e:	f7ff fffe 	bl	0 <tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)>
+			1e: R_ARM_THM_CALL	tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:337
+  22:	7a37      	ldrb	r7, [r6, #8]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:335
+  24:	4605      	mov	r5, r0
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:337
+  26:	2f01      	cmp	r7, #1
+  28:	f040 822b 	bne.w	482 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x482>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:338
+  2c:	7a03      	ldrb	r3, [r0, #8]
+  2e:	2b07      	cmp	r3, #7
+  30:	f000 81ee 	beq.w	410 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x410>
+  34:	2b09      	cmp	r3, #9
+  36:	f040 83f9 	bne.w	82c <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x82c>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:129
+  3a:	f8d8 2000 	ldr.w	r2, [r8]
+HeatstrokeV21QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:129
+  3e:	2a00      	cmp	r2, #0
+  40:	f000 8111 	beq.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:130
+  44:	f8d8 3004 	ldr.w	r3, [r8, #4]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:129
+  48:	2b00      	cmp	r3, #0
+  4a:	f000 810c 	beq.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:130
+  4e:	6811      	ldr	r1, [r2, #0]
+  50:	2901      	cmp	r1, #1
+  52:	f040 8108 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:131
+  56:	6819      	ldr	r1, [r3, #0]
+  58:	2901      	cmp	r1, #1
+  5a:	f040 8104 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:135
+  5e:	6852      	ldr	r2, [r2, #4]
+  60:	2abf      	cmp	r2, #191	; 0xbf
+  62:	f040 8100 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+  66:	685b      	ldr	r3, [r3, #4]
+  68:	2bc0      	cmp	r3, #192	; 0xc0
+  6a:	f040 80fc 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:141
+  6e:	6872      	ldr	r2, [r6, #4]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:140
+  70:	2a00      	cmp	r2, #0
+  72:	f000 80f8 	beq.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:141
+  76:	6843      	ldr	r3, [r0, #4]
+  78:	2b00      	cmp	r3, #0
+  7a:	f000 80f4 	beq.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:147
+  7e:	6811      	ldr	r1, [r2, #0]
+  80:	2903      	cmp	r1, #3
+  82:	f040 80f0 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+  86:	6819      	ldr	r1, [r3, #0]
+  88:	2903      	cmp	r1, #3
+  8a:	f040 80ec 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+  8e:	6851      	ldr	r1, [r2, #4]
+  90:	2901      	cmp	r1, #1
+  92:	f040 80e8 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:148
+  96:	f240 308e 	movw	r0, #910	; 0x38e
+  9a:	6891      	ldr	r1, [r2, #8]
+  9c:	4281      	cmp	r1, r0
+  9e:	f040 80e2 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:149
+  a2:	68d2      	ldr	r2, [r2, #12]
+  a4:	2a80      	cmp	r2, #128	; 0x80
+  a6:	f040 80de 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:150
+  aa:	685a      	ldr	r2, [r3, #4]
+  ac:	2a01      	cmp	r2, #1
+  ae:	f040 80da 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:151
+  b2:	689a      	ldr	r2, [r3, #8]
+  b4:	428a      	cmp	r2, r1
+  b6:	f040 80d6 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:152
+  ba:	68db      	ldr	r3, [r3, #12]
+  bc:	2b80      	cmp	r3, #128	; 0x80
+  be:	f040 80d2 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:157
+  c2:	6823      	ldr	r3, [r4, #0]
+  c4:	2b00      	cmp	r3, #0
+  c6:	f040 80ce 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+  ca:	ed94 6b02 	vldr	d6, [r4, #8]
+  ce:	ed9f 7bbc 	vldr	d7, [pc, #752]	; 3c0 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3c0>
+  d2:	eeb4 6b47 	vcmp.f64	d6, d7
+  d6:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+  da:	f040 80c4 	bne.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+signed char* tflite::micro::GetTensorData<signed char>(TfLiteEvalTensor*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/micro/kernels/kernel_util.h:78
+  de:	682b      	ldr	r3, [r5, #0]
+float const* tflite::micro::GetTensorData<float>(TfLiteEvalTensor const*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/micro/kernels/kernel_util.h:85
+  e0:	6837      	ldr	r7, [r6, #0]
+signed char* tflite::micro::GetTensorData<signed char>(TfLiteEvalTensor*):
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/./tensorflow/lite/micro/kernels/kernel_util.h:78
+  e2:	9303      	str	r3, [sp, #12]
+HeatstrokeV21QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:168
+  e4:	2f00      	cmp	r7, #0
+  e6:	f000 80be 	beq.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+  ea:	2b00      	cmp	r3, #0
+  ec:	f000 80bb 	beq.w	266 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x266>
+__arm_vdupq_n_f32(float):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:16861
+  f0:	4bb5      	ldr	r3, [pc, #724]	; (3c8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3c8>)
+__arm_vdupq_n_s32(int):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:3090
+  f2:	f04f 0a01 	mov.w	sl, #1
+__arm_vdupq_n_f32(float):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:16861
+  f6:	eea6 3b10 	vdup.32	q3, r3
+  fa:	ab0e      	add	r3, sp, #56	; 0x38
+  fc:	ed83 7f00 	stc	15, cr7, [r3]
+ 100:	2300      	movs	r3, #0
+ 102:	eea6 3b10 	vdup.32	q3, r3
+ 106:	ab12      	add	r3, sp, #72	; 0x48
+ 108:	ed83 7f00 	stc	15, cr7, [r3]
+ 10c:	4baf      	ldr	r3, [pc, #700]	; (3cc <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3cc>)
+HeatstrokeV21QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:198
+ 10e:	f8df 82f0 	ldr.w	r8, [pc, #752]	; 400 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x400>
+__arm_vdupq_n_f32(float):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:16861
+ 112:	eeae 3b10 	vdup.32	q7, r3
+ 116:	4bae      	ldr	r3, [pc, #696]	; (3d0 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3d0>)
+__arm_vdupq_n_s32(int):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:3090
+ 118:	eea8 ab10 	vdup.32	q4, sl
+__arm_vdupq_n_f32(float):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:16861
+ 11c:	eea6 3b10 	vdup.32	q3, r3
+ 120:	ab04      	add	r3, sp, #16
+ 122:	ed83 7f00 	stc	15, cr7, [r3]
+ 126:	f04f 537c 	mov.w	r3, #1056964608	; 0x3f000000
+ 12a:	eea6 3b10 	vdup.32	q3, r3
+ 12e:	ab16      	add	r3, sp, #88	; 0x58
+ 130:	ed83 7f00 	stc	15, cr7, [r3]
+ 134:	4ba7      	ldr	r3, [pc, #668]	; (3d4 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3d4>)
+ 136:	eea6 3b10 	vdup.32	q3, r3
+ 13a:	ab1a      	add	r3, sp, #104	; 0x68
+ 13c:	ed83 7f00 	stc	15, cr7, [r3]
+__arm_vdupq_n_s32(int):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:3090
+ 140:	2300      	movs	r3, #0
+ 142:	eeaa 3b10 	vdup.32	q5, r3
+HeatstrokeV21QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:198
+ 146:	f898 3000 	ldrb.w	r3, [r8]
+ 14a:	b923      	cbnz	r3, 156 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x156>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:199
+ 14c:	48a2      	ldr	r0, [pc, #648]	; (3d8 <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3d8>)
+ 14e:	f7ff fffe 	bl	0 <MicroPrintf(char const*, ...)>
+			14e: R_ARM_THM_CALL	MicroPrintf(char const*, ...)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:203
+ 152:	f888 a000 	strb.w	sl, [r8]
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:206
+ 156:	46be      	mov	lr, r7
+tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*):
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:330
+ 158:	f04f 0800 	mov.w	r8, #0
+HeatstrokeV21QuantizeMveFastpath():
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc:269
+ 15c:	eddf 5a9f 	vldr	s11, [pc, #636]	; 3dc <tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)+0x3dc>
+__arm_vst1q_s32(int*, __simd128_int32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:13063
+ 160:	f10d 0998 	add.w	r9, sp, #152	; 0x98
+ 164:	f10d 0ac4 	add.w	sl, sp, #196	; 0xc4
+__arm_vmulq_f32(__simd128_float32_t, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17533
+ 168:	ab0e      	add	r3, sp, #56	; 0x38
+__arm_vld1q_f32(float const*):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:18871
+ 16a:	ed9e 7f00 	ldc	15, cr7, [lr]
+__arm_vmulq_f32(__simd128_float32_t, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17533
+ 16e:	ed93 3f00 	ldc	15, cr3, [r3]
+ 172:	ff06 6d52 	vmul.f32	q3, q3, q1
+__arm_vcmpleq_f32(__simd128_float32_t, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17456
+ 176:	ab04      	add	r3, sp, #16
+ 178:	ed93 3f00 	ldc	15, cr3, [r3]
+ 17c:	ee37 1f8f 	cdp	15, 3, cr1, cr7, cr15, {4}
+ 180:	eefd 1a10 	vmrs	r1, <impl def 0xd>
+ 184:	ee33 1f87 	cdp	15, 3, cr1, cr3, cr7, {4}
+ 188:	eefd 2a10 	vmrs	r2, <impl def 0xd>
+__arm_vcmpltq_f32(__simd128_float32_t, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17442
+ 18c:	ee3f 1f86 	cdp	15, 3, cr1, cr15, cr6, {4}
+ 190:	eefd 0a10 	vmrs	r0, <impl def 0xd>
+ 194:	ee37 1f82 	cdp	15, 3, cr1, cr7, cr2, {4}
+ 198:	eefd 3a10 	vmrs	r3, <impl def 0xd>
+ 19c:	4003      	ands	r3, r0
+__arm_vpselq_f32(__simd128_float32_t, __simd128_float32_t, unsigned short):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:18248
+ 19e:	b21b      	sxth	r3, r3
+ 1a0:	a812      	add	r0, sp, #72	; 0x48
+ 1a2:	ed90 3f00 	ldc	15, cr3, [r0]
+ 1a6:	eeed 3a10 	vmsr	<impl def 0xd>, r3
+ 1aa:	fe37 0f03 	cdp2	15, 3, cr0, cr7, cr3, {0}
+__arm_vcvtaq_s32_f32(__simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17022
+ 1ae:	ffbb 2040 	vcvta.s32.f32	q1, q0
+__arm_vcvtq_f32_s32(__simd128_int32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:16910
+ 1b2:	ffbb c642 	vcvt.f32.s32	q6, q1
+__arm_vsubq_f32(__simd128_float32_t, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17505
+ 1b6:	ef20 0d4c 	vsub.f32	q0, q0, q6
+ 1ba:	ab16      	add	r3, sp, #88	; 0x58
+ 1bc:	ed93 df00 	ldc	15, cr13, [r3]
+__arm_vabsq_f32(__simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:16875
+ 1c0:	ffb9 0740 	vabs.f32	q0, q0
+__arm_vcmpleq_f32(__simd128_float32_t, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17456
+ 1c4:	ab1a      	add	r3, sp, #104	; 0x68
+__arm_vsubq_f32(__simd128_float32_t, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17505
+ 1c6:	ef2c 0d40 	vsub.f32	q0, q6, q0
+__arm_vcmpleq_f32(__simd128_float32_t, __simd128_float32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:17456
+ 1ca:	ed93 df00 	ldc	15, cr13, [r3]
+ 1ce:	ee31 1f8d 	cdp	15, 3, cr1, cr1, cr13, {4}
+ 1d2:	eefd 3a10 	vmrs	r3, <impl def 0xd>
+__arm_vpselq_s32(__simd128_int32_t, __simd128_int32_t, unsigned short):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:8119
+ 1d6:	b21b      	sxth	r3, r3
+ 1d8:	eeed 3a10 	vmsr	<impl def 0xd>, r3
+ 1dc:	b209      	sxth	r1, r1
+ 1de:	fe39 0f0b 	cdp2	15, 3, cr0, cr9, cr11, {0}
+ 1e2:	eeed 1a10 	vmsr	<impl def 0xd>, r1
+ 1e6:	ab08      	add	r3, sp, #32
+ 1e8:	ed83 1f00 	stc	15, cr1, [r3]
+ 1ec:	b212      	sxth	r2, r2
+__arm_vst1q_s32(int*, __simd128_int32_t):
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h:13063
+... 968 additional lines saved in the function file
+
+===== 4. OUTPUT FILES =====
+-rw-rw-r-- 1 user user 101K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v20_disassembly.txt
+-rw-rw-r-- 1 user user  21K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v20_function_1.txt
+-rw-rw-r-- 1 user user  79K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v20_function_2.txt
+-rw-rw-r-- 1 user user 4.1K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v20_sections.txt
+-rw-rw-r-- 1 user user 1.3K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v20_symbols.txt
+-rw-rw-r-- 1 user user 102K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v21_disassembly.txt
+-rw-rw-r-- 1 user user  20K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v21_function_1.txt
+-rw-rw-r-- 1 user user  81K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v21_function_2.txt
+-rw-rw-r-- 1 user user 4.1K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v21_sections.txt
+-rw-rw-r-- 1 user user 1.3K Dec 16 15:06 /home/user/sdk-alif/beeinventor/test_heatstroke/log/quantize_focused_20261216_150608_v21_symbols.txt
+
+===== FINAL STATUS =====
+FOCUSED_ASSEMBLY_EXTRACTION=PASS
+SOURCE_MODIFIED=NO
+BUILD_MODIFIED=NO
+FIRMWARE_MODIFIED=NO
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_quantize_focused_asm_20261216_150608.log

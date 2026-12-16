@@ -1,0 +1,305 @@
+============================================================
+V24 QUANTIZE HELPER SOURCE INSPECTION
+============================================================
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v24_quantize_scatter_bytestore_20261216_195854/source/quantize_common.cc
+SHA256=23eb11efdbe20c900be91483f19990f0e54e215191b30e5d00ac394cfef632c8
+
+HELPER_START_LINE=117
+HELPER_BYTES=6440
+
+===== COMPLETE V24 HELPER =====
+static bool HeatstrokeV24QuantizeMveFastpath(
+    TfLiteNode* node,
+    const TfLiteEvalTensor* input,
+    TfLiteEvalTensor* output,
+    const OpDataQuantizeReference* data) {
+
+  constexpr int kInputTensorIndex = 191;
+  constexpr int kOutputTensorIndex = 192;
+  constexpr int kElementCount = 116480;
+  constexpr float kExpectedScale = 0.04851965978741646f;
+  constexpr float kBoundaryGuard = 5.0e-5f;
+
+  if (node == nullptr || node->inputs == nullptr ||
+      node->outputs == nullptr ||
+      node->inputs->size != 1 || node->outputs->size != 1) {
+    return false;
+  }
+
+  if (node->inputs->data[0] != kInputTensorIndex ||
+      node->outputs->data[0] != kOutputTensorIndex) {
+    return false;
+  }
+
+  if (input == nullptr || output == nullptr ||
+      input->dims == nullptr || output->dims == nullptr ||
+      input->type != kTfLiteFloat32 ||
+      output->type != kTfLiteInt8) {
+    return false;
+  }
+
+  if (input->dims->size != 3 || output->dims->size != 3 ||
+      input->dims->data[0] != 1 ||
+      input->dims->data[1] != 910 ||
+      input->dims->data[2] != 128 ||
+      output->dims->data[0] != 1 ||
+      output->dims->data[1] != 910 ||
+      output->dims->data[2] != 128) {
+    return false;
+  }
+
+  if (data->quantization_params.zero_point != 0 ||
+      data->quantization_params.scale !=
+          static_cast<double>(kExpectedScale)) {
+    return false;
+  }
+
+  const float* input_data =
+      tflite::micro::GetTensorData<float>(input);
+  int8_t* output_data =
+      tflite::micro::GetTensorData<int8_t>(output);
+
+  if (input_data == nullptr || output_data == nullptr) {
+    return false;
+  }
+
+  const float scale =
+      static_cast<float>(data->quantization_params.scale);
+
+  if (!(scale > 0.0f) || !std::isfinite(scale)) {
+    return false;
+  }
+
+  const float inverse_scale = 1.0f / scale;
+  const float32x4_t inverse_vector = vdupq_n_f32(inverse_scale);
+
+  const float32x4_t zero_f = vdupq_n_f32(0.0f);
+  const float32x4_t lower_boundary = vdupq_n_f32(-128.5f);
+  const float32x4_t upper_boundary = vdupq_n_f32(127.5f);
+  const float32x4_t half = vdupq_n_f32(0.5f);
+  const float32x4_t guard_vector = vdupq_n_f32(kBoundaryGuard);
+
+  const int32x4_t one_i = vdupq_n_s32(1);
+  const int32x4_t zero_i = vdupq_n_s32(0);
+
+  static_assert((kElementCount % 4) == 0,
+                "V24 scatter store requires complete four-lane groups");
+
+  alignas(16) static const uint32_t kByteOffsetsData[4] = {
+      0U, 1U, 2U, 3U
+  };
+  const uint32x4_t byte_offsets = vld1q_u32(kByteOffsetsData);
+
+
+  static uint32_t calls = 0;
+  static uint32_t total_values = 0;
+  static uint32_t mve_values = 0;
+  static uint32_t scalar_fallback_values = 0;
+  static uint32_t saturated_values = 0;
+  static bool marker_printed = false;
+
+  if (!marker_printed) {
+    MicroPrintf(
+        "V24_QUANTIZE_MVE_FASTPATH_ACTIVE: input_tensor=191 "
+        "output_tensor=192 elements=116480 guard=5e-5 "
+        "vector_boundary_check=YES");
+    marker_printed = true;
+  }
+
+  
+  for (int i = 0; i < kElementCount; i += 4) {
+    const float32x4_t values = vld1q_f32(input_data + i);
+    const float32x4_t approximate =
+        vmulq_f32(values, inverse_vector);
+
+    // Preserve finite-input validation before integer conversion.
+    float approximate_lanes[4];
+    vst1q_f32(approximate_lanes, approximate);
+
+    for (int lane = 0; lane < 4; ++lane) {
+      if (!std::isfinite(input_data[i + lane]) ||
+          !std::isfinite(approximate_lanes[lane])) {
+        return false;
+      }
+    }
+
+    const mve_pred16_t lower_mask =
+        vcmpleq_f32(approximate, lower_boundary);
+    const mve_pred16_t upper_mask =
+        vcmpleq_f32(upper_boundary, approximate);
+
+    const mve_pred16_t unsaturated_mask =
+        static_cast<mve_pred16_t>(~(lower_mask | upper_mask));
+
+    // Keep out-of-range lanes away from VCVTA.
+    const float32x4_t safe_q =
+        vpselq_f32(approximate, zero_f, unsaturated_mask);
+
+    const int32x4_t rounded = vcvtaq_s32_f32(safe_q);
+    const float32x4_t rounded_float = vcvtq_f32_s32(rounded);
+
+    // Retain V21's vectorized distance-to-half-integer test.
+    const float32x4_t delta =
+        vsubq_f32(safe_q, rounded_float);
+    const float32x4_t absolute_delta = vabsq_f32(delta);
+    const float32x4_t distance_to_boundary =
+        vsubq_f32(half, absolute_delta);
+
+    const mve_pred16_t fallback_mask =
+        vcmpleq_f32(distance_to_boundary, guard_vector);
+
+    const int32x4_t fallback_flags_vector =
+        vpselq_s32(one_i, zero_i, fallback_mask);
+
+    int32_t fallback_flags[4];
+    vst1q_s32(fallback_flags, fallback_flags_vector);
+
+    // Select saturation endpoints before direct byte storage.
+    int32x4_t quantized = vpselq_s32(
+        vdupq_n_s32(-128), rounded, lower_mask);
+
+    quantized = vpselq_s32(
+        vdupq_n_s32(127), quantized, upper_mask);
+
+    // Directly scatter the low byte of each INT32 lane to:
+    // output[i+0], output[i+1], output[i+2], output[i+3].
+    // No intermediate INT16/INT8 narrowing or lane repacking.
+    vstrbq_scatter_offset_s32(
+        output_data + i, byte_offsets, quantized);
+
+    // Only boundary-sensitive lanes need exact scalar division
+    // and an individual corrective byte store.
+    for (int lane = 0; lane < 4; ++lane) {
+      const int index = i + lane;
+      const float q = approximate_lanes[lane];
+
+      ++total_values;
+
+      if (q <= -128.5f || q >= 127.5f) {
+        ++saturated_values;
+        continue;
+      }
+
+      if (fallback_flags[lane] != 0) {
+        const float exact_q = input_data[index] / scale;
+
+        if (!std::isfinite(exact_q)) {
+          return false;
+        }
+
+        int32_t exact_value =
+            static_cast<int32_t>(TfLiteRound(exact_q)) +
+            data->quantization_params.zero_point;
+
+        if (exact_value < -128) exact_value = -128;
+        if (exact_value > 127) exact_value = 127;
+
+        output_data[index] = static_cast<int8_t>(exact_value);
+        ++scalar_fallback_values;
+      } else {
+        ++mve_values;
+      }
+    }
+  }
+
+
+  ++calls;
+
+  if ((calls % 50U) == 0U) {
+    MicroPrintf(
+        "V24_QUANTIZE_MVE_FASTPATH: calls=%u values=%u "
+        "mve_values=%u scalar_fallback_values=%u saturated_values=%u",
+        static_cast<unsigned int>(calls),
+        static_cast<unsigned int>(total_values),
+        static_cast<unsigned int>(mve_values),
+        static_cast<unsigned int>(scalar_fallback_values),
+        static_cast<unsigned int>(saturated_values));
+  }
+
+  return true;
+}
+
+===== RELEVANT IDENTIFIERS AND OPERATIONS =====
+ 129:   if (node == nullptr || node->inputs == nullptr ||
+ 135:   if (node->inputs->data[0] != kInputTensorIndex ||
+ 140:   if (input == nullptr || output == nullptr ||
+ 147:   if (input->dims->size != 3 || output->dims->size != 3 ||
+ 157:   if (data->quantization_params.zero_point != 0 ||
+ 168:   if (input_data == nullptr || output_data == nullptr) {
+ 175:   if (!(scale > 0.0f) || !std::isfinite(scale)) {
+ 180:   const float32x4_t inverse_vector = vdupq_n_f32(inverse_scale);
+ 182:   const float32x4_t zero_f = vdupq_n_f32(0.0f);
+ 183:   const float32x4_t lower_boundary = vdupq_n_f32(-128.5f);
+ 184:   const float32x4_t upper_boundary = vdupq_n_f32(127.5f);
+ 185:   const float32x4_t half = vdupq_n_f32(0.5f);
+ 186:   const float32x4_t guard_vector = vdupq_n_f32(kBoundaryGuard);
+ 188:   const int32x4_t one_i = vdupq_n_s32(1);
+ 189:   const int32x4_t zero_i = vdupq_n_s32(0);
+ 194:   alignas(16) static const uint32_t kByteOffsetsData[4] = {
+ 197:   const uint32x4_t byte_offsets = vld1q_u32(kByteOffsetsData);
+ 200:   static uint32_t calls = 0;
+ 201:   static uint32_t total_values = 0;
+ 202:   static uint32_t mve_values = 0;
+ 203:   static uint32_t scalar_fallback_values = 0;
+ 204:   static uint32_t saturated_values = 0;
+ 207:   if (!marker_printed) {
+ 216:   for (int i = 0; i < kElementCount; i += 4) {
+ 217:     const float32x4_t values = vld1q_f32(input_data + i);
+ 218:     const float32x4_t approximate =
+ 219:         vmulq_f32(values, inverse_vector);
+ 223:     vst1q_f32(approximate_lanes, approximate);
+ 225:     for (int lane = 0; lane < 4; ++lane) {
+ 226:       if (!std::isfinite(input_data[i + lane]) ||
+ 232:     const mve_pred16_t lower_mask =
+ 233:         vcmpleq_f32(approximate, lower_boundary);
+ 234:     const mve_pred16_t upper_mask =
+ 235:         vcmpleq_f32(upper_boundary, approximate);
+ 237:     const mve_pred16_t unsaturated_mask =
+ 238:         static_cast<mve_pred16_t>(~(lower_mask | upper_mask));
+ 241:     const float32x4_t safe_q =
+ 242:         vpselq_f32(approximate, zero_f, unsaturated_mask);
+ 244:     const int32x4_t rounded = vcvtaq_s32_f32(safe_q);
+ 245:     const float32x4_t rounded_float = vcvtq_f32_s32(rounded);
+ 248:     const float32x4_t delta =
+ 249:         vsubq_f32(safe_q, rounded_float);
+ 250:     const float32x4_t absolute_delta = vabsq_f32(delta);
+ 251:     const float32x4_t distance_to_boundary =
+ 252:         vsubq_f32(half, absolute_delta);
+ 254:     const mve_pred16_t fallback_mask =
+ 255:         vcmpleq_f32(distance_to_boundary, guard_vector);
+ 257:     const int32x4_t fallback_flags_vector =
+ 258:         vpselq_s32(one_i, zero_i, fallback_mask);
+ 260:     int32_t fallback_flags[4];
+ 261:     vst1q_s32(fallback_flags, fallback_flags_vector);
+ 263:     // Select saturation endpoints before direct byte storage.
+ 264:     int32x4_t quantized = vpselq_s32(
+ 265:         vdupq_n_s32(-128), rounded, lower_mask);
+ 267:     quantized = vpselq_s32(
+ 268:         vdupq_n_s32(127), quantized, upper_mask);
+ 273:     vstrbq_scatter_offset_s32(
+ 274:         output_data + i, byte_offsets, quantized);
+ 278:     for (int lane = 0; lane < 4; ++lane) {
+ 284:       if (q <= -128.5f || q >= 127.5f) {
+ 285:         ++saturated_values;
+ 289:       if (fallback_flags[lane] != 0) {
+ 292:         if (!std::isfinite(exact_q)) {
+ 296:         int32_t exact_value =
+ 297:             static_cast<int32_t>(TfLiteRound(exact_q)) +
+ 300:         if (exact_value < -128) exact_value = -128;
+ 301:         if (exact_value > 127) exact_value = 127;
+ 303:         output_data[index] = static_cast<int8_t>(exact_value);
+ 314:   if ((calls % 50U) == 0U) {
+ 317:         "mve_values=%u scalar_fallback_values=%u saturated_values=%u",
+ 322:         static_cast<unsigned int>(saturated_values));
+
+===== CMAKE QUANTIZE SOURCE REGISTRATION =====
+ 470:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc"
+ 471:     "${_heatstroke_v6_workspace}/source/quantize_common.cc"
+ 472:     "QUANTIZE_V24_SCATTER_BYTESTORE")
+
+V24_HELPER_INSPECTION=PASS
+
+===== PROTECTED BASELINE HASHES =====
+4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488  /home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525/zephyr/zephyr.bin
+66e5cd0e4ce2c09781d909dfb3a8c81a2281e5021fd7e7fe53325bcad73ce32e  /home/user/sdk-alif/build_heatstroke_v24_quantize_scatter_bytestore_20261216_195854/zephyr/zephyr.bin
+3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc

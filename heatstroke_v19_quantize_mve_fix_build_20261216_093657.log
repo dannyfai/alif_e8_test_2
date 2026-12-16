@@ -1,0 +1,89 @@
+V19 QUANTIZE MVE DIAGNOSTIC - INCREMENTAL FIX
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+BUILD=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_mve_fix_build_20261216_093657.log
+
+===== 1. VERIFY EXISTING BUILD =====
+EXISTING_V19_BUILD=PASS
+V19_SOURCE_REGISTERED=PASS
+
+===== 2. PATCH UNSUPPORTED FLOAT CLAMPS =====
+Expected one unsupported float clamp block; found 0
+V19_FIX_FAILED=1
+FAILED_COMMAND=python3 - "$SRC" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+p = Path(sys.argv[1])
+s = p.read_text()
+
+pattern = re.compile(
+    r'(?m)^[ \t]*const float32x4_t lo = vdupq_n_f32\(-128\.5f\);\n'
+    r'[ \t]*const float32x4_t hi = vdupq_n_f32\(127\.5f\);\n'
+    r'[ \t]*\n'
+    r'[ \t]*const float32x4_t bounded =\n'
+    r'[ \t]*vminq_f32\(vmaxq_f32\(approximate, lo\), hi\);\n'
+    r'[ \t]*\n'
+    r'[ \t]*const int32x4_t rounded = vcvtaq_s32_f32\(bounded\);'
+)
+
+replacement = (
+    "    // MVE round-to-nearest, ties away from zero.\n"
+    "    // INT8 saturation is handled per lane below.\n"
+    "    const int32x4_t rounded = vcvtaq_s32_f32(approximate);"
+)
+
+s, count = pattern.subn(replacement, s)
+
+if count != 1:
+    raise SystemExit(
+        f"Expected one unsupported float clamp block; found {count}"
+    )
+
+old = """      int32_t trial = candidate[lane];
+
+      if (trial < -128) trial = -128;
+      if (trial > 127) trial = 127;
+"""
+
+new = """      int32_t trial = candidate[lane];
+
+      // Preserve correct INT8 saturation even when the FP32 quotient
+      // is outside the signed INT32 conversion range.
+      if (approximate_lanes[lane] <= -128.5f) {
+        trial = -128;
+      } else if (approximate_lanes[lane] >= 127.5f) {
+        trial = 127;
+      } else {
+        if (trial < -128) trial = -128;
+        if (trial > 127) trial = 127;
+      }
+"""
+
+if s.count(old) != 1:
+    raise SystemExit("Expected one candidate INT8 clamp block")
+
+s = s.replace(old, new, 1)
+
+if "vminq_f32" in s or "vmaxq_f32" in s:
+    raise SystemExit("Unsupported floating-point clamp intrinsic remains")
+
+if "vcvtaq_s32_f32(approximate)" not in s:
+    raise SystemExit("MVE rounding intrinsic missing")
+
+if s.count("HeatstrokeV19QuantizeMveDiagnostic") != 2:
+    raise SystemExit("Unexpected diagnostic helper/call count")
+
+if "reference_ops::AffineQuantize(" not in s:
+    raise SystemExit("Scalar reference output implementation missing")
+
+p.write_text(s)
+
+print("UNSUPPORTED_FLOAT_CLAMPS_REMOVED=PASS")
+print("MVE_VECTOR_ROUNDING_RETAINED=YES")
+print("INT8_SATURATION_GUARD=PASS")
+print("SCALAR_REFERENCE_OUTPUT=PRESERVED")
+PY
+
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_mve_fix_build_20261216_093657.log

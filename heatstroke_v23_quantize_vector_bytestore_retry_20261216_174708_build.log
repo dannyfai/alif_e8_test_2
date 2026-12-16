@@ -1,0 +1,51 @@
+============================================================
+HEATSTROKE V23 VECTOR BYTE-STORE — RETRY BUILD
+============================================================
+STAMP=20261216_174708
+V21_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544
+V23_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v23_quantize_vector_bytestore_retry_20261216_174708
+V23_BUILD=/home/user/sdk-alif/build_heatstroke_v23_quantize_vector_bytestore_retry_20261216_174708
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v23_quantize_vector_bytestore_retry_20261216_174708_build.log
+CXX=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++
+OBJDUMP=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objdump
+
+===== 1. BASELINE AND TOOLCHAIN PREFLIGHT =====
+V18_FIRMWARE_SHA=4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+V21_FIRMWARE_SHA=af5bab6717bcad31c6fade98212630259378f38ed0170c8052c5bd96fc79d94b
+V21_SOURCE_SHA=79eb9df1db996e3310d453a41ca64f2ff025c2581d2d68f763f0e363c66d73ee
+SHARED_TFLM_SHA=3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275
+MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+BASELINE_HASH_PREFLIGHT=PASS
+
+===== 2. DISK SPACE PREFLIGHT =====
+AVAILABLE_BYTES=119119683584
+REQUIRED_BYTES=900000000
+DISK_SPACE_PREFLIGHT=PASS
+
+===== 3. CORRECTED MVE NARROWING AND BYTE-STORE PROBE =====
+/tmp/heatstroke_v23_retry_probe.lEqp9n/v23_mve_probe.o: ELF 32-bit LSB relocatable, ARM, EABI5 version 1 (SYSV), not stripped
+--- Probe assembly ---
+
+/tmp/heatstroke_v23_retry_probe.lEqp9n/v23_mve_probe.o:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000000 <_Z24v23_mve_byte_store_probePaPKl>:
+   0:	2204      	movs	r2, #4
+   2:	2300      	movs	r3, #0
+   4:	f002 e801 	bfcsel	0, a <_Z24v23_mve_byte_store_probePaPKl+0xa>, 4, eq
+   8:	eea4 3b30 	vdup.16	q2, r3
+   c:	ed91 3f00 	ldc	15, cr3, [r1]
+  10:	eee6 3b10 	vdup.8	q3, r3
+  14:	eefd 3a10 	vmrs	r3, <impl def 0xd>
+  18:	ee37 4e03 	cdp	14, 3, cr4, cr7, cr3, {0}
+  1c:	b29b      	uxth	r3, r3
+  1e:	ee33 6e05 	cdp	14, 3, cr6, cr3, cr5, {0}
+  22:	eeed 3a10 	vmsr	<impl def 0xd>, r3
+  26:	fe71 0f4d 	cdp2	15, 7, cr0, cr1, cr13, {2}
+  2a:	ed80 7e00 	stc	14, cr7, [r0]
+  2e:	4770      	bx	lr
+
+[ERROR] Line 190: grep -qiE 'vqmovnb|vqmovn' "$PROBE_ASM" (exit=1)
+[ERROR] See /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v23_quantize_vector_bytestore_retry_20261216_174708_build.log

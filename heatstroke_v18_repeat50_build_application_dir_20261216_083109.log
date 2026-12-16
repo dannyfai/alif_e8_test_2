@@ -1,0 +1,37 @@
+============================================================
+HEAT-STROKE V18 REPEAT-50 BUILD
+============================================================
+V17_BASE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511
+V18_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525
+APPLICATION_SOURCE_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application
+BUILD_DIR=/home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525
+SOAK_CYCLES=50
+SAMPLES_PER_CYCLE=3
+EXPECTED_INFERENCES=150
+SAMPLE_ORDER=0,164,317
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_application_dir_20261216_083109.log
+
+===== 1. PREFLIGHT =====
+APPLICATION_CMAKELISTS=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/CMakeLists.txt
+APPLICATION_SOURCE_DIR_CHECK=PASS
+
+===== 2. VERIFY PATCHED V18 SOURCES =====
+V18_MAINLOOP_SHA=8ae1c525902304994bfc3e7c56111ed04c22380fb7befa22825f7133d550933f
+V18_GRAPH_SHA=6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f
+
+===== 3. VERIFY V17 INFERENCE BASELINE =====
+V17_FIRMWARE_SHA=4284d6d01d625d161b5b9b2252de436037562f06c353434d61e897e392abb376
+MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+V18_DEQUANTIZE_SHA=c7965817fe305eea22f5393eaa3391ba4862ed1d758641165ceb5bc8a0845f19
+V18_ADD_SHA=eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f
+V18_SUB_SHA=fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79
+V18_COMPARISONS_SHA=61cfad0c34bb1afb389d3399012c2958724962b86a620272125d63088b6a4225
+V18_EXP_SHA=5fedf94ba13f91a356fe070e2be86ce7813a6eeef1c1df453e311b89547258a2
+V17_INFERENCE_SOURCE_BASELINE=PASS
+
+===== 4. VERIFY APPLICATION CONFIGURATION COPIES =====
+ERROR: Application configuration differs from V17: CMakeLists.txt
+V18_BUILD_EXIT_CODE=20
+V18_BUILD_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_application_dir_20261216_083109.log

@@ -1,0 +1,27 @@
+============================================================
+V19 QUANTIZE MVE DIAGNOSTIC BUILD
+Corrected preflight - no MainLoop.cpp path assumption
+Scalar reference remains the actual output implementation
+============================================================
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+BUILD=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_mve_diagnostic_20261216_092824.log
+
+===== 1. PREFLIGHT =====
+PREFLIGHT=PASS
+
+===== 2. VERIFY V18 BASELINE =====
+4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488  /home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525/zephyr/zephyr.bin
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+c7965817fe305eea22f5393eaa3391ba4862ed1d758641165ceb5bc8a0845f19  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/source/dequantize.cc
+6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/source/micro_interpreter_graph.cc
+76971a5e691bcb32ed34d20bca3d0db5a21b416f41bc26740a1101e445909238  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/application/CMakeLists.txt
+3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc
+V18_BASELINE=PASS
+
+===== 3. CHECK DISK SPACE =====
+FREE_BYTES=120041246720
+
+===== 4. COPY V18 INTO ISOLATED V19 WORKSPACE =====
+V19_SCRIPT_FAILED_EXIT_CODE=1
+V19_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_mve_diagnostic_20261216_092824.log

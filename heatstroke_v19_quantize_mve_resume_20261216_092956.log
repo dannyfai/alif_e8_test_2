@@ -1,0 +1,32 @@
+V19 QUANTIZE DIAGNOSTIC - RESUME
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+BUILD=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_mve_resume_20261216_092956.log
+
+===== 1. VERIFY PARTIALLY CREATED WORKSPACE =====
+4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488  /home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525/zephyr/zephyr.bin
+76971a5e691bcb32ed34d20bca3d0db5a21b416f41bc26740a1101e445909238  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application/CMakeLists.txt
+3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc
+PARTIAL_WORKSPACE=VALID
+V18_CMAKE=UNCHANGED
+
+===== 2. COPY MISSING QUANTIZE SOURCE INTO V19 =====
+QUANTIZE_SOURCE_COPIED=YES
+3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc
+
+===== 3. PATCH V19 QUANTIZE DIAGNOSTIC =====
+V19_QUANTIZE_PATCH=PASS
+SCALAR_REFERENCE_OUTPUT=UNCHANGED
+
+===== 4. PATCH ISOLATED CMAKE =====
+V19_CMAKE_PATCH=PASS
+
+===== 5. VERIFY BASELINE ISOLATION =====
+c7965817fe305eea22f5393eaa3391ba4862ed1d758641165ceb5bc8a0845f19  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/dequantize.cc
+6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/micro_interpreter_graph.cc
+3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc
+SHARED_TFLM_UNMODIFIED=YES
+V18_UNMODIFIED=YES
+
+===== 6. BUILD V19 =====
+bash: line 388: WEST: unbound variable

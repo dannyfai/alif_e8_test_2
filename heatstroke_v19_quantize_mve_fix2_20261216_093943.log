@@ -1,0 +1,110 @@
+V19 QUANTIZE MVE - CORRECTED PATCH
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+BUILD=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_mve_fix2_20261216_093943.log
+
+===== 1. VERIFY EXISTING SOURCE AND BUILD =====
+EXISTING_V19_BUILD=PASS
+
+===== 2. PATCH EXACT FLOAT-CLAMP BLOCK =====
+Expected one exact bounds declaration; found 0
+V19_FIX2_FAILED=1
+FAILED_COMMAND=python3 - "$SRC" <<'PY'
+from pathlib import Path
+import sys
+
+p = Path(sys.argv[1])
+s = p.read_text()
+
+old_bounds = """  const float32x4_t inverse_vector = vdupq_n_f32(inverse_scale);
+  const float32x4_t lower_bound = vdupq_n_f32(-128.5f);
+  const float32x4_t upper_bound = vdupq_n_f32(127.5f);
+"""
+
+new_bounds = """  const float32x4_t inverse_vector = vdupq_n_f32(inverse_scale);
+"""
+
+if s.count(old_bounds) != 1:
+    raise SystemExit(
+        f"Expected one exact bounds declaration; found {s.count(old_bounds)}"
+    )
+
+s = s.replace(old_bounds, new_bounds, 1)
+
+old_vector_block = """    // Saturation boundaries are safe to clamp before integer conversion:
+    // +127.5 rounds to +128, then saturates to +127.
+    // -128.5 rounds to -129, then saturates to -128.
+    const float32x4_t bounded_q =
+        vminq_f32(vmaxq_f32(approximate_q, lower_bound),
+                  upper_bound);
+
+    // VCVTA implements round-to-nearest, ties-away-from-zero.
+    const int32x4_t candidate_vector =
+        vcvtaq_s32_f32(bounded_q);
+"""
+
+new_vector_block = """    // MVE round-to-nearest, ties-away-from-zero.
+    // INT8 saturation is handled per lane below.
+    const int32x4_t candidate_vector =
+        vcvtaq_s32_f32(approximate_q);
+"""
+
+if s.count(old_vector_block) != 1:
+    raise SystemExit(
+        "Expected one exact vector clamp block; "
+        f"found {s.count(old_vector_block)}"
+    )
+
+s = s.replace(old_vector_block, new_vector_block, 1)
+
+old_candidate = """      int32_t candidate = candidate_lanes[lane];
+
+      if (candidate < -128) candidate = -128;
+      if (candidate > 127) candidate = 127;
+"""
+
+new_candidate = """      int32_t candidate = candidate_lanes[lane];
+
+      // Saturate using the FP32 quotient before relying on the
+      // vector conversion result outside the INT8 representable range.
+      if (approximate_lanes[lane] <= -128.5f) {
+        candidate = -128;
+      } else if (approximate_lanes[lane] >= 127.5f) {
+        candidate = 127;
+      } else {
+        if (candidate < -128) candidate = -128;
+        if (candidate > 127) candidate = 127;
+      }
+"""
+
+if s.count(old_candidate) != 1:
+    raise SystemExit(
+        f"Expected one candidate saturation block; found {s.count(old_candidate)}"
+    )
+
+s = s.replace(old_candidate, new_candidate, 1)
+
+if "vminq_f32" in s or "vmaxq_f32" in s:
+    raise SystemExit("Unsupported float min/max intrinsic remains")
+
+if "lower_bound" in s or "upper_bound" in s or "bounded_q" in s:
+    raise SystemExit("Old float clamp variables remain")
+
+if "vcvtaq_s32_f32(approximate_q)" not in s:
+    raise SystemExit("Expected MVE rounding instruction missing")
+
+if s.count("HeatstrokeV19QuantizeMveDiagnostic") != 2:
+    raise SystemExit("Unexpected diagnostic helper/call count")
+
+if s.count("reference_ops::AffineQuantize(") != 2:
+    raise SystemExit("Expected two reference call sites; source changed unexpectedly")
+
+p.write_text(s)
+
+print("FLOAT_MINMAX_INTRINSICS_REMOVED=PASS")
+print("MVE_VECTOR_ROUNDING_RETAINED=YES")
+print("INT8_SATURATION_GUARD=PASS")
+print("SCALAR_REFERENCE_OUTPUT=PRESERVED")
+PY
+
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_mve_fix2_20261216_093943.log

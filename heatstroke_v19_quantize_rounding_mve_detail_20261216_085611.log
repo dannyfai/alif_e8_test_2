@@ -1,0 +1,705 @@
+============================================================
+V19 QUANTIZE ROUNDING / MVE DETAIL AUDIT
+READ ONLY - NO SOURCE MODIFICATION
+============================================================
+V18=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525
+BUILD=/home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_rounding_mve_detail_20261216_085611.log
+
+===== 1. VERIFY V18 BASELINE =====
+V18_FIRMWARE_SHA=4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+V18_DEQUANTIZE_SHA=c7965817fe305eea22f5393eaa3391ba4862ed1d758641165ceb5bc8a0845f19
+V18_ROLLBACK_BASELINE=PASS
+
+===== 2. QUANTIZE IMPLEMENTATION FILE HASHES =====
+aaa8994e063c701fea205d34cb8de13845b7cfeee9b172ad541d71f0a5d5b175  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize.cc
+3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc
+bf637576e58a579f4828f42556f0d426a15203bbb722aa8e94977b4ca4844662  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize.h
+d0df535cd98d7ab448a321d9dd2574ba705313b535fd66704829a8106e677304  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/quantize.h
+
+===== 3. EXACT REFERENCE QUANTIZATION IMPLEMENTATION =====
+
+========================================================================================
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc
+========================================================================================
+    1: /* Copyright 2020 The TensorFlow Authors. All Rights Reserved.
+    2: 
+    3: Licensed under the Apache License, Version 2.0 (the "License");
+    4: you may not use this file except in compliance with the License.
+    5: You may obtain a copy of the License at
+    6: 
+    7:     http://www.apache.org/licenses/LICENSE-2.0
+    8: 
+    9: Unless required by applicable law or agreed to in writing, software
+   10: distributed under the License is distributed on an "AS IS" BASIS,
+   11: WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   12: See the License for the specific language governing permissions and
+   13: limitations under the License.
+   14: ==============================================================================*/
+   15: 
+   16: #include <limits>
+   17: 
+   18: #include "tensorflow/lite/c/common.h"
+   19: #include "tensorflow/lite/kernels/internal/quantization_util.h"
+   20: #include "tensorflow/lite/kernels/internal/reference/quantize.h"
+   21: #include "tensorflow/lite/kernels/internal/reference/requantize.h"
+   22: #include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+   23: #include "tensorflow/lite/kernels/kernel_util.h"
+   24: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   25: #include "tensorflow/lite/micro/kernels/quantize.h"
+   26: #include "tensorflow/lite/micro/micro_log.h"
+   27: #include "tensorflow/lite/micro/micro_utils.h"
+   28: 
+   29: namespace tflite {
+   30: 
+   31: TfLiteStatus PrepareQuantizeReference(TfLiteContext* context,
+   32:                                       TfLiteNode* node) {
+   33:   TFLITE_DCHECK(node->user_data != nullptr);
+   34:   auto* data = static_cast<OpDataQuantizeReference*>(node->user_data);
+   35: 
+   36:   TF_LITE_ENSURE_EQ(context, NumInputs(node), 1);
+   37:   TF_LITE_ENSURE_EQ(context, NumOutputs(node), 1);
+   38: 
+   39:   MicroContext* micro_context = GetMicroContext(context);
+   40: 
+   41:   TfLiteTensor* input = micro_context->AllocateTempInputTensor(node, 0);
+   42:   TF_LITE_ENSURE(context, input != nullptr);
+   43:   TfLiteTensor* output = micro_context->AllocateTempOutputTensor(node, 0);
+   44:   TF_LITE_ENSURE(context, output != nullptr);
+   45: 
+   46:   // TODO(b/128934713): Add support for fixed-point per-channel quantization.
+   47:   // Currently this only support affine per-layer quantization.
+   48:   TF_LITE_ENSURE_EQ(context, output->quantization.type,
+   49:                     kTfLiteAffineQuantization);
+   50:   const auto* affine_quantization =
+   51:       reinterpret_cast<TfLiteAffineQuantization*>(output->quantization.params);
+   52:   TF_LITE_ENSURE(context, affine_quantization);
+   53:   TF_LITE_ENSURE(context, affine_quantization->scale);
+   54:   TF_LITE_ENSURE(context, affine_quantization->scale->size == 1);
+   55: 
+   56:   TF_LITE_ENSURE(
+   57:       context, input->type == kTfLiteFloat32 || input->type == kTfLiteInt32 ||
+   58:                    input->type == kTfLiteInt16 || input->type == kTfLiteInt8 ||
+   59:                    input->type == kTfLiteUInt8);
+   60:   TF_LITE_ENSURE(context, output->type == kTfLiteInt8 ||
+   61:                               output->type == kTfLiteInt16 ||
+   62:                               output->type == kTfLiteInt32 ||
+   63:                               output->type == kTfLiteUInt8);
+   64: 
+   65:   if ((input->type == kTfLiteInt16 && output->type == kTfLiteInt8) ||
+   66:       (input->type == kTfLiteInt8 && output->type == kTfLiteInt8) ||
+   67:       (input->type == kTfLiteInt8 && output->type == kTfLiteUInt8) ||
+   68:       (input->type == kTfLiteUInt8 && output->type == kTfLiteInt8) ||
+   69:       (input->type == kTfLiteInt8 && output->type == kTfLiteInt16) ||
+   70:       (input->type == kTfLiteInt8 && output->type == kTfLiteInt32) ||
+   71:       (input->type == kTfLiteInt16 && output->type == kTfLiteInt16) ||
+   72:       (input->type == kTfLiteInt16 && output->type == kTfLiteInt32) ||
+   73:       (input->type == kTfLiteInt32 && output->type == kTfLiteInt8) ||
+   74:       (input->type == kTfLiteInt32 && output->type == kTfLiteInt16)) {
+   75:     double effective_scale = static_cast<double>(input->params.scale) /
+   76:                              static_cast<double>(output->params.scale);
+   77: 
+   78:     QuantizeMultiplier(effective_scale, &data->requantize_output_multiplier,
+   79:                        &data->requantize_output_shift);
+   80:   }
+   81: 
+   82:   data->quantization_params.zero_point = output->params.zero_point;
+   83:   data->quantization_params.scale = static_cast<double>(output->params.scale);
+   84: 
+   85:   data->input_zero_point = input->params.zero_point;
+   86: 
+   87:   micro_context->DeallocateTempTfLiteTensor(input);
+   88:   micro_context->DeallocateTempTfLiteTensor(output);
+   89:   return kTfLiteOk;
+   90: }
+   91: 
+   92: TfLiteStatus EvalQuantizeReference(TfLiteContext* context, TfLiteNode* node) {
+   93:   TFLITE_DCHECK(node->user_data != nullptr);
+   94:   auto* data = static_cast<OpDataQuantizeReference*>(node->user_data);
+   95: 
+   96:   const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+   97:   TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
+   98: 
+   99:   if (input->type == kTfLiteFloat32) {
+  100:     switch (output->type) {
+  101:       case kTfLiteInt8:
+  102:         reference_ops::AffineQuantize(
+  103:             data->quantization_params, tflite::micro::GetTensorShape(input),
+  104:             tflite::micro::GetTensorData<float>(input),
+  105:             tflite::micro::GetTensorShape(output),
+  106:             tflite::micro::GetTensorData<int8_t>(output));
+  107:         break;
+  108:       case kTfLiteInt16:
+  109:         reference_ops::AffineQuantize(
+  110:             data->quantization_params, tflite::micro::GetTensorShape(input),
+  111:             tflite::micro::GetTensorData<float>(input),
+  112:             tflite::micro::GetTensorShape(output),
+  113:             tflite::micro::GetTensorData<int16_t>(output));
+  114:         return kTfLiteOk;
+  115:       default:
+  116:         MicroPrintf("Input %s, output %s not supported.",
+  117:                     TfLiteTypeGetName(input->type),
+  118:                     TfLiteTypeGetName(output->type));
+  119:         return kTfLiteError;
+  120:     }
+  121:   } else if (input->type == kTfLiteInt32) {
+  122:     size_t size = ElementCount(*input->dims);
+  123:     switch (output->type) {
+  124:       case kTfLiteInt8:
+  125:         reference_ops::Requantize(
+  126:             tflite::micro::GetTensorData<int32_t>(input), size,
+  127:             data->requantize_output_multiplier, data->requantize_output_shift,
+  128:             data->input_zero_point, data->quantization_params.zero_point,
+  129:             tflite::micro::GetTensorData<int8_t>(output));
+  130:         break;
+  131:       case kTfLiteInt16:
+  132:         reference_ops::Requantize(
+  133:             tflite::micro::GetTensorData<int32_t>(input), size,
+  134:             data->requantize_output_multiplier, data->requantize_output_shift,
+  135:             data->input_zero_point, data->quantization_params.zero_point,
+  136:             tflite::micro::GetTensorData<int16_t>(output));
+  137:         break;
+  138:       default:
+  139:         MicroPrintf("Input %s, output %s not supported.",
+  140:                     TfLiteTypeGetName(input->type),
+  141:                     TfLiteTypeGetName(output->type));
+  142:         return kTfLiteError;
+  143:     }
+  144:   } else if (input->type == kTfLiteInt16) {
+  145:     size_t size = ElementCount(*input->dims);
+  146:     switch (output->type) {
+  147:       case kTfLiteInt8:
+  148:         reference_ops::Requantize(
+  149:             tflite::micro::GetTensorData<int16_t>(input), size,
+  150:             data->requantize_output_multiplier, data->requantize_output_shift,
+  151:             data->input_zero_point, data->quantization_params.zero_point,
+  152:             tflite::micro::GetTensorData<int8_t>(output));
+  153:         break;
+  154:       case kTfLiteInt16:
+  155:         reference_ops::Requantize(
+  156:             tflite::micro::GetTensorData<int16_t>(input), size,
+  157:             data->requantize_output_multiplier, data->requantize_output_shift,
+  158:             data->input_zero_point, data->quantization_params.zero_point,
+  159:             tflite::micro::GetTensorData<int16_t>(output));
+  160:         return kTfLiteOk;
+  161:       case kTfLiteInt32:
+  162:         reference_ops::Requantize(
+  163:             tflite::micro::GetTensorData<int16_t>(input), size,
+  164:             data->requantize_output_multiplier, data->requantize_output_shift,
+  165:             data->input_zero_point, data->quantization_params.zero_point,
+  166:             tflite::micro::GetTensorData<int32_t>(output));
+  167:         return kTfLiteOk;
+  168:       default:
+  169:         MicroPrintf("Input %s, output %s not supported.",
+  170:                     TfLiteTypeGetName(input->type),
+  171:                     TfLiteTypeGetName(output->type));
+  172:         return kTfLiteError;
+  173:     }
+  174:   } else if (input->type == kTfLiteInt8) {
+  175:     // Int8 to Int8 requantization, required if the input and output tensors
+  176:     // have different scales and/or zero points.
+  177:     size_t size = ElementCount(*input->dims);
+  178:     switch (output->type) {
+  179:       case kTfLiteInt8:
+  180:         reference_ops::Requantize(
+
+========================================================================================
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize.cc
+========================================================================================
+    1: /* Copyright 2019 The TensorFlow Authors. All Rights Reserved.
+    2: 
+    3: Licensed under the Apache License, Version 2.0 (the "License");
+    4: you may not use this file except in compliance with the License.
+    5: You may obtain a copy of the License at
+    6: 
+    7:     http://www.apache.org/licenses/LICENSE-2.0
+    8: 
+    9: Unless required by applicable law or agreed to in writing, software
+   10: distributed under the License is distributed on an "AS IS" BASIS,
+   11: WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   12: See the License for the specific language governing permissions and
+   13: limitations under the License.
+   14: ==============================================================================*/
+   15: 
+   16: #include "tensorflow/lite/micro/kernels/quantize.h"
+   17: 
+   18: #include "tensorflow/lite/c/common.h"
+   19: #include "tensorflow/lite/kernels/internal/quantization_util.h"
+   20: #include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+   21: #include "tensorflow/lite/kernels/kernel_util.h"
+   22: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   23: #include "tensorflow/lite/micro/micro_utils.h"
+   24: 
+   25: namespace tflite {
+   26: namespace {
+   27: 
+   28: void* InitQuantizeReference(TfLiteContext* context, const char* buffer,
+   29:                             size_t length) {
+   30:   TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
+   31:   return context->AllocatePersistentBuffer(context,
+   32:                                            sizeof(OpDataQuantizeReference));
+   33: }
+   34: 
+   35: }  // namespace
+   36: 
+   37: TFLMRegistration Register_QUANTIZE() {
+   38:   return tflite::micro::RegisterOp(
+   39:       InitQuantizeReference, PrepareQuantizeReference, EvalQuantizeReference);
+   40: }
+   41: 
+   42: }  // namespace tflite
+
+========================================================================================
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize.h
+========================================================================================
+    1: /* Copyright 2020 The TensorFlow Authors. All Rights Reserved.
+    2: 
+    3: Licensed under the Apache License, Version 2.0 (the "License");
+    4: you may not use this file except in compliance with the License.
+    5: You may obtain a copy of the License at
+    6: 
+    7:     http://www.apache.org/licenses/LICENSE-2.0
+    8: 
+    9: Unless required by applicable law or agreed to in writing, software
+   10: distributed under the License is distributed on an "AS IS" BASIS,
+   11: WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   12: See the License for the specific language governing permissions and
+   13: limitations under the License.
+   14: ==============================================================================*/
+   15: #ifndef TENSORFLOW_LITE_MICRO_KERNELS_QUANTIZE_H_
+   16: #define TENSORFLOW_LITE_MICRO_KERNELS_QUANTIZE_H_
+   17: 
+   18: #include "tensorflow/lite/c/common.h"
+   19: #include "tensorflow/lite/kernels/internal/types.h"
+   20: 
+   21: namespace tflite {
+   22: 
+   23: struct OpDataQuantizeReference {
+   24:   tflite::QuantizationParams quantization_params;
+   25:   // The scaling factor from input to output (aka the 'real multiplier') can
+   26:   // be represented as a fixed point multiplier plus a left shift.
+   27:   int32_t requantize_output_multiplier;
+   28:   int requantize_output_shift;
+   29: 
+   30:   int32_t input_zero_point;
+   31: };
+   32: 
+   33: TfLiteStatus EvalQuantizeReference(TfLiteContext* context, TfLiteNode* node);
+   34: TfLiteStatus PrepareQuantizeReference(TfLiteContext* context, TfLiteNode* node);
+   35: }  // namespace tflite
+   36: 
+   37: #endif  // TENSORFLOW_LITE_MICRO_KERNELS_QUANTIZE_H_
+
+========================================================================================
+FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/quantize.h
+========================================================================================
+    1: /* Copyright 2019 The TensorFlow Authors. All Rights Reserved.
+    2: 
+    3: Licensed under the Apache License, Version 2.0 (the "License");
+    4: you may not use this file except in compliance with the License.
+    5: You may obtain a copy of the License at
+    6: 
+    7:     http://www.apache.org/licenses/LICENSE-2.0
+    8: 
+    9: Unless required by applicable law or agreed to in writing, software
+   10: distributed under the License is distributed on an "AS IS" BASIS,
+   11: WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   12: See the License for the specific language governing permissions and
+   13: limitations under the License.
+   14: ==============================================================================*/
+   15: #ifndef TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_QUANTIZE_H_
+   16: #define TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_QUANTIZE_H_
+   17: 
+   18: #include <algorithm>
+   19: #include <limits>
+   20: #include <vector>
+   21: 
+   22: #include "tensorflow/lite/kernels/internal/common.h"
+   23: #include "tensorflow/lite/kernels/internal/compatibility.h"
+   24: #include "tensorflow/lite/kernels/internal/cppmath.h"
+   25: #include "tensorflow/lite/kernels/internal/types.h"
+   26: 
+   27: namespace tflite {
+   28: 
+   29: namespace reference_ops {
+   30: 
+   31: template <typename InputT, typename OutputT>
+   32: inline void AffineQuantize(const tflite::QuantizationParams& op_params,
+   33:                            const RuntimeShape& input_shape,
+   34:                            const InputT* input_data,
+   35:                            const RuntimeShape& output_shape,
+   36:                            OutputT* output_data) {
+   37:   const int32_t zero_point = op_params.zero_point;
+   38:   const double scale = op_params.scale;
+   39:   const int flat_size = MatchingFlatSize(input_shape, output_shape);
+   40:   static constexpr int32_t min_val = std::numeric_limits<OutputT>::min();
+   41:   static constexpr int32_t max_val = std::numeric_limits<OutputT>::max();
+   42: 
+   43:   for (int i = 0; i < flat_size; i++) {
+   44:     const InputT val = input_data[i];
+   45:     int32_t unclamped =
+   46:         static_cast<int32_t>(TfLiteRound(val / static_cast<float>(scale))) +
+   47:         zero_point;
+   48:     int32_t clamped = std::min(std::max(unclamped, min_val), max_val);
+   49:     output_data[i] = clamped;
+   50:   }
+   51: }
+   52: 
+   53: // Quantizes per-channel.
+   54: template <typename InputT, typename OutputT>
+   55: inline void PerChannelQuantize(
+   56:     const tflite::PerChannelQuantizationParams& op_params,
+   57:     const RuntimeShape& input_shape, const InputT* input_data,
+   58:     const RuntimeShape& output_shape, OutputT* output_data) {
+   59:   // Ensure flat size is same.
+   60:   MatchingFlatSize(input_shape, output_shape);
+   61: 
+   62:   const int32_t* zero_point = op_params.zero_point;
+   63:   const float* scale = op_params.scale;
+   64:   const int32_t quantized_dimension = op_params.quantized_dimension;
+   65:   const int32_t num_dims = input_shape.DimensionsCount();
+   66:   const int32_t* dims_data = input_shape.DimsData();
+   67:   std::vector<int> current_dim(num_dims, 0);
+   68:   static constexpr int32_t min_val = std::numeric_limits<OutputT>::min();
+   69:   static constexpr int32_t max_val = std::numeric_limits<OutputT>::max();
+   70: 
+   71:   do {
+   72:     size_t offset =
+   73:         ReducedOutputOffset(num_dims, reinterpret_cast<const int*>(dims_data),
+   74:                             current_dim.data(), 0, nullptr);
+   75:     const InputT val = input_data[offset];
+   76:     const int channel = current_dim[quantized_dimension];
+   77:     int32_t unclamped = static_cast<int32_t>(TfLiteRound(
+   78:                             val / static_cast<float>(scale[channel]))) +
+   79:                         zero_point[channel];
+   80:     int32_t clamped = std::min(std::max(unclamped, min_val), max_val);
+   81:     output_data[offset] = static_cast<OutputT>(clamped);
+   82:   } while (NextIndex(num_dims, reinterpret_cast<const int*>(dims_data),
+   83:                      current_dim.data()));
+   84: }
+   85: 
+   86: }  // namespace reference_ops
+   87: 
+   88: }  // namespace tflite
+   89: #endif  // TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_QUANTIZE_H_
+
+===== 4. FIND ROUNDING HELPERS AND AFFINE QUANTIZE REFERENCES =====
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_utils.cc:83:          static_cast<int32_t>(roundf(values[idx] / scaling_factors[channel]));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/test_helpers.h:407:         static_cast<int>(roundf(-min / ScaleFromMinMax<T>(min, max)));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_utils.h:43:  int32_t result = round(value / scale) + zero_point;
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_utils.h:55:  std::int64_t result = round(value / scale);
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_utils.h:133:        static_cast<int32_t>(roundf(values[i] / *scale));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/quantize.cc:240:          reference_ops::AffineQuantize(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/quantize.cc:267:          reference_ops::AffineQuantize(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/hifimini/fixedpoint_utils.h:107:  auto q_fixed = static_cast<int64_t>(std::round(q * (1 << 23)));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/hifimini/fixedpoint_utils.h:131:  float raw = std::round(f * static_cast<float>(1 << fractional_bits));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ceva/ceva_tflm_lib.h:63:void CEVA_TFLM_AffineQuantize_Int8(const float_32* input_data,
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ceva/ceva_tflm_lib.h:264:void CEVA_TFLM_AffineQuantize_Int8(const float_32* input_data,
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ceva/quantize.cc:57:    CEVA_TFLM_AffineQuantize_Int8(input_data, output_data, flat_size,
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ceva/quantize.cc:61:    MCPS_STOP_ONE("Test params:CEVA_TFLM_AffineQuantize_Int8 loop = %d",
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ceva/quantize.cc:80:// AffineQuantize takes scale and zero point and quantizes the float value to
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc:102:        reference_ops::AffineQuantize(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc:109:        reference_ops::AffineQuantize(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/activations_common.cc:70:          static_cast<int32_t>(roundf(act_min / output->params.scale)));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/activations_common.cc:77:                             roundf(act_max / output->params.scale)));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/elu.cc:61:    const float rescaled = TfLiteRound(transformed * inverse_scale);
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/logistic_common.cc:57:    data->input_multiplier = static_cast<int32_t>(TfLiteRound(q * (1ll << 31)));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/tanh.cc:70:    data->input_multiplier = static_cast<int32_t>(TfLiteRound(q * (1ll << 31)));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/hard_swish_test.cc:143:  const int quantized_input_negative_three = TfLiteRound(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/hard_swish_test.cc:145:  const int quantized_input_positive_three = TfLiteRound(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/quantization_util.h:86:    nudged_zero_point = static_cast<T>(round(zero_point_double));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/resize_nearest_neighbor.h:40:          ? static_cast<int32_t>(TfLiteRound((input_value + offset) * scale))
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/quantize.h:32:inline void AffineQuantize(const tflite::QuantizationParams& op_params,
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/quantize.h:46:        static_cast<int32_t>(TfLiteRound(val / static_cast<float>(scale))) +
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/quantize.h:77:    int32_t unclamped = static_cast<int32_t>(TfLiteRound(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/portable_tensor_utils.cc:66:        static_cast<int32_t>(TfLiteRound(values[i] * scaling_factor_inv));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/portable_tensor_utils.cc:107:      nudged_zero_point = static_cast<int8_t>(round(zero_point_double));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/portable_tensor_utils.cc:115:        TfLiteRound(*offset + values[i] * scaling_factor_inv));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/portable_tensor_utils.cc:543:      const int32_t quant_output = static_cast<int32_t>(round(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/concatenation.h:126:          const int32_t value = static_cast<int32_t>(tflite::TfLiteRound(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:464:    const float rescaled = TfLiteRound(transformed * inverse_scale);
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:510:    const FloatT sample_val = TfLiteRound(val * output_scaling_inv);
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:512:        TfLiteRound((val_next * output_scaling_inv +
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:513:                     TfLiteRound(val * output_scaling_inv)) /
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:515:    const FloatT midpoint_val = TfLiteRound(val_midpoint * output_scaling_inv);
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:517:    const FloatT bias = TfLiteRound(midpoint_err / 2);
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:524:      std::max<FloatT>(TfLiteRound(LUTTransform<FloatT>(
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/cppmath.h:35:DECLARE_STD_GLOBAL_SWITCH1(TfLiteRound, round)
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/quantization_util.cc:73:  auto q_fixed = static_cast<int64_t>(TfLiteRound(q * (1LL << 31)));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/quantization_util.cc:372:    nudged_zero_point = static_cast<uint16_t>(TfLiteRound(zero_point_from_min));
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/quantization_util.cc:389:        TfLiteRound(clamped_shifted * inv_nudged_scale) * nudged_scale +
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/quantization_util.cc:396:  // Using TfLiteRound instead of std::round and std::log instead of
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/quantization_util.cc:400:  const float x_log2_rounded = TfLiteRound(x_log2);
+/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/kernel_util.cc:346:  const float tmp = TfLiteRound(f / scale);
+
+===== 5. INSPECT VALIDATED V17 MVE DEQUANTIZE STYLE =====
+DEQUANTIZE_MVE_MATCHES=13
+
+   25: #include "tensorflow/lite/micro/kernels/dequantize.h"
+   26: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   27: #include "tensorflow/lite/micro/micro_log.h"
+   28: #include <cstdint>
+   29: #include <cstring>
+   30: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+   31: #include <arm_mve.h>
+   32: #endif
+   33: 
+   34: namespace tflite {
+   35: 
+   36: void* DequantizeInit(TfLiteContext* context, const char* buffer,
+   37:                      size_t length) {
+   38:   TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
+   39:   return context->AllocatePersistentBuffer(context, sizeof(DequantizeOpData));
+
+   41: 
+   42: 
+   43: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+   44: // V15 production fastpath for the validated Heat-Stroke operator-77 tensor.
+   45: // The interleaved store order was bitwise verified in the V14 diagnostic.
+   46: static bool HeatstrokeV15DequantizeMveTarget(
+   47:     const RuntimeShape& input_shape,
+   48:     const RuntimeShape& output_shape,
+   49:     const int8_t* input_data,
+   50:     float* output_data,
+   51:     float scale,
+   52:     int32_t zero_point) {
+   53: 
+   54:   // Diagnostic only: report the actual runtime arguments before guard checks.
+   55:   // At most eight int8 DEQUANTIZE calls are reported during one boot.
+
+  112:     const int32x4_t q0 = vmovlbq_s16(even16);
+  113:     const int32x4_t q1 = vmovltq_s16(even16);
+  114:     const int32x4_t q2 = vmovlbq_s16(odd16);
+  115:     const int32x4_t q3 = vmovltq_s16(odd16);
+  116: 
+  117:     const float32x4_t f0 = vmulq_n_f32(vcvtq_f32_s32(q0), scale);
+  118:     const float32x4_t f1 = vmulq_n_f32(vcvtq_f32_s32(q1), scale);
+  119:     const float32x4_t f2 = vmulq_n_f32(vcvtq_f32_s32(q2), scale);
+  120:     const float32x4_t f3 = vmulq_n_f32(vcvtq_f32_s32(q3), scale);
+  121: 
+  122:     float32x4x4_t interleaved;
+  123:     interleaved.val[0] = f0;
+  124:     interleaved.val[1] = f2;
+  125:     interleaved.val[2] = f1;
+  126:     interleaved.val[3] = f3;
+
+  144:     case kTfLiteInt8: {
+  145:   const RuntimeShape input_shape = tflite::micro::GetTensorShape(input);
+  146:   const RuntimeShape output_shape = tflite::micro::GetTensorShape(output);
+  147:   const int8_t* input_data = tflite::micro::GetTensorData<int8_t>(input);
+  148:   float* output_data = tflite::micro::GetTensorData<float>(output);
+  149:   bool used_v15_mve = false;
+  150: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+  151:   used_v15_mve = HeatstrokeV15DequantizeMveTarget(
+  152:       input_shape, output_shape, input_data, output_data,
+  153:       data->quantization_params.scale,
+  154:       data->quantization_params.zero_point);
+  155: #endif
+  156:   if (used_v15_mve) {
+  157:     static bool v15_marker_printed = false;
+  158:     if (!v15_marker_printed) {
+
+===== 6. IDENTIFY COMPILED QUANTIZE OBJECTS =====
+COMPILED_QUANTIZE_SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/dequantize_common.cc
+COMPILED_QUANTIZE_SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize.cc
+COMPILED_QUANTIZE_SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc
+COMPILED_QUANTIZE_SOURCE=(link command or other)
+QUANTIZE_COMPILE_COMMANDS=4
+
+===== 7. LIST ALL QUANTIZE OPERATORS IN THE MODEL =====
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797382571.965197  820522 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797382571.965394  820522 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+I0000 00:00:1797382571.996643  820522 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797382572.793121  820522 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797382572.793327  820522 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+
+QUANTIZE_OPERATOR=17
+INPUT_TENSOR index=30 name='/cvf/cvf.0/Pad_output_0' type=FLOAT32 shape=[1, 902, 6] scales=[] zero_points=[]
+OUTPUT_TENSOR index=31 name='/cvf/cvf.0/Pad_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 902, 6] scales=[0.037776194512844086] zero_points=[0]
+
+QUANTIZE_OPERATOR=19
+INPUT_TENSOR index=34 name='/Gather_5_output_0' type=FLOAT32 shape=[1, 1800] scales=[] zero_points=[]
+OUTPUT_TENSOR index=35 name='/Gather_5_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scales=[0.02881852351129055] zero_points=[0]
+
+QUANTIZE_OPERATOR=21
+INPUT_TENSOR index=37 name='/Gather_4_output_0' type=FLOAT32 shape=[1, 1800] scales=[] zero_points=[]
+OUTPUT_TENSOR index=38 name='/Gather_4_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scales=[0.0263220202177763] zero_points=[0]
+
+QUANTIZE_OPERATOR=23
+INPUT_TENSOR index=40 name='/Gather_3_output_0' type=FLOAT32 shape=[1, 1800] scales=[] zero_points=[]
+OUTPUT_TENSOR index=41 name='/Gather_3_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scales=[0.02819562889635563] zero_points=[0]
+
+QUANTIZE_OPERATOR=25
+INPUT_TENSOR index=43 name='/Gather_2_output_0' type=FLOAT32 shape=[1, 1800] scales=[] zero_points=[]
+OUTPUT_TENSOR index=44 name='/Gather_2_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scales=[0.026440665125846863] zero_points=[0]
+
+QUANTIZE_OPERATOR=27
+INPUT_TENSOR index=46 name='/Gather_1_output_0' type=FLOAT32 shape=[1, 1800] scales=[] zero_points=[]
+OUTPUT_TENSOR index=47 name='/Gather_1_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scales=[0.037776194512844086] zero_points=[0]
+
+QUANTIZE_OPERATOR=29
+INPUT_TENSOR index=49 name='/Gather_output_0' type=FLOAT32 shape=[1, 1800] scales=[] zero_points=[]
+OUTPUT_TENSOR index=50 name='/Gather_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scales=[0.028659837320446968] zero_points=[0]
+
+QUANTIZE_OPERATOR=73
+INPUT_TENSOR index=121 name='/cvf/cvf.4/Pad_output_0' type=FLOAT32 shape=[1, 906, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=122 name='/cvf/cvf.4/Pad_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 906, 32] scales=[0.055356524884700775] zero_points=[0]
+
+QUANTIZE_OPERATOR=117
+INPUT_TENSOR index=191 name='/cvf/cvf.8/Pad_output_0' type=FLOAT32 shape=[1, 910, 128] scales=[] zero_points=[]
+OUTPUT_TENSOR index=192 name='/cvf/cvf.8/Pad_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 910, 128] scales=[0.04851965978741646] zero_points=[0]
+
+QUANTIZE_OPERATOR=138
+INPUT_TENSOR index=227 name='/Concat_1_output_0' type=FLOAT32 shape=[1, 900, 16] scales=[] zero_points=[]
+OUTPUT_TENSOR index=228 name='/Transpose_2_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 900, 16] scales=[0.5809819102287292] zero_points=[0]
+
+QUANTIZE_OPERATOR=144
+INPUT_TENSOR index=235 name='/tcn_blocks.0/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=236 name='/tcn_blocks.0/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.2410353571176529] zero_points=[0]
+
+QUANTIZE_OPERATOR=150
+INPUT_TENSOR index=243 name='/tcn_blocks.1/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=244 name='/tcn_blocks.1/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.26148852705955505] zero_points=[0]
+
+QUANTIZE_OPERATOR=156
+INPUT_TENSOR index=251 name='/tcn_blocks.2/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=252 name='/tcn_blocks.2/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.3445577919483185] zero_points=[0]
+
+QUANTIZE_OPERATOR=162
+INPUT_TENSOR index=259 name='/tcn_blocks.3/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=260 name='/tcn_blocks.3/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.44952285289764404] zero_points=[0]
+
+QUANTIZE_OPERATOR=168
+INPUT_TENSOR index=267 name='/tcn_blocks.4/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=268 name='/tcn_blocks.4/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.5538598895072937] zero_points=[0]
+
+QUANTIZE_OPERATOR=174
+INPUT_TENSOR index=275 name='/tcn_blocks.5/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=276 name='/tcn_blocks.5/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.686407744884491] zero_points=[0]
+
+QUANTIZE_OPERATOR=180
+INPUT_TENSOR index=283 name='/tcn_blocks.6/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=284 name='/tcn_blocks.6/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.686407744884491] zero_points=[0]
+
+QUANTIZE_OPERATOR=186
+INPUT_TENSOR index=291 name='/tcn_blocks.7/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=292 name='/tcn_blocks.7/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.737893283367157] zero_points=[0]
+
+QUANTIZE_OPERATOR=192
+INPUT_TENSOR index=299 name='/tcn_blocks.8/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=300 name='/tcn_blocks.8/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.8709135055541992] zero_points=[0]
+
+QUANTIZE_OPERATOR=198
+INPUT_TENSOR index=307 name='/tcn_blocks.9/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scales=[] zero_points=[]
+OUTPUT_TENSOR index=308 name='/tcn_blocks.9/Relu_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 900, 32] scales=[0.9981051087379456] zero_points=[0]
+
+TOTAL_QUANTIZE_OPERATORS=20
+MODEL_QUANTIZE_SCAN=PASS
+
+===== 8. INSPECT EXISTING TFLM SOURCE-REPLACEMENT HELPER =====
+
+  184: # End isolated TFLM DIV source replacement.
+  185: # ------------------------------------------------------------
+  186: 
+  187: # ------------------------------------------------------------
+  188: # Isolated TFLM MicroInterpreterGraph source replacement for V3.
+  189: # Adds operator-index and cycle instrumentation only to DIV nodes.
+  190: # The shared TFLM checkout remains unchanged.
+  191: # ------------------------------------------------------------
+  192: 
+  193: set(_heatstroke_tflm_original_graph
+  194:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_graph.cc")
+  195: 
+  196: set(_heatstroke_tflm_candidate_graph
+  197:     "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/source/micro_interpreter_graph.cc")
+  198: 
+  199: if(NOT TARGET modules__tflite-micro)
+  200:     message(FATAL_ERROR
+
+  359: # ------------------------------------------------------------
+  360: if(NOT TARGET modules__tflite-micro)
+  361:     message(FATAL_ERROR "TFLM target modules__tflite-micro is unavailable")
+  362: endif()
+  363: 
+  364: function(_heatstroke_v6_replace_tflm_source ORIGINAL CANDIDATE LABEL)
+  365:     if(NOT EXISTS "${CANDIDATE}")
+  366:         message(FATAL_ERROR "V6 candidate source does not exist: ${CANDIDATE}")
+  367:     endif()
+  368: 
+  369:     get_filename_component(_original_abs "${ORIGINAL}" ABSOLUTE)
+  370:     get_filename_component(_candidate_abs "${CANDIDATE}" ABSOLUTE)
+  371: 
+  372:     get_target_property(_current_sources modules__tflite-micro SOURCES)
+  373:     if(NOT _current_sources)
+  374:         message(FATAL_ERROR "Could not read TFLM source list for ${LABEL}")
+  375:     endif()
+
+  419: endfunction()
+  420: 
+  421: get_filename_component(
+  422:     _heatstroke_v6_workspace "${CMAKE_CURRENT_SOURCE_DIR}" DIRECTORY)
+  423: 
+  424: _heatstroke_v6_replace_tflm_source(
+  425:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc"
+  426:     "${_heatstroke_v6_workspace}/source/reduce_common.cc"
+  427:     "MEAN")
+  428: 
+  429: _heatstroke_v6_replace_tflm_source(
+  430:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+  431:     "${_heatstroke_v6_workspace}/source/mirror_pad.cc"
+  432:     "MIRROR_PAD")
+  433: 
+  434: # ------------------------------------------------------------
+  435: _heatstroke_v6_replace_tflm_source(
+
+  440: _heatstroke_v6_replace_tflm_source(
+  441:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc"
+  442:     "${_heatstroke_v6_workspace}/source/comparisons.cc"
+  443:     "COMPARISONS")
+  444: 
+  445: _heatstroke_v6_replace_tflm_source(
+  446:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc"
+  447:     "${_heatstroke_v6_workspace}/source/exp.cc"
+  448:     "EXP")
+  449: 
+  450: # V15 local DEQUANTIZE MVE source
+  451: _heatstroke_v6_replace_tflm_source(
+  452:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/dequantize.cc"
+  453:     "${_heatstroke_v6_workspace}/source/dequantize.cc"
+  454:     "EXP")
+  455: 
+  456: _heatstroke_v6_replace_tflm_source(
+
+  457:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc"
+  458:     "${_heatstroke_v6_workspace}/source/add.cc"
+  459:     "ADD")
+  460: 
+  461: _heatstroke_v6_replace_tflm_source(
+  462:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub.cc"
+  463:     "${_heatstroke_v6_workspace}/source/sub.cc"
+  464:     "SUB")
+  465: 
+  466: # End isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+  467: # ------------------------------------------------------------
+  468: 
+  469: set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+  470: 
+  471: target_include_directories(app PRIVATE
+  472:     "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+  473:     "${INC_GEN_DIR}"
+
+===== 9. AUDIT COMPLETION =====
+V18_FIRMWARE_MODIFIED=NO
+V18_SOURCE_MODIFIED=NO
+SHARED_TFLM_MODIFIED=NO
+BUILD_STARTED=NO
+FLASH=NO
+OSPI1_WRITE=NO
+V19_QUANTIZE_DETAIL_AUDIT=COMPLETE
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_rounding_mve_detail_20261216_085611.log
+V19_DETAIL_EXIT_CODE=0
+V19_DETAIL_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_rounding_mve_detail_20261216_085611.log

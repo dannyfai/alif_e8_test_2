@@ -1,0 +1,33 @@
+============================================================
+HEATSTROKE V25 MVE VECTOR CLAMP + DIRECT SCATTER STORE
+============================================================
+STAMP=20261216_213327
+V24_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v24_quantize_scatter_bytestore_20261216_195854
+V25_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v25_vector_clamp_scatter_20261216_213327
+V25_BUILD=/home/user/sdk-alif/build_heatstroke_v25_vector_clamp_scatter_20261216_213327
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v25_vector_clamp_scatter_20261216_213327_build.log
+
+===== 1. PREFLIGHT =====
+HASH_CHECK file=/home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525/zephyr/zephyr.bin sha256=4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+HASH_CHECK file=/home/user/sdk-alif/build_heatstroke_v21_vector_guard_20261216_124544/zephyr/zephyr.bin sha256=af5bab6717bcad31c6fade98212630259378f38ed0170c8052c5bd96fc79d94b
+HASH_CHECK file=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc sha256=79eb9df1db996e3310d453a41ca64f2ff025c2581d2d68f763f0e363c66d73ee
+HASH_CHECK file=/home/user/sdk-alif/build_heatstroke_v24_quantize_scatter_bytestore_20261216_195854/zephyr/zephyr.bin sha256=66e5cd0e4ce2c09781d909dfb3a8c81a2281e5021fd7e7fe53325bcad73ce32e
+HASH_CHECK file=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v24_quantize_scatter_bytestore_20261216_195854/source/quantize_common.cc sha256=23eb11efdbe20c900be91483f19990f0e54e215191b30e5d00ac394cfef632c8
+HASH_CHECK file=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc sha256=3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275
+HASH_CHECK file=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite sha256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+AVAILABLE_DISK_BYTES=118229856256
+BASELINE_HASH_PREFLIGHT=PASS
+DISK_SPACE_PREFLIGHT=PASS
+
+===== 2. CHECK MVE INTRINSIC SUPPORT =====
+V25_MVE_VECTOR_SELECT=PASS
+V25_MVE_HORIZONTAL_REDUCTION=PASS
+V25_MVE_SCATTER_BYTE_STORE=PASS
+PROBE_ASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v25_vector_clamp_scatter_20261216_213327_mve_probe.s
+
+===== 3. CREATE ISOLATED V25 WORKSPACE =====
+V25_CLONE_FROM_V24=PASS
+V24_WORKSPACE_MODIFIED=NO
+
+===== 4. PATCH V24 HELPER INTO V25 VECTOR CLAMP =====
+PATCH_ABORT: expected token missing: lower_flags_vector

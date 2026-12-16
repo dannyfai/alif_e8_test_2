@@ -1,0 +1,165 @@
+============================================================
+V20 / V21 QUANTIZE GENERATED-ASSEMBLY AUDIT
+============================================================
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_audit_20261216_144702.log
+OUTPUT_PREFIX=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702
+MODE=READ_ONLY_NO_BUILD_NO_FLASH
+AVAILABLE_DISK_KB=116633296
+
+===== 1. BASELINE AND SOURCE HASH VERIFICATION =====
+V18_FIRMWARE_SHA=4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+V18_FIRMWARE_HASH=PASS
+V20_FIRMWARE_SHA=5fa2fd0e6ada82121a86b709aa9bb66093561ab6bcdde24ba0343a36ea76f53d
+V20_FIRMWARE_HASH=PASS
+V21_FIRMWARE_SHA=af5bab6717bcad31c6fade98212630259378f38ed0170c8052c5bd96fc79d94b
+V21_FIRMWARE_HASH=PASS
+V20_SOURCE_SHA=e7c4fb549c25db922fde60ab9f402c194e90d7947dba2ea78720e4543dc67a02
+V20_SOURCE_HASH=PASS
+V21_SOURCE_SHA=79eb9df1db996e3310d453a41ca64f2ff025c2581d2d68f763f0e363c66d73ee
+V21_SOURCE_HASH=PASS
+SHARED_TFLM_SHA=3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275
+SHARED_TFLM_HASH=PASS
+
+===== 2. LOCATE EXACT COMPILED OBJECTS =====
+V20_OBJECT=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc.obj
+V21_OBJECT=/home/user/sdk-alif/build_heatstroke_v21_vector_guard_20261216_124544/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc.obj
+V20_OBJECT_BYTES=98704
+V21_OBJECT_BYTES=107312
+2a1fd8aca44d32012cc592202483e9b2dc993fedc905188a9a6f17de182a3822  /home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc.obj
+2c54eeda6d0d583fed0cae8e8c64eba3c87671f643d2b1b04fa800b98d66dc68  /home/user/sdk-alif/build_heatstroke_v21_vector_guard_20261216_124544/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc.obj
+
+===== 3. LOCATE ARM BINUTILS =====
+GNU objdump (Zephyr SDK 0.17.0) 2.38
+
+===== 4. DISASSEMBLE V20 AND V21 OBJECTS =====
+V20_ASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v20.asm
+V21_ASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v21.asm
+V20_SYMBOLS=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v20_symbols.txt
+V21_SYMBOLS=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v21_symbols.txt
+
+===== 5. QUANTIZE HELPER SYMBOL CHECK =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v20_symbols.txt:1:00000000 00000001 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::marker_printed
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v20_symbols.txt:2:00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::mve_values
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v20_symbols.txt:3:00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::total_values
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v20_symbols.txt:4:00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::saturated_values
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v20_symbols.txt:5:00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::scalar_fallback_values
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v20_symbols.txt:6:00000000 00000004 b tflite::HeatstrokeV20QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::calls
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v21_symbols.txt:1:00000000 00000001 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::marker_printed
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v21_symbols.txt:2:00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::mve_values
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v21_symbols.txt:3:00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::total_values
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v21_symbols.txt:4:00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::saturated_values
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v21_symbols.txt:5:00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::scalar_fallback_values
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v21_symbols.txt:6:00000000 00000004 b tflite::HeatstrokeV21QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::calls
+
+===== 6. EXTRACT HOT-FUNCTION ASSEMBLY AND COUNT INSTRUCTIONS =====
+
+V21_HELPER_SYMBOL=NOT_SEPARATE
+V21_NOTE=May be inlined; showing object-wide instruction evidence
+V21_MVE_VECTOR_INSTRUCTION_COUNT=54
+V21_BRANCH_INSTRUCTION_COUNT=8
+V21_CALL_INSTRUCTION_COUNT=34
+V21_FLOAT_DIV_INSTRUCTION_COUNT=4
+V21_SCALAR_MEMORY_INSTRUCTION_COUNT=154
+V21_TOTAL_DECODED_INSTRUCTIONS=842
+V21_EXCERPT=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v20.helper_excerpt.txt
+V21_EXCERPT_LINES=260
+
+V21_HELPER_SYMBOL=NOT_SEPARATE
+V21_NOTE=May be inlined; showing object-wide instruction evidence
+V21_MVE_VECTOR_INSTRUCTION_COUNT=41
+V21_BRANCH_INSTRUCTION_COUNT=12
+V21_CALL_INSTRUCTION_COUNT=34
+V21_FLOAT_DIV_INSTRUCTION_COUNT=4
+V21_SCALAR_MEMORY_INSTRUCTION_COUNT=159
+V21_TOTAL_DECODED_INSTRUCTIONS=881
+V21_EXCERPT=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702_v21.helper_excerpt.txt
+V21_EXCERPT_LINES=260
+
+===== 7. COMPILER COMMAND AND OPTIMIZATION FLAGS =====
+
+--- V20 compile command ---
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc
+WORKING_DIRECTORY=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+COMMAND=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc
+
+--- V21 compile command ---
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc
+WORKING_DIRECTORY=/home/user/sdk-alif/build_heatstroke_v21_vector_guard_20261216_124544
+COMMAND=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_v21_vector_guard_20261216_124544/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_v21_vector_guard_20261216_124544/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_v21_vector_guard_20261216_124544/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/quantize_common.cc
+
+===== 8. SOURCE HOT-LOOP ANCHORS =====
+175:  if (!(scale > 0.0f) || !std::isfinite(scale)) {
+209:        vmulq_f32(values, inverse_vector);
+213:        vcmpleq_f32(approximate, lower_boundary);
+215:        vcmpleq_f32(upper_boundary, approximate);
+227:        vpselq_f32(approximate, zero_f, unsaturated_mask);
+229:    const int32x4_t rounded = vcvtaq_s32_f32(safe_q);
+236:    const float32x4_t distance_to_boundary =
+240:        vcmpleq_f32(distance_to_boundary, guard_vector);
+244:    const int32x4_t fallback_flags_vector =
+245:        vpselq_s32(one_i, zero_i, fallback_mask);
+246:    const int32x4_t lower_flags_vector =
+247:        vpselq_s32(one_i, zero_i, lower_mask);
+248:    const int32x4_t upper_flags_vector =
+249:        vpselq_s32(one_i, zero_i, upper_mask);
+253:    int32_t fallback_flags[4];
+254:    int32_t lower_flags[4];
+255:    int32_t upper_flags[4];
+259:    vst1q_s32(fallback_flags, fallback_flags_vector);
+260:    vst1q_s32(lower_flags, lower_flags_vector);
+261:    vst1q_s32(upper_flags, upper_flags_vector);
+269:      if (!std::isfinite(input_data[index]) || !std::isfinite(q)) {
+275:      if (lower_flags[lane] != 0) {
+276:        output_data[index] = static_cast<int8_t>(-128);
+281:      if (upper_flags[lane] != 0) {
+282:        output_data[index] = static_cast<int8_t>(127);
+287:      if (fallback_flags[lane] != 0) {
+289:        const float exact_q = input_data[index] / scale;
+291:        if (!std::isfinite(exact_q)) {
+296:            static_cast<int32_t>(TfLiteRound(exact_q)) +
+302:        output_data[index] = static_cast<int8_t>(exact_value);
+307:        output_data[index] = static_cast<int8_t>(candidate_lanes[lane]);
+
+===== 9. EXISTING CYCLE-COUNTER API SCAN =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/micro_interpreter_graph.cc:281:    const uint32_t tcn_v6_op_start_cycles = k_cycle_get_32();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/micro_interpreter_graph.cc:300:    const uint32_t tcn_v6_op_cycles = k_cycle_get_32() - tcn_v6_op_start_cycles;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/div.cc:66:  return k_cycle_get_32();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/div.cc:71:  const unsigned int elapsed = k_cycle_get_32() - start_cycles;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/div.cc:266:  const unsigned int v3_div_start_cycles = k_cycle_get_32();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/div.cc:310:        k_cycle_get_32() - v3_div_start_cycles);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/micro_interpreter_graph.cc.bak_pre_graphfix_20261214_214056:281:    const uint32_t tcn_v6_op_start_cycles = k_cycle_get_32();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/micro_interpreter_graph.cc.bak_pre_graphfix_20261214_214056:292:    const uint32_t tcn_v6_op_cycles = k_cycle_get_32() - tcn_v6_op_start_cycles;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/div.cc.bak_pre_graphfix_20261214_214056:64:  return k_cycle_get_32();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/div.cc.bak_pre_graphfix_20261214_214056:69:  const unsigned int elapsed = k_cycle_get_32() - start_cycles;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/div.cc.bak_pre_graphfix_20261214_214056:257:  const unsigned int v3_div_start_cycles = k_cycle_get_32();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/source/div.cc.bak_pre_graphfix_20261214_214056:299:        k_cycle_get_32() - v3_div_start_cycles);
+
+===== 10. EXISTING BUILD CONFIGURATION =====
+CONFIG_CPU_CORTEX_M=y
+CONFIG_CPU_CORTEX_M55=y
+CONFIG_CPU_CORTEX_M_HAS_SYSTICK=y
+CONFIG_CPU_CORTEX_M_HAS_BASEPRI=y
+CONFIG_CPU_CORTEX_M_HAS_VTOR=y
+CONFIG_CPU_CORTEX_M_HAS_SPLIM=y
+CONFIG_CPU_CORTEX_M_HAS_PROGRAMMABLE_FAULT_PRIOS=y
+CONFIG_CPU_CORTEX_M_HAS_CMSE=y
+# CONFIG_THREAD_RUNTIME_STATS is not set
+# CONFIG_DEBUG is not set
+# CONFIG_DEBUG_INFO is not set
+# CONFIG_DEBUG_THREAD_INFO is not set
+# CONFIG_DEBUG_COREDUMP is not set
+# CONFIG_TIMING_FUNCTIONS is not set
+# CONFIG_TRACING is not set
+# CONFIG_DEBUG_OPTIMIZATIONS is not set
+
+===== FINAL STATUS =====
+V20_OBJECT_DISASSEMBLY=PASS
+V21_OBJECT_DISASSEMBLY=PASS
+SOURCE_MODIFIED=NO
+BUILD_MODIFIED=NO
+FIRMWARE_MODIFIED=NO
+FLASH=NO
+OSPI1_WRITE=NO
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_audit_20261216_144702.log
+ASSEMBLY_OUTPUT_PREFIX=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v21_quantize_assembly_20261216_144702
+AUDIT_RESULT=PASS

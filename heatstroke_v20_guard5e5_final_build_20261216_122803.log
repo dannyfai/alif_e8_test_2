@@ -1,0 +1,78 @@
+============================================================
+V20 QUANTIZE MVE - FINAL GUARD 5e-5 BUILD
+============================================================
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc
+BUILD=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v20_guard5e5_final_build_20261216_122803.log
+
+===== 1. PREFLIGHT =====
+V18_FIRMWARE_SHA=4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+CURRENT_V20_FIRMWARE_SHA=6062bf1137bf6c688dc5a65807621e72812ff994d6790719c47c2a81e35c1d0d
+SHARED_TFLM_SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc
+SHARED_TFLM_SHA=3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275
+PREFLIGHT=PASS
+
+===== 2. VERIFY THE ERROR-BOUND MARGIN =====
+FP32_UNIT_ROUNDOFF=5.960464477539e-08
+CANDIDATE_RELATIVE_BOUND=1.192092931035e-07
+REFERENCE_RELATIVE_BOUND=5.960464477539e-08
+ESTIMATED_DIFFERENCE_BOUND=2.306699798638e-05
+CONSERVATIVE_4U_BOUND=3.075599670410e-05
+BOUNDARY_GUARD=5.000000000000e-05
+GUARD_TO_CONSERVATIVE_BOUND_RATIO=1.6257
+GUARD_BOUND_CHECK=PASS
+
+===== 3. PRESERVE THE PRE-PATCH SOURCE =====
+SOURCE_BACKUP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common_v20_guard3e5_prepatch_20261216.cc
+SOURCE_BACKUP_SHA=64c9aa58dd830960de7244e1d493e071de20850b9408fa75c8a76720e1b43d3a
+
+===== 4. PATCH THE GUARD AND THE UART MARKER =====
+GUARD_CONSTANT=5.0e-5
+UART_GUARD_MARKER=5e-5
+V20_FASTPATH=PRESERVED
+SCALAR_REFERENCE_FALLBACK=PRESERVED
+
+--- Verify patched source lines ---
+124-  constexpr int kOutputTensorIndex = 192;
+125-  constexpr int kElementCount = 116480;
+126-  constexpr float kExpectedScale = 0.04851965978741646f;
+127:  constexpr float kBoundaryGuard = 5.0e-5f;
+128-
+129-  if (node == nullptr || node->inputs == nullptr ||
+130-      node->outputs == nullptr ||
+131-      node->inputs->size != 1 || node->outputs->size != 1) {
+132-    return false;
+--
+188-
+189-  if (!marker_printed) {
+190-    MicroPrintf(
+191:        "V20_QUANTIZE_MVE_FASTPATH_ACTIVE: input_tensor=191 "
+192:        "output_tensor=192 elements=116480 guard=5e-5");
+193-    marker_printed = true;
+194-  }
+195-
+196-  for (int i = 0; i < kElementCount; i += 4) {
+197-    const float32x4_t values = vld1q_f32(input_data + i);
+--
+251-      const float distance_to_half_boundary =
+252-          0.5f - distance_from_integer;
+253-
+254:      if (distance_to_half_boundary <= kBoundaryGuard) {
+255-        // Potentially rounding-sensitive lane: use exact FP32 division.
+256-        const float exact_q = input_data[index] / scale;
+257-
+258-        if (!std::isfinite(exact_q)) {
+259-          return false;
+
+===== 5. VERIFY CMAKE SOURCE SELECTION =====
+470-    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc"
+471-    "${_heatstroke_v6_workspace}/source/quantize_common.cc"
+472:    "QUANTIZE_V20_GUARDED_FASTPATH")
+473-
+474-set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+475-
+476-target_include_directories(app PRIVATE
+
+V20_GUARD5_FINAL_FAILED=1
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v20_guard5e5_final_build_20261216_122803.log

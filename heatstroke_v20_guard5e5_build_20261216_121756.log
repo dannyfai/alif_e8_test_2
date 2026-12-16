@@ -1,0 +1,76 @@
+============================================================
+V20 GUARDED QUANTIZE MVE - GUARD 5e-5
+============================================================
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+BUILD=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v20_guard5e5_build_20261216_121756.log
+
+===== 1. PREFLIGHT =====
+CURRENT_V20_FIRMWARE_SHA=6062bf1137bf6c688dc5a65807621e72812ff994d6790719c47c2a81e35c1d0d
+V18_FIRMWARE_SHA=4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+SHARED_QUANTIZE_SHA=3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275
+PREFLIGHT=PASS
+
+===== 2. BACK UP CURRENT V20 SOURCE AND FIRMWARE =====
+SOURCE_BACKUP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common_v20_guard3e5_backup.cc
+FIRMWARE_BACKUP=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/zephyr_v20_guard3e5_pre_review.bin
+V20_GUARD3E5_BACKUP=PASS
+
+===== 3. CALCULATE CONSERVATIVE ERROR BOUND =====
+FP32_UNIT_ROUNDOFF=5.960464477539e-08
+RECIPROCAL_MULTIPLY_RELATIVE_BOUND=1.192092931035e-07
+CONSERVATIVE_ABSOLUTE_BOUND_FOR_Q_LT_129=1.537799881035e-05
+NEW_BOUNDARY_GUARD=5.000000000000e-05
+GUARD_TO_BOUND_RATIO=3.2514
+GUARD_BOUND_CHECK=PASS
+
+===== 4. CHANGE ONLY THE GUARD VALUE =====
+Expected one old guard comment; found 0
+V20_GUARD_FIX_FAILED=1
+FAILED_COMMAND=python3 - "$SRC" <<'PY'
+from pathlib import Path
+import sys
+
+p = Path(sys.argv[1])
+s = p.read_text()
+
+old_constant = "constexpr float kBoundaryGuard = 3.0e-5f;"
+new_constant = "constexpr float kBoundaryGuard = 5.0e-5f;"
+
+old_comment = "A 3.0e-5 distance-to-boundary guard is deliberately conservative."
+new_comment = "A 5.0e-5 distance-to-boundary guard is deliberately conservative."
+
+if s.count(old_constant) != 1:
+    raise SystemExit(
+        f"Expected one old guard constant; found {s.count(old_constant)}"
+    )
+
+if s.count(old_comment) != 1:
+    raise SystemExit(
+        f"Expected one old guard comment; found {s.count(old_comment)}"
+    )
+
+s = s.replace(old_constant, new_constant, 1)
+s = s.replace(old_comment, new_comment, 1)
+
+if s.count(new_constant) != 1:
+    raise SystemExit("New guard constant verification failed")
+
+if old_constant in s or old_comment in s:
+    raise SystemExit("Old guard text remains")
+
+if "HeatstrokeV20QuantizeMveFastpath" not in s:
+    raise SystemExit("V20 fast path missing")
+
+if "reference_ops::AffineQuantize(" not in s:
+    raise SystemExit("Scalar fallback missing")
+
+p.write_text(s)
+
+print("GUARD_UPDATED=5.0e-5")
+print("GUARD_CONSTANT_COUNT=1")
+print("V20_FASTPATH=PRESERVED")
+print("SCALAR_FALLBACK=PRESERVED")
+PY
+
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v20_guard5e5_build_20261216_121756.log

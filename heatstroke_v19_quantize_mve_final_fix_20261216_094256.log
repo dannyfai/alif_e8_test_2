@@ -1,0 +1,708 @@
+============================================================
+V19 QUANTIZE MVE - EXACT HELPER REPLACEMENT
+============================================================
+WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+BUILD=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_mve_final_fix_20261216_094256.log
+
+===== 1. VERIFY EXISTING WORKSPACE =====
+V19_WORKSPACE=PASS
+V19_BUILD_CONFIGURATION=PASS
+
+===== 2. REPLACE COMPLETE DIAGNOSTIC HELPER =====
+V19_HELPER_REPLACEMENT=PASS
+MVE_RECIPROCAL_MULTIPLY=YES
+MVE_VECTOR_ROUNDING=YES
+SAFE_VECTOR_CONVERSION=YES
+INT8_SATURATION=YES
+SCALAR_REFERENCE_OUTPUT=PRESERVED
+
+===== 3. VERIFY SOURCE AND BASELINES =====
+181:        "V19_QUANTIZE_MVE_DIAG_ACTIVE: input_tensor=191 "
+216:        vcvtaq_s32_f32(safe_q);
+306:        "V19_QUANTIZE_MVE_DIAG: calls=%u values=%u mismatches=%u "
+SHARED_QUANTIZE_SHA=3f40db7c25a97b8df306bc703bd8e80eec5c5f33d543e00add15cdcc3918f275
+V18_FIRMWARE_SHA=4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+V18_UNMODIFIED=YES
+SHARED_TFLM_UNMODIFIED=YES
+
+===== 4. INCREMENTAL BUILD =====
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base (cached)).
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application
+-- CMake version: 3.31.10
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_he
+-- Snippet(s): ospi-flash ethos-u55-enable
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_he.dts
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application/boards/alif_e8_common.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ospi-flash/e8_ospi1.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ethos-u55-enable/snippet.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/sleep.overlay
+-- Generated zephyr.dts: /home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/zephyr.dts
+-- Generated pickled edt: /home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/dts.cmake
+Parsing /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application/Kconfig
+Loaded configuration '/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/.config'
+No change to configuration in '/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/.config'
+No change to Kconfig header in '/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/include/generated/zephyr/autoconf.h'
+CMake Warning at /home/user/sdk-alif/zephyr/soc/alif/ensemble/common/debug_metadata.cmake:23 (message):
+  Alif SVD file not found:
+  /home/user/sdk-alif/tools/alif_ensemble-cmsis-dfp/Debug/SVD/AE822FA0E5597BS0_CM55_HE_View.svd
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:8 (include)
+
+
+-- *******************************************************
+-- PROJECT_NAME                           : ethosu_core_driver
+-- ETHOSU_TARGET_NPU_CONFIG               : ethos-u55-128
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- CMSIS_PATH                             : /home/user/sdk-alif/modules/hal/ethos_u/../cmsis
+-- ETHOSU_LOG_ENABLE                      : ON
+-- ETHOSU_LOG_SEVERITY                    : warning
+-- ETHOSU_INFERENCE_TIMEOUT               : Default (no timeout)
+-- *******************************************************
+-- Including default API config parameters...
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- MLEK log is disabled
+-- **************************************************
+-- Library:                mlek_log
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- **************************************************
+-- *******************************************************
+-- Library                    : arm_math
+-- CMAKE_SYSTEM_PROCESSOR     : arm
+-- *******************************************************
+-- Adding TensorFlow Lite Micro framework to the build...
+-- *******************************************************
+-- Library: ml_framework_tflm
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library: ml_framework_iface
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                common_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : asr_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : kws_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : noise_reduction_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : img_class_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : object_detection_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : vww_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : ad_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                inference_runner_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- Created interface target: mlek::asr_impl
+-- Created interface target: mlek::kws_impl
+-- Created interface target: mlek::noise_reduction_impl
+-- Created interface target: mlek::img_class_impl
+-- Created interface target: mlek::object_detection_impl
+-- Created interface target: mlek::vww_impl
+-- Created interface target: mlek::ad_impl
+-- Created interface target: mlek::inference_runner_impl
+CMake Warning at /home/user/sdk-alif/zephyr/CMakeLists.txt:2224 (message):
+  
+
+        The CMake build type was set to 'Release', but the optimization flag was set to '-Os'.
+        This may be intentional and the warning can be turned off by setting the CMake variable 'NO_BUILD_TYPE_WARNING'
+
+
+-- HEATSTROKE_DIV_SOURCE_SWAP=PASS
+-- HEATSTROKE_DIV_ORIGINAL_REMOVED=1
+-- HEATSTROKE_DIV_CANDIDATE_REGISTERED=1
+-- HEATSTROKE_DIV_ORIGINAL_REMAINING=0
+-- HEATSTROKE_TFLM_TOPK_REGISTERED=1
+-- HEATSTROKE_DIV_CANDIDATE_PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc
+-- HEATSTROKE_GRAPH_SOURCE_SWAP=PASS
+-- HEATSTROKE_GRAPH_ORIGINAL_REMOVED=1
+-- HEATSTROKE_GRAPH_CANDIDATE_REGISTERED=1
+-- HEATSTROKE_GRAPH_ORIGINAL_REMAINING=0
+-- HEATSTROKE_GRAPH_CANDIDATE_PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/micro_interpreter_graph.cc
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- TCN V6 model: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+-- Ethos-U config: H128
+-- Ethos-U memory mode: Shared_Sram
+-- Using /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+++ Converting symmetric394_int8mask_cast_cvf1_gather_vela.tflite to    symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+-- HEATSTROKE_V6_MEAN_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_MEAN_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/reduce_common.cc
+-- HEATSTROKE_V6_MIRROR_PAD_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_MIRROR_PAD_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/mirror_pad.cc
+-- HEATSTROKE_V6_MUL_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_MUL_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/mul.cc
+-- HEATSTROKE_V6_COMPARISONS_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_COMPARISONS_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/comparisons.cc
+-- HEATSTROKE_V6_EXP_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_EXP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/exp.cc
+-- HEATSTROKE_V6_EXP_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_EXP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/dequantize.cc
+-- HEATSTROKE_V6_ADD_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_ADD_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/add.cc
+-- HEATSTROKE_V6_SUB_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_SUB_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/sub.cc
+-- HEATSTROKE_V6_QUANTIZE_V19_DIAGNOSTIC_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_QUANTIZE_V19_DIAGNOSTIC_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc
+-- HEATSTROKE_ETHOSU_SOURCE_SWAP=PASS
+-- HEATSTROKE_ETHOSU_ORIGINAL_REMOVED=1
+-- HEATSTROKE_ETHOSU_CANDIDATE_REGISTERED=1
+-- HEATSTROKE_ETHOSU_ORIGINAL_REMAINING=0
+-- HEATSTROKE_ETHOSU_CANDIDATE_PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/ethos_u_quiet/ethosu.cc
+-- Configuring done (4.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+-- west build: building application
+[1/472] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[2/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/quantize_common.cc.obj
+[3/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/strided_slice_common.cc.obj
+[4/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/split.cc.obj
+[5/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/strided_slice.cc.obj
+[6/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/unidirectional_sequence_lstm.cc.obj
+[7/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/tanh.cc.obj
+[8/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/svdf.cc.obj
+[9/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/sub.cc.obj
+[10/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub_common.cc.obj
+[11/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/split_v.cc.obj
+[12/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/squeeze.cc.obj
+[13/471] Building C object zephyr/arch/common/CMakeFiles/isr_tables.dir/isr_tables.c.obj
+[14/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/squared_difference.cc.obj
+[15/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/space_to_depth.cc.obj
+[16/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/svdf_common.cc.obj
+[17/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.cc.obj
+[18/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc.obj
+[19/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/TflmTensor.cc.obj
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/fwk/tflm/TflmTensor.cc: In member function 'virtual arm::app::fwk::iface::QuantParams arm::app::fwk::tflm::TflmTensor::GetQuantParams()':
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/fwk/tflm/TflmTensor.cc:98:49: warning: implicit conversion from 'float' to 'double' to match other operand of binary expression [-Wdouble-promotion]
+   98 |         } else if (this->m_tensor->params.scale != 0.0) {
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+[20/471] 
+[21/471] Building CXX object CMakeFiles/app.dir/src/Main.cc.obj
+[22/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/zeros_like.cc.obj
+[23/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/var_handle.cc.obj
+[24/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/while.cc.obj
+[25/471] Building CXX object CMakeFiles/app.dir/src/MultisampleDataPack.cc.obj
+[26/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/VisualWakeWordModel.cc.obj
+[27/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/cpp/abi/cpp_dtors.c.obj
+[28/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/heap/heap.c.obj
+[29/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/Wav2LetterModel.cc.obj
+[30/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/YoloFastestModel.cc.obj
+[31/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/printk.c.obj
+[32/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_packaged.c.obj
+[33/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/MicroNetKwsModel.cc.obj
+[34/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/thread_entry.c.obj
+[35/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/sem.c.obj
+[36/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/dec.c.obj
+[37/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/reboot.c.obj
+[38/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/hex.c.obj
+[39/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_complete.c.obj
+[40/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/mpsc_pbuf.c.obj
+[41/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/TensorFlowLiteMicro.cc.obj
+[42/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[43/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/ring_buffer.c.obj
+[44/471] Building ASM object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/startup.S.obj
+[45/471] Building C object zephyr/CMakeFiles/zephyr.dir/misc/generated/configs.c.obj
+[46/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/timeutil.c.obj
+[47/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/MobileNetModel.cc.obj
+[48/471] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/unpack.cc.obj
+[49/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/rb.c.obj
+[50/471] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/bitarray.c.obj
+[51/471] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/soc_common.c.obj
+[52/471] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_cache.c.obj
+[53/471] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/mpu_regions.c.obj
+[54/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/AdModel.cc.obj
+[55/471] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/tracing/tracing_none.c.obj
+[56/471] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/backends/log_backend_uart.c.obj
+[57/471] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/mem_mgmt/mem_attr.c.obj
+[58/471] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_output.c.obj
+[59/471] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_msg.c.obj
+[60/471] Linking CXX static library modules/tflite-micro/libmodules__tflite-micro.a
+[61/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/RNNoiseModel.cc.obj
+[62/471] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_core.c.obj
+[63/471] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/tgu.c.obj
+[64/471] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/sau_tcm_ns_setup.c.obj
+[65/471] Linking C static library zephyr/arch/common/libisr_tables.a
+[66/471] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_mgmt.c.obj
+[67/471] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/__aeabi_atexit.c.obj
+[68/471] Building ASM object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi_on_reset.S.obj
+[69/471] Generating linker_zephyr_pre0.cmd
+[70/471] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/system.c.obj
+[71/471] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault_s.S.obj
+[72/471] Building C object zephyr/arch/common/CMakeFiles/arch__common.dir/sw_isr_common.c.obj
+[73/471] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/tls.c.obj
+[74/471] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/mram_rw.c.obj
+[75/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/exc_exit.c.obj
+[76/471] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi.c.obj
+[77/471] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/vector_table.S.obj
+[78/471] Building C object zephyr/CMakeFiles/zephyr.dir/drivers/flash/flash_util.c.obj
+[79/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/scb.c.obj
+[80/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread_abort.c.obj
+[81/471] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/reset.S.obj
+[82/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fpu.c.obj
+[83/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/prep_c.c.obj
+[84/471] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/__aeabi_read_tp.S.obj
+[85/471] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap_helper.S.obj
+[86/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_manage.c.obj
+[87/471] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/fatal.c.obj
+[88/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_init.c.obj
+[89/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cpu_idle.c.obj
+[90/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/isr_wrapper.c.obj
+[91/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault.c.obj
+[92/471] Building C object zephyr/arch/arch/arm/core/cortex_m/cmse/CMakeFiles/arch__arm__core__cortex_m__cmse.dir/arm_core_cmse.c.obj
+[93/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread.c.obj
+[94/471] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cache.c.obj
+[95/471] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/cbprintf.c.obj
+[96/471] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/errno_wrap.c.obj
+[97/471] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/exit.c.obj
+[98/471] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_core_mpu.c.obj
+[99/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/TflmModel.cc.obj
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/fwk/tflm/TflmModel.cc: In function 'std::string arm::app::fwk::tflm::{anonymous}::InferNpuMemoryModeFromEthosUOp(const tflite::Model*)':
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/fwk/tflm/TflmModel.cc:65:39: warning: comparison of integer expressions of different signedness: 'uint32_t' {aka 'unsigned int'} and 'int' [-Wsign-compare]
+   65 |         if (!op || op->opcode_index() != ethos_u_opcode) {
+      |                    ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+[100/471] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/assert.c.obj
+[101/471] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/abort.c.obj
+[102/471] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/chk_fail.c.obj
+[103/471] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/malloc.c.obj
+[104/471] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/stdio.c.obj
+[105/471] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/locks.c.obj
+[106/471] Building C object zephyr/drivers/console/CMakeFiles/drivers__console.dir/uart_console.c.obj
+[107/471] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_mpu.c.obj
+[108/471] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/flash_page_layout.c.obj
+[109/471] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/common.c.obj
+[110/471] Building C object zephyr/drivers/ipm/CMakeFiles/drivers__ipm.dir/ipm_arm_mhuv2.c.obj
+[111/471] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_alif.c.obj
+[112/471] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_dw.c.obj
+[113/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_add_f64.c.obj
+[114/471] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj
+[115/471] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/flash_mram_alif.c.obj
+[116/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_abs_f64.c.obj
+[117/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/TestModel.cc.obj
+[118/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_dot_prod_f64.c.obj
+[119/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_offset_f64.c.obj
+[120/471] Building C object zephyr/drivers/misc/ethos_u/CMakeFiles/drivers__misc__ethos_u.dir/ethos_u.c.obj
+[121/471] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/cortex_m_systick.c.obj
+[122/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_negate_f64.c.obj
+[123/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_mult_f64.c.obj
+[124/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_abs_f32.c.obj
+[125/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_add_f32.c.obj
+[126/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_sub_f64.c.obj
+[127/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_scale_f64.c.obj
+[128/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_clip_f32.c.obj
+[129/471] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_ns16550.c.obj
+[130/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_mult_f32.c.obj
+[131/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_offset_f32.c.obj
+[132/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_negate_f32.c.obj
+[133/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_dot_prod_f32.c.obj
+[134/471] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/flash_ospi_is25wx.c.obj
+[135/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_scale_f32.c.obj
+[136/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_abs_f16.c.obj
+[137/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_clip_f16.c.obj
+[138/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_dot_prod_f16.c.obj
+[139/471] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_control_alif_ensemble.c.obj
+[140/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_add_f16.c.obj
+[141/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_offset_f16.c.obj
+[142/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_negate_f16.c.obj
+[143/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_abs_q31.c.obj
+[144/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_sub_f32.c.obj
+[145/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_mult_q31.c.obj
+[146/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_add_q31.c.obj
+[147/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_mult_f16.c.obj
+[148/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_clip_q31.c.obj
+[149/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_scale_f16.c.obj
+[150/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_sub_f16.c.obj
+[151/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_offset_q31.c.obj
+[152/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_shift_q31.c.obj
+[153/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_negate_q31.c.obj
+[154/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_dot_prod_q31.c.obj
+[155/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_abs_q15.c.obj
+[156/471] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/MicroMutableAllOpsResolver.cc.obj
+[157/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_dot_prod_q15.c.obj
+[158/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_clip_q15.c.obj
+[159/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_negate_q15.c.obj
+[160/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_mult_q15.c.obj
+[161/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_add_q15.c.obj
+[162/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_scale_q15.c.obj
+[163/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_offset_q15.c.obj
+[164/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_scale_q31.c.obj
+[165/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_sub_q31.c.obj
+[166/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_clip_q7.c.obj
+[167/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_add_q7.c.obj
+[168/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_shift_q15.c.obj
+[169/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_dot_prod_q7.c.obj
+[170/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_abs_q7.c.obj
+[171/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_sub_q15.c.obj
+[172/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_negate_q7.c.obj
+[173/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_offset_q7.c.obj
+[174/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_scale_q7.c.obj
+[175/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_xor_u32.c.obj
+[176/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_not_u32.c.obj
+[177/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_and_u16.c.obj
+[178/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_sub_q7.c.obj
+[179/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_not_u16.c.obj
+[180/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_xor_u16.c.obj
+[181/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_or_u16.c.obj
+[182/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_mult_q7.c.obj
+[183/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_or_u8.c.obj
+[184/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_or_u32.c.obj
+[185/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_shift_q7.c.obj
+[186/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_and_u32.c.obj
+[187/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_not_u8.c.obj
+[188/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/CommonTables/arm_const_structs_f16.c.obj
+[189/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_xor_u8.c.obj
+[190/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/CommonTables/arm_const_structs.c.obj
+[191/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/BasicMathFunctions/arm_and_u8.c.obj
+[192/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_fast_q15.c.obj
+[193/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_conj_f32.c.obj
+[194/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_q31.c.obj
+[195/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_q15.c.obj
+[196/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/CommonTables/arm_mve_tables.c.obj
+[197/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_dot_prod_q31.c.obj
+[198/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/CommonTables/arm_common_tables_f16.c.obj
+[199/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_dot_prod_q15.c.obj
+[200/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_f64.c.obj
+[201/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_conj_q31.c.obj
+[202/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/CommonTables/arm_mve_tables_f16.c.obj
+[203/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_squared_q15.c.obj
+[204/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_f32.c.obj
+[205/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_dot_prod_f32.c.obj
+[206/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_conj_q15.c.obj
+[207/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_squared_q31.c.obj
+[208/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mult_cmplx_f32.c.obj
+[209/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_squared_f64.c.obj
+[210/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mult_cmplx_q15.c.obj
+[211/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mult_real_f32.c.obj
+[212/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mult_cmplx_q31.c.obj
+[213/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_squared_f32.c.obj
+[214/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mult_real_q31.c.obj
+[215/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mult_real_q15.c.obj
+[216/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_conj_f16.c.obj
+[217/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mult_cmplx_f64.c.obj
+[218/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mult_real_f16.c.obj
+[219/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mult_cmplx_f16.c.obj
+[220/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_cos_q31.c.obj
+[221/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_cos_f32.c.obj
+[222/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_f16.c.obj
+[223/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_sin_q15.c.obj
+[224/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_sin_f32.c.obj
+[225/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_mag_squared_f16.c.obj
+[226/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_cos_q15.c.obj
+[227/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_sin_q31.c.obj
+[228/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_sqrt_q15.c.obj
+[229/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f64.c.obj
+[230/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_sqrt_q31.c.obj
+[231/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vlog_f64.c.obj
+[232/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vlog_q31.c.obj
+[233/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/ComplexMathFunctions/arm_cmplx_dot_prod_f16.c.obj
+[234/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f32.c.obj
+[235/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/CommonTables/arm_common_tables.c.obj
+[236/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_divide_q15.c.obj
+[237/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vlog_f32.c.obj
+[238/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_divide_q31.c.obj
+[239/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vinverse_f16.c.obj
+[240/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_atan2_f32.c.obj
+[241/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_entropy_f64.c.obj
+[242/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_atan2_f16.c.obj
+[243/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vexp_f16.c.obj
+[244/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vlog_q15.c.obj
+[245/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_atan2_q15.c.obj
+[246/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_kullback_leibler_f64.c.obj
+[247/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_f64.c.obj
+[248/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_no_idx_f64.c.obj
+[249/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_no_idx_f32.c.obj
+[250/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_atan2_q31.c.obj
+[251/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_kullback_leibler_f32.c.obj
+[252/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_entropy_f32.c.obj
+[253/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_f32.c.obj
+[254/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_no_idx_f32.c.obj
+[255/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_dot_prod_f32.c.obj
+[256/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_f32.c.obj
+[257/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/FastMathFunctions/arm_vlog_f16.c.obj
+[258/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_q15.c.obj
+[259/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_no_idx_f64.c.obj
+[260/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_no_idx_q7.c.obj
+[261/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_no_idx_q15.c.obj
+[262/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mean_f32.c.obj
+[263/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_no_idx_q31.c.obj
+[264/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mean_q31.c.obj
+[265/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_q31.c.obj
+[266/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mean_f64.c.obj
+[267/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mean_q7.c.obj
+[268/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_q7.c.obj
+[269/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_q31.c.obj
+[270/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_q15.c.obj
+[271/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_f64.c.obj
+[272/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_no_idx_q7.c.obj
+[273/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_power_f32.c.obj
+[274/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mean_q15.c.obj
+[275/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_power_f64.c.obj
+[276/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_no_idx_q15.c.obj
+[277/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_no_idx_q31.c.obj
+[278/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_f32.c.obj
+[279/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_power_q15.c.obj
+[280/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_rms_f32.c.obj
+[281/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_power_q7.c.obj
+[282/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_std_f32.c.obj
+[283/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_rms_q31.c.obj
+[284/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_std_q31.c.obj
+[285/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_rms_q15.c.obj
+[286/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_power_q31.c.obj
+[287/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_std_f64.c.obj
+[288/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_var_f64.c.obj
+[289/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_q7.c.obj
+[290/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_var_q15.c.obj
+[291/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_f64.c.obj
+[292/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_var_q31.c.obj
+[293/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_f32.c.obj
+[294/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_q31.c.obj
+[295/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_q7.c.obj
+/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_q7.c:49:9: note: '#pragma message: Scalar version of arm_absmax_q7 built. Helium version has build issues with gcc.'
+   49 | #pragma message "Scalar version of arm_absmax_q7 built. Helium version has build issues with gcc."
+      |         ^~~~~~~
+[296/471] Building CXX object CMakeFiles/app.dir/src/MainLoop.cc.obj
+[297/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_var_f32.c.obj
+[298/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_std_q15.c.obj
+[299/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_q15.c.obj
+[300/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_f64.c.obj
+[301/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_f32.c.obj
+[302/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_no_idx_f32.c.obj
+[303/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_no_idx_f64.c.obj
+[304/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_q31.c.obj
+[305/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_no_idx_q15.c.obj
+[306/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_no_idx_q31.c.obj
+[307/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_no_idx_q7.c.obj
+[308/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_q7.c.obj
+[309/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_no_idx_f32.c.obj
+[310/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_no_idx_q31.c.obj
+[311/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mse_q7.c.obj
+[312/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mse_q31.c.obj
+[313/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_no_idx_q15.c.obj
+[314/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_no_idx_q7.c.obj
+[315/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mse_f16.c.obj
+[316/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mse_q15.c.obj
+[317/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_no_idx_f64.c.obj
+[318/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mse_f64.c.obj
+[319/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_q15.c.obj
+[320/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_accumulate_f64.c.obj
+[321/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mse_f32.c.obj
+[322/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_f16.c.obj
+[323/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_accumulate_f32.c.obj
+[324/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_mean_f16.c.obj
+[325/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_std_f16.c.obj
+[326/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_f16.c.obj
+[327/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_rms_f16.c.obj
+[328/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_var_f16.c.obj
+[329/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_max_no_idx_f16.c.obj
+[330/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_dot_prod_f16.c.obj
+[331/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_power_f16.c.obj
+[332/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_min_no_idx_f16.c.obj
+[333/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_entropy_f16.c.obj
+[334/471] Building CXX object CMakeFiles/app.dir/src/TcnV6Model.cc.obj
+[335/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_logsumexp_f16.c.obj
+[336/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_no_idx_f16.c.obj
+[337/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_f16.c.obj
+[338/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_accumulate_f16.c.obj
+[339/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_bitreversal_f16.c.obj
+[340/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_bitreversal2.c.obj
+[341/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmax_no_idx_f16.c.obj
+[342/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_absmin_f16.c.obj
+[343/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_bitreversal.c.obj
+[344/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/StatisticsFunctions/arm_kullback_leibler_f16.c.obj
+[345/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix4_f32.c.obj
+[346/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix8_f32.c.obj
+[347/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_init_f32.c.obj
+[348/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_init_f16.c.obj
+[349/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_f32.c.obj
+[350/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_init_f64.c.obj
+[351/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix2_f32.c.obj
+[352/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix4_init_f16.c.obj
+[353/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_init_q15.c.obj
+[354/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_f16.c.obj
+[355/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_f64.c.obj
+[356/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix2_f16.c.obj
+[357/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix4_f16.c.obj
+[358/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix4_q15.c.obj
+[359/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix2_q15.c.obj
+[360/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_dct4_f32.c.obj
+[361/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_dct4_init_f32.c.obj
+[362/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix2_q31.c.obj
+[363/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_init_f32.c.obj
+[364/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_dct4_init_q31.c.obj
+[365/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix4_q31.c.obj
+[366/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_q15.c.obj
+[367/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix4_init_f32.c.obj
+[368/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_dct4_init_q15.c.obj
+[369/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_f32.c.obj
+[370/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_dct4_q15.c.obj
+[371/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_init_q31.c.obj
+[372/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_q31.c.obj
+[373/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_q31.c.obj
+[374/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix4_init_q31.c.obj
+[375/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_init_q31.c.obj
+[376/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix4_init_q15.c.obj
+[377/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_dct4_q31.c.obj
+[378/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_q15.c.obj
+[379/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_f64.c.obj
+[380/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_init_q15.c.obj
+[381/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_init_f32.c.obj
+[382/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_f32.c.obj
+[383/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_f32.c.obj
+[384/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_init_f64.c.obj
+[385/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_q31.c.obj
+[386/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_init_q15.c.obj
+[387/471] Building C object modules/alif/drivers/ospi/CMakeFiles/..__modules__hal__alif__drivers__ospi.dir/src/ospi_hal.c.obj
+[388/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_init_q31.c.obj
+[389/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_init_f16.c.obj
+[390/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_f16.c.obj
+[391/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix8_f16.c.obj
+[392/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_f16.c.obj
+[393/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_init_f32.c.obj
+[394/471] Building C object modules/alif/drivers/ospi/CMakeFiles/..__modules__hal__alif__drivers__ospi.dir/src/ospi.c.obj
+[395/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init_static.c.obj
+[396/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_q15.c.obj
+[397/471] Linking CXX static library modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a
+[398/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[399/471] Building C object modules/alif/drivers/ethos_u/CMakeFiles/..__modules__hal__alif__drivers__ethos_u.dir/src/ethosu_callback.c.obj
+[400/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[401/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[402/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[403/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[404/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[405/471] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_init_f16.c.obj
+[406/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj
+[407/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[408/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[409/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[410/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[411/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[412/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[413/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[414/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[415/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[416/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[417/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj
+[418/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[419/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[420/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[421/471] Linking C static library zephyr/libzephyr.a
+[422/471] Building C object zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj
+[423/471] Linking C static library zephyr/arch/common/libarch__common.a
+[424/471] Linking C static library zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+[425/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[426/471] Linking C static library zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a
+[427/471] Linking C static library zephyr/arch/arch/arm/core/libarch__arm__core.a
+[428/471] Linking C static library zephyr/lib/libc/picolibc/liblib__libc__picolibc.a
+[429/471] Linking C static library zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a
+[430/471] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a
+[431/471] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a
+[432/471] Linking C static library zephyr/drivers/flash/libdrivers__flash.a
+[433/471] Linking C static library zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a
+[434/471] Linking C static library zephyr/drivers/console/libdrivers__console.a
+[435/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[436/471] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[437/471] Linking C static library zephyr/drivers/serial/libdrivers__serial.a
+[438/471] Linking C static library zephyr/drivers/ipm/libdrivers__ipm.a
+[439/471] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[440/471] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[441/471] Linking C static library modules/alif/drivers/ospi/lib..__modules__hal__alif__drivers__ospi.a
+[442/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/pipe.c.obj
+[443/471] Linking C static library modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a
+[444/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj
+[445/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[446/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/events.c.obj
+[447/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[448/471] Linking C static library modules/cmsis-dsp/libmodules__cmsis-dsp.a
+[449/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj
+[450/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[451/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[452/471] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[453/471] Linking C static library zephyr/kernel/libkernel.a
+[454/471] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/ImageUtils.cc.obj
+[455/471] Building CXX object modules/mlek/mlek/mlek/math/CMakeFiles/arm_math.dir/PlatformMath.cc.obj
+[456/471] Linking CXX static library modules/mlek/mlek/mlek/math/libarm_math.a
+[457/471] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/AudioRenderUtils.cc.obj
+[458/471] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/Classifier.cc.obj
+[459/471] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/Mfcc.cc.obj
+[460/471] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/MelSpectrogram.cc.obj
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc: In member function 'std::string arm::app::audio::MelSpecParams::Str() const':
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc:58:19: warning: implicit conversion from 'const float' to 'double' when passing argument to function [-Wdouble-promotion]
+   58 |             this->m_samplingFreq, this->m_numFbankBins, this->m_melLoFreq,
+      |             ~~~~~~^~~~~~~~~~~~~~
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc:58:63: warning: implicit conversion from 'const float' to 'double' when passing argument to function [-Wdouble-promotion]
+   58 |             this->m_samplingFreq, this->m_numFbankBins, this->m_melLoFreq,
+      |                                                         ~~~~~~^~~~~~~~~~~
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc:59:19: warning: implicit conversion from 'const float' to 'double' when passing argument to function [-Wdouble-promotion]
+   59 |             this->m_melHiFreq, this->m_frameLen, this->m_useHtkMethod ? "yes" : "no",
+      |             ~~~~~~^~~~~~~~~~~
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc:60:19: warning: implicit conversion from 'const float' to 'double' when passing argument to function [-Wdouble-promotion]
+   60 |             this->m_melEnergyMin);
+      |             ~~~~~~^~~~~~~~~~~~~~
+[461/471] Linking CXX static library modules/mlek/mlek/mlek/common/libcommon_api.a
+[462/471] Building C object modules/alif/se_services/CMakeFiles/..__modules__hal__alif__se_services.dir/zephyr/src/se_service.c.obj
+[463/471] Linking C static library modules/alif/se_services/lib..__modules__hal__alif__se_services.a
+[464/471] Building CXX object CMakeFiles/app.dir/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj
+[465/471] Linking CXX static library app/libapp.a
+[466/471] Linking CXX executable zephyr/zephyr_pre0.elf
+[467/471] Generating linker.cmd
+[468/471] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[469/471] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[470/471] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[471/471] Linking CXX executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      159920 B      5632 KB      2.77%
+             RAM:       36848 B       256 KB     14.06%
+           SRAM0:       2624 KB         4 MB     64.06%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM1:          0 GB         4 MB      0.00%
+           OSPI1:     9690576 B        64 MB     14.44%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/zephyr.elf for board: alif_e8_dk
+
+===== 5. VERIFY FIRMWARE =====
+V19_QUANTIZE_SOURCE_IN_BUILD=PASS
+FIRMWARE_SIZE_BYTES=159920
+256c7efaf2b1a75c4c2bc93fc4377624b621a931b9faa7c5a1a34238015ba055  /home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/zephyr.bin
+
+===== FINAL STATUS =====
+V19_DIAGNOSTIC_BUILD=PASS
+V19_MVE_ROUNDING=COMPILED
+V19_SCALAR_REFERENCE_OUTPUT=PRESERVED
+V18_FIRMWARE_MODIFIED=NO
+V18_SOURCE_MODIFIED=NO
+SHARED_TFLM_MODIFIED=NO
+FLASH=NO
+OSPI1_WRITE=NO
+V19_FIRMWARE=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824/zephyr/zephyr.bin
+V19_BUILD=/home/user/sdk-alif/build_heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+V19_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824
+V19_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v19_quantize_mve_final_fix_20261216_094256.log

@@ -1,0 +1,74 @@
+============================================================
+V27 GREATER_EQUAL OBJECT-FILE DIAGNOSTIC
+============================================================
+BUILD_DIR=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v27_ge_mve_20261217_141257_object_diagnostic.log
+
+===== 1. SOURCE AND FIRMWARE HASHES =====
+9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc
+696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776  /home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/zephyr.bin
+V27_FIRMWARE_SIZE=159532 bytes
+
+===== 2. ALL MATCHING OBJECT FILES =====
+OBJECT_COUNT=2
+OBJECT_1=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc.obj
+SIZE=313840 bytes MTIME=2026-12-17 14:13:24.973747322 +0800
+/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc.obj: ELF 32-bit LSB relocatable, ARM, EABI5 version 1 (SYSV), with debug_info, not stripped
+OBJECT_2=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.cc.obj
+SIZE=25568 bytes MTIME=2026-12-17 14:13:12.439074053 +0800
+/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.cc.obj: ELF 32-bit LSB relocatable, ARM, EABI5 version 1 (SYSV), with debug_info, not stripped
+
+===== 3. DISASSEMBLE EACH MATCH =====
+
+----- OBJECT 1 -----
+/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc.obj
+ASSEMBLY_FILE=/tmp/v27_comparisons_object_1.asm
+MVE_COMPARE_INSTRUCTION_COUNT:
+12
+MVE_SELECT_INSTRUCTION_COUNT:
+0
+MVE_BYTE_STORE_INSTRUCTION_COUNT:
+0
+MVE_RELEVANT_INSTRUCTIONS:
+535: 1a2:	eef4 7a48 	vcmp.f32	s15, s16
+574: 20c:	eeb4 7a67 	vcmp.f32	s14, s15
+1059: 192:	eef4 7a48 	vcmp.f32	s15, s16
+1098: 1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1514:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1555: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2053: 1a2:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2092: 20c:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2509:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2550: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2966:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3007: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+
+----- OBJECT 2 -----
+/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.cc.obj
+ASSEMBLY_FILE=/tmp/v27_comparisons_object_2.asm
+MVE_COMPARE_INSTRUCTION_COUNT:
+0
+MVE_SELECT_INSTRUCTION_COUNT:
+0
+MVE_BYTE_STORE_INSTRUCTION_COUNT:
+0
+MVE_RELEVANT_INSTRUCTIONS:
+
+===== 4. COMPILE DATABASE ROUTING =====
+PATCHED_SOURCE_COMPILE_ENTRIES=1
+ENTRY_1_DIRECTORY=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257
+ENTRY_1_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc
+ENTRY_1_OUTPUT=modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc.obj
+ENTRY_1_COMMAND=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc
+
+===== 5. V26 BASELINE INTEGRITY =====
+V26_EXPECTED=bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+V26_ACTUAL=bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+V26_BASELINE_INTEGRITY=PASS
+
+============================================================
+V27_OBJECT_DIAGNOSTIC_COMPLETE
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v27_ge_mve_20261217_141257_object_diagnostic.log
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

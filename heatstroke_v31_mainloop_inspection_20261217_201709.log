@@ -1,0 +1,1531 @@
+============================================================
+V31 MAINLOOP SOURCE INSPECTION - READ ONLY
+============================================================
+DATE=2026-12-17T20:17:09+08:00
+V30_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823
+V30_BUILD=/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v31_mainloop_inspection_20261217_201709.log
+
+===== PROTECTED FIRMWARE =====
+FILE=/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/zephyr.bin
+EXPECTED_SHA=9d77c1b4fac347467ca3b169ea2c23af5bf283bbaa097eb04a1023a795dfc7a5
+ACTUAL_SHA=9d77c1b4fac347467ca3b169ea2c23af5bf283bbaa097eb04a1023a795dfc7a5
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/source/mul.cc
+EXPECTED_SHA=36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+ACTUAL_SHA=36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+FILE=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/zephyr.bin
+EXPECTED_SHA=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+ACTUAL_SHA=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+
+===== SOURCE FILE INVENTORY =====
+CMakeLists.txt 20953 bytes
+src/ethosu_invoke_wrap.cc 26330 bytes
+src/include/BufAttributes.hpp 719 bytes
+src/include/MultisampleDataPack.hpp 1517 bytes
+src/include/MultisampleOspiLayout.hpp 860 bytes
+src/include/TcnV6Model.hpp 568 bytes
+src/Main.cc 345 bytes
+src/MainLoop.cc 23456 bytes
+src/MultisampleDataPack.cc 8801 bytes
+src/sample317_cvf4_cvf5_builtin_ref_20261204.hpp 1108 bytes
+src/sample317_ethosu_first_node_reference_20261125_090938.hpp 133033 bytes
+src/sample317_first_ethosu_output_builtin_ref_20261204.hpp 57927 bytes
+src/sample317_second_ethosu_builtin_ref_20261204.hpp 171000 bytes
+src/sample317_tcn_v6_vectors.hpp 481339 bytes
+src/sample317_third_ethosu_builtin_ref_20261204.hpp 563915 bytes
+src/TcnV6Model.cc 5498 bytes
+tools/pack_reader_host_test.cpp 3129 bytes
+
+===== MAIN.CC ENTRY POINT =====
+     1	#include <zephyr/kernel.h>
+     2	#include <zephyr/sys/printk.h>
+     3	
+     4	extern void MainLoop();
+     5	
+     6	int main()
+     7	{
+     8	    printk("\nHEATSTROKE TCN V6 E8 RTSS-HE / ETHOS-U55-128\n");
+     9	    printk("TCN_V6_BOOT: main entered\n");
+    10	
+    11	    MainLoop();
+    12	
+    13	    printk("TCN_V6_BOOT: MainLoop returned\n");
+    14	
+    15	    while (true) {
+    16	        k_sleep(K_SECONDS(30));
+    17	    }
+    18	
+    19	    return 0;
+    20	}
+
+===== COMPLETE MAINLOOP.CC =====
+MAINLOOP_SIZE=23456
+MAINLOOP_LINES=686
+MAINLOOP_SHA256=8ae1c525902304994bfc3e7c56111ed04c22380fb7befa22825f7133d550933f
+     1	#include "BufAttributes.hpp"
+     2	#include <stdint.h>
+     3	extern "C" void TcnDivReciprocalGetStatsV2(uint32_t* out);
+     4	extern "C" unsigned int TcnDivDiagGetTraceV3(
+     5	    unsigned int* out, unsigned int max_records);
+     6	
+     7	#include "MultisampleDataPack.hpp"
+     8	#include "MultisampleOspiLayout.hpp"
+     9	#include "TcnV6Model.hpp"
+    10	
+    11	#include <zephyr/kernel.h>
+    12	#include <zephyr/sys/printk.h>
+    13	
+    14	#include <cmath>
+    15	#include <cstddef>
+    16	#include <cstdint>
+    17	#include <cstring>
+    18	
+    19	#include "tensorflow/lite/c/common.h"
+    20	
+    21	namespace arm::app::polyu_heatstroke {
+    22	extern const uint8_t* GetModelPointer();
+    23	extern size_t GetModelLen();
+    24	}
+    25	
+    26	namespace {
+    27	
+    28	static uint8_t activationBuf[ACTIVATION_BUF_SZ] ACTIVATION_BUF_ATTRIBUTE;
+    29	
+    30	constexpr size_t kInputCount = 5U;
+    31	constexpr size_t kOutputElements = 900U * 6U;
+    32	
+    33	constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+    34	constexpr size_t kExpectedModelBytes = 9690576U;
+    35	constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+    36	
+    37	constexpr uint32_t kExpectedSeedBase = 20261210U;
+    38	
+    39	const int kExpectedRanks[kInputCount] = {
+    40	    3, 3, 3, 2, 3
+    41	};
+    42	
+    43	const int kExpectedDimensions[kInputCount][3] = {
+    44	    {1,  900,    6},
+    45	    {1,  900,    6},
+    46	    {1,  900,    3},
+    47	    {1,   18,    0},
+    48	    {1, 1800,    6}
+    49	};
+    50	
+    51	const TfLiteType kExpectedTypes[kInputCount] = {
+    52	    kTfLiteFloat32,
+    53	    kTfLiteInt8,
+    54	    kTfLiteFloat32,
+    55	    kTfLiteFloat32,
+    56	    kTfLiteFloat32
+    57	};
+    58	
+    59	uint32_t Crc32(const uint8_t* data, uint32_t bytes)
+    60	{
+    61	    uint32_t crc = 0xFFFFFFFFU;
+    62	
+    63	    for (uint32_t i = 0U; i < bytes; ++i) {
+    64	        crc ^= static_cast<uint32_t>(data[i]);
+    65	
+    66	        for (uint32_t bit = 0U; bit < 8U; ++bit) {
+    67	            const uint32_t mask = 0U - (crc & 1U);
+    68	            crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+    69	        }
+    70	    }
+    71	
+    72	    return ~crc;
+    73	}
+    74	
+    75	bool ValidateAndPopulateInputs(
+    76	    tflite::MicroInterpreter* interpreter,
+    77	    const multisample_pack::SampleView& sample)
+    78	{
+    79	    if (interpreter == nullptr) {
+    80	        printk("MULTISAMPLE_ERROR: null interpreter\n");
+    81	        return false;
+    82	    }
+    83	
+    84	    const void* source_data[kInputCount] = {
+    85	        sample.x_values,
+    86	        sample.missing_mask,
+    87	        sample.x_mark,
+    88	        sample.worker_features_18,
+    89	        sample.compact_values
+    90	    };
+    91	
+    92	    const size_t expected_bytes[kInputCount] = {
+    93	        900U * 6U * sizeof(float),
+    94	        900U * 6U * sizeof(int8_t),
+    95	        900U * 3U * sizeof(float),
+    96	        18U * sizeof(float),
+    97	        1800U * 6U * sizeof(float)
+    98	    };
+    99	
+   100	    for (size_t i = 0U; i < kInputCount; ++i) {
+   101	        TfLiteTensor* tensor = interpreter->input(i);
+   102	
+   103	        if (source_data[i] == nullptr ||
+   104	            tensor == nullptr ||
+   105	            tensor->dims == nullptr ||
+   106	            tensor->data.raw == nullptr) {
+   107	            printk("MULTISAMPLE_ERROR: sample=%u input=%u null pointer\n",
+   108	                   sample.sample_id,
+   109	                   static_cast<unsigned int>(i));
+   110	            return false;
+   111	        }
+   112	
+   113	        if (tensor->type != kExpectedTypes[i]) {
+   114	            printk("MULTISAMPLE_ERROR: sample=%u input=%u type=%d expected=%d\n",
+   115	                   sample.sample_id,
+   116	                   static_cast<unsigned int>(i),
+   117	                   static_cast<int>(tensor->type),
+   118	                   static_cast<int>(kExpectedTypes[i]));
+   119	            return false;
+   120	        }
+   121	
+   122	        if (tensor->dims->size != kExpectedRanks[i]) {
+   123	            printk("MULTISAMPLE_ERROR: sample=%u input=%u rank=%d expected=%d\n",
+   124	                   sample.sample_id,
+   125	                   static_cast<unsigned int>(i),
+   126	                   tensor->dims->size,
+   127	                   kExpectedRanks[i]);
+   128	            return false;
+   129	        }
+   130	
+   131	        for (int d = 0; d < kExpectedRanks[i]; ++d) {
+   132	            if (tensor->dims->data[d] != kExpectedDimensions[i][d]) {
+   133	                printk("MULTISAMPLE_ERROR: sample=%u input=%u dim=%d actual=%d expected=%d\n",
+   134	                       sample.sample_id,
+   135	                       static_cast<unsigned int>(i),
+   136	                       d,
+   137	                       tensor->dims->data[d],
+   138	                       kExpectedDimensions[i][d]);
+   139	                return false;
+   140	            }
+   141	        }
+   142	
+   143	        if (tensor->bytes != expected_bytes[i]) {
+   144	            printk("MULTISAMPLE_ERROR: sample=%u input=%u bytes=%u expected=%u\n",
+   145	                   sample.sample_id,
+   146	                   static_cast<unsigned int>(i),
+   147	                   static_cast<unsigned int>(tensor->bytes),
+   148	                   static_cast<unsigned int>(expected_bytes[i]));
+   149	            return false;
+   150	        }
+   151	
+   152	        std::memcpy(tensor->data.raw, source_data[i], expected_bytes[i]);
+   153	    }
+   154	
+   155	    if (false) printk("MULTISAMPLE_INPUTS: sample=%u all_five_inputs_copied=1\n",
+   156	           sample.sample_id);
+   157	
+   158	    return true;
+   159	}
+   160	
+   161	bool ValidateOutput(tflite::MicroInterpreter* interpreter)
+   162	{
+   163	    if (interpreter == nullptr) {
+   164	        return false;
+   165	    }
+   166	
+   167	    TfLiteTensor* output = interpreter->output(0);
+   168	
+   169	    if (output == nullptr ||
+   170	        output->dims == nullptr ||
+   171	        output->data.raw == nullptr ||
+   172	        output->type != kTfLiteFloat32 ||
+   173	        output->dims->size != 3 ||
+   174	        output->dims->data[0] != 1 ||
+   175	        output->dims->data[1] != 900 ||
+   176	        output->dims->data[2] != 6 ||
+   177	        output->bytes != kOutputElements * sizeof(float)) {
+   178	        printk("MULTISAMPLE_ERROR: output tensor metadata mismatch\n");
+   179	        return false;
+   180	    }
+   181	
+   182	    return true;
+   183	}
+   184	
+   185	bool ReportSampleOutput(
+   186	    tflite::MicroInterpreter* interpreter,
+   187	    const multisample_pack::SampleView& sample,
+   188	    uint32_t run_number)
+   189	{
+   190	    if (!ValidateOutput(interpreter) ||
+   191	        sample.reference_output == nullptr) {
+   192	        printk("MULTISAMPLE_ERROR: sample=%u output/reference unavailable\n",
+   193	               sample.sample_id);
+   194	        return false;
+   195	    }
+   196	
+   197	    TfLiteTensor* output = interpreter->output(0);
+   198	
+   199	    const float* actual =
+   200	        reinterpret_cast<const float*>(output->data.raw);
+   201	    const float* expected = sample.reference_output;
+   202	
+   203	    size_t finite_count = 0U;
+   204	    size_t nonfinite_actual = 0U;
+   205	    size_t nonfinite_reference = 0U;
+   206	
+   207	    double absolute_error_sum = 0.0;
+   208	    double squared_error_sum = 0.0;
+   209	    double maximum_absolute_error = 0.0;
+   210	
+   211	    size_t maximum_error_index = 0U;
+   212	
+   213	    double channel_absolute_error[6] = {};
+   214	    double channel_squared_error[6] = {};
+   215	    double channel_maximum_absolute_error[6] = {};
+   216	    size_t channel_count[6] = {};
+   217	
+   218	    float output_min = 0.0f;
+   219	    float output_max = 0.0f;
+   220	    bool have_finite_output = false;
+   221	
+   222	    for (size_t i = 0U; i < kOutputElements; ++i) {
+   223	        const float a = actual[i];
+   224	        const float r = expected[i];
+   225	
+   226	        if (!std::isfinite(a)) {
+   227	            ++nonfinite_actual;
+   228	            continue;
+   229	        }
+   230	
+   231	        if (!std::isfinite(r)) {
+   232	            ++nonfinite_reference;
+   233	            continue;
+   234	        }
+   235	
+   236	        if (!have_finite_output) {
+   237	            output_min = a;
+   238	            output_max = a;
+   239	            have_finite_output = true;
+   240	        } else {
+   241	            if (a < output_min) output_min = a;
+   242	            if (a > output_max) output_max = a;
+   243	        }
+   244	
+   245	        const double error =
+   246	            static_cast<double>(a) - static_cast<double>(r);
+   247	        const double absolute_error = std::fabs(error);
+   248	        const double squared_error = error * error;
+   249	
+   250	        const size_t channel = i % 6U;
+   251	
+   252	        ++finite_count;
+   253	        ++channel_count[channel];
+   254	
+   255	        absolute_error_sum += absolute_error;
+   256	        squared_error_sum += squared_error;
+   257	
+   258	        channel_absolute_error[channel] += absolute_error;
+   259	        channel_squared_error[channel] += squared_error;
+   260	
+   261	        if (absolute_error > maximum_absolute_error) {
+   262	            maximum_absolute_error = absolute_error;
+   263	            maximum_error_index = i;
+   264	        }
+   265	
+   266	        if (absolute_error > channel_maximum_absolute_error[channel]) {
+   267	            channel_maximum_absolute_error[channel] = absolute_error;
+   268	        }
+   269	    }
+   270	
+   271	    const double mae = finite_count
+   272	        ? absolute_error_sum / static_cast<double>(finite_count)
+   273	        : 0.0;
+   274	
+   275	    const double rmse = finite_count
+   276	        ? std::sqrt(squared_error_sum / static_cast<double>(finite_count))
+   277	        : 0.0;
+   278	
+   279	    const uint32_t output_crc = Crc32(
+   280	        reinterpret_cast<const uint8_t*>(output->data.raw),
+   281	        static_cast<uint32_t>(output->bytes));
+   282	
+   283	    printk("MULTISAMPLE_OUTPUT: run=%u sample=%u elements=%u "
+   284	           "finite=%u nonfinite=%u ref_nonfinite=%u "
+   285	           "min=%f max=%f crc=%08x\n",
+   286	           run_number,
+   287	           sample.sample_id,
+   288	           static_cast<unsigned int>(kOutputElements),
+   289	           static_cast<unsigned int>(finite_count),
+   290	           static_cast<unsigned int>(nonfinite_actual),
+   291	           static_cast<unsigned int>(nonfinite_reference),
+   292	           static_cast<double>(output_min),
+   293	           static_cast<double>(output_max),
+   294	           output_crc);
+   295	
+   296	    printk("MULTISAMPLE_COMPARE: run=%u sample=%u "
+   297	           "MAE=%f RMSE=%f max_abs=%f max_index=%u\n",
+   298	           run_number,
+   299	           sample.sample_id,
+   300	           mae,
+   301	           rmse,
+   302	           maximum_absolute_error,
+   303	           static_cast<unsigned int>(maximum_error_index));
+   304	
+   305	    for (size_t c = 0U; c < 6U; ++c) {
+   306	        const double channel_mae = channel_count[c]
+   307	            ? channel_absolute_error[c] /
+   308	                  static_cast<double>(channel_count[c])
+   309	            : 0.0;
+   310	
+   311	        const double channel_rmse = channel_count[c]
+   312	            ? std::sqrt(
+   313	                  channel_squared_error[c] /
+   314	                  static_cast<double>(channel_count[c]))
+   315	            : 0.0;
+   316	
+   317	        if (false) printk("MULTISAMPLE_CHANNEL: sample=%u c=%u count=%u "
+   318	               "MAE=%f RMSE=%f max_abs=%f\n",
+   319	               sample.sample_id,
+   320	               static_cast<unsigned int>(c),
+   321	               static_cast<unsigned int>(channel_count[c]),
+   322	               channel_mae,
+   323	               channel_rmse,
+   324	               channel_maximum_absolute_error[c]);
+   325	    }
+   326	
+   327	    return finite_count == kOutputElements &&
+   328	           nonfinite_actual == 0U &&
+   329	           nonfinite_reference == 0U;
+   330	}
+   331	
+   332	}  // namespace
+   333	
+   334	void MainLoop()
+   335	{
+   336	    using arm::app::fwk::iface::MemoryRegion;
+   337	    using heatstroke_tcn_v6::TcnV6Model;
+   338	
+   339	    printk("\n");
+   340	    printk("============================================================\n");
+   341	    printk("HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST\n");
+   342	    printk("============================================================\n");
+   343	
+   344	    printk("MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u\n",
+   345	           activationBuf,
+   346	           static_cast<unsigned int>(sizeof(activationBuf)));
+   347	
+   348	    const uint8_t* model_pointer =
+   349	        arm::app::polyu_heatstroke::GetModelPointer();
+   350	    const size_t model_length =
+   351	        arm::app::polyu_heatstroke::GetModelLen();
+   352	
+   353	    if (model_pointer == nullptr || model_length == 0U) {
+   354	        printk("MULTISAMPLE_ERROR: model pointer or length invalid\n");
+   355	        return;
+   356	    }
+   357	
+   358	    const uintptr_t model_address =
+   359	        reinterpret_cast<uintptr_t>(model_pointer);
+   360	
+   361	    const uintptr_t pack_address =
+   362	        multisample_layout::kPackXipAddress;
+   363	
+   364	    printk("MULTISAMPLE_MODEL: address=%p bytes=%u\n",
+   365	           model_pointer,
+   366	           static_cast<unsigned int>(model_length));
+   367	
+   368	    printk("MULTISAMPLE_PACK: address=0x%08lx bytes=%u\n",
+   369	           static_cast<unsigned long>(pack_address),
+   370	           static_cast<unsigned int>(multisample_layout::kPackBytes));
+   371	
+   372	    if (model_address != kExpectedModelAddress ||
+   373	        model_length != kExpectedModelBytes) {
+   374	        printk("MULTISAMPLE_ERROR: model address/length does not match audited XIP layout\n");
+   375	        return;
+   376	    }
+   377	
+   378	    const uintptr_t model_end = model_address + model_length;
+   379	    const uintptr_t aligned_model_end =
+   380	        (model_end + 4095U) & ~static_cast<uintptr_t>(4095U);
+   381	
+   382	    if (pack_address != kExpectedPackAddress ||
+   383	        pack_address != aligned_model_end) {
+   384	        printk("MULTISAMPLE_ERROR: pack address does not follow model at audited offset\n");
+   385	        return;
+   386	    }
+   387	
+   388	    if (pack_address + multisample_layout::kPackBytes >
+   389	        0xC8000000UL) {
+   390	        printk("MULTISAMPLE_ERROR: pack exceeds OSPI1 128MiB mapping\n");
+   391	        return;
+   392	    }
+   393	
+   394	    const uint8_t* pack_pointer =
+   395	        reinterpret_cast<const uint8_t*>(pack_address);
+   396	
+   397	    multisample_pack::PackReader pack_reader;
+   398	    multisample_pack::Error pack_error =
+   399	        multisample_pack::Error::kOk;
+   400	
+   401	    if (!pack_reader.Open(
+   402	            pack_pointer,
+   403	            multisample_layout::kPackBytes,
+   404	            multisample_layout::kModelSha256,
+   405	            &pack_error)) {
+   406	        printk("MULTISAMPLE_ERROR: pack open failed: %s\n",
+   407	               multisample_pack::ErrorName(pack_error));
+   408	        return;
+   409	    }
+   410	
+   411	    printk("MULTISAMPLE_PACK_OPEN: PASS records=%u\n",
+   412	           multisample_pack::kExpectedSampleCount);
+   413	
+   414	    MemoryRegion compute_buffer(activationBuf, sizeof(activationBuf));
+   415	    MemoryRegion model_buffer(
+   416	        const_cast<uint8_t*>(model_pointer), model_length);
+   417	
+   418	    static TcnV6Model model;
+   419	
+   420	    if (!model.PrepareResolver()) {
+   421	        printk("MULTISAMPLE_ERROR: resolver preparation failed\n");
+   422	        return;
+   423	    }
+   424	
+   425	    printk("MULTISAMPLE_MODEL_INIT: begin\n");
+   426	
+   427	    if (!model.Init(compute_buffer, model_buffer)) {
+   428	        printk("MULTISAMPLE_ERROR: TFLM initialization/AllocateTensors failed\n");
+   429	        return;
+   430	    }
+   431	
+   432	    if (model.GetNumInputs() != kInputCount ||
+   433	        model.GetNumOutputs() != 1U) {
+   434	        printk("MULTISAMPLE_ERROR: model interface count mismatch inputs=%u outputs=%u\n",
+   435	               static_cast<unsigned int>(model.GetNumInputs()),
+   436	               static_cast<unsigned int>(model.GetNumOutputs()));
+   437	        return;
+   438	    }
+   439	
+   440	    auto* interpreter =
+   441	        model.GetBackendData().m_pInterpreter.get();
+   442	
+   443	    if (interpreter == nullptr || !ValidateOutput(interpreter)) {
+   444	        printk("MULTISAMPLE_ERROR: interpreter/output validation failed\n");
+   445	        return;
+   446	    }
+   447	
+   448	    printk("MULTISAMPLE_MODEL_READY: inputs=%u outputs=%u ethosu=%u\n",
+   449	           static_cast<unsigned int>(model.GetNumInputs()),
+   450	           static_cast<unsigned int>(model.GetNumOutputs()),
+   451	           model.ContainsEthosUOperator() ? 1U : 0U);
+   452	
+   453	    printk("MULTISAMPLE_ARENA: used=%u capacity=%u bytes\n",
+   454	           static_cast<unsigned int>(interpreter->arena_used_bytes()),
+   455	           static_cast<unsigned int>(sizeof(activationBuf)));
+   456	    constexpr uint32_t kSampleIds[3] = {0U, 164U, 317U};
+   457	    constexpr uint32_t kSampleCount = 3U;
+   458	    constexpr uint32_t kPassCount = 50U;
+   459	
+   460	    printk("MULTISAMPLE_RUN_MODE: selected_samples=%u "
+   461	           "ids=%u,%u,%u\n",
+   462	           kSampleCount,
+   463	           kSampleIds[0],
+   464	           kSampleIds[1],
+   465	           kSampleIds[2]);
+   466	    constexpr uint32_t kExpectedRuns = kSampleCount * kPassCount;
+   467	
+   468	    uint32_t completed_runs = 0U;
+   469	    uint64_t total_inference_us = 0ULL;
+   470	    uint64_t minimum_inference_us = ~static_cast<uint64_t>(0ULL);
+   471	    uint64_t maximum_inference_us = 0ULL;
+   472	
+   473	    for (uint32_t pass = 0U; pass < kExpectedRuns; ++pass) {
+   474	        const uint32_t run_number = pass + 1U;
+   475	        const uint32_t sample_id = kSampleIds[pass % kSampleCount];
+   476	
+   477	        if ((pass % kSampleCount) == 0U) {
+   478	            printk("MULTISAMPLE_PASS_BEGIN: pass=%u "
+   479	                   "total_passes=%u samples=%u\n",
+   480	                   (pass / kSampleCount) + 1U,
+   481	                   kPassCount, kSampleCount);
+   482	        }
+   483	
+   484	        multisample_pack::SampleView sample = {};
+   485	
+   486	        if (!pack_reader.GetSample(
+   487	                sample_id, &sample, &pack_error)) {
+   488	            printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+   489	                   sample_id,
+   490	                   multisample_pack::ErrorName(pack_error));
+   491	            return;
+   492	        }
+   493	
+   494	        if (sample.sample_id != sample_id ||
+   495	            sample.seed != (kExpectedSeedBase + sample_id)) {
+   496	            printk("MULTISAMPLE_ABORT: sample=%u record_id=%u "
+   497	                   "seed=%u expected_seed=%u reason=record_identity\n",
+   498	                   sample_id,
+   499	                   sample.sample_id,
+   500	                   sample.seed,
+   501	                   kExpectedSeedBase + sample_id);
+   502	            return;
+   503	        }
+   504	
+   505	        if (false) printk("MULTISAMPLE_RECORD: sample=%u seed=%u "
+   506	               "missing=%u,%u,%u,%u,%u,%u "
+   507	               "valid=%u,%u,%u,%u,%u,%u crc=PASS\n",
+   508	               sample.sample_id,
+   509	               sample.seed,
+   510	               static_cast<unsigned int>(sample.missing_count[0]),
+   511	               static_cast<unsigned int>(sample.missing_count[1]),
+   512	               static_cast<unsigned int>(sample.missing_count[2]),
+   513	               static_cast<unsigned int>(sample.missing_count[3]),
+   514	               static_cast<unsigned int>(sample.missing_count[4]),
+   515	               static_cast<unsigned int>(sample.missing_count[5]),
+   516	               static_cast<unsigned int>(sample.valid_count[0]),
+   517	               static_cast<unsigned int>(sample.valid_count[1]),
+   518	               static_cast<unsigned int>(sample.valid_count[2]),
+   519	               static_cast<unsigned int>(sample.valid_count[3]),
+   520	               static_cast<unsigned int>(sample.valid_count[4]),
+   521	               static_cast<unsigned int>(sample.valid_count[5]));
+   522	
+   523	        if (!ValidateAndPopulateInputs(interpreter, sample)) {
+   524	            printk("MULTISAMPLE_ABORT: sample=%u reason=input_validation\n",
+   525	                   sample_id);
+   526	            return;
+   527	        }
+   528	
+   529	        const uint64_t start_cycles = k_cycle_get_64();
+   530	
+   531	        const bool inference_ok = model.RunInference();
+   532	
+   533	        const uint64_t elapsed_cycles =
+   534	            k_cycle_get_64() - start_cycles;
+   535	
+   536	        const uint64_t elapsed_us =
+   537	            k_cyc_to_us_floor64(elapsed_cycles);
+   538	
+   539	
+   540	        /* TCN_DIV_RECIPROCAL_STATS_V2 */
+   541	        {
+   542	          static uint32_t tcn_div_diag_previous[10] = {0U};
+   543	          uint32_t tcn_div_diag_current[10] = {0U};
+   544	          TcnDivReciprocalGetStatsV2(tcn_div_diag_current);
+   545	          printk("TCN_DIV_RECIPROCAL_STATS_V2: "
+   546	              "total=%u float=%u int32=%u int8=%u "
+   547	              "scalar_shape=%u denominator_ok=%u reciprocal_ok=%u "
+   548	              "fast=%u reference_fallback=%u float_fallback=%u\n",
+   549	              (unsigned)(tcn_div_diag_current[0] - tcn_div_diag_previous[0]),
+   550	              (unsigned)(tcn_div_diag_current[1] - tcn_div_diag_previous[1]),
+   551	              (unsigned)(tcn_div_diag_current[2] - tcn_div_diag_previous[2]),
+   552	              (unsigned)(tcn_div_diag_current[3] - tcn_div_diag_previous[3]),
+   553	              (unsigned)(tcn_div_diag_current[4] - tcn_div_diag_previous[4]),
+   554	              (unsigned)(tcn_div_diag_current[5] - tcn_div_diag_previous[5]),
+   555	              (unsigned)(tcn_div_diag_current[6] - tcn_div_diag_previous[6]),
+   556	              (unsigned)(tcn_div_diag_current[7] - tcn_div_diag_previous[7]),
+   557	              (unsigned)(tcn_div_diag_current[8] - tcn_div_diag_previous[8]),
+   558	              (unsigned)(tcn_div_diag_current[9] - tcn_div_diag_previous[9]));
+   559	
+   560	
+   561	          for (int tcn_div_i = 0; tcn_div_i < 10; ++tcn_div_i) {
+   562	            tcn_div_diag_previous[tcn_div_i] = tcn_div_diag_current[tcn_div_i];
+   563	          }
+   564	        }
+   565	        printk("MULTISAMPLE_INFERENCE: run=%u sample=%u success=%u "
+   566	               "cycles=%llu elapsed_us=%llu\n",
+   567	               run_number,
+   568	               sample_id,
+   569	               inference_ok ? 1U : 0U,
+   570	               static_cast<unsigned long long>(elapsed_cycles),
+   571	               static_cast<unsigned long long>(elapsed_us));
+   572	
+   573	        if (!inference_ok) {
+   574	            printk("MULTISAMPLE_ABORT: sample=%u reason=inference_failed\n",
+   575	                   sample_id);
+   576	            return;
+   577	        }
+   578	
+   579	        if (!ReportSampleOutput(interpreter, sample, run_number)) {
+   580	            printk("MULTISAMPLE_ABORT: sample=%u reason=output_or_reference_nonfinite\n",
+   581	                   sample_id);
+   582	            return;
+   583	        }
+   584	
+   585	        // One-pass distinct-sample coverage test.
+   586	        // ReportSampleOutput() already prints the output CRC and compares
+   587	        // the finite board output with this record's CPU reference.
+   588	        // Repeated-inference CRC stability is not claimed by this test.
+   589	
+   590	        ++completed_runs;
+   591	        total_inference_us += elapsed_us;
+   592	
+   593	        if (elapsed_us < minimum_inference_us) {
+   594	            minimum_inference_us = elapsed_us;
+   595	        }
+   596	
+   597	        if (elapsed_us > maximum_inference_us) {
+   598	            maximum_inference_us = elapsed_us;
+   599	        }
+   600	
+   601	        if (((pass + 1U) % kSampleCount) == 0U) {
+   602	            printk("MULTISAMPLE_PASS_END: pass=%u completed=%u\n",
+   603	                   (pass + 1U) / kSampleCount,
+   604	                   completed_runs);
+   605	        }
+   606	
+   607	        // Give deferred UART output time to drain between inferences.
+   608	        k_sleep(K_MSEC(100));
+   609	    }
+   610	
+   611	    printk("\n");
+   612	
+   613	    // Drain the 32-record DIV V3 ring only after all three inferences.
+   614	    // This keeps diagnostic UART traffic outside the inference windows.
+   615	#if 0 /* V18 repeat-50: disable post-inference DIV trace */
+   616	    {
+   617	        static unsigned int tcn_div_trace_v3[32U * 32U] = {};
+   618	        const unsigned int tcn_div_trace_count_v3 =
+   619	            TcnDivDiagGetTraceV3(tcn_div_trace_v3, 32U);
+   620	
+   621	        printk("TCN_DIV_TRACE_V3_DRAIN: count=%u capacity=32 expected=18\n",
+   622	               tcn_div_trace_count_v3);
+   623	
+   624	        for (unsigned int tcn_i = 0;
+   625	             tcn_i < tcn_div_trace_count_v3; ++tcn_i) {
+   626	            const unsigned int* r =
+   627	                &tcn_div_trace_v3[tcn_i * 32U];
+   628	
+   629	            printk(
+   630	                "TCN_DIV_TRACE_V3: seq=%u op=%d type=%u "
+   631	                "i1=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+   632	                "i2=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+   633	                "o=%d r=%u f=%u d=%u,%u,%u,%u,%u "
+   634	                "why=%u br=%u divcy=%u opcy=%u\n",
+   635	                r[0], (int)r[1], r[2],
+   636	                (int)r[3], r[6], r[7],
+   637	                r[8], r[9], r[10], r[11], r[12],
+   638	                (int)r[4], r[13], r[14],
+   639	                r[15], r[16], r[17], r[18], r[19],
+   640	                (int)r[5], r[20], r[21],
+   641	                r[22], r[23], r[24], r[25], r[26],
+   642	                r[27], r[28], r[29], r[30]);
+   643	
+   644	            // Allow the deferred logger/UART backend to drain between records.
+   645	            k_sleep(K_MSEC(100));
+   646	        }
+   647	
+   648	        printk("TCN_DIV_TRACE_V3_RESULT: records=%u expected=18 result=%s\n",
+   649	               tcn_div_trace_count_v3,
+   650	               tcn_div_trace_count_v3 == 18U ? "PASS" : "FAIL");
+   651	
+   652	        k_sleep(K_MSEC(250));
+   653	    }
+   654	#endif /* V18 repeat-50 DIV trace disabled */
+   655	
+   656	    printk("MULTISAMPLE_SAMPLES_COMPLETE: count=%u expected=%u\n",
+   657	           completed_runs, kExpectedRuns);
+   658	
+   659	    if (completed_runs != kExpectedRuns) {
+   660	        printk("MULTISAMPLE_TEST_FAILED\n");
+   661	        return;
+   662	    }
+   663	
+   664	    const uint64_t average_inference_us =
+   665	        total_inference_us / completed_runs;
+   666	
+   667	    printk("MULTISAMPLE_TIMING_SUMMARY: count=%u "
+   668	           "total_us=%llu average_us=%llu min_us=%llu max_us=%llu\n",
+   669	           completed_runs,
+   670	           static_cast<unsigned long long>(total_inference_us),
+   671	           static_cast<unsigned long long>(average_inference_us),
+   672	           static_cast<unsigned long long>(minimum_inference_us),
+   673	           static_cast<unsigned long long>(maximum_inference_us));
+   674	
+   675	    printk("MULTISAMPLE_ARENA_FINAL: used=%u capacity=%u bytes\n",
+   676	           static_cast<unsigned int>(interpreter->arena_used_bytes()),
+   677	           static_cast<unsigned int>(sizeof(activationBuf)));
+   678	
+   679	    printk("MULTISAMPLE_COVERAGE_RESULT: samples=%u "
+   680	           "unique_samples=%u passes=1 result=PASS\n",
+   681	           kSampleCount, completed_runs);
+   682	    printk("MULTISAMPLE_REPEAT50_RESULT: PASS total_inferences=%u\n",
+   683	           completed_runs);
+   684	    printk("MULTISAMPLE_TEST_RESULT: PASS\n");
+   685	    printk("MULTISAMPLE_XIP_READ_TEST: PASS\n");
+   686	}
+
+===== APPLICATION CMAKE =====
+     1	cmake_minimum_required(VERSION 3.20.0)
+     2	
+     3	# Ensure the OSPI flash snippet is enabled for external model storage.
+     4	if(NOT ospi-flash IN_LIST SNIPPET)
+     5	    set(SNIPPET ospi-flash ${SNIPPET} CACHE STRING "" FORCE)
+     6	endif()
+     7	
+     8	# Locate MLEK in the current west workspace.
+     9	execute_process(
+    10	    COMMAND west list --format "{abspath}" alif-mlek
+    11	    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    12	    OUTPUT_VARIABLE MLEK_ROOT
+    13	    OUTPUT_STRIP_TRAILING_WHITESPACE
+    14	    RESULT_VARIABLE MLEK_LIST_RESULT
+    15	    ERROR_QUIET
+    16	)
+    17	
+    18	if(MLEK_LIST_RESULT OR NOT EXISTS "${MLEK_ROOT}")
+    19	    message(FATAL_ERROR "alif-mlek west module not found")
+    20	endif()
+    21	
+    22	# MLEK's Zephyr port is a nested module and must be registered explicitly.
+    23	list(APPEND ZEPHYR_EXTRA_MODULES
+    24	    "${MLEK_ROOT}/source/lib/ports/zephyr")
+    25	
+    26	# This model was compiled for Ethos-U55-128 (Vela H128).
+    27	set(ETHOS_U_NPU_CONFIG_ID "H128")
+    28	set(ETHOS_U_NPU_MEMORY_MODE "Shared_Sram")
+    29	set(CONFIG_ARM_ETHOS_U55_128 y
+    30	    CACHE INTERNAL "Select Ethos-U55-128 for V6" FORCE)
+    31	
+    32	# Force the application-local E8 OSPI overlay.
+    33	set(DTC_OVERLAY_FILE
+    34	    "${CMAKE_CURRENT_SOURCE_DIR}/boards/alif_e8_common.overlay"
+    35	    CACHE STRING "E8 OSPI and external model flash overlay" FORCE)
+    36	
+    37	find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+    38	
+    39	project(heatstroke_tcn_v6_multisample_xip)
+    40	
+    41	# ------------------------------------------------------------
+    42	# Isolated TFLM DIV source replacement for reciprocal V1.
+    43	# This exists only in the copied Heat-Stroke application.
+    44	# The shared TFLM checkout and Zephyr module are not modified.
+    45	# ------------------------------------------------------------
+    46	
+    47	set(_heatstroke_tflm_original_div
+    48	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc")
+    49	
+    50	set(_heatstroke_tflm_candidate_div
+    51	    "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc")
+    52	
+    53	if(NOT TARGET modules__tflite-micro)
+    54	    message(FATAL_ERROR
+    55	        "TFLM target modules__tflite-micro is unavailable")
+    56	endif()
+    57	
+    58	if(NOT EXISTS "${_heatstroke_tflm_candidate_div}")
+    59	    message(FATAL_ERROR
+    60	        "Candidate DIV source does not exist: ${_heatstroke_tflm_candidate_div}")
+    61	endif()
+    62	
+    63	get_target_property(
+    64	    _heatstroke_tflm_original_sources
+    65	    modules__tflite-micro
+    66	    SOURCES)
+    67	
+    68	if(NOT _heatstroke_tflm_original_sources)
+    69	    message(FATAL_ERROR
+    70	        "Could not read modules__tflite-micro SOURCES property")
+    71	endif()
+    72	
+    73	set(_heatstroke_tflm_replaced_sources "")
+    74	set(_heatstroke_tflm_div_removed_count 0)
+    75	
+    76	foreach(_heatstroke_tflm_source IN LISTS
+    77	        _heatstroke_tflm_original_sources)
+    78	
+    79	    get_filename_component(
+    80	        _heatstroke_tflm_source_abs
+    81	        "${_heatstroke_tflm_source}"
+    82	        ABSOLUTE)
+    83	
+    84	    if("${_heatstroke_tflm_source_abs}"
+    85	       STREQUAL "${_heatstroke_tflm_original_div}")
+    86	
+    87	        math(EXPR _heatstroke_tflm_div_removed_count
+    88	            "${_heatstroke_tflm_div_removed_count} + 1")
+    89	
+    90	        # Replace in place to preserve the original source ordering.
+    91	        list(APPEND _heatstroke_tflm_replaced_sources
+    92	            "${_heatstroke_tflm_candidate_div}")
+    93	
+    94	    else()
+    95	
+    96	        list(APPEND _heatstroke_tflm_replaced_sources
+    97	            "${_heatstroke_tflm_source}")
+    98	
+    99	    endif()
+   100	endforeach()
+   101	
+   102	if(NOT _heatstroke_tflm_div_removed_count EQUAL 1)
+   103	    message(FATAL_ERROR
+   104	        "Expected exactly one original DIV source; removed count="
+   105	        "${_heatstroke_tflm_div_removed_count}")
+   106	endif()
+   107	
+   108	set_property(
+   109	    TARGET modules__tflite-micro
+   110	    PROPERTY SOURCES "${_heatstroke_tflm_replaced_sources}")
+   111	
+   112	get_target_property(
+   113	    _heatstroke_tflm_final_sources
+   114	    modules__tflite-micro
+   115	    SOURCES)
+   116	
+   117	set(_heatstroke_tflm_candidate_count 0)
+   118	set(_heatstroke_tflm_original_count 0)
+   119	set(_heatstroke_tflm_topk_count 0)
+   120	
+   121	foreach(_heatstroke_tflm_source IN LISTS
+   122	        _heatstroke_tflm_final_sources)
+   123	
+   124	    get_filename_component(
+   125	        _heatstroke_tflm_source_abs
+   126	        "${_heatstroke_tflm_source}"
+   127	        ABSOLUTE)
+   128	
+   129	    if("${_heatstroke_tflm_source_abs}"
+   130	       STREQUAL "${_heatstroke_tflm_candidate_div}")
+   131	        math(EXPR _heatstroke_tflm_candidate_count
+   132	            "${_heatstroke_tflm_candidate_count} + 1")
+   133	    endif()
+   134	
+   135	    if("${_heatstroke_tflm_source_abs}"
+   136	       STREQUAL "${_heatstroke_tflm_original_div}")
+   137	        math(EXPR _heatstroke_tflm_original_count
+   138	            "${_heatstroke_tflm_original_count} + 1")
+   139	    endif()
+   140	
+   141	    if("${_heatstroke_tflm_source}" MATCHES
+   142	       "tensorflow/lite/micro/kernels/topk_int8\\.cc$")
+   143	        math(EXPR _heatstroke_tflm_topk_count
+   144	            "${_heatstroke_tflm_topk_count} + 1")
+   145	    endif()
+   146	endforeach()
+   147	
+   148	if(NOT _heatstroke_tflm_candidate_count EQUAL 1)
+   149	    message(FATAL_ERROR
+   150	        "Candidate DIV source count is not one: "
+   151	        "${_heatstroke_tflm_candidate_count}")
+   152	endif()
+   153	
+   154	if(NOT _heatstroke_tflm_original_count EQUAL 0)
+   155	    message(FATAL_ERROR
+   156	        "Original shared DIV source is still registered")
+   157	endif()
+   158	
+   159	if(NOT _heatstroke_tflm_topk_count EQUAL 1)
+   160	    message(FATAL_ERROR
+   161	        "Existing TopK source registration was not preserved; count="
+   162	        "${_heatstroke_tflm_topk_count}")
+   163	endif()
+   164	
+   165	message(STATUS
+   166	    "HEATSTROKE_DIV_SOURCE_SWAP=PASS")
+   167	
+   168	message(STATUS
+   169	    "HEATSTROKE_DIV_ORIGINAL_REMOVED=${_heatstroke_tflm_div_removed_count}")
+   170	
+   171	message(STATUS
+   172	    "HEATSTROKE_DIV_CANDIDATE_REGISTERED=${_heatstroke_tflm_candidate_count}")
+   173	
+   174	message(STATUS
+   175	    "HEATSTROKE_DIV_ORIGINAL_REMAINING=${_heatstroke_tflm_original_count}")
+   176	
+   177	message(STATUS
+   178	    "HEATSTROKE_TFLM_TOPK_REGISTERED=${_heatstroke_tflm_topk_count}")
+   179	
+   180	message(STATUS
+   181	    "HEATSTROKE_DIV_CANDIDATE_PATH=${_heatstroke_tflm_candidate_div}")
+   182	
+   183	# ------------------------------------------------------------
+   184	# End isolated TFLM DIV source replacement.
+   185	# ------------------------------------------------------------
+   186	
+   187	# ------------------------------------------------------------
+   188	# Isolated TFLM MicroInterpreterGraph source replacement for V3.
+   189	# Adds operator-index and cycle instrumentation only to DIV nodes.
+   190	# The shared TFLM checkout remains unchanged.
+   191	# ------------------------------------------------------------
+   192	
+   193	set(_heatstroke_tflm_original_graph
+   194	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_graph.cc")
+   195	
+   196	set(_heatstroke_tflm_candidate_graph
+   197	    "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/micro_interpreter_graph.cc")
+   198	
+   199	if(NOT TARGET modules__tflite-micro)
+   200	    message(FATAL_ERROR
+   201	        "TFLM target modules__tflite-micro is unavailable")
+   202	endif()
+   203	
+   204	if(NOT EXISTS "${_heatstroke_tflm_candidate_graph}")
+   205	    message(FATAL_ERROR
+   206	        "Diagnostic graph source does not exist: "
+   207	        "${_heatstroke_tflm_candidate_graph}")
+   208	endif()
+   209	
+   210	get_target_property(
+   211	    _heatstroke_tflm_graph_original_sources
+   212	    modules__tflite-micro
+   213	    SOURCES)
+   214	
+   215	if(NOT _heatstroke_tflm_graph_original_sources)
+   216	    message(FATAL_ERROR
+   217	        "Could not read TFLM SOURCES property for graph replacement")
+   218	endif()
+   219	
+   220	set(_heatstroke_tflm_graph_replaced_sources "")
+   221	set(_heatstroke_tflm_graph_removed_count 0)
+   222	
+   223	foreach(_heatstroke_tflm_source IN LISTS
+   224	        _heatstroke_tflm_graph_original_sources)
+   225	
+   226	    get_filename_component(
+   227	        _heatstroke_tflm_source_abs
+   228	        "${_heatstroke_tflm_source}"
+   229	        ABSOLUTE)
+   230	
+   231	    if("${_heatstroke_tflm_source_abs}"
+   232	       STREQUAL "${_heatstroke_tflm_original_graph}")
+   233	
+   234	        math(EXPR _heatstroke_tflm_graph_removed_count
+   235	            "${_heatstroke_tflm_graph_removed_count} + 1")
+   236	
+   237	        # Replace in place to preserve source ordering.
+   238	        list(APPEND _heatstroke_tflm_graph_replaced_sources
+   239	            "${_heatstroke_tflm_candidate_graph}")
+   240	
+   241	    else()
+   242	
+   243	        list(APPEND _heatstroke_tflm_graph_replaced_sources
+   244	            "${_heatstroke_tflm_source}")
+   245	
+   246	    endif()
+   247	endforeach()
+   248	
+   249	if(NOT _heatstroke_tflm_graph_removed_count EQUAL 1)
+   250	    message(FATAL_ERROR
+   251	        "Expected exactly one original graph source; removed count="
+   252	        "${_heatstroke_tflm_graph_removed_count}")
+   253	endif()
+   254	
+   255	set_property(
+   256	    TARGET modules__tflite-micro
+   257	    PROPERTY SOURCES "${_heatstroke_tflm_graph_replaced_sources}")
+   258	
+   259	get_target_property(
+   260	    _heatstroke_tflm_graph_final_sources
+   261	    modules__tflite-micro
+   262	    SOURCES)
+   263	
+   264	set(_heatstroke_tflm_graph_candidate_count 0)
+   265	set(_heatstroke_tflm_graph_original_count 0)
+   266	
+   267	foreach(_heatstroke_tflm_source IN LISTS
+   268	        _heatstroke_tflm_graph_final_sources)
+   269	
+   270	    get_filename_component(
+   271	        _heatstroke_tflm_source_abs
+   272	        "${_heatstroke_tflm_source}"
+   273	        ABSOLUTE)
+   274	
+   275	    if("${_heatstroke_tflm_source_abs}"
+   276	       STREQUAL "${_heatstroke_tflm_candidate_graph}")
+   277	        math(EXPR _heatstroke_tflm_graph_candidate_count
+   278	            "${_heatstroke_tflm_graph_candidate_count} + 1")
+   279	    endif()
+   280	
+   281	    if("${_heatstroke_tflm_source_abs}"
+   282	       STREQUAL "${_heatstroke_tflm_original_graph}")
+   283	        math(EXPR _heatstroke_tflm_graph_original_count
+   284	            "${_heatstroke_tflm_graph_original_count} + 1")
+   285	    endif()
+   286	endforeach()
+   287	
+   288	if(NOT _heatstroke_tflm_graph_candidate_count EQUAL 1)
+   289	    message(FATAL_ERROR
+   290	        "Diagnostic graph source count is not one: "
+   291	        "${_heatstroke_tflm_graph_candidate_count}")
+   292	endif()
+   293	
+   294	if(NOT _heatstroke_tflm_graph_original_count EQUAL 0)
+   295	    message(FATAL_ERROR
+   296	        "Original shared graph source is still registered")
+   297	endif()
+   298	
+   299	message(STATUS "HEATSTROKE_GRAPH_SOURCE_SWAP=PASS")
+   300	message(STATUS
+   301	    "HEATSTROKE_GRAPH_ORIGINAL_REMOVED=${_heatstroke_tflm_graph_removed_count}")
+   302	message(STATUS
+   303	    "HEATSTROKE_GRAPH_CANDIDATE_REGISTERED=${_heatstroke_tflm_graph_candidate_count}")
+   304	message(STATUS
+   305	    "HEATSTROKE_GRAPH_ORIGINAL_REMAINING=${_heatstroke_tflm_graph_original_count}")
+   306	message(STATUS
+   307	    "HEATSTROKE_GRAPH_CANDIDATE_PATH=${_heatstroke_tflm_candidate_graph}")
+   308	
+   309	# ------------------------------------------------------------
+   310	# End isolated TFLM graph source replacement.
+   311	# ------------------------------------------------------------
+   312	
+   313	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-psabi")
+   314	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
+   315	
+   316	set(ML_FRAMEWORK TensorFlowLiteMicro)
+   317	set(MLEK_SCRIPTS_DIR "${MLEK_ROOT}/scripts")
+   318	set(RESOURCES_PATH "${MLEK_ROOT}/resources_downloaded" CACHE PATH
+   319	    "MLEK resources")
+   320	
+   321	setup_source_generator()
+   322	
+   323	set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+   324	set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+   325	file(MAKE_DIRECTORY "${SRC_GEN_DIR}" "${INC_GEN_DIR}")
+   326	
+   327	set(POLYU_MODEL_PATH
+   328	    "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+   329	
+   330	set(POLYU_MODEL_SHA256_EXPECTED
+   331	    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681")
+   332	
+   333	if(NOT EXISTS "${POLYU_MODEL_PATH}")
+   334	    message(FATAL_ERROR "V6 Vela model not found: ${POLYU_MODEL_PATH}")
+   335	endif()
+   336	
+   337	file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+   338	if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+   339	    message(FATAL_ERROR
+   340	        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+   341	endif()
+   342	
+   343	message(STATUS "TCN V6 model: ${POLYU_MODEL_PATH}")
+   344	message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+   345	message(STATUS "Ethos-U config: ${ETHOS_U_NPU_CONFIG_ID}")
+   346	message(STATUS "Ethos-U memory mode: ${ETHOS_U_NPU_MEMORY_MODE}")
+   347	
+   348	generate_model_code(
+   349	    MODEL_PATH "${POLYU_MODEL_PATH}"
+   350	    DESTINATION "${SRC_GEN_DIR}"
+   351	    NAMESPACE "arm" "app" "polyu_heatstroke"
+   352	)
+   353	
+   354	get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+   355	set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+   356	# ------------------------------------------------------------
+   357	# Isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+   358	# The shared SDK checkout remains untouched.
+   359	# ------------------------------------------------------------
+   360	if(NOT TARGET modules__tflite-micro)
+   361	    message(FATAL_ERROR "TFLM target modules__tflite-micro is unavailable")
+   362	endif()
+   363	
+   364	function(_heatstroke_v6_replace_tflm_source ORIGINAL CANDIDATE LABEL)
+   365	    if(NOT EXISTS "${CANDIDATE}")
+   366	        message(FATAL_ERROR "V6 candidate source does not exist: ${CANDIDATE}")
+   367	    endif()
+   368	
+   369	    get_filename_component(_original_abs "${ORIGINAL}" ABSOLUTE)
+   370	    get_filename_component(_candidate_abs "${CANDIDATE}" ABSOLUTE)
+   371	
+   372	    get_target_property(_current_sources modules__tflite-micro SOURCES)
+   373	    if(NOT _current_sources)
+   374	        message(FATAL_ERROR "Could not read TFLM source list for ${LABEL}")
+   375	    endif()
+   376	
+   377	    set(_new_sources "")
+   378	    set(_removed_count 0)
+   379	
+   380	    foreach(_source IN LISTS _current_sources)
+   381	        get_filename_component(_source_abs "${_source}" ABSOLUTE)
+   382	        if("${_source_abs}" STREQUAL "${_original_abs}")
+   383	            math(EXPR _removed_count "${_removed_count} + 1")
+   384	            list(APPEND _new_sources "${_candidate_abs}")
+   385	        else()
+   386	            list(APPEND _new_sources "${_source}")
+   387	        endif()
+   388	    endforeach()
+   389	
+   390	    if(NOT _removed_count EQUAL 1)
+   391	        message(FATAL_ERROR
+   392	            "${LABEL}: expected exactly one original source; found ${_removed_count}")
+   393	    endif()
+   394	
+   395	    set_property(
+   396	        TARGET modules__tflite-micro
+   397	        PROPERTY SOURCES "${_new_sources}")
+   398	
+   399	    get_target_property(_final_sources modules__tflite-micro SOURCES)
+   400	    set(_candidate_count 0)
+   401	    set(_original_count 0)
+   402	
+   403	    foreach(_source IN LISTS _final_sources)
+   404	        get_filename_component(_source_abs "${_source}" ABSOLUTE)
+   405	        if("${_source_abs}" STREQUAL "${_candidate_abs}")
+   406	            math(EXPR _candidate_count "${_candidate_count} + 1")
+   407	        endif()
+   408	        if("${_source_abs}" STREQUAL "${_original_abs}")
+   409	            math(EXPR _original_count "${_original_count} + 1")
+   410	        endif()
+   411	    endforeach()
+   412	
+   413	    if(NOT _candidate_count EQUAL 1 OR NOT _original_count EQUAL 0)
+   414	        message(FATAL_ERROR "${LABEL}: final source-list verification failed")
+   415	    endif()
+   416	
+   417	    message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE_SWAP=PASS")
+   418	    message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE=${_candidate_abs}")
+   419	endfunction()
+   420	
+   421	get_filename_component(
+   422	    _heatstroke_v6_workspace "${CMAKE_CURRENT_SOURCE_DIR}" DIRECTORY)
+   423	
+   424	_heatstroke_v6_replace_tflm_source(
+   425	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc"
+   426	    "${_heatstroke_v6_workspace}/source/reduce_common.cc"
+   427	    "MEAN")
+   428	
+   429	_heatstroke_v6_replace_tflm_source(
+   430	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+   431	    "${_heatstroke_v6_workspace}/source/mirror_pad.cc"
+   432	    "MIRROR_PAD")
+   433	
+   434	# ------------------------------------------------------------
+   435	_heatstroke_v6_replace_tflm_source(
+   436	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc"
+   437	    "${_heatstroke_v6_workspace}/source/mul.cc"
+   438	    "MUL")
+   439	
+   440	_heatstroke_v6_replace_tflm_source(
+   441	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc"
+   442	    "${_heatstroke_v6_workspace}/source/comparisons.cc"
+   443	    "COMPARISONS")
+   444	
+   445	_heatstroke_v6_replace_tflm_source(
+   446	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc"
+   447	    "${_heatstroke_v6_workspace}/source/exp.cc"
+   448	    "EXP")
+   449	
+   450	# V15 local DEQUANTIZE MVE source
+   451	_heatstroke_v6_replace_tflm_source(
+   452	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/dequantize.cc"
+   453	    "${_heatstroke_v6_workspace}/source/dequantize.cc"
+   454	    "EXP")
+   455	
+   456	_heatstroke_v6_replace_tflm_source(
+   457	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc"
+   458	    "${_heatstroke_v6_workspace}/source/add.cc"
+   459	    "ADD")
+   460	
+   461	_heatstroke_v6_replace_tflm_source(
+   462	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub.cc"
+   463	    "${_heatstroke_v6_workspace}/source/sub.cc"
+   464	    "SUB")
+   465	
+   466	# End isolated V6 TFLM MEAN and MIRROR_PAD source replacements.
+   467	# ------------------------------------------------------------
+   468	
+   469	_heatstroke_v6_replace_tflm_source(
+   470	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc"
+   471	    "${_heatstroke_v6_workspace}/source/quantize_common.cc"
+   472	    "QUANTIZE_V25_SPARSE_FALLBACK_VECTOR")
+   473	
+   474	set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+   475	
+   476	target_include_directories(app PRIVATE
+   477	    "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+   478	    "${INC_GEN_DIR}"
+   479	)
+   480	
+   481	target_compile_definitions(app PRIVATE
+   482	    ACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ
+   483	)
+   484	
+   485	target_sources(app PRIVATE
+   486	    src/Main.cc
+   487	    src/MainLoop.cc
+   488	    src/MultisampleDataPack.cc
+   489	    src/TcnV6Model.cc
+   490	    "${POLYU_MODEL_CPP}"
+   491	)
+   492	
+   493	target_link_libraries(app PRIVATE
+   494	    mlek::ml_framework_impl
+   495	)
+   496	
+   497	
+   498	# ------------------------------------------------------------
+   499	# Isolated quiet TFLM Ethos-U kernel source replacement.
+   500	# Only the per-invocation UART profile printk is suppressed.
+   501	# The shared TFLM checkout remains unchanged.
+   502	# ------------------------------------------------------------
+   503	
+   504	set(_heatstroke_tflm_original_ethosu
+   505	    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ethos_u/ethosu.cc")
+   506	
+   507	set(_heatstroke_tflm_candidate_ethosu
+   508	    "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/ethos_u_quiet/ethosu.cc")
+   509	
+   510	if(NOT TARGET modules__tflite-micro)
+   511	    message(FATAL_ERROR "TFLM target unavailable for Ethos-U replacement")
+   512	endif()
+   513	
+   514	if(NOT EXISTS "${_heatstroke_tflm_candidate_ethosu}")
+   515	    message(FATAL_ERROR
+   516	        "Quiet Ethos-U source missing: ${_heatstroke_tflm_candidate_ethosu}")
+   517	endif()
+   518	
+   519	get_target_property(
+   520	    _heatstroke_tflm_ethosu_original_sources
+   521	    modules__tflite-micro
+   522	    SOURCES)
+   523	
+   524	if(NOT _heatstroke_tflm_ethosu_original_sources)
+   525	    message(FATAL_ERROR "Could not read TFLM SOURCES for Ethos-U replacement")
+   526	endif()
+   527	
+   528	set(_heatstroke_tflm_ethosu_replaced_sources "")
+   529	set(_heatstroke_tflm_ethosu_removed_count 0)
+   530	
+   531	foreach(_heatstroke_tflm_ethosu_source IN LISTS
+   532	        _heatstroke_tflm_ethosu_original_sources)
+   533	
+   534	    get_filename_component(
+   535	        _heatstroke_tflm_ethosu_source_abs
+   536	        "${_heatstroke_tflm_ethosu_source}"
+   537	        ABSOLUTE)
+   538	
+   539	    if("${_heatstroke_tflm_ethosu_source_abs}"
+   540	       STREQUAL "${_heatstroke_tflm_original_ethosu}")
+   541	
+   542	        math(EXPR _heatstroke_tflm_ethosu_removed_count
+   543	            "${_heatstroke_tflm_ethosu_removed_count} + 1")
+   544	
+   545	        list(APPEND _heatstroke_tflm_ethosu_replaced_sources
+   546	            "${_heatstroke_tflm_candidate_ethosu}")
+   547	
+   548	    else()
+   549	
+   550	        list(APPEND _heatstroke_tflm_ethosu_replaced_sources
+   551	            "${_heatstroke_tflm_ethosu_source}")
+   552	
+   553	    endif()
+   554	endforeach()
+   555	
+   556	if(NOT _heatstroke_tflm_ethosu_removed_count EQUAL 1)
+   557	    message(FATAL_ERROR
+   558	        "Expected exactly one original ethosu.cc source; found "
+   559	        "${_heatstroke_tflm_ethosu_removed_count}")
+   560	endif()
+   561	
+   562	set_property(
+   563	    TARGET modules__tflite-micro
+   564	    PROPERTY SOURCES "${_heatstroke_tflm_ethosu_replaced_sources}")
+   565	
+   566	get_target_property(
+   567	    _heatstroke_tflm_ethosu_final_sources
+   568	    modules__tflite-micro
+   569	    SOURCES)
+   570	
+   571	set(_heatstroke_tflm_ethosu_candidate_count 0)
+   572	set(_heatstroke_tflm_ethosu_original_count 0)
+   573	
+   574	foreach(_heatstroke_tflm_ethosu_source IN LISTS
+   575	        _heatstroke_tflm_ethosu_final_sources)
+   576	
+   577	    get_filename_component(
+   578	        _heatstroke_tflm_ethosu_source_abs
+   579	        "${_heatstroke_tflm_ethosu_source}"
+   580	        ABSOLUTE)
+   581	
+   582	    if("${_heatstroke_tflm_ethosu_source_abs}"
+   583	       STREQUAL "${_heatstroke_tflm_candidate_ethosu}")
+   584	        math(EXPR _heatstroke_tflm_ethosu_candidate_count
+   585	            "${_heatstroke_tflm_ethosu_candidate_count} + 1")
+   586	    endif()
+   587	
+   588	    if("${_heatstroke_tflm_ethosu_source_abs}"
+   589	       STREQUAL "${_heatstroke_tflm_original_ethosu}")
+   590	        math(EXPR _heatstroke_tflm_ethosu_original_count
+   591	            "${_heatstroke_tflm_ethosu_original_count} + 1")
+   592	    endif()
+   593	endforeach()
+   594	
+   595	if(NOT _heatstroke_tflm_ethosu_candidate_count EQUAL 1)
+   596	    message(FATAL_ERROR
+   597	        "Quiet Ethos-U candidate source count is not one")
+   598	endif()
+   599	
+   600	if(NOT _heatstroke_tflm_ethosu_original_count EQUAL 0)
+   601	    message(FATAL_ERROR
+   602	        "Shared Ethos-U source remains registered")
+   603	endif()
+   604	
+   605	message(STATUS "HEATSTROKE_ETHOSU_SOURCE_SWAP=PASS")
+   606	message(STATUS
+   607	    "HEATSTROKE_ETHOSU_ORIGINAL_REMOVED=${_heatstroke_tflm_ethosu_removed_count}")
+   608	message(STATUS
+   609	    "HEATSTROKE_ETHOSU_CANDIDATE_REGISTERED=${_heatstroke_tflm_ethosu_candidate_count}")
+   610	message(STATUS
+   611	    "HEATSTROKE_ETHOSU_ORIGINAL_REMAINING=${_heatstroke_tflm_ethosu_original_count}")
+   612	message(STATUS
+   613	    "HEATSTROKE_ETHOSU_CANDIDATE_PATH=${_heatstroke_tflm_candidate_ethosu}")
+   614	
+   615	# ------------------------------------------------------------
+   616	# End isolated quiet TFLM Ethos-U source replacement.
+   617	# ------------------------------------------------------------
+
+===== COMPILE DATABASE SOURCE ROUTING =====
+SOURCE= src/Main.cc
+DIRECTORY= /home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823
+COMMAND= /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DMLEK_FWK_TFLM=1 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/generated/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -I/home/user/sdk-alif/modules/alif-mlek/source/lib -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include  -Wno-psabi -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o CMakeFiles/app.dir/src/Main.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/Main.cc
+
+SOURCE= src/MainLoop.cc
+DIRECTORY= /home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823
+COMMAND= /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DMLEK_FWK_TFLM=1 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/generated/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -I/home/user/sdk-alif/modules/alif-mlek/source/lib -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include  -Wno-psabi -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o CMakeFiles/app.dir/src/MainLoop.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MainLoop.cc
+
+SOURCE= src/MultisampleDataPack.cc
+DIRECTORY= /home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823
+COMMAND= /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DMLEK_FWK_TFLM=1 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/generated/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -I/home/user/sdk-alif/modules/alif-mlek/source/lib -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include  -Wno-psabi -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o CMakeFiles/app.dir/src/MultisampleDataPack.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MultisampleDataPack.cc
+
+SOURCE= src/TcnV6Model.cc
+DIRECTORY= /home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823
+COMMAND= /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DMLEK_FWK_TFLM=1 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/generated/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -I/home/user/sdk-alif/modules/alif-mlek/source/lib -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include  -Wno-psabi -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o CMakeFiles/app.dir/src/TcnV6Model.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/TcnV6Model.cc
+
+
+===== ALL SAMPLE-SELECTION AND INFERENCE MARKERS =====
+37:constexpr uint32_t kExpectedSeedBase = 20261210U;
+59:uint32_t Crc32(const uint8_t* data, uint32_t bytes)
+77:    const multisample_pack::SampleView& sample)
+80:        printk("MULTISAMPLE_ERROR: null interpreter\n");
+107:            printk("MULTISAMPLE_ERROR: sample=%u input=%u null pointer\n",
+108:                   sample.sample_id,
+114:            printk("MULTISAMPLE_ERROR: sample=%u input=%u type=%d expected=%d\n",
+115:                   sample.sample_id,
+123:            printk("MULTISAMPLE_ERROR: sample=%u input=%u rank=%d expected=%d\n",
+124:                   sample.sample_id,
+133:                printk("MULTISAMPLE_ERROR: sample=%u input=%u dim=%d actual=%d expected=%d\n",
+134:                       sample.sample_id,
+144:            printk("MULTISAMPLE_ERROR: sample=%u input=%u bytes=%u expected=%u\n",
+145:                   sample.sample_id,
+155:    if (false) printk("MULTISAMPLE_INPUTS: sample=%u all_five_inputs_copied=1\n",
+156:           sample.sample_id);
+178:        printk("MULTISAMPLE_ERROR: output tensor metadata mismatch\n");
+185:bool ReportSampleOutput(
+187:    const multisample_pack::SampleView& sample,
+192:        printk("MULTISAMPLE_ERROR: sample=%u output/reference unavailable\n",
+193:               sample.sample_id);
+279:    const uint32_t output_crc = Crc32(
+283:    printk("MULTISAMPLE_OUTPUT: run=%u sample=%u elements=%u "
+287:           sample.sample_id,
+296:    printk("MULTISAMPLE_COMPARE: run=%u sample=%u "
+299:           sample.sample_id,
+317:        if (false) printk("MULTISAMPLE_CHANNEL: sample=%u c=%u count=%u "
+319:               sample.sample_id,
+344:    printk("MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u\n",
+354:        printk("MULTISAMPLE_ERROR: model pointer or length invalid\n");
+362:        multisample_layout::kPackXipAddress;
+364:    printk("MULTISAMPLE_MODEL: address=%p bytes=%u\n",
+368:    printk("MULTISAMPLE_PACK: address=0x%08lx bytes=%u\n",
+370:           static_cast<unsigned int>(multisample_layout::kPackBytes));
+374:        printk("MULTISAMPLE_ERROR: model address/length does not match audited XIP layout\n");
+384:        printk("MULTISAMPLE_ERROR: pack address does not follow model at audited offset\n");
+388:    if (pack_address + multisample_layout::kPackBytes >
+390:        printk("MULTISAMPLE_ERROR: pack exceeds OSPI1 128MiB mapping\n");
+397:    multisample_pack::PackReader pack_reader;
+398:    multisample_pack::Error pack_error =
+399:        multisample_pack::Error::kOk;
+403:            multisample_layout::kPackBytes,
+404:            multisample_layout::kModelSha256,
+406:        printk("MULTISAMPLE_ERROR: pack open failed: %s\n",
+407:               multisample_pack::ErrorName(pack_error));
+411:    printk("MULTISAMPLE_PACK_OPEN: PASS records=%u\n",
+412:           multisample_pack::kExpectedSampleCount);
+421:        printk("MULTISAMPLE_ERROR: resolver preparation failed\n");
+425:    printk("MULTISAMPLE_MODEL_INIT: begin\n");
+428:        printk("MULTISAMPLE_ERROR: TFLM initialization/AllocateTensors failed\n");
+434:        printk("MULTISAMPLE_ERROR: model interface count mismatch inputs=%u outputs=%u\n",
+444:        printk("MULTISAMPLE_ERROR: interpreter/output validation failed\n");
+448:    printk("MULTISAMPLE_MODEL_READY: inputs=%u outputs=%u ethosu=%u\n",
+453:    printk("MULTISAMPLE_ARENA: used=%u capacity=%u bytes\n",
+456:    constexpr uint32_t kSampleIds[3] = {0U, 164U, 317U};
+460:    printk("MULTISAMPLE_RUN_MODE: selected_samples=%u "
+463:           kSampleIds[0],
+464:           kSampleIds[1],
+465:           kSampleIds[2]);
+466:    constexpr uint32_t kExpectedRuns = kSampleCount * kPassCount;
+473:    for (uint32_t pass = 0U; pass < kExpectedRuns; ++pass) {
+475:        const uint32_t sample_id = kSampleIds[pass % kSampleCount];
+478:            printk("MULTISAMPLE_PASS_BEGIN: pass=%u "
+484:        multisample_pack::SampleView sample = {};
+487:                sample_id, &sample, &pack_error)) {
+488:            printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+489:                   sample_id,
+490:                   multisample_pack::ErrorName(pack_error));
+494:        if (sample.sample_id != sample_id ||
+495:            sample.seed != (kExpectedSeedBase + sample_id)) {
+496:            printk("MULTISAMPLE_ABORT: sample=%u record_id=%u "
+498:                   sample_id,
+499:                   sample.sample_id,
+500:                   sample.seed,
+501:                   kExpectedSeedBase + sample_id);
+505:        if (false) printk("MULTISAMPLE_RECORD: sample=%u seed=%u "
+508:               sample.sample_id,
+509:               sample.seed,
+524:            printk("MULTISAMPLE_ABORT: sample=%u reason=input_validation\n",
+525:                   sample_id);
+529:        const uint64_t start_cycles = k_cycle_get_64();
+533:        const uint64_t elapsed_cycles =
+534:            k_cycle_get_64() - start_cycles;
+536:        const uint64_t elapsed_us =
+537:            k_cyc_to_us_floor64(elapsed_cycles);
+565:        printk("MULTISAMPLE_INFERENCE: run=%u sample=%u success=%u "
+566:               "cycles=%llu elapsed_us=%llu\n",
+568:               sample_id,
+570:               static_cast<unsigned long long>(elapsed_cycles),
+571:               static_cast<unsigned long long>(elapsed_us));
+574:            printk("MULTISAMPLE_ABORT: sample=%u reason=inference_failed\n",
+575:                   sample_id);
+579:        if (!ReportSampleOutput(interpreter, sample, run_number)) {
+580:            printk("MULTISAMPLE_ABORT: sample=%u reason=output_or_reference_nonfinite\n",
+581:                   sample_id);
+586:        // ReportSampleOutput() already prints the output CRC and compares
+591:        total_inference_us += elapsed_us;
+593:        if (elapsed_us < minimum_inference_us) {
+594:            minimum_inference_us = elapsed_us;
+597:        if (elapsed_us > maximum_inference_us) {
+598:            maximum_inference_us = elapsed_us;
+602:            printk("MULTISAMPLE_PASS_END: pass=%u completed=%u\n",
+656:    printk("MULTISAMPLE_SAMPLES_COMPLETE: count=%u expected=%u\n",
+657:           completed_runs, kExpectedRuns);
+659:    if (completed_runs != kExpectedRuns) {
+660:        printk("MULTISAMPLE_TEST_FAILED\n");
+667:    printk("MULTISAMPLE_TIMING_SUMMARY: count=%u "
+675:    printk("MULTISAMPLE_ARENA_FINAL: used=%u capacity=%u bytes\n",
+679:    printk("MULTISAMPLE_COVERAGE_RESULT: samples=%u "
+682:    printk("MULTISAMPLE_REPEAT50_RESULT: PASS total_inferences=%u\n",
+684:    printk("MULTISAMPLE_TEST_RESULT: PASS\n");
+685:    printk("MULTISAMPLE_XIP_READ_TEST: PASS\n");
+
+===== V30 MODEL AND PACK CONSTANTS =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MultisampleDataPack.cc:15:constexpr uint32_t kPackBytes = 46135712U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MultisampleDataPack.cc:16:constexpr uint32_t kPayloadOffset = 28800U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MultisampleDataPack.cc:85:    if (bytes != kPackBytes) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MultisampleDataPack.cc:119:    if (sample_count != kExpectedSampleCount ||
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MultisampleDataPack.cc:122:        payload_offset != kPayloadOffset ||
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MultisampleDataPack.cc:223:        payload_start < kPayloadOffset ||
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleDataPack.hpp:11:constexpr uint32_t kExpectedSampleCount = 449U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleOspiLayout.hpp:8:constexpr uintptr_t kPackXipAddress =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleOspiLayout.hpp:11:constexpr uint32_t kPackBytes = 46135712U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleOspiLayout.hpp:13:constexpr uint32_t kSampleCount = 449U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleOspiLayout.hpp:15:constexpr char kPackSha256[] =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleOspiLayout.hpp:18:constexpr char kModelSha256Hex[] =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleOspiLayout.hpp:21:constexpr uint8_t kModelSha256[32] = {
+
+===== BUILD LOG CONFIRMATION =====
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application
+-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+-- HEATSTROKE_V6_MUL_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/source/mul.cc
+WEST_BUILD=PASS
+V30_BUILD_RESULT=PASS
+V30_BUILD_RESULT=PASS
+
+V31_MAINLOOP_INSPECTION=COMPLETE
+SOURCE_MODIFIED=NO
+BUILD_PERFORMED=NO
+FIRMWARE_FLASHED=NO
+OSPI1_MODIFIED=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v31_mainloop_inspection_20261217_201709.log

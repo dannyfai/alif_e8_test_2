@@ -1,0 +1,86 @@
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v25_sparse_fallback_20261216_221550/source/quantize_common.cc	2026-12-16 22:15:51.163526233 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/source/quantize_common.cc	2026-12-17 12:53:08.619938674 +0800
+@@ -114,7 +114,7 @@
+ // Saturated lanes are written directly to the INT8 endpoint. Both sides of
+ // either outer rounding boundary clamp to the same INT8 endpoint.
+ 
+-static bool HeatstrokeV25QuantizeMveFastpath(
++static bool HeatstrokeV26QuantizeMveFastpath(
+     TfLiteNode* node,
+     const TfLiteEvalTensor* input,
+     TfLiteEvalTensor* output,
+@@ -199,20 +199,7 @@
+   const uint32x4_t byte_offsets = vld1q_u32(kByteOffsetsData);
+ 
+ 
+-  static uint32_t calls = 0;
+-  static uint32_t total_values = 0;
+-  static uint32_t mve_values = 0;
+-  static uint32_t scalar_fallback_values = 0;
+-  static uint32_t saturated_values = 0;
+-  static bool marker_printed = false;
+-
+-  if (!marker_printed) {
+-    MicroPrintf(
+-        "V25_QUANTIZE_MVE_FASTPATH_ACTIVE: input_tensor=191 "
+-        "output_tensor=192 elements=116480 guard=5e-5 "
+-        "vector_boundary_check=YES");
+-    marker_printed = true;
+-  }
++
+ 
+   
+   for (int i = 0; i < kElementCount; i += 4) {
+@@ -289,13 +276,10 @@
+     const int32x4_t saturated_flags_vector =
+         vpselq_s32(one_i, zero_i, saturated_mask);
+ 
+-    const int32_t saturated_count =
+-        vaddvq_s32(saturated_flags_vector);
+     const int32_t fallback_count =
+         vaddvq_s32(fallback_flags_vector);
+ 
+-    if (saturated_count < 0 || fallback_count < 0 ||
+-        saturated_count + fallback_count > 4) {
++if (fallback_count < 0 || fallback_count > 4) {
+       return false;
+     }
+ 
+@@ -337,28 +321,10 @@
+ 
+     // Bookkeeping is now performed once per vector rather than once
+     // per lane. The fallback statistic is committed after correction.
+-    total_values += 4U;
+-    saturated_values += static_cast<uint32_t>(saturated_count);
+-    scalar_fallback_values += static_cast<uint32_t>(fallback_count);
+-    mve_values += static_cast<uint32_t>(
+-        4 - saturated_count - fallback_count);
+ 
+   }
+ 
+ 
+-  ++calls;
+-
+-  if ((calls % 50U) == 0U) {
+-    MicroPrintf(
+-        "V25_QUANTIZE_MVE_FASTPATH: calls=%u values=%u "
+-        "mve_values=%u scalar_fallback_values=%u saturated_values=%u",
+-        static_cast<unsigned int>(calls),
+-        static_cast<unsigned int>(total_values),
+-        static_cast<unsigned int>(mve_values),
+-        static_cast<unsigned int>(scalar_fallback_values),
+-        static_cast<unsigned int>(saturated_values));
+-  }
+-
+   return true;
+ }
+ #endif
+@@ -374,7 +340,7 @@
+     switch (output->type) {
+       case kTfLiteInt8:
+ #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+-        if (HeatstrokeV25QuantizeMveFastpath(
++        if (HeatstrokeV26QuantizeMveFastpath(
+                 node, input, output, data)) {
+           break;
+         }

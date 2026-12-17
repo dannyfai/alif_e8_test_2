@@ -1,0 +1,760 @@
+=~=~=~=~=~=~=~=~=~=~=~= PuTTY log 2026.12.17 15:17:11 =~=~=~=~=~=~=~=~=~=~=~=
+*** Booting Zephyr OS build f7f3f548f357 ***
+
+HEATSTROKE TCN V6 E8 RTSS-HE / ETHOS-U55-128
+TCN_V6V17_DEQUANTIZE_MVE_FASTPATH=INT8_1x900x128
+V10_ADD_FASTPATH=FULL_PLUS_TEMPORAL
+V11_EXP_FASTPATH=CMSIS_MVE_ARM_VEXP_F32
+V10_ADD_FASTPATH=FULL_PLUS_SCALAR
+V10_SUB_FASTPATH=FULL_MINUS_SCALAR
+V10_SUB_FASTPATH=SCALAR_MINUS_FULL
+_BOOT: main entered
+
+============================================================
+HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+============================================================
+MULTISAMPLE_ACTIVATION_BUFFER: address=0x2010000 capacity=2621440
+MULTISAMPLE_MODEL: address=0xc0000000 bytes=9690576
+MULTISAMPLE_PACK: address=0xc093e000 bytes=46135712
+MULTISAMPLE_PACK_OPEN: PASS records=449
+TCN_V6_RESOLVER: builtin_expected=25 custom=ethos-u status=PASS
+MULTISAMPLE_MODEL_INIT: begin
+MULTISAMPLE_MODEL_READY: inputs=5 outputs=1 ethosu=1
+MULTISAMPLE_ARENA: used=2393472 capacity=2621440 bytes
+MULTISAMPLE_RUN_MODE: selected_samples=3 ids=0,164,317
+MULTISAMPLE_PASS_BEGIN: pass=1 total_passes=50 samples=3
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=170013381 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18651251 operator_cycles_hi=0 operator_cycles_lo=188664632 cpu_pct_x100=9011 ethosu_call_pct_x100=988 graph_elapsed_ms=1179 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=118 class=ETHOSU_CALL cycles=14023011 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=67 class=MCU_KERNEL cycles=4499751 name=GREATER_EQUAL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=98 class=MCU_KERNEL cycles=3813898 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=47 class=MCU_KERNEL cycles=3367938 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=45 class=MCU_KERNEL cycles=3367467 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=55 class=MCU_KERNEL cycles=3365931 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=52 class=MCU_KERNEL cycles=3363995 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=70 class=MCU_KERNEL cycles=3363695 name=MUL
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=1 sample=0 success=1 cycles=188797303 elapsed_us=1179983
+MULTISAMPLE_OUTPUT: run=1 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=1 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=166731254 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18646254 operator_cycles_hi=0 operator_cycles_lo=185377508 cpu_pct_x100=8994 ethosu_call_pct_x100=1005 graph_elapsed_ms=1159 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=118 class=ETHOSU_CALL cycles=14023106 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=67 class=MCU_KERNEL cycles=4496187 name=GREATER_EQUAL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=98 class=MCU_KERNEL cycles=3813905 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=55 class=MCU_KERNEL cycles=3368997 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=47 class=MCU_KERNEL cycles=3368411 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=45 class=MCU_KERNEL cycles=3367298 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=52 class=MCU_KERNEL cycles=3364009 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=70 class=MCU_KERNEL cycles=3363663 name=MUL
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=2 sample=164 success=1 cycles=185509484 elapsed_us=1159434
+MULTISAMPLE_OUTPUT: run=2 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=2 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=166796803 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18646601 operator_cycles_hi=0 operator_cycles_lo=185443404 cpu_pct_x100=8994 ethosu_call_pct_x100=1005 graph_elapsed_ms=1160 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=118 class=ETHOSU_CALL cycles=14023226 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=67 class=MCU_KERNEL cycles=4496615 name=GREATER_EQUAL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=98 class=MCU_KERNEL cycles=3813927 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=55 class=MCU_KERNEL cycles=3366075 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=45 class=MCU_KERNEL cycles=3366029 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=47 class=MCU_KERNEL cycles=3365574 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=70 class=MCU_KERNEL cycles=3363853 name=MUL
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=52 class=MCU_KERNEL cycles=3363752 name=MUL
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=3 sample=317 success=1 cycles=185574877 elapsed_us=1159842
+MULTISAMPLE_OUTPUT: run=3 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=3 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=1 completed=3
+MULTISAMPLE_PASS_BEGIN: pass=2 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=4 sample=0 success=1 cycles=185653067 elapsed_us=1160331
+MULTISAMPLE_OUTPUT: run=4 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=4 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=5 sample=164 success=1 cycles=185594476 elapsed_us=1159965
+MULTISAMPLE_OUTPUT: run=5 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=5 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=6 sample=317 success=1 cycles=185496952 elapsed_us=1159355
+MULTISAMPLE_OUTPUT: run=6 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=6 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=2 completed=6
+MULTISAMPLE_PASS_BEGIN: pass=3 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=7 sample=0 success=1 cycles=185649159 elapsed_us=1160307
+MULTISAMPLE_OUTPUT: run=7 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=7 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=8 sample=164 success=1 cycles=185455970 elapsed_us=1159099
+MULTISAMPLE_OUTPUT: run=8 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=8 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=9 sample=317 success=1 cycles=185504982 elapsed_us=1159406
+MULTISAMPLE_OUTPUT: run=9 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=9 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=3 completed=9
+MULTISAMPLE_PASS_BEGIN: pass=4 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=10 sample=0 success=1 cycles=185768289 elapsed_us=1161051
+MULTISAMPLE_OUTPUT: run=10 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=10 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=11 sample=164 success=1 cycles=185470523 elapsed_us=1159190
+MULTISAMPLE_OUTPUT: run=11 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=11 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=12 sample=317 success=1 cycles=185506072 elapsed_us=1159412
+MULTISAMPLE_OUTPUT: run=12 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=12 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=4 completed=12
+MULTISAMPLE_PASS_BEGIN: pass=5 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=13 sample=0 success=1 cycles=185638322 elapsed_us=1160239
+MULTISAMPLE_OUTPUT: run=13 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=13 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=14 sample=164 success=1 cycles=185578212 elapsed_us=1159863
+MULTISAMPLE_OUTPUT: run=14 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=14 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=15 sample=317 success=1 cycles=185624742 elapsed_us=1160154
+MULTISAMPLE_OUTPUT: run=15 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=15 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=5 completed=15
+MULTISAMPLE_PASS_BEGIN: pass=6 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=16 sample=0 success=1 cycles=185776828 elapsed_us=1161105
+MULTISAMPLE_OUTPUT: run=16 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=16 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=17 sample=164 success=1 cycles=185459824 elapsed_us=1159123
+MULTISAMPLE_OUTPUT: run=17 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=17 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=18 sample=317 success=1 cycles=185495268 elapsed_us=1159345
+MULTISAMPLE_OUTPUT: run=18 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=18 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=6 completed=18
+MULTISAMPLE_PASS_BEGIN: pass=7 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=19 sample=0 success=1 cycles=185643222 elapsed_us=1160270
+MULTISAMPLE_OUTPUT: run=19 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=19 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=20 sample=164 success=1 cycles=185610311 elapsed_us=1160064
+MULTISAMPLE_OUTPUT: run=20 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=20 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=21 sample=317 success=1 cycles=185517311 elapsed_us=1159483
+MULTISAMPLE_OUTPUT: run=21 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=21 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=7 completed=21
+MULTISAMPLE_PASS_BEGIN: pass=8 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=22 sample=0 success=1 cycles=185633942 elapsed_us=1160212
+MULTISAMPLE_OUTPUT: run=22 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=22 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=23 sample=164 success=1 cycles=185465357 elapsed_us=1159158
+MULTISAMPLE_OUTPUT: run=23 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=23 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=24 sample=317 success=1 cycles=185495544 elapsed_us=1159347
+MULTISAMPLE_OUTPUT: run=24 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=24 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=8 completed=24
+MULTISAMPLE_PASS_BEGIN: pass=9 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=25 sample=0 success=1 cycles=185626297 elapsed_us=1160164
+MULTISAMPLE_OUTPUT: run=25 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=25 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=26 sample=164 success=1 cycles=185446608 elapsed_us=1159041
+MULTISAMPLE_OUTPUT: run=26 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=26 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=27 sample=317 success=1 cycles=185517802 elapsed_us=1159486
+MULTISAMPLE_OUTPUT: run=27 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=27 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=9 completed=27
+MULTISAMPLE_PASS_BEGIN: pass=10 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=28 sample=0 success=1 cycles=185766329 elapsed_us=1161039
+MULTISAMPLE_OUTPUT: run=28 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=28 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=29 sample=164 success=1 cycles=185461130 elapsed_us=1159132
+MULTISAMPLE_OUTPUT: run=29 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=29 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=30 sample=317 success=1 cycles=185612153 elapsed_us=1160075
+MULTISAMPLE_OUTPUT: run=30 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=30 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=10 completed=30
+MULTISAMPLE_PASS_BEGIN: pass=11 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=31 sample=0 success=1 cycles=185643428 elapsed_us=1160271
+MULTISAMPLE_OUTPUT: run=31 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=31 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=32 sample=164 success=1 cycles=185488935 elapsed_us=1159305
+MULTISAMPLE_OUTPUT: run=32 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=32 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=33 sample=317 success=1 cycles=185503878 elapsed_us=1159399
+MULTISAMPLE_OUTPUT: run=33 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=33 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=11 completed=33
+MULTISAMPLE_PASS_BEGIN: pass=12 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=34 sample=0 success=1 cycles=185632528 elapsed_us=1160203
+MULTISAMPLE_OUTPUT: run=34 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=34 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=35 sample=164 success=1 cycles=185610559 elapsed_us=1160065
+MULTISAMPLE_OUTPUT: run=35 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=35 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=36 sample=317 success=1 cycles=185496667 elapsed_us=1159354
+MULTISAMPLE_OUTPUT: run=36 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=36 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=12 completed=36
+MULTISAMPLE_PASS_BEGIN: pass=13 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=37 sample=0 success=1 cycles=185668341 elapsed_us=1160427
+MULTISAMPLE_OUTPUT: run=37 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=37 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=38 sample=164 success=1 cycles=185488864 elapsed_us=1159305
+MULTISAMPLE_OUTPUT: run=38 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=38 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=39 sample=317 success=1 cycles=185514323 elapsed_us=1159464
+MULTISAMPLE_OUTPUT: run=39 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=39 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=13 completed=39
+MULTISAMPLE_PASS_BEGIN: pass=14 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=40 sample=0 success=1 cycles=185660139 elapsed_us=1160375
+MULTISAMPLE_OUTPUT: run=40 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=40 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=41 sample=164 success=1 cycles=185478553 elapsed_us=1159240
+MULTISAMPLE_OUTPUT: run=41 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=41 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=42 sample=317 success=1 cycles=185479206 elapsed_us=1159245
+MULTISAMPLE_OUTPUT: run=42 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=42 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=14 completed=42
+MULTISAMPLE_PASS_BEGIN: pass=15 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=43 sample=0 success=1 cycles=185634208 elapsed_us=1160213
+MULTISAMPLE_OUTPUT: run=43 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=43 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=44 sample=164 success=1 cycles=185600928 elapsed_us=1160005
+MULTISAMPLE_OUTPUT: run=44 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=44 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=45 sample=317 success=1 cycles=185518700 elapsed_us=1159491
+MULTISAMPLE_OUTPUT: run=45 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=45 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=15 completed=45
+MULTISAMPLE_PASS_BEGIN: pass=16 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=46 sample=0 success=1 cycles=185629593 elapsed_us=1160184
+MULTISAMPLE_OUTPUT: run=46 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=46 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=47 sample=164 success=1 cycles=185480516 elapsed_us=1159253
+MULTISAMPLE_OUTPUT: run=47 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=47 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=48 sample=317 success=1 cycles=185525974 elapsed_us=1159537
+MULTISAMPLE_OUTPUT: run=48 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=48 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=16 completed=48
+MULTISAMPLE_PASS_BEGIN: pass=17 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=49 sample=0 success=1 cycles=185780863 elapsed_us=1161130
+MULTISAMPLE_OUTPUT: run=49 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=49 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=50 sample=164 success=1 cycles=185609036 elapsed_us=1160056
+MULTISAMPLE_OUTPUT: run=50 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=50 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=51 sample=317 success=1 cycles=185508891 elapsed_us=1159430
+MULTISAMPLE_OUTPUT: run=51 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=51 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=17 completed=51
+MULTISAMPLE_PASS_BEGIN: pass=18 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=52 sample=0 success=1 cycles=185625830 elapsed_us=1160161
+MULTISAMPLE_OUTPUT: run=52 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=52 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=53 sample=164 success=1 cycles=185489663 elapsed_us=1159310
+MULTISAMPLE_OUTPUT: run=53 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=53 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=54 sample=317 success=1 cycles=185526378 elapsed_us=1159539
+MULTISAMPLE_OUTPUT: run=54 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=54 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=18 completed=54
+MULTISAMPLE_PASS_BEGIN: pass=19 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=55 sample=0 success=1 cycles=185629170 elapsed_us=1160182
+MULTISAMPLE_OUTPUT: run=55 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=55 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=56 sample=164 success=1 cycles=185460061 elapsed_us=1159125
+MULTISAMPLE_OUTPUT: run=56 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=56 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=57 sample=317 success=1 cycles=185502916 elapsed_us=1159393
+MULTISAMPLE_OUTPUT: run=57 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=57 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=19 completed=57
+MULTISAMPLE_PASS_BEGIN: pass=20 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=58 sample=0 success=1 cycles=185642647 elapsed_us=1160266
+MULTISAMPLE_OUTPUT: run=58 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=58 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=59 sample=164 success=1 cycles=185466999 elapsed_us=1159168
+MULTISAMPLE_OUTPUT: run=59 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=59 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=60 sample=317 success=1 cycles=185492287 elapsed_us=1159326
+MULTISAMPLE_OUTPUT: run=60 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=60 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=20 completed=60
+MULTISAMPLE_PASS_BEGIN: pass=21 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=61 sample=0 success=1 cycles=185667929 elapsed_us=1160424
+MULTISAMPLE_OUTPUT: run=61 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=61 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=62 sample=164 success=1 cycles=185601298 elapsed_us=1160008
+MULTISAMPLE_OUTPUT: run=62 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=62 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=63 sample=317 success=1 cycles=185505790 elapsed_us=1159411
+MULTISAMPLE_OUTPUT: run=63 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=63 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=21 completed=63
+MULTISAMPLE_PASS_BEGIN: pass=22 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=64 sample=0 success=1 cycles=185661675 elapsed_us=1160385
+MULTISAMPLE_OUTPUT: run=64 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=64 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=65 sample=164 success=1 cycles=185455939 elapsed_us=1159099
+MULTISAMPLE_OUTPUT: run=65 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=65 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=66 sample=317 success=1 cycles=185508347 elapsed_us=1159427
+MULTISAMPLE_OUTPUT: run=66 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=66 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=22 completed=66
+MULTISAMPLE_PASS_BEGIN: pass=23 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=67 sample=0 success=1 cycles=185644240 elapsed_us=1160276
+MULTISAMPLE_OUTPUT: run=67 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=67 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=68 sample=164 success=1 cycles=185451526 elapsed_us=1159072
+MULTISAMPLE_OUTPUT: run=68 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=68 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=69 sample=317 success=1 cycles=185489106 elapsed_us=1159306
+MULTISAMPLE_OUTPUT: run=69 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=69 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=23 completed=69
+MULTISAMPLE_PASS_BEGIN: pass=24 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=70 sample=0 success=1 cycles=185653221 elapsed_us=1160332
+MULTISAMPLE_OUTPUT: run=70 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=70 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=71 sample=164 success=1 cycles=185598421 elapsed_us=1159990
+MULTISAMPLE_OUTPUT: run=71 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=71 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=72 sample=317 success=1 cycles=185475410 elapsed_us=1159221
+MULTISAMPLE_OUTPUT: run=72 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=72 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=24 completed=72
+MULTISAMPLE_PASS_BEGIN: pass=25 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=73 sample=0 success=1 cycles=185765349 elapsed_us=1161033
+MULTISAMPLE_OUTPUT: run=73 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=73 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=74 sample=164 success=1 cycles=185475871 elapsed_us=1159224
+MULTISAMPLE_OUTPUT: run=74 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=74 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=75 sample=317 success=1 cycles=185490078 elapsed_us=1159312
+MULTISAMPLE_OUTPUT: run=75 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=75 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=25 completed=75
+MULTISAMPLE_PASS_BEGIN: pass=26 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=76 sample=0 success=1 cycles=185623934 elapsed_us=1160149
+MULTISAMPLE_OUTPUT: run=76 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=76 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=77 sample=164 success=1 cycles=185461411 elapsed_us=1159133
+MULTISAMPLE_OUTPUT: run=77 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=77 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=78 sample=317 success=1 cycles=185510415 elapsed_us=1159440
+MULTISAMPLE_OUTPUT: run=78 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=78 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=26 completed=78
+MULTISAMPLE_PASS_BEGIN: pass=27 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=79 sample=0 success=1 cycles=185642625 elapsed_us=1160266
+MULTISAMPLE_OUTPUT: run=79 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=79 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=80 sample=164 success=1 cycles=185587263 elapsed_us=1159920
+MULTISAMPLE_OUTPUT: run=80 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=80 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=81 sample=317 success=1 cycles=185499450 elapsed_us=1159371
+MULTISAMPLE_OUTPUT: run=81 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=81 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=27 completed=81
+MULTISAMPLE_PASS_BEGIN: pass=28 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=82 sample=0 success=1 cycles=185635587 elapsed_us=1160222
+MULTISAMPLE_OUTPUT: run=82 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=82 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=83 sample=164 success=1 cycles=185480297 elapsed_us=1159251
+MULTISAMPLE_OUTPUT: run=83 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=83 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=84 sample=317 success=1 cycles=185509652 elapsed_us=1159435
+MULTISAMPLE_OUTPUT: run=84 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=84 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=28 completed=84
+MULTISAMPLE_PASS_BEGIN: pass=29 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=85 sample=0 success=1 cycles=185654335 elapsed_us=1160339
+MULTISAMPLE_OUTPUT: run=85 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=85 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=86 sample=164 success=1 cycles=185475462 elapsed_us=1159221
+MULTISAMPLE_OUTPUT: run=86 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=86 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=87 sample=317 success=1 cycles=185518012 elapsed_us=1159487
+MULTISAMPLE_OUTPUT: run=87 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=87 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=29 completed=87
+MULTISAMPLE_PASS_BEGIN: pass=30 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=88 sample=0 success=1 cycles=185668829 elapsed_us=1160430
+MULTISAMPLE_OUTPUT: run=88 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=88 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=89 sample=164 success=1 cycles=185586836 elapsed_us=1159917
+MULTISAMPLE_OUTPUT: run=89 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=89 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=90 sample=317 success=1 cycles=185510246 elapsed_us=1159439
+MULTISAMPLE_OUTPUT: run=90 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=90 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=30 completed=90
+MULTISAMPLE_PASS_BEGIN: pass=31 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=91 sample=0 success=1 cycles=185650221 elapsed_us=1160313
+MULTISAMPLE_OUTPUT: run=91 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=91 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=92 sample=164 success=1 cycles=185485354 elapsed_us=1159283
+MULTISAMPLE_OUTPUT: run=92 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=92 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=93 sample=317 success=1 cycles=185486694 elapsed_us=1159291
+MULTISAMPLE_OUTPUT: run=93 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=93 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=31 completed=93
+MULTISAMPLE_PASS_BEGIN: pass=32 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=94 sample=0 success=1 cycles=185660745 elapsed_us=1160379
+MULTISAMPLE_OUTPUT: run=94 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=94 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=95 sample=164 success=1 cycles=185463687 elapsed_us=1159148
+MULTISAMPLE_OUTPUT: run=95 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=95 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=96 sample=317 success=1 cycles=185501292 elapsed_us=1159383
+MULTISAMPLE_OUTPUT: run=96 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=96 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=32 completed=96
+MULTISAMPLE_PASS_BEGIN: pass=33 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=97 sample=0 success=1 cycles=185646954 elapsed_us=1160293
+MULTISAMPLE_OUTPUT: run=97 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=97 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=98 sample=164 success=1 cycles=185482194 elapsed_us=1159263
+MULTISAMPLE_OUTPUT: run=98 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=98 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=99 sample=317 success=1 cycles=185636606 elapsed_us=1160228
+MULTISAMPLE_OUTPUT: run=99 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=99 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=33 completed=99
+MULTISAMPLE_PASS_BEGIN: pass=34 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=100 sample=0 success=1 cycles=185629146 elapsed_us=1160182
+MULTISAMPLE_OUTPUT: run=100 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=100 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=101 sample=164 success=1 cycles=185466262 elapsed_us=1159164
+MULTISAMPLE_OUTPUT: run=101 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=101 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=102 sample=317 success=1 cycles=185511198 elapsed_us=1159444
+MULTISAMPLE_OUTPUT: run=102 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=102 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=34 completed=102
+MULTISAMPLE_PASS_BEGIN: pass=35 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=103 sample=0 success=1 cycles=185625783 elapsed_us=1160161
+MULTISAMPLE_OUTPUT: run=103 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=103 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=104 sample=164 success=1 cycles=185453465 elapsed_us=1159084
+MULTISAMPLE_OUTPUT: run=104 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=104 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=105 sample=317 success=1 cycles=185477862 elapsed_us=1159236
+MULTISAMPLE_OUTPUT: run=105 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=105 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=35 completed=105
+MULTISAMPLE_PASS_BEGIN: pass=36 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=106 sample=0 success=1 cycles=185631656 elapsed_us=1160197
+MULTISAMPLE_OUTPUT: run=106 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=106 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=107 sample=164 success=1 cycles=185624334 elapsed_us=1160152
+MULTISAMPLE_OUTPUT: run=107 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=107 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=108 sample=317 success=1 cycles=185609026 elapsed_us=1160056
+MULTISAMPLE_OUTPUT: run=108 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=108 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=36 completed=108
+MULTISAMPLE_PASS_BEGIN: pass=37 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=109 sample=0 success=1 cycles=185637256 elapsed_us=1160232
+MULTISAMPLE_OUTPUT: run=109 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=109 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=110 sample=164 success=1 cycles=185487384 elapsed_us=1159296
+MULTISAMPLE_OUTPUT: run=110 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=110 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=111 sample=317 success=1 cycles=185465036 elapsed_us=1159156
+MULTISAMPLE_OUTPUT: run=111 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=111 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=37 completed=111
+MULTISAMPLE_PASS_BEGIN: pass=38 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=112 sample=0 success=1 cycles=185649931 elapsed_us=1160312
+MULTISAMPLE_OUTPUT: run=112 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=112 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=113 sample=164 success=1 cycles=185463461 elapsed_us=1159146
+MULTISAMPLE_OUTPUT: run=113 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=113 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=114 sample=317 success=1 cycles=185618093 elapsed_us=1160113
+MULTISAMPLE_OUTPUT: run=114 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=114 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=38 completed=114
+MULTISAMPLE_PASS_BEGIN: pass=39 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=115 sample=0 success=1 cycles=185753488 elapsed_us=1160959
+MULTISAMPLE_OUTPUT: run=115 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=115 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=116 sample=164 success=1 cycles=185635582 elapsed_us=1160222
+MULTISAMPLE_OUTPUT: run=116 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=116 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=117 sample=317 success=1 cycles=185474729 elapsed_us=1159217
+MULTISAMPLE_OUTPUT: run=117 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=117 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=39 completed=117
+MULTISAMPLE_PASS_BEGIN: pass=40 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=118 sample=0 success=1 cycles=185640145 elapsed_us=1160250
+MULTISAMPLE_OUTPUT: run=118 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=118 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=119 sample=164 success=1 cycles=185608305 elapsed_us=1160051
+MULTISAMPLE_OUTPUT: run=119 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=119 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=120 sample=317 success=1 cycles=185490975 elapsed_us=1159318
+MULTISAMPLE_OUTPUT: run=120 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=120 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=40 completed=120
+MULTISAMPLE_PASS_BEGIN: pass=41 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=121 sample=0 success=1 cycles=185775971 elapsed_us=1161099
+MULTISAMPLE_OUTPUT: run=121 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=121 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=122 sample=164 success=1 cycles=185604634 elapsed_us=1160028
+MULTISAMPLE_OUTPUT: run=122 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=122 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=123 sample=317 success=1 cycles=185492522 elapsed_us=1159328
+MULTISAMPLE_OUTPUT: run=123 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=123 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=41 completed=123
+MULTISAMPLE_PASS_BEGIN: pass=42 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=124 sample=0 success=1 cycles=185641793 elapsed_us=1160261
+MULTISAMPLE_OUTPUT: run=124 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=124 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=125 sample=164 success=1 cycles=185489345 elapsed_us=1159308
+MULTISAMPLE_OUTPUT: run=125 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=125 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=126 sample=317 success=1 cycles=185511596 elapsed_us=1159447
+MULTISAMPLE_OUTPUT: run=126 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=126 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=42 completed=126
+MULTISAMPLE_PASS_BEGIN: pass=43 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=127 sample=0 success=1 cycles=185649082 elapsed_us=1160306
+MULTISAMPLE_OUTPUT: run=127 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=127 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=128 sample=164 success=1 cycles=185473819 elapsed_us=1159211
+MULTISAMPLE_OUTPUT: run=128 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=128 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=129 sample=317 success=1 cycles=185489749 elapsed_us=1159310
+MULTISAMPLE_OUTPUT: run=129 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=129 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=43 completed=129
+MULTISAMPLE_PASS_BEGIN: pass=44 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=130 sample=0 success=1 cycles=185645976 elapsed_us=1160287
+MULTISAMPLE_OUTPUT: run=130 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=130 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=131 sample=164 success=1 cycles=185486744 elapsed_us=1159292
+MULTISAMPLE_OUTPUT: run=131 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=131 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=132 sample=317 success=1 cycles=185481966 elapsed_us=1159262
+MULTISAMPLE_OUTPUT: run=132 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=132 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=44 completed=132
+MULTISAMPLE_PASS_BEGIN: pass=45 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=133 sample=0 success=1 cycles=185626267 elapsed_us=1160164
+MULTISAMPLE_OUTPUT: run=133 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=133 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=134 sample=164 success=1 cycles=185457488 elapsed_us=1159109
+MULTISAMPLE_OUTPUT: run=134 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=134 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=135 sample=317 success=1 cycles=185640052 elapsed_us=1160250
+MULTISAMPLE_OUTPUT: run=135 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=135 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=45 completed=135
+MULTISAMPLE_PASS_BEGIN: pass=46 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=136 sample=0 success=1 cycles=185624651 elapsed_us=1160154
+MULTISAMPLE_OUTPUT: run=136 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=136 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=137 sample=164 success=1 cycles=185603197 elapsed_us=1160019
+MULTISAMPLE_OUTPUT: run=137 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=137 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=138 sample=317 success=1 cycles=185505260 elapsed_us=1159407
+MULTISAMPLE_OUTPUT: run=138 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=138 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=46 completed=138
+MULTISAMPLE_PASS_BEGIN: pass=47 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=139 sample=0 success=1 cycles=185654507 elapsed_us=1160340
+MULTISAMPLE_OUTPUT: run=139 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=139 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=140 sample=164 success=1 cycles=185460330 elapsed_us=1159127
+MULTISAMPLE_OUTPUT: run=140 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=140 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=141 sample=317 success=1 cycles=185501458 elapsed_us=1159384
+MULTISAMPLE_OUTPUT: run=141 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=141 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=47 completed=141
+MULTISAMPLE_PASS_BEGIN: pass=48 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=142 sample=0 success=1 cycles=185639306 elapsed_us=1160245
+MULTISAMPLE_OUTPUT: run=142 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=142 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=143 sample=164 success=1 cycles=185475637 elapsed_us=1159222
+MULTISAMPLE_OUTPUT: run=143 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=143 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=144 sample=317 success=1 cycles=185485971 elapsed_us=1159287
+MULTISAMPLE_OUTPUT: run=144 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=144 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=48 completed=144
+MULTISAMPLE_PASS_BEGIN: pass=49 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=145 sample=0 success=1 cycles=185632907 elapsed_us=1160205
+MULTISAMPLE_OUTPUT: run=145 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=145 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=146 sample=164 success=1 cycles=185486758 elapsed_us=1159292
+MULTISAMPLE_OUTPUT: run=146 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=146 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=147 sample=317 success=1 cycles=185512025 elapsed_us=1159450
+MULTISAMPLE_OUTPUT: run=147 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=147 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=49 completed=147
+MULTISAMPLE_PASS_BEGIN: pass=50 total_passes=50 samples=3
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=148 sample=0 success=1 cycles=185640437 elapsed_us=1160252
+MULTISAMPLE_OUTPUT: run=148 sample=0 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.077803 max=2.385297 crc=0699bf41
+MULTISAMPLE_COMPARE: run=148 sample=0 MAE=0.173967 RMSE=0.223673 max_abs=0.923341 max_index=3413
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=149 sample=164 success=1 cycles=185465608 elapsed_us=1159160
+MULTISAMPLE_OUTPUT: run=149 sample=164 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-5.386155 max=2.308352 crc=48875c59
+MULTISAMPLE_COMPARE: run=149 sample=164 MAE=0.183400 RMSE=0.235162 max_abs=1.077230 max_index=3155
+TCN_DIV_RECIPROCAL_STATS_V2: total=6 float=6 int32=0 int8=0 scalar_shape=1 denominator_ok=1 reciprocal_ok=1 fast=5 reference_fallback=1 float_fallback=1
+MULTISAMPLE_INFERENCE: run=150 sample=317 success=1 cycles=185509245 elapsed_us=1159432
+MULTISAMPLE_OUTPUT: run=150 sample=317 elements=5400 finite=5400 nonfinite=0 ref_nonfinite=0 min=-3.539473 max=1.769737 crc=3105dfda
+MULTISAMPLE_COMPARE: run=150 sample=317 MAE=0.179852 RMSE=0.233259 max_abs=1.077231 max_index=911
+MULTISAMPLE_PASS_END: pass=50 completed=150
+
+MULTISAMPLE_SAMPLES_COMPLETE: count=150 expected=150
+MULTISAMPLE_TIMING_SUMMARY: count=150 total_us=173984804 average_us=1159898 min_us=1159041 max_us=1179983
+MULTISAMPLE_ARENA_FINAL: used=2393472 capacity=2621440 bytes
+MULTISAMPLE_COVERAGE_RESULT: samples=3 unique_samples=150 passes=1 result=PASS
+MULTISAMPLE_REPEAT50_RESULT: PASS total_inferences=150
+MULTISAMPLE_TEST_RESULT: PASS
+MULTISAMPLE_XIP_READ_TEST: PASS
+TCN_V6_BOOT: MainLoop returned

@@ -1,0 +1,430 @@
+============================================================
+HEATSTROKE V29 MUL OPERATOR AUDIT
+============================================================
+STAMP=20261217_173622
+V28_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153
+V28_BUILD=/home/user/sdk-alif/build_heatstroke_v28_operator_profile_final_20261217_151024
+MODEL=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v29_mul_operator_audit_20261217_173622.log
+MODE=READ_ONLY
+
+===== 1. PREFLIGHT =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  153G  109G  59% /
+AVAILABLE_KB=114000232
+
+===== 2. VERIFY PROTECTED FIRMWARE AND MODEL =====
+FILE=/home/user/sdk-alif/build_heatstroke_v26_quiet_quantize_20261217_125308/zephyr/zephyr.bin
+EXPECTED_SHA256=bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+ACTUAL_SHA256=bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+FILE=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/zephyr.bin
+EXPECTED_SHA256=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+ACTUAL_SHA256=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+FILE=/home/user/sdk-alif/build_heatstroke_v28_operator_profile_final_20261217_151024/zephyr/zephyr.bin
+EXPECTED_SHA256=8d02639cd8e7876da5b87dc21c1a23bbe727df7055db19e42150327922e1d4b5
+ACTUAL_SHA256=8d02639cd8e7876da5b87dc21c1a23bbe727df7055db19e42150327922e1d4b5
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+===== 3. VERIFY V28 MUL SOURCE ROUTING CLAIM =====
+234:-- HEATSTROKE_V6_MUL_SOURCE_SWAP=PASS
+grep: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v28_operator_profile_final_20261217_151024_build.log: binary file matches
+235:-- HEATSTROKE_V6_MUL_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153/source/mul.cc
+399:[135/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153/source/mul.cc.obj
+
+===== 4. COMPARE LOCAL AND UPSTREAM MUL SOURCE =====
+LOCAL_MUL_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153/source/mul.cc
+LOCAL_MUL_SHA256=dd6dc91ebdcf3557828089954ef41df1c031a99cfb34ca3dc271c83089a1a491
+UPSTREAM_MUL_SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc
+UPSTREAM_MUL_SHA256=5694f6bb766231846391aeb9ad81f8dfb112ca8bd18283ef208b6dfa6ed31b59
+HISTORICAL_UPSTREAM_EXPECTED=5694f6bb766231846391aeb9ad81f8dfb112ca8bd18283ef208b6dfa6ed31b59
+MUL_SOURCE_IDENTICAL_TO_UPSTREAM=NO
+MUL_SOURCE_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v29_mul_source_20261217_173622.diff
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc	2026-12-07 12:18:28.000000000 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153/source/mul.cc	2026-12-15 15:32:31.671573787 +0800
+@@ -28,6 +28,92 @@
+ 
+ namespace tflite {
+ 
++namespace {
++
++// V7 exact-shape fastpaths for the actual Heat-Stroke TCN model.
++// All other shapes, types and activations use the original TFLM path.
++
++bool HeatstrokeV7MulHasShape(const TfLiteEvalTensor* tensor,
++                             int d0, int d1, int d2) {
++  return tensor != nullptr &&
++         tensor->dims != nullptr &&
++         tensor->dims->size == 3 &&
++         tensor->dims->data[0] == d0 &&
++         tensor->dims->data[1] == d1 &&
++         tensor->dims->data[2] == d2;
++}
++
++// HEATSTROKE_V7_MUL_FASTPATH_BEGIN
++bool HeatstrokeV7MulFloatFastPath(
++    const TfLiteMulParams* params,
++    const TfLiteEvalTensor* input1,
++    const TfLiteEvalTensor* input2,
++    TfLiteEvalTensor* output) {
++  constexpr int kTimesteps = 900;
++  constexpr int kChannels = 128;
++  constexpr int kElements = kTimesteps * kChannels;
++
++  if (params == nullptr || params->activation != kTfLiteActNone) {
++    return false;
++  }
++
++  if (input1 == nullptr || input2 == nullptr || output == nullptr ||
++      input1->type != kTfLiteFloat32 ||
++      input2->type != kTfLiteFloat32 ||
++      output->type != kTfLiteFloat32) {
++    return false;
++  }
++
++  if (!HeatstrokeV7MulHasShape(input1, 1, kTimesteps, kChannels) ||
++      !HeatstrokeV7MulHasShape(output, 1, kTimesteps, kChannels)) {
++    return false;
++  }
++
++  const float* input1_data =
++      tflite::micro::GetTensorData<float>(input1);
++  const float* input2_data =
++      tflite::micro::GetTensorData<float>(input2);
++  float* output_data =
++      tflite::micro::GetTensorData<float>(output);
++
++  if (input1_data == nullptr || input2_data == nullptr ||
++      output_data == nullptr) {
++    return false;
++  }
++
++  // Pattern A: [1,900,128] multiplied by [1,1,1].
++  // Load the scalar once, then traverse contiguous data.
++  if (HeatstrokeV7MulHasShape(input2, 1, 1, 1)) {
++    const float scale = input2_data[0];
++
++    for (int i = 0; i < kElements; ++i) {
++      output_data[i] = input1_data[i] * scale;
++    }
++    return true;
++  }
++
++  // Pattern B: [1,900,128] multiplied by [1,900,1].
++  // Reuse one timestep scale across its contiguous 128 channels.
++  if (HeatstrokeV7MulHasShape(input2, 1, kTimesteps, 1)) {
++    for (int t = 0; t < kTimesteps; ++t) {
++      const float scale = input2_data[t];
++      const int row_offset = t * kChannels;
++
++      for (int c = 0; c < kChannels; ++c) {
++        const int index = row_offset + c;
++        output_data[index] = input1_data[index] * scale;
++      }
++    }
++    return true;
++  }
++
++  return false;
++}
++// HEATSTROKE_V7_MUL_FASTPATH_END
++
++}  // namespace
++
++
+ TfLiteStatus MulEval(TfLiteContext* context, TfLiteNode* node) {
+   TFLITE_DCHECK(node->builtin_data != nullptr);
+   auto* params = reinterpret_cast<TfLiteMulParams*>(node->builtin_data);
+@@ -49,8 +135,10 @@
+       EvalMulQuantizedReference(context, node, data, input1, input2, output);
+       break;
+     case kTfLiteFloat32:
+-      EvalMulFloatReference(context, node, params, data, input1, input2,
+-                            output);
++      if (!HeatstrokeV7MulFloatFastPath(params, input1, input2, output)) {
++        EvalMulFloatReference(context, node, params, data, input1, input2,
++                              output);
++      }
+       break;
+     default:
+       MicroPrintf("Type %s (%d) not supported.",
+
+===== 5. INSPECT MUL IMPLEMENTATION AND MVE MARKERS =====
+--- Local MulEval implementation ---
+112-// HEATSTROKE_V7_MUL_FASTPATH_END
+113-
+114-}  // namespace
+115-
+116-
+117:TfLiteStatus MulEval(TfLiteContext* context, TfLiteNode* node) {
+118-  TFLITE_DCHECK(node->builtin_data != nullptr);
+119-  auto* params = reinterpret_cast<TfLiteMulParams*>(node->builtin_data);
+120-
+121-  TFLITE_DCHECK(node->user_data != nullptr);
+122-  const OpDataMul* data = static_cast<const OpDataMul*>(node->user_data);
+123-
+124-  const TfLiteEvalTensor* input1 =
+125-      tflite::micro::GetEvalInput(context, node, kMulInput1Tensor);
+126-  const TfLiteEvalTensor* input2 =
+127-      tflite::micro::GetEvalInput(context, node, kMulInput2Tensor);
+128-  TfLiteEvalTensor* output =
+129-      tflite::micro::GetEvalOutput(context, node, kMulOutputTensor);
+130-
+131-  switch (input1->type) {
+132-    case kTfLiteInt8:
+133-    case kTfLiteInt16:
+134-    case kTfLiteInt32:
+135:      EvalMulQuantizedReference(context, node, data, input1, input2, output);
+136-      break;
+137-    case kTfLiteFloat32:
+138-      if (!HeatstrokeV7MulFloatFastPath(params, input1, input2, output)) {
+139:        EvalMulFloatReference(context, node, params, data, input1, input2,
+140-                              output);
+141-      }
+142-      break;
+143-    default:
+144-      MicroPrintf("Type %s (%d) not supported.",
+145-                  TfLiteTypeGetName(input1->type), input1->type);
+146-      return kTfLiteError;
+147-  }
+148-
+149-  return kTfLiteOk;
+150-}
+151-
+152-TFLMRegistration Register_MUL() {
+153-  return tflite::micro::RegisterOp(MulInit, MulPrepare, MulEval);
+154-}
+155-
+156-}  // namespace tflite
+
+--- Shared mul_common implementation ---
+141-      reference_ops::BroadcastMul4DSlow(
+142-          op_params, tflite::micro::GetTensorShape(input1),
+143-          tflite::micro::GetTensorData<int32_t>(input1),
+144-          tflite::micro::GetTensorShape(input2),
+145-          tflite::micro::GetTensorData<int32_t>(input2),
+146-          tflite::micro::GetTensorShape(output),
+147-          tflite::micro::GetTensorData<int32_t>(output));
+148-    } else {
+149:      reference_ops::Mul(op_params, tflite::micro::GetTensorShape(input1),
+150-                         tflite::micro::GetTensorData<int32_t>(input1),
+151-                         tflite::micro::GetTensorShape(input2),
+152-                         tflite::micro::GetTensorData<int32_t>(input2),
+153-                         tflite::micro::GetTensorShape(output),
+154-                         tflite::micro::GetTensorData<int32_t>(output));
+155-    }
+156-  } else if (input1->type == kTfLiteInt16) {
+157-    TF_LITE_ENSURE_EQ(context, op_params.input1_offset, 0);
+158-    TF_LITE_ENSURE_EQ(context, op_params.input2_offset, 0);
+159-    TF_LITE_ENSURE_EQ(context, op_params.output_offset, 0);
+160-
+161-    if (need_broadcast) {
+162-      reference_integer_ops::BroadcastMul4DSlow(
+163-          op_params, tflite::micro::GetTensorShape(input1),
+164-          tflite::micro::GetTensorData<int16_t>(input1),
+165-          tflite::micro::GetTensorShape(input2),
+166-          tflite::micro::GetTensorData<int16_t>(input2),
+167-          tflite::micro::GetTensorShape(output),
+--
+174-                                 tflite::micro::GetTensorData<int16_t>(input2),
+175-                                 tflite::micro::GetTensorShape(output),
+176-                                 tflite::micro::GetTensorData<int16_t>(output));
+177-    }
+178-  }
+179-  return kTfLiteOk;
+180-}
+181-
+182:void EvalMulFloatReference(TfLiteContext* context, TfLiteNode* node,
+183-                           TfLiteMulParams* params, const OpDataMul* data,
+184-                           const TfLiteEvalTensor* input1,
+185-                           const TfLiteEvalTensor* input2,
+186-                           TfLiteEvalTensor* output) {
+187-  tflite::ArithmeticParams op_params = {};
+188-  op_params.float_activation_min = data->output_activation_min_f32;
+189-  op_params.float_activation_max = data->output_activation_max_f32;
+190-
+191-  bool need_broadcast = reference_ops::ProcessBroadcastShapes(
+192-      tflite::micro::GetTensorShape(input1),
+193-      tflite::micro::GetTensorShape(input2), &op_params);
+194-
+195-  if (need_broadcast) {
+196-    reference_ops::BroadcastMul4DSlow(
+197-        op_params, tflite::micro::GetTensorShape(input1),
+198-        tflite::micro::GetTensorData<float>(input1),
+199-        tflite::micro::GetTensorShape(input2),
+200-        tflite::micro::GetTensorData<float>(input2),
+201-        tflite::micro::GetTensorShape(output),
+202-        tflite::micro::GetTensorData<float>(output));
+203-  } else {
+204:    reference_ops::Mul(op_params, tflite::micro::GetTensorShape(input1),
+205-                       tflite::micro::GetTensorData<float>(input1),
+206-                       tflite::micro::GetTensorShape(input2),
+207-                       tflite::micro::GetTensorData<float>(input2),
+208-                       tflite::micro::GetTensorShape(output),
+209-                       tflite::micro::GetTensorData<float>(output));
+210-  }
+211-}
+212-
+213-}  // namespace tflite
+
+--- Reference MUL loops / broadcast implementation ---
+grep: Unmatched ( or \(
+
+--- Explicit MVE source markers in local MUL files ---
+MVE_SOURCE_MARKERS=NONE
+
+===== 6. VERIFY EXACT COMPILE DATABASE ROUTING =====
+LOCAL_MUL_COMPILE_COUNT= 1
+UPSTREAM_MUL_COMPILE_COUNT= 0
+MUL_COMMON_COMPILE_COUNT= 1
+LOCAL_MUL_COMPILE_DIRECTORY= /home/user/sdk-alif/build_heatstroke_v28_operator_profile_final_20261217_151024
+LOCAL_MUL_COMPILE_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153/source/mul.cc
+LOCAL_MUL_TARGET_FLAGS=
+  -mcpu=cortex-m55
+  -mfpu=auto
+  -mfloat-abi=hard
+LOCAL_MUL_OBJECT= /home/user/sdk-alif/build_heatstroke_v28_operator_profile_final_20261217_151024/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153/source/mul.cc.obj
+LOCAL_MUL_OBJECT_SHA256= 6a84e7a02a9378a316745406b5c9dde1d949f4f4ee36e88f85fdec2e0a399db3
+MUL_COMPILE_DATABASE_ROUTING=PASS
+
+===== 7. PARSE EXACT V28 MODEL: FIVE HOT MUL NODES =====
+
+===== 8. COMPILE HOST-ONLY MODEL PARSER =====
+PARSER_COMPILE=PASS
+b81e48e355f7fce0a1b8a9c4003bc0136815fd9b61f69d4edc7e03e66860a1f7  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v29_mul_model_parser_20261217_173622.cpp
+bae832719c3d4168dfaf2e9de3d7b70feac528493fa8262eef1e4fecba69cea5  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v29_mul_model_parser_20261217_173622
+
+===== 9. PARSE TARGET OPERATORS =====
+MODEL_FILE_BYTES=9690576
+TFL3_IDENTIFIER_OFFSET=4
+ROOT_OFFSET=0
+MODEL_VERSION=3
+SUBGRAPHS=1
+SUBGRAPH=0 OPERATORS=201 TENSORS=312
+
+--- PROFILE_INDEX_MAP op_index=45 name=MUL builtin_code=18 version=1 ---
+HOT_MUL_TARGET=CONFIRMED
+INPUT_0 tensor_index=77 name="/cvf/cvf.2/Div_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+INPUT_1 tensor_index=78 name="model.cvf.2.weight0" type=FLOAT32(0) shape=[1,900,1] elements=900 buffer_index=29 buffer_bytes=3600 constant_float_preview=[0.68468624,0.69601005,0.69437134,0.69268954,0.69318151,0.69317752]
+OUTPUT_0 tensor_index=79 name="/cvf/cvf.2/Mul_1_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+MUL_BROADCAST_CLASS=INPUT1_TEMPORAL_VECTOR_BROADCAST_ACROSS_CHANNELS
+MUL_INPUT0_ELEMENTS=28800
+MUL_INPUT1_ELEMENTS=900
+MUL_OUTPUT_ELEMENTS=28800
+MUL_FUSED_ACTIVATION=0
+
+--- PROFILE_INDEX_MAP op_index=47 name=MUL builtin_code=18 version=1 ---
+HOT_MUL_TARGET=CONFIRMED
+INPUT_0 tensor_index=81 name="/cvf/cvf.2/Add_1_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+INPUT_1 tensor_index=82 name="/cvf/cvf.3/Constant_output_00" type=FLOAT32(0) shape=[1,1,1] elements=1 buffer_index=31 buffer_bytes=4 constant_float_preview=[0.70710677]
+OUTPUT_0 tensor_index=83 name="/cvf/cvf.3/Mul_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+MUL_BROADCAST_CLASS=INPUT1_SCALAR_BROADCAST
+MUL_INPUT0_ELEMENTS=28800
+MUL_INPUT1_ELEMENTS=1
+MUL_OUTPUT_ELEMENTS=28800
+MUL_FUSED_ACTIVATION=0
+
+--- PROFILE_INDEX_MAP op_index=52 name=MUL builtin_code=18 version=1 ---
+HOT_MUL_TARGET=CONFIRMED
+INPUT_0 tensor_index=84 name="/cvf/cvf.3/Abs_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+INPUT_1 tensor_index=88 name="/cvf/cvf.3/Constant_1_output_00" type=FLOAT32(0) shape=[1,1,1] elements=1 buffer_index=32 buffer_bytes=4 constant_float_preview=[0.32759109]
+OUTPUT_0 tensor_index=89 name="/cvf/cvf.3/Mul_1_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+MUL_BROADCAST_CLASS=INPUT1_SCALAR_BROADCAST
+MUL_INPUT0_ELEMENTS=28800
+MUL_INPUT1_ELEMENTS=1
+MUL_OUTPUT_ELEMENTS=28800
+MUL_FUSED_ACTIVATION=0
+
+--- PROFILE_INDEX_MAP op_index=55 name=MUL builtin_code=18 version=1 ---
+HOT_MUL_TARGET=CONFIRMED
+INPUT_0 tensor_index=93 name="/cvf/cvf.3/Mul_2_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+INPUT_1 tensor_index=94 name="/cvf/cvf.3/Constant_4_output_00" type=FLOAT32(0) shape=[1,1,1] elements=1 buffer_index=35 buffer_bytes=4 constant_float_preview=[1.0614054]
+OUTPUT_0 tensor_index=95 name="/cvf/cvf.3/Mul_3_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+MUL_BROADCAST_CLASS=INPUT1_SCALAR_BROADCAST
+MUL_INPUT0_ELEMENTS=28800
+MUL_INPUT1_ELEMENTS=1
+MUL_OUTPUT_ELEMENTS=28800
+MUL_FUSED_ACTIVATION=0
+
+--- PROFILE_INDEX_MAP op_index=67 name=GREATER_EQUAL builtin_code=62 version=1 ---
+INPUT_0 tensor_index=81 name="/cvf/cvf.2/Add_1_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+INPUT_1 tensor_index=112 name="/cvf/cvf.3/Constant_10_output_00" type=FLOAT32(0) shape=[1,1,1] elements=1 buffer_index=41 buffer_bytes=4 constant_float_preview=[0]
+OUTPUT_0 tensor_index=113 name="/cvf/cvf.3/GreaterOrEqual_output_0" type=BOOL(6) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+
+--- PROFILE_INDEX_MAP op_index=70 name=MUL builtin_code=18 version=1 ---
+HOT_MUL_TARGET=CONFIRMED
+INPUT_0 tensor_index=81 name="/cvf/cvf.2/Add_1_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+INPUT_1 tensor_index=117 name="/cvf/cvf.3/Constant_11_output_00" type=FLOAT32(0) shape=[1,1,1] elements=1 buffer_index=43 buffer_bytes=4 constant_float_preview=[0.5]
+OUTPUT_0 tensor_index=118 name="/cvf/cvf.3/Mul_10_output_0" type=FLOAT32(0) shape=[1,900,32] elements=28800 buffer_index=0 buffer_bytes=0
+MUL_BROADCAST_CLASS=INPUT1_SCALAR_BROADCAST
+MUL_INPUT0_ELEMENTS=28800
+MUL_INPUT1_ELEMENTS=1
+MUL_OUTPUT_ELEMENTS=28800
+MUL_FUSED_ACTIVATION=0
+
+--- PROFILE_INDEX_MAP op_index=98 name=DIV builtin_code=42 version=1 ---
+INPUT_0 tensor_index=162 name="one0" type=FLOAT32(0) shape=[1] elements=1 buffer_index=60 buffer_bytes=4 constant_float_preview=[1]
+INPUT_1 tensor_index=161 name="/cvf/cvf.7/Add_output_0" type=FLOAT32(0) shape=[1,900,128] elements=115200 buffer_index=0 buffer_bytes=0
+OUTPUT_0 tensor_index=163 name="/cvf/cvf.7/Mul_2_output_0" type=FLOAT32(0) shape=[1,900,128] elements=115200 buffer_index=0 buffer_bytes=0
+
+--- PROFILE_INDEX_MAP op_index=118 name=CUSTOM:ethos-u builtin_code=32 version=1 ---
+INPUT_0 tensor_index=193 name="ethos_u_command_stream" type=UINT8(3) shape=[680] elements=680 buffer_index=71 buffer_bytes=680
+INPUT_1 tensor_index=52 name="read_only" type=UINT8(3) shape=[9526608] elements=9526608 buffer_index=19 buffer_bytes=9526608
+INPUT_2 tensor_index=53 name="scratch" type=UINT8(3) shape=[2372448] elements=2372448 buffer_index=0 buffer_bytes=0
+INPUT_3 tensor_index=53 name="scratch" type=UINT8(3) shape=[2372448] elements=2372448 buffer_index=0 buffer_bytes=0
+INPUT_4 tensor_index=192 name="/cvf/cvf.8/Pad_output_0_DequantizeLinear_Output" type=INT8(9) shape=[1,910,128] elements=116480 buffer_index=0 buffer_bytes=0
+INPUT_5 tensor_index=35 name="/Gather_5_output_0_DequantizeLinear_Output" type=INT8(9) shape=[1,1800] elements=1800 buffer_index=0 buffer_bytes=0
+INPUT_6 tensor_index=38 name="/Gather_4_output_0_DequantizeLinear_Output" type=INT8(9) shape=[1,1800] elements=1800 buffer_index=0 buffer_bytes=0
+INPUT_7 tensor_index=41 name="/Gather_3_output_0_DequantizeLinear_Output" type=INT8(9) shape=[1,1800] elements=1800 buffer_index=0 buffer_bytes=0
+INPUT_8 tensor_index=44 name="/Gather_2_output_0_DequantizeLinear_Output" type=INT8(9) shape=[1,1800] elements=1800 buffer_index=0 buffer_bytes=0
+INPUT_9 tensor_index=47 name="/Gather_1_output_0_DequantizeLinear_Output" type=INT8(9) shape=[1,1800] elements=1800 buffer_index=0 buffer_bytes=0
+INPUT_10 tensor_index=50 name="/Gather_output_0_DequantizeLinear_Output" type=INT8(9) shape=[1,1800] elements=1800 buffer_index=0 buffer_bytes=0
+OUTPUT_0 tensor_index=194 name="/cvf/cvf.8/Conv_output_0_QuantizeLinear_Output" type=INT8(9) shape=[1,900,6] elements=5400 buffer_index=0 buffer_bytes=0
+OUTPUT_1 tensor_index=195 name="/svf.5/Gemm_output_0_QuantizeLinear_Output" type=INT8(9) shape=[1,900] elements=900 buffer_index=0 buffer_bytes=0
+OUTPUT_2 tensor_index=196 name="/svf.4/Gemm_output_0_QuantizeLinear_Output" type=INT8(9) shape=[1,900] elements=900 buffer_index=0 buffer_bytes=0
+OUTPUT_3 tensor_index=197 name="/svf.3/Gemm_output_0_QuantizeLinear_Output" type=INT8(9) shape=[1,900] elements=900 buffer_index=0 buffer_bytes=0
+OUTPUT_4 tensor_index=198 name="/svf.2/Gemm_output_0_QuantizeLinear_Output" type=INT8(9) shape=[1,900] elements=900 buffer_index=0 buffer_bytes=0
+OUTPUT_5 tensor_index=199 name="/svf.1/Gemm_output_0_QuantizeLinear_Output" type=INT8(9) shape=[1,900] elements=900 buffer_index=0 buffer_bytes=0
+OUTPUT_6 tensor_index=200 name="/svf.0/Gemm_output_0_QuantizeLinear_Output" type=INT8(9) shape=[1,900] elements=900 buffer_index=0 buffer_bytes=0
+
+ALL_MUL_OPERATOR_INDICES=4,5,10,14,38,45,47,49,52,55,57,59,61,63,64,70,71,82,89,91,93,96,99,101,103,105,107,108,114,115,120,134
+ALL_MUL_OPERATOR_COUNT=32
+HOT_MUL_TARGETS_FOUND=5/5
+HOT_MUL_TARGET_TYPES_OK=YES
+MODEL_GRAPH_DIMENSION_CHECK=PASS
+HOT_MUL_MAPPING_RESULT=PASS
+
+===== 10. VERIFY PROFILE COUNTS AND RUNTIME SUCCESS =====
+UART_LOG_NOT_FOUND=/home/user/sdk-alif/beeinventor/test_heatstroke/log/uart-20261217-4.log
+
+===== 11. FINAL PROTECTED HASH RECHECK =====
+FILE=/home/user/sdk-alif/build_heatstroke_v26_quiet_quantize_20261217_125308/zephyr/zephyr.bin
+FINAL_SHA256=bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+FILE=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/zephyr.bin
+FINAL_SHA256=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+FILE=/home/user/sdk-alif/build_heatstroke_v28_operator_profile_final_20261217_151024/zephyr/zephyr.bin
+FINAL_SHA256=8d02639cd8e7876da5b87dc21c1a23bbe727df7055db19e42150327922e1d4b5
+FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+FINAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+V29_MUL_OPERATOR_AUDIT_RESULT=PASS
+SOURCE_FILES_MODIFIED=NO
+V26_V27_V28_BUILDS_MODIFIED=NO
+BUILD_PERFORMED=NO
+FLASH=NO
+OSPI1_WRITE=NO
+============================================================
+V29 READ-ONLY MUL AUDIT COMPLETE
+============================================================
+
+SCRIPT_EXIT_CODE=0
+V29_AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v29_mul_operator_audit_20261217_173622.log
+V29_PARSER_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v29_mul_model_parser_20261217_173622.cpp
+V29_PARSER_BINARY=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v29_mul_model_parser_20261217_173622
+V29_MUL_SOURCE_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v29_mul_source_20261217_173622.diff
+MODE=READ_ONLY
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

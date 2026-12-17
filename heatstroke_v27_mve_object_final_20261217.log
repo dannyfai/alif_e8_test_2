@@ -1,0 +1,158 @@
+============================================================
+V27 MVE OBJECT AND DISASSEMBLER FINAL DIAGNOSTIC
+============================================================
+
+===== 1. TOOL VERSIONS =====
+arm-zephyr-eabi-g++ (Zephyr SDK 0.17.0) 12.2.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+GNU objdump (Zephyr SDK 0.17.0) 2.38
+Copyright (C) 2022 Free Software Foundation, Inc.
+GNU readelf (Zephyr SDK 0.17.0) 2.38
+Copyright (C) 2022 Free Software Foundation, Inc.
+LLVM_OBJDUMP=NOT_INSTALLED
+
+===== 2. BUILD A STANDALONE MVE PROBE =====
+PROBE_OBJECT_SHA256:
+4b0e5898a83a37105edf85e79f83c534093596814bcbf18211d5e1ff7bb69e9f  /tmp/v27_mve_probe.obj
+
+PROBE_ASSEMBLY_INSTRUCTIONS:
+40:	vdup.32   q1, ip
+41:	vldrw.32	q4, [r2]
+42:	vdup.32   q2, r3
+46:	vldrw.32	q3, [r0], #16
+47:	vcmp.f32	ge, q3, r2
+51:	vpsel q3, q1, q2
+52:	vstrb.32	q3, [r1, q4]
+
+PROBE_OBJECT_PLAIN_DISASSEMBLY:
+14:  12:	eea2 cb10 	vdup.32	q1, ip
+16:  1a:	eea4 3b10 	vdup.32	q2, r3
+
+PROBE_OBJECT_FORCED_THUMB_DISASSEMBLY:
+14:  12:	eea2 cb10 	vdup.32	q1, ip
+16:  1a:	eea4 3b10 	vdup.32	q2, r3
+
+PROBE_OBJECT_ARCHITECTURE:
+Attribute Section: aeabi
+File Attributes
+  Tag_CPU_name: "cortex-m55"
+  Tag_CPU_arch: v8.1-M.mainline
+  Tag_CPU_arch_profile: Microcontroller
+  Tag_THUMB_ISA_use: Yes
+  Tag_FP_arch: FPv5/FP-D16 for ARMv8
+  Tag_ABI_PCS_wchar_t: 4
+  Tag_ABI_FP_denormal: Needed
+  Tag_ABI_FP_exceptions: Needed
+  Tag_ABI_FP_number_model: IEEE 754
+  Tag_ABI_align_needed: 8-byte
+  Tag_ABI_align_preserved: 8-byte, except leaf SP
+  Tag_ABI_enum_size: small
+  Tag_ABI_VFP_args: VFP registers
+  Tag_ABI_optimization_goals: Aggressive Speed
+  Tag_CPU_unaligned_access: v6
+  Tag_ABI_FP_16bit_format: IEEE 754
+  Tag_DSP_extension: Allowed
+  Tag_MVE_arch: MVE Integer and FP
+
+===== 3. RECOMPILE THE EXACT V27 TRANSLATION UNIT =====
+Attribute Section: aeabi
+File Attributes
+  Tag_CPU_name: "cortex-m55"
+  Tag_CPU_arch: v8.1-M.mainline
+  Tag_CPU_arch_profile: Microcontroller
+  Tag_THUMB_ISA_use: Yes
+  Tag_FP_arch: FPv5/FP-D16 for ARMv8
+  Tag_ABI_PCS_wchar_t: 4
+  Tag_ABI_FP_denormal: Needed
+  Tag_ABI_FP_exceptions: Needed
+  Tag_ABI_FP_number_model: IEEE 754
+  Tag_ABI_align_needed: 8-byte
+  Tag_ABI_align_preserved: 8-byte, except leaf SP
+  Tag_ABI_enum_size: small
+  Tag_ABI_VFP_args: VFP registers
+  Tag_ABI_optimization_goals: Aggressive Size
+  Tag_CPU_unaligned_access: v6
+  Tag_ABI_FP_16bit_format: IEEE 754
+  Tag_DSP_extension: Allowed
+  Tag_MVE_arch: MVE Integer and FP
+PATCHED_SOURCE_COMPILE_ENTRIES=1
+COMPILER=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++
+WORKING_DIRECTORY=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257
+
+EXACT_SOURCE_RECOMPILE=STARTED
+ORIGINAL_PATCHED_OBJECT=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc.obj
+ORIGINAL_OBJECT_SHA256=c0f81c1c60dfe037abfd8d680bdbd4c28af5c5775250b5c0058f3a33246d3d8d
+RECOMPILED_OBJECT=/tmp/v27_comparisons_exact_rebuild.obj
+RECOMPILED_OBJECT_SHA256=c0f81c1c60dfe037abfd8d680bdbd4c28af5c5775250b5c0058f3a33246d3d8d
+OBJECT_HASH_IDENTICAL=YES
+
+RECOMPILED_OBJECT_ARCHITECTURE:
+
+EXACT_OBJECT_PLAIN_MVE_INSTRUCTIONS:
+INSTRUCTION_LINES=14
+535:  1a2:	eef4 7a48 	vcmp.f32	s15, s16
+574:  20c:	eeb4 7a67 	vcmp.f32	s14, s15
+1059:  192:	eef4 7a48 	vcmp.f32	s15, s16
+1098:  1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1514:   d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1555:  144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+1977:   c0:	eea2 3b10 	vdup.32	q1, r3
+1980:   ca:	eea0 3b10 	vdup.32	q0, r3
+2053:  1a2:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2092:  20c:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2509:   d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2550:  144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2966:   d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3007:  144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+
+EXACT_OBJECT_FORCED_THUMB_MVE_INSTRUCTIONS:
+INSTRUCTION_LINES=14
+738:  1a2:	eef4 7a48 	vcmp.f32	s15, s16
+777:  20c:	eeb4 7a67 	vcmp.f32	s14, s15
+1267:  192:	eef4 7a48 	vcmp.f32	s15, s16
+1306:  1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1727:   d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1768:  144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2191:   c0:	eea2 3b10 	vdup.32	q1, r3
+2194:   ca:	eea0 3b10 	vdup.32	q0, r3
+2271:  1a2:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2310:  20c:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2733:   d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2774:  144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+3195:   d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3236:  144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+
+EXACT_SOURCE_RECOMPILE=COMPLETE
+
+===== 4. FINAL ELF ARCHITECTURE =====
+Attribute Section: aeabi
+File Attributes
+  Tag_CPU_name: "cortex-m55"
+  Tag_CPU_arch: v8.1-M.mainline
+  Tag_CPU_arch_profile: Microcontroller
+  Tag_THUMB_ISA_use: Yes
+  Tag_FP_arch: FPv5/FP-D16 for ARMv8
+  Tag_ABI_PCS_wchar_t: 4
+  Tag_ABI_FP_rounding: Needed
+  Tag_ABI_FP_denormal: Needed
+  Tag_ABI_FP_exceptions: Needed
+  Tag_ABI_FP_user_exceptions: Needed
+  Tag_ABI_FP_number_model: IEEE 754
+  Tag_ABI_align_needed: 8-byte
+  Tag_ABI_enum_size: small
+  Tag_ABI_VFP_args: VFP registers
+  Tag_ABI_optimization_goals: Aggressive Size
+  Tag_CPU_unaligned_access: v6
+  Tag_ABI_FP_16bit_format: IEEE 754
+  Tag_DSP_extension: Allowed
+  Tag_MVE_arch: MVE Integer and FP
+
+===== 5. FINAL FIRMWARE HASHES =====
+696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776  /home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/zephyr.bin
+bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c  /home/user/sdk-alif/build_heatstroke_v26_quiet_quantize_20261217_125308/zephyr/zephyr.bin
+
+============================================================
+V27_MVE_OBJECT_FINAL_DIAGNOSTIC_COMPLETE
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v27_mve_object_final_20261217.log
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

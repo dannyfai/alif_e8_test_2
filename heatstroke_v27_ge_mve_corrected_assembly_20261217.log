@@ -1,0 +1,164 @@
+============================================================
+V27 CORRECTED MVE ASSEMBLY AUDIT
+============================================================
+PATCHED_SOURCE_COMPILE_ENTRIES=1
+#define __ARM_FEATURE_MVE 3
+#define HEATSTROKE_V27_GE_HAS_MVE_F32 1
+
+===== PREPROCESS V27 SOURCE =====
+OUTPUT_FILE=/tmp/heatstroke_v27_ge_preprocessed.i
+OUTPUT_SIZE=4487963
+GE_SPECIALIZATION_FOUND=True
+GE_PREPROCESSED_CONTEXT:
+ 3 && input1->dims->data[0] == 1 &&
+      input1->dims->data[1] == 900 && input1->dims->data[2] == 128 &&
+      input2->dims->size == 3 && input2->dims->data[0] == 1 &&
+      input2->dims->data[1] == 1 && input2->dims->data[2] == 1 &&
+      output->dims->size == 3 && output->dims->data[0] == 1 &&
+      output->dims->data[1] == 900 && output->dims->data[2] == 128 &&
+      input1->data.raw != nullptr && input2->data.raw != nullptr &&
+      output->data.raw != nullptr) {
+    const float* values = tflite::micro::GetTensorData<float>(input1);
+    const float threshold = tflite::micro::GetTensorData<float>(input2)[0];
+    bool* flags = tflite::micro::GetTensorData<bool>(output);
+    constexpr int kV8GreaterEqualElements = 900 * 128;
+
+
+
+
+
+    static_assert((kV8GreaterEqualElements % 4) == 0,
+                  "V27 MVE loop requires complete four-lane groups");
+    static_assert(sizeof(bool) == 1,
+                  "V27 byte scatter requires one-byte bool objects");
+
+    alignas(16) static const uint32_t kV27ByteOffsetsData[4] = {
+        0U, 1U, 2U, 3U
+    };
+
+    const uint32x4_t byte_offsets =
+        
+# 352 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc" 3 4
+       __arm_vld1q_u32(
+# 352 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc"
+       kV27ByteOffsetsData
+# 352 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc" 3 4
+       )
+# 352 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc"
+                                     ;
+
+    const int32x4_t one_i = 
+# 354 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc" 3 4
+                           __arm_vdupq_n_s32(
+# 354 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc"
+                           1
+# 354 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc" 3 4
+                           )
+# 354 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc"
+                                         ;
+    const int32x4_t zero_i = 
+# 355 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc" 3 4
+                            __arm_vdupq_n_s32(
+# 355 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc"
+                            0
+# 355 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc" 3 4
+                            )
+# 355 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc"
+                                          ;
+
+    for (int i = 0; i < kV8GreaterEqualElements; i += 4) {
+      const float32x4_t values4 = 
+# 358 "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc" 3 4
+                                 __arm_vld1q_f32(
+# 358 "/home/user/sdk-alif/beeinventor/test_hea
+
+===== COMPILE ACTUAL V27 TRANSLATION UNIT TO ASSEMBLY =====
+OUTPUT_FILE=/tmp/heatstroke_v27_comparisons_corrected.s
+OUTPUT_SIZE=1247298
+
+===== ACTUAL_V27 INSTRUCTIONS =====
+MVE_MNEMONIC_LINES=19
+1881: vcmp.f32	s15, s16
+2055: vcmp.f32	s14, s15
+3838: vcmp.f32	s15, s16
+4012: vcmp.f32	s14, s15
+5519: vcmpe.f32	s16, s15
+5699: vcmpe.f32	s14, s15
+7105: vldrw.32	q3, [r3]
+7118: vdup.32   q1, r3
+7140: vdup.32   q0, r3
+7160: vldrw.32	q2, [r2]
+7172: vcmp.f32	ge, q2, r4
+7198: vpsel q2, q1, q0
+7213: vstrb.32	q2, [r2, q3]
+7417: vcmpe.f32	s16, s15
+7591: vcmpe.f32	s14, s15
+9105: vcmpe.f32	s16, s15
+9285: vcmpe.f32	s14, s15
+10777: vcmpe.f32	s16, s15
+10957: vcmpe.f32	s14, s15
+Q_REGISTER_LINES=7
+7105: vldrw.32	q3, [r3]
+7118: vdup.32   q1, r3
+7140: vdup.32   q0, r3
+7160: vldrw.32	q2, [r2]
+7172: vcmp.f32	ge, q2, r4
+7198: vpsel q2, q1, q0
+7213: vstrb.32	q2, [r2, q3]
+
+===== COMPILE INDEPENDENT MVE INTRINSIC PROBE =====
+OUTPUT_FILE=/tmp/heatstroke_v27_mve_probe.s
+OUTPUT_SIZE=27248
+
+===== INDEPENDENT_MVE_PROBE INSTRUCTIONS =====
+MVE_MNEMONIC_LINES=7
+59: vldrw.32	q3, [r3]
+81: vdup.32   q1, r3
+105: vdup.32   q0, r3
+125: vldrw.32	q2, [r2]
+137: vcmp.f32	ge, q2, r4
+163: vpsel q2, q1, q0
+178: vstrb.32	q2, [r2, q3]
+Q_REGISTER_LINES=7
+59: vldrw.32	q3, [r3]
+81: vdup.32   q1, r3
+105: vdup.32   q0, r3
+125: vldrw.32	q2, [r2]
+137: vcmp.f32	ge, q2, r4
+163: vpsel q2, q1, q0
+178: vstrb.32	q2, [r2, q3]
+
+PATCHED_OBJECT=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/comparisons.cc.obj
+OBJDUMP_FILE=/tmp/heatstroke_v27_comparisons_corrected_objdump.txt
+
+===== PATCHED_OBJECT_DISASSEMBLY INSTRUCTIONS =====
+MVE_MNEMONIC_LINES=14
+535: 1a2:	eef4 7a48 	vcmp.f32	s15, s16
+574: 20c:	eeb4 7a67 	vcmp.f32	s14, s15
+1059: 192:	eef4 7a48 	vcmp.f32	s15, s16
+1098: 1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1514: d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1555: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+1977: c0:	eea2 3b10 	vdup.32	q1, r3
+1980: ca:	eea0 3b10 	vdup.32	q0, r3
+2053: 1a2:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2092: 20c:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2509: d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2550: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2966: d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3007: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+Q_REGISTER_LINES=2
+1977: c0:	eea2 3b10 	vdup.32	q1, r3
+1980: ca:	eea0 3b10 	vdup.32	q0, r3
+
+V27_CORRECTED_ASSEMBLY_AUDIT=COMPLETE
+
+===== FIRMWARE HASHES =====
+696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776  /home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/zephyr.bin
+bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c  /home/user/sdk-alif/build_heatstroke_v26_quiet_quantize_20261217_125308/zephyr/zephyr.bin
+
+============================================================
+V27_CORRECTED_AUDIT_COMPLETE
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v27_ge_mve_corrected_assembly_20261217.log
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

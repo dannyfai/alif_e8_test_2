@@ -1,0 +1,150 @@
+============================================================
+WORK-DEMAND U55-128 / HEAT-STROKE U85 PREFLIGHT
+============================================================
+DATE=2026-12-17T22:48:51+08:00
+HOST=user-Swift-SFL14-52M
+SDK_ROOT=/home/user/sdk-alif
+WORK_DEMAND_ROOT=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model
+LOG_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log
+
+===== 1. DISK SPACE =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  153G  109G  59% /
+
+===== 2. SDK REPOSITORY VERSIONS =====
+--- /home/user/sdk-alif/alif ---
+v2.4.0-rc1-69-gc818183
+c8181831c27299bc4bf197380570aa97dd8249d6 2026-10-19 samples: modules: tflite-micro: fixes to asr example on balletto
+--- /home/user/sdk-alif/zephyr ---
+v2.4.0-rc1-40-gf7f3f548f35-dirty
+f7f3f548f357b1a4094486d91bb4a13ec5c74959 2026-10-15 alif: balletto: update mpu region entry
+ M drivers/misc/ethos_u/ethos_u.c
+ M modules/tflite-micro/CMakeLists.txt
+?? modules/tflite-micro/CMakeLists.txt.bak_topk_int8
+
+===== 3. WEST VERSION AND RELEVANT TARGETS =====
+West version: v1.5.0
+zephyr       zephyr                       f7f3f548f357b1a4094486d91bb4a13ec5c74959 https://github.com/alifsemi/zephyr_alif
+hal_alif     modules/hal/alif             541ae1dd5d5cd3f48339074274078a9f394e9f06 https://github.com/alifsemi/hal_alif
+hal_ethos_u  modules/hal/ethos_u          db2caeb33975acbcd4db1c517120c0eada1798ac https://github.com/zephyrproject-rtos/hal_ethos_u
+--- E8 RTSS board targets ---
+
+===== 4. U85 ZEPHYR SNIPPET AVAILABILITY =====
+--- /home/user/sdk-alif/alif/snippets/ethos-u85-enable/snippet.yml ---
+name: ethos-u85-enable
+append:
+  EXTRA_DTC_OVERLAY_FILE: snippet.overlay
+
+===== 5. VELA INSTALLATIONS =====
+--- /home/user/zephyrproject/.py3.12_venv/bin/vela ---
+5.0.0
+--- /home/user/zephyrproject/.py3.12_venv/bin/vela ---
+5.0.0
+--- Python: /home/user/zephyrproject/.py3.12_venv/bin/python ---
+Python 3.12.16
+Name: ethos-u-vela
+Version: 5.0.0
+Location: /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages
+--- Python: /home/user/onnx2tflite_env/bin/python ---
+Python 3.12.16
+
+===== 6. WORK-DEMAND DIRECTORY DISCOVERY =====
+WORK_DEMAND_DIRECTORY_FOUND
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_classifier.py  (5657 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py  (8388 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/model_def.py  (8193 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/__pycache__/infer_classifier.cpython-312.pyc  (9636 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/__pycache__/infer_demand.cpython-312.pyc  (10235 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/__pycache__/model_def.cpython-312.pyc  (12068 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py  (10486 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/stage1_best.pth  (20102718 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage2_v2_best.pth  (26940534 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3a_v2_best.pth  (26675591 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3b_v2_best.pth  (26675591 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage1_best.pth  (20102718 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage2_best.pth  (20102718 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3a_best.pth  (20101850 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3b_best.pth  (20101850 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/rf_contextual.joblib  (2517851 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/README_DEPLOY.md  (13430 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/requirements.txt  (354 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py  (3558 bytes)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py  (4465 bytes)
+--- Other matching project directories ---
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model
+
+===== 7. MODEL ARTIFACT INVENTORY =====
+
+MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/stage1_best.pth
+SIZE_BYTES=20102718  MODIFIED=2026-11-18 16:02:47.934913114 +0800
+
+MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage2_v2_best.pth
+SIZE_BYTES=26940534  MODIFIED=2026-11-18 16:02:49.042875118 +0800
+
+MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3a_v2_best.pth
+SIZE_BYTES=26675591  MODIFIED=2026-11-18 16:02:49.728851594 +0800
+
+MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3b_v2_best.pth
+SIZE_BYTES=26675591  MODIFIED=2026-11-18 16:02:50.427827623 +0800
+
+MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage1_best.pth
+SIZE_BYTES=20102718  MODIFIED=2026-11-18 16:02:51.327796760 +0800
+
+MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage2_best.pth
+SIZE_BYTES=20102718  MODIFIED=2026-11-18 16:02:52.004773545 +0800
+
+MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3a_best.pth
+SIZE_BYTES=20101850  MODIFIED=2026-11-18 16:02:52.860744190 +0800
+
+MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3b_best.pth
+SIZE_BYTES=20101850  MODIFIED=2026-11-18 16:02:53.205732360 +0800
+
+===== 8. PREVIOUS WORK-DEMAND TIMING / BUILD RECORDS =====
+
+===== 9. EXISTING WORK-DEMAND TEST FILES =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_work_demand_combo_build_20261120_170620.log  (8337 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_work_demand_combo_final_source_audit_20261120_175728.log  (8630 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_work_demand_combo_retry_20261120_171150.log  (150505 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_work_demand_integration_source_audit_20261120.log  (49145483 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_external_flash_generator_audit_20261118.log  (97793 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_fourcnn_complete_20261118_224101.log  (64175 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_fourcnn_merge_quant_vela_20261118_223508.log  (233 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_fp32_tflite_conversion_20261118.log  (16265 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_int8_interface_audit_20261118_230001.log  (115443 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_int8_io_input_quant_debug_20261119_120854.log  (6664 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_int8_io_rewrite_vela_20261119_120534.log  (12700 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_int8_io_vela_20261119_121114.log  (26647 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_linked_image_audit_20261119_130156.log  (54509 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_mram_boot_preflight_20261120.log  (49176944 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_onnx_export_20261118.log  (2285 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_ospi1_section_layout_audit_20261118.log  (22751 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_ospi_aa0000_relocation_20261119_162030.log  (2121 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_ospi_aa0000_retry_20261119_162426.log  (69982 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_ospi_final_elf_verification_20261119_131933.log  (23954 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_ospi_placement_mechanism_20261119_130807.log  (494219 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_ospi_relocation_build_20261119_131654.log  (19573 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_qdq_int8_external_io_rewrite_audit_20261119_115729.log  (273282 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_runtime_pointer_flash_geometry_20261119_132244.log  (4190 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_runtime_pointer_retry_20261119_132357.log  (59255 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflite_builtin_cpu_validation_20261118.log  (4171 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflite_fp32_runtime_validation_20261118.log  (12610 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_active_source_audit_20261118.log  (579 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_compiled_source_trace_20261118.log  (100171 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_probe_20261119_125012.log  (3722 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125205.log  (6692 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log  (71088 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_linkfix_20261119_125859.log  (9214 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log  (32917 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log  (31938 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_testdata_20261119_125012.log  (2280 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log  (5918 bytes)
+/home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/src/WorkDemandModel.cpp  (1244 bytes)
+
+============================================================
+WORK_DEMAND_PREFLIGHT_COMPLETE
+NO_BUILD=YES
+NO_FLASH=YES
+NO_OSPI_MODIFICATION=YES
+NO_MODEL_MODIFICATION=YES
+============================================================
+RESULT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log

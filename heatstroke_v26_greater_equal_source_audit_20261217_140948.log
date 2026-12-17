@@ -1,0 +1,138 @@
+============================================================
+V26 GREATER_EQUAL SOURCE AUDIT
+STAMP=20261217_140948
+============================================================
+
+===== 1. VERIFY VALIDATED FIRMWARE =====
+HASH_CHECK /home/user/sdk-alif/build_heatstroke_v26_quiet_quantize_20261217_125308/zephyr/zephyr.bin bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+HASH_CHECK /home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525/zephyr/zephyr.bin 4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+
+===== 2. VERIFY THE HISTORICAL V8 PATCH =====
+HASH_CHECK /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc d451476250b618f51525deadeb2fce8c5b5f531c82b9f4117f6f37bd824f8a9b
+HASH_CHECK /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_greater_equal_v8_scalar_broadcast_trial1/source/comparisons.cc 61cfad0c34bb1afb389d3399012c2958724962b86a620272125d63088b6a4225
+HASH_CHECK /home/user/sdk-alif/build_heatstroke_greater_equal_v8_scalar_broadcast_trial1/zephyr/zephyr.bin f5331ea419083813a9b6da1ca288febe547cf8091b990c676eabfd2612eb1bbb
+
+===== 3. RECORD CURRENT V26 SOURCES =====
+V26_COMPARISONS_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/source/comparisons.cc
+V26_COMPARISONS_SHA=61cfad0c34bb1afb389d3399012c2958724962b86a620272125d63088b6a4225
+V26_GRAPH_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/source/micro_interpreter_graph.cc
+V26_GRAPH_SHA=6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f
+
+===== 4. CLASSIFY CURRENT V26 GREATER_EQUAL SOURCE =====
+V26_GE_STATE=EXACT_V8_PATCH_ALREADY_PRESENT
+
+===== 5. GENERATE THREE SOURCE DIFFS =====
+V26_TO_V8_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v26_to_v8_ge_20261217_140948.diff
+SHARED_TO_V8_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_shared_to_v8_ge_20261217_140948.diff
+SHARED_TO_V26_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_shared_to_v26_ge_20261217_140948.diff
+
+===== 6. SHOW V8 GREATER_EQUAL PATCH =====
+--- SHARED_BASELINE
++++ V8_PATCH
+@@ -305,7 +305,32 @@
+   TfLiteEvalTensor* output =
+       tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+ 
+-  RuntimeShape input1_shape = tflite::micro::GetTensorShape(input1);
++  
++
++  // V8_GE_SCALAR_BROADCAST_FASTPATH: exact audited Heat-Stroke graph case only.
++  // Float32 [1,900,128] >= float32 [1,1,1] -> bool [1,900,128].
++  // All other shapes/types continue through the original reference implementation.
++  if (input1->type == kTfLiteFloat32 && input2->type == kTfLiteFloat32 &&
++      output->type == kTfLiteBool && input1->dims != nullptr &&
++      input2->dims != nullptr && output->dims != nullptr &&
++      input1->dims->size == 3 && input1->dims->data[0] == 1 &&
++      input1->dims->data[1] == 900 && input1->dims->data[2] == 128 &&
++      input2->dims->size == 3 && input2->dims->data[0] == 1 &&
++      input2->dims->data[1] == 1 && input2->dims->data[2] == 1 &&
++      output->dims->size == 3 && output->dims->data[0] == 1 &&
++      output->dims->data[1] == 900 && output->dims->data[2] == 128 &&
++      input1->data.raw != nullptr && input2->data.raw != nullptr &&
++      output->data.raw != nullptr) {
++    const float* values = tflite::micro::GetTensorData<float>(input1);
++    const float threshold = tflite::micro::GetTensorData<float>(input2)[0];
++    bool* flags = tflite::micro::GetTensorData<bool>(output);
++    constexpr int kV8GreaterEqualElements = 900 * 128;
++    for (int i = 0; i < kV8GreaterEqualElements; ++i) {
++      flags[i] = (values[i] >= threshold);
++    }
++    return kTfLiteOk;
++  }
++RuntimeShape input1_shape = tflite::micro::GetTensorShape(input1);
+   RuntimeShape input2_shape = tflite::micro::GetTensorShape(input2);
+   RuntimeShape output_shape = tflite::micro::GetTensorShape(output);
+   bool* output_data = tflite::micro::GetTensorData<bool>(output);
+
+===== 7. SHOW V26-TO-V8 DIFFERENCES =====
+
+===== 8. INSPECT GREATER_EQUAL SOURCE LOCATIONS =====
+
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc
+297:TfLiteStatus GreaterEqualEval(TfLiteContext* context, TfLiteNode* node) {
+595:  return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEqualEval);
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/source/comparisons.cc
+297:TfLiteStatus GreaterEqualEval(TfLiteContext* context, TfLiteNode* node) {
+310:  // V8_GE_SCALAR_BROADCAST_FASTPATH: exact audited Heat-Stroke graph case only.
+327:    constexpr int kV8GreaterEqualElements = 900 * 128;
+328:    for (int i = 0; i < kV8GreaterEqualElements; ++i) {
+620:  return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEqualEval);
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_greater_equal_v8_scalar_broadcast_trial1/source/comparisons.cc
+297:TfLiteStatus GreaterEqualEval(TfLiteContext* context, TfLiteNode* node) {
+310:  // V8_GE_SCALAR_BROADCAST_FASTPATH: exact audited Heat-Stroke graph case only.
+327:    constexpr int kV8GreaterEqualElements = 900 * 128;
+328:    for (int i = 0; i < kV8GreaterEqualElements; ++i) {
+620:  return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEqualEval);
+
+===== 9. CHECK OPERATOR PROFILE INSTRUMENTATION =====
+
+GRAPH_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/source/micro_interpreter_graph.cc
+6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/source/micro_interpreter_graph.cc
+SUMMARY_MARKERS=1
+TOP_MARKERS=1
+344:    const uint64_t tcn_v6_operator_total_cycles =
+348:        tcn_v6_operator_total_cycles == 0
+352:                  tcn_v6_operator_total_cycles);
+355:        tcn_v6_operator_total_cycles == 0
+359:                  tcn_v6_operator_total_cycles);
+361:    if (false) printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
+373:           static_cast<uint32_t>(tcn_v6_operator_total_cycles >> 32),
+374:           static_cast<uint32_t>(tcn_v6_operator_total_cycles),
+399:      if (false) printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+
+GRAPH_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/source/micro_interpreter_graph.cc
+6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_repeat50_20261215_233141_814525/source/micro_interpreter_graph.cc
+SUMMARY_MARKERS=1
+TOP_MARKERS=1
+344:    const uint64_t tcn_v6_operator_total_cycles =
+348:        tcn_v6_operator_total_cycles == 0
+352:                  tcn_v6_operator_total_cycles);
+355:        tcn_v6_operator_total_cycles == 0
+359:                  tcn_v6_operator_total_cycles);
+361:    if (false) printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
+373:           static_cast<uint32_t>(tcn_v6_operator_total_cycles >> 32),
+374:           static_cast<uint32_t>(tcn_v6_operator_total_cycles),
+399:      if (false) printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+
+===== 10. PROTECTED BASELINES =====
+HASH_CHECK /home/user/sdk-alif/build_heatstroke_v26_quiet_quantize_20261217_125308/zephyr/zephyr.bin bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+HASH_CHECK /home/user/sdk-alif/build_heatstroke_v17_repeat50_20261215_233141_814525/zephyr/zephyr.bin 4f4f9c7562516d7b2019085405a65bbe640a142b51a83648f8264dc7dfe42488
+
+============================================================
+GREATER_EQUAL_SOURCE_AUDIT=COMPLETE
+V26_BUILD=NO
+V26_FLASH=NO
+OSPI1_WRITE=NO
+V18_V25_V26_BASELINES=UNCHANGED
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v26_greater_equal_source_audit_20261217_140948.log
+V26_TO_V8_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v26_to_v8_ge_20261217_140948.diff
+SHARED_TO_V8_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_shared_to_v8_ge_20261217_140948.diff
+SHARED_TO_V26_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_shared_to_v26_ge_20261217_140948.diff
+============================================================
+
+AUDIT_EXIT_CODE=0
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v26_greater_equal_source_audit_20261217_140948.log
+No source files or firmware were modified.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

@@ -1,0 +1,71 @@
+============================================================
+CORTEX-M55 MVE FEATURE CHECK
+============================================================
+
+===== 1. COMPILER VERSION =====
+arm-zephyr-eabi-g++ (Zephyr SDK 0.17.0) 12.2.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+
+===== 2. PREDEFINED ARM FEATURE MACROS =====
+#define __ARM_ARCH 8
+#define __ARM_ARCH_8M_MAIN__ 1
+#define __ARM_ARCH_EXT_IDIV__ 1
+#define __ARM_ARCH_ISA_THUMB 2
+#define __ARM_ARCH_PROFILE 77
+#define __ARM_FEATURE_CMSE 1
+#define __ARM_FEATURE_DSP 1
+#define __ARM_FEATURE_FMA 1
+#define __ARM_FEATURE_FP16_SCALAR_ARITHMETIC 1
+#define __ARM_FEATURE_MVE 3
+
+===== 3. GCC TARGET OPTIONS =====
+  -march=                     		armv8.1-m.main+fp.dp+mve.fp
+  -mcpu=                      		cortex-m55
+  -mfloat-abi=                		hard
+  -mfpu=                      		auto
+  -mhard-float                		-mfloat-abi=hard
+  -mlibarch=                  		armv8.1-m.main+fp.dp+mve.fp
+  -msoft-float                		-mfloat-abi=soft
+  -mvectorize-with-neon-double 		[disabled]
+  -mvectorize-with-neon-quad  		[enabled]
+  Known ARM FPUs (for use with the -mfpu= option):
+  Known floating-point ABIs (for use with the -mfloat-abi= option):
+
+===== 4. QUANTIZE OBJECT FILES =====
+/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/quantize_common.cc.obj
+
+OBJECT=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/source/quantize_common.cc.obj
+ 110:	eeb7 7ac7 	vcvt.f64.f32	d7, s14
+ 16a:	eeb7 0ac0 	vcvt.f64.f32	d0, s0
+ 16e:	eeb7 7ac7 	vcvt.f64.f32	d7, s14
+  fa:	eea6 3b10 	vdup.32	q3, r3
+ 106:	eea6 3b10 	vdup.32	q3, r3
+ 116:	eea6 3b10 	vdup.32	q3, r3
+ 122:	eea8 1b10 	vdup.32	q4, r1
+ 126:	eea6 3b10 	vdup.32	q3, r3
+ 134:	eea6 3b10 	vdup.32	q3, r3
+ 142:	eea6 3b10 	vdup.32	q3, r3
+ 15c:	eea6 ab10 	vdup.32	q3, sl
+ 162:	eea2 3b10 	vdup.32	q1, r3
+ 16e:	eea0 3b10 	vdup.32	q0, r3
+ 172:	eeac 1b10 	vdup.32	q6, r1
+ 1f0:	ffbb 4046 	vcvta.s32.f32	q2, q3
+ 1f4:	ffbb e644 	vcvt.f32.s32	q7, q2
+ 292:	eeb7 7ac7 	vcvt.f64.f32	d7, s14
+ 29a:	eeb7 7bc7 	vcvt.f32.f64	s14, d7
+ 29e:	eebd 7ac7 	vcvt.s32.f32	s14, s14
+ 328:	eef7 7bc8 	vcvt.f32.f64	s15, d8
+ 334:	eeb7 7ac7 	vcvt.f64.f32	d7, s14
+ 33c:	eeb7 7bc7 	vcvt.f32.f64	s14, d7
+ 340:	eebd 7ac7 	vcvt.s32.f32	s14, s14
+ 398:	eef7 7bc8 	vcvt.f32.f64	s15, d8
+ 3a4:	eeb7 7ac7 	vcvt.f64.f32	d7, s14
+ 3ac:	eeb7 7bc7 	vcvt.f32.f64	s14, d7
+ 3b0:	eebd 7ac7 	vcvt.s32.f32	s14, s14
+
+============================================================
+MVE_FEATURE_CHECK_COMPLETE
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_mve_feature_check_20261217.log
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

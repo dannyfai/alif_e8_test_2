@@ -1,0 +1,85 @@
+============================================================
+V31 ALL449 SOURCE AUDIT - READ ONLY
+============================================================
+DATE=2026-12-17T20:15:47+08:00
+V30_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v31_all449_source_audit_20261217_201547.log
+
+FILE=/home/user/sdk-alif/build_heatstroke_v30_mul_mve32_128_20261217_175823/zephyr/zephyr.bin
+EXPECTED=9d77c1b4fac347467ca3b169ea2c23af5bf283bbaa097eb04a1023a795dfc7a5
+ACTUAL=9d77c1b4fac347467ca3b169ea2c23af5bf283bbaa097eb04a1023a795dfc7a5
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/source/mul.cc
+EXPECTED=36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+ACTUAL=36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+FILE=/home/user/sdk-alif/build_heatstroke_v27_ge_mve_20261217_141257/zephyr/zephyr.bin
+EXPECTED=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+ACTUAL=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+
+===== APPLICATION SOURCE FILES =====
+ethosu_invoke_wrap.cc 26330 bytes
+include/BufAttributes.hpp 719 bytes
+include/MultisampleDataPack.hpp 1517 bytes
+include/MultisampleOspiLayout.hpp 860 bytes
+include/TcnV6Model.hpp 568 bytes
+Main.cc 345 bytes
+MainLoop.cc 23456 bytes
+MultisampleDataPack.cc 8801 bytes
+sample317_cvf4_cvf5_builtin_ref_20261204.hpp 1108 bytes
+sample317_ethosu_first_node_reference_20261125_090938.hpp 133033 bytes
+sample317_first_ethosu_output_builtin_ref_20261204.hpp 57927 bytes
+sample317_second_ethosu_builtin_ref_20261204.hpp 171000 bytes
+sample317_tcn_v6_vectors.hpp 481339 bytes
+sample317_third_ethosu_builtin_ref_20261204.hpp 563915 bytes
+TcnV6Model.cc 5498 bytes
+
+===== MAIN.CC SAMPLE / PASS CONTROL =====
+MAIN_SOURCE= /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/Main.cc
+MAIN_SOURCE_LINES= 20
+MATCH_COUNT= 0
+NO_SAMPLE_CONTROL_MARKERS_FOUND
+
+===== PACK READER CONSTANTS =====
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MultisampleDataPack.cc
+5d69cb32915451f3a1f364777ccb15e876c18ae372a5062e37d41786bfee0e0d  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/MultisampleDataPack.cc
+15:constexpr uint32_t kPackBytes = 46135712U;
+16:constexpr uint32_t kPayloadOffset = 28800U;
+85:    if (bytes != kPackBytes) {
+119:    if (sample_count != kExpectedSampleCount ||
+122:        payload_offset != kPayloadOffset ||
+136:        return Fail(error, Error::kBadModelSha);
+223:        payload_start < kPayloadOffset ||
+293:        case Error::kBadModelSha: return "BAD_MODEL_SHA";
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleDataPack.hpp
+8e98759a2b2431e9dbfed5911f47082c88cd910c6ebcc11b3ed7268b6c411e24  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleDataPack.hpp
+11:constexpr uint32_t kExpectedSampleCount = 449U;
+21:    kBadModelSha,
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleOspiLayout.hpp
+6a2086e8683ac4add3ff73c20be7585d7111f98187f667cbccd1a373b275af29  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/src/include/MultisampleOspiLayout.hpp
+8:constexpr uintptr_t kPackXipAddress =
+11:constexpr uint32_t kPackBytes = 46135712U;
+13:constexpr uint32_t kSampleCount = 449U;
+15:constexpr char kPackSha256[] =
+18:constexpr char kModelSha256Hex[] =
+21:constexpr uint8_t kModelSha256[32] = {
+
+===== ALL449 PACK ARTIFACTS =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin 46135712 bytes
+/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin 55828480 bytes
+
+===== CURRENT V30 BUILD INPUT ROUTING =====
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application
+-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+-- HEATSTROKE_V6_MUL_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/source/mul.cc
+WEST_BUILD=PASS
+V30_BUILD_RESULT=PASS
+V30_BUILD_RESULT=PASS
+
+V31_SOURCE_AUDIT_COMPLETE
+NO_SOURCE_MODIFICATION=YES
+NO_BUILD=YES
+NO_FIRMWARE_FLASH=YES
+NO_OSPI1_MODIFICATION=YES
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v31_all449_source_audit_20261217_201547.log

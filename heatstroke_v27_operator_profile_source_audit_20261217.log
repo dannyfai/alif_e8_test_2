@@ -1,0 +1,173 @@
+============================================================
+V27 OPERATOR PROFILE SOURCE AUDIT
+============================================================
+
+===== 1. PROTECTED FIRMWARE HASHES =====
+V27_EXPECTED=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+V27_ACTUAL=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+V26_EXPECTED=bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+V26_ACTUAL=bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+PROTECTED_FIRMWARE_HASHES=PASS
+
+===== 2. GRAPH SOURCE HASH =====
+6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/micro_interpreter_graph.cc
+GRAPH_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/micro_interpreter_graph.cc
+
+===== 3. PROFILE MARKER AND GUARD CONTEXT =====
+
+MARKER=TCN_V6_OPERATOR_PROFILE_SUMMARY
+MATCHES=1
+  343: 
+  344:     const uint64_t tcn_v6_operator_total_cycles =
+  345:         tcn_v6_cpu_kernel_cycles + tcn_v6_ethosu_call_cycles;
+  346: 
+  347:     const uint32_t tcn_v6_cpu_pct_x100 =
+  348:         tcn_v6_operator_total_cycles == 0
+  349:             ? 0
+  350:             : static_cast<uint32_t>(
+  351:                   (tcn_v6_cpu_kernel_cycles * 10000ULL) /
+  352:                   tcn_v6_operator_total_cycles);
+  353: 
+  354:     const uint32_t tcn_v6_ethosu_pct_x100 =
+  355:         tcn_v6_operator_total_cycles == 0
+  356:             ? 0
+  357:             : static_cast<uint32_t>(
+  358:                   (tcn_v6_ethosu_call_cycles * 10000ULL) /
+  359:                   tcn_v6_operator_total_cycles);
+  360: 
+  361:     if (false) printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
+  362:            "cpu_kernel_ops=%u ethosu_custom_ops=%u "
+  363:            "cpu_cycles_hi=%u cpu_cycles_lo=%u "
+  364:            "ethosu_call_cycles_hi=%u ethosu_call_cycles_lo=%u "
+  365:            "operator_cycles_hi=%u operator_cycles_lo=%u "
+  366:            "cpu_pct_x100=%u ethosu_call_pct_x100=%u "
+  367:            "graph_elapsed_ms=%lld status=%d\n",
+  368:            tcn_v6_cpu_kernel_count, tcn_v6_ethosu_call_count,
+  369:            static_cast<uint32_t>(tcn_v6_cpu_kernel_cycles >> 32),
+  370:            static_cast<uint32_t>(tcn_v6_cpu_kernel_cycles),
+  371:            static_cast<uint32_t>(tcn_v6_ethosu_call_cycles >> 32),
+  372:            static_cast<uint32_t>(tcn_v6_ethosu_call_cycles),
+  373:            static_cast<uint32_t>(tcn_v6_operator_total_cycles >> 32),
+  374:            static_cast<uint32_t>(tcn_v6_operator_total_cycles),
+  375:            tcn_v6_cpu_pct_x100, tcn_v6_ethosu_pct_x100,
+  376:            static_cast<long long>(tcn_v6_graph_elapsed_ms),
+  377:            tcn_v6_last_invoke_status);
+  378: 
+  379:     bool tcn_v6_printed[8] = {};
+  380: 
+  381:     for (int rank = 0; rank < 8; ++rank) {
+  382:       int best = -1;
+-----
+
+MARKER=TCN_V6_OPERATOR_PROFILE_TOP
+MATCHES=1
+  381:     for (int rank = 0; rank < 8; ++rank) {
+  382:       int best = -1;
+  383: 
+  384:       for (int j = 0; j < 8; ++j) {
+  385:         if (!tcn_v6_printed[j] &&
+  386:             tcn_v6_top[j].name != nullptr &&
+  387:             (best < 0 ||
+  388:              tcn_v6_top[j].cycles > tcn_v6_top[best].cycles)) {
+  389:           best = j;
+  390:         }
+  391:       }
+  392: 
+  393:       if (best < 0) {
+  394:         break;
+  395:       }
+  396: 
+  397:       tcn_v6_printed[best] = true;
+  398: 
+  399:       if (false) printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+  400:              "op_index=%u class=%s cycles=%u name=%s\n",
+  401:              static_cast<uint32_t>(rank + 1),
+  402:              tcn_v6_top[best].operator_index,
+  403:              tcn_v6_top[best].is_ethosu ? "ETHOSU_CALL" : "MCU_KERNEL",
+  404:              tcn_v6_top[best].cycles,
+  405:              tcn_v6_top[best].name);
+  406:     }
+  407:   }
+  408: 
+  409:   current_subgraph_index_ = previous_subgraph_idx;
+  410:   current_operator_index_ = previous_operator_idx;
+  411:   return kTfLiteOk;
+  412: }
+  413: 
+  414: TfLiteStatus MicroInterpreterGraph::ResetVariableTensors() {
+  415:   for (size_t subgraph_idx = 0; subgraph_idx < subgraphs_->size();
+  416:        subgraph_idx++) {
+  417:     const SubGraph* subgraph = (*subgraphs_)[subgraph_idx];
+  418:     for (size_t i = 0; i < subgraph->tensors()->size(); ++i) {
+  419:       auto* tensor = subgraph->tensors()->Get(i);
+  420:       if (tensor->is_variable()) {
+-----
+
+===== ALL PROFILE CONTROL / COUNTER LINES =====
+  228:   static uint64_t tcn_v6_cpu_kernel_cycles = 0;
+  229:   static uint64_t tcn_v6_ethosu_call_cycles = 0;
+  232:   static TcnV6ProfileTopEntry tcn_v6_top[8] = {};
+  235:     tcn_v6_cpu_kernel_cycles = 0;
+  236:     tcn_v6_ethosu_call_cycles = 0;
+  240:     for (auto& entry : tcn_v6_top) {
+  281:     const uint32_t tcn_v6_op_start_cycles = k_cycle_get_32();
+  300:     const uint32_t tcn_v6_op_cycles = k_cycle_get_32() - tcn_v6_op_start_cycles;
+  302:     const bool tcn_v6_is_ethosu = (registration->builtin_code == BuiltinOperator_CUSTOM && registration->custom_name != nullptr && std::strcmp(registration->custom_name, "ethos-u") == 0);
+  305:       tcn_v6_ethosu_call_cycles += tcn_v6_op_cycles;
+  308:       tcn_v6_cpu_kernel_cycles += tcn_v6_op_cycles;
+  313:       if (tcn_v6_top[j].cycles < tcn_v6_top[tcn_v6_min_slot].cycles) {
+  317:     if (tcn_v6_op_cycles > tcn_v6_top[tcn_v6_min_slot].cycles) {
+  318:       tcn_v6_top[tcn_v6_min_slot] = {current_operator_index_, tcn_v6_op_cycles, tcn_v6_op_name, tcn_v6_is_ethosu};
+  344:     const uint64_t tcn_v6_operator_total_cycles =
+  345:         tcn_v6_cpu_kernel_cycles + tcn_v6_ethosu_call_cycles;
+  348:         tcn_v6_operator_total_cycles == 0
+  351:                   (tcn_v6_cpu_kernel_cycles * 10000ULL) /
+  352:                   tcn_v6_operator_total_cycles);
+  355:         tcn_v6_operator_total_cycles == 0
+  358:                   (tcn_v6_ethosu_call_cycles * 10000ULL) /
+  359:                   tcn_v6_operator_total_cycles);
+  361:     if (false) printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
+  369:            static_cast<uint32_t>(tcn_v6_cpu_kernel_cycles >> 32),
+  370:            static_cast<uint32_t>(tcn_v6_cpu_kernel_cycles),
+  371:            static_cast<uint32_t>(tcn_v6_ethosu_call_cycles >> 32),
+  372:            static_cast<uint32_t>(tcn_v6_ethosu_call_cycles),
+  373:            static_cast<uint32_t>(tcn_v6_operator_total_cycles >> 32),
+  374:            static_cast<uint32_t>(tcn_v6_operator_total_cycles),
+  386:             tcn_v6_top[j].name != nullptr &&
+  388:              tcn_v6_top[j].cycles > tcn_v6_top[best].cycles)) {
+  399:       if (false) printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+  402:              tcn_v6_top[best].operator_index,
+  403:              tcn_v6_top[best].is_ethosu ? "ETHOSU_CALL" : "MCU_KERNEL",
+  404:              tcn_v6_top[best].cycles,
+  405:              tcn_v6_top[best].name);
+
+===== 4. GRAPH SOURCE ROUTING IN V27 APPLICATION =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/CMakeLists.txt:194:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_graph.cc")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/CMakeLists.txt:197:    "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/micro_interpreter_graph.cc")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/CMakeLists.txt:299:message(STATUS "HEATSTROKE_GRAPH_SOURCE_SWAP=PASS")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/CMakeLists.txt:307:    "HEATSTROKE_GRAPH_CANDIDATE_PATH=${_heatstroke_tflm_candidate_graph}")
+
+===== 5. MULTISAMPLE TEST LOOP CONFIGURATION =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/src/MainLoop.cc:411:    printk("MULTISAMPLE_PACK_OPEN: PASS records=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/src/MainLoop.cc:460:    printk("MULTISAMPLE_RUN_MODE: selected_samples=%u "
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/src/MainLoop.cc:478:            printk("MULTISAMPLE_PASS_BEGIN: pass=%u "
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/src/MainLoop.cc:479:                   "total_passes=%u samples=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/src/MainLoop.cc:602:            printk("MULTISAMPLE_PASS_END: pass=%u completed=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/src/MainLoop.cc:682:    printk("MULTISAMPLE_REPEAT50_RESULT: PASS total_inferences=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/src/MainLoop.cc:684:    printk("MULTISAMPLE_TEST_RESULT: PASS\n");
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v27_ge_mve_20261217_141257/application/src/MainLoop.cc:685:    printk("MULTISAMPLE_XIP_READ_TEST: PASS\n");
+
+===== 6. PROFILER IMPLEMENTATION SOURCE STATUS =====
+SUMMARY_MARKER_COUNT=1
+TOP_MARKER_COUNT=1
+IF_FALSE_PRINTK_COUNT=2
+IF_FALSE_BLOCK_COUNT=0
+PROFILE_COUNTER_TEXT_PRESENT=True
+
+============================================================
+V27_OPERATOR_PROFILE_SOURCE_AUDIT_COMPLETE
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v27_operator_profile_source_audit_20261217.log
+NO_SOURCE_FILES_MODIFIED=YES
+NO_BUILD_PERFORMED=YES
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

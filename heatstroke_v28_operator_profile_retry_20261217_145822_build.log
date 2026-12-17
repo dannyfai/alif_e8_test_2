@@ -1,0 +1,82 @@
+============================================================
+HEATSTROKE V28 OPERATOR PROFILE RETRY
+============================================================
+STAMP=20261217_145822
+V28_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153
+V28_BUILD=/home/user/sdk-alif/build_heatstroke_v28_operator_profile_retry_20261217_145822
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v28_operator_profile_retry_20261217_145822_build.log
+
+===== 1. PREFLIGHT =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  152G  110G  59% /
+AVAILABLE_KB=114579280
+
+===== 2. VERIFY PROTECTED BASELINES =====
+V27_EXPECTED=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+V27_ACTUAL=696e454d5a807006cef9b7e450e7cc7342f28ad557601fd509d647f5b5f88776
+V26_EXPECTED=bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+V26_ACTUAL=bd42b04d7b694c2754e5782ae7f9dc980bdb500eff11a755425a143af6ddec7c
+
+===== 3. VERIFY V28 SOURCE IS STILL UNPATCHED =====
+EXPECTED_GRAPH=6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f
+V19_GRAPH_ACTUAL=6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f
+V28_GRAPH_ACTUAL=6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f
+
+===== 4. VERIFY CMAKE SOURCE ROUTING =====
+197:    "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153/source/micro_interpreter_graph.cc")
+V28_CMAKE_PATH_ROUTING=PASS
+
+===== 5. PATCH ONLY THE TWO PROFILE PRINT GUARDS =====
+DISABLED_SUMMARY_MATCHES=1
+DISABLED_TOP_MATCHES=1
+PROFILE_REPORT_LIMIT=3
+SUMMARY_PRINT_GATED=PASS
+TOP_PRINT_GATED=PASS
+PROFILE_PATCH=PASS
+
+===== 6. RECORD AND REVIEW SOURCE DIFF =====
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/micro_interpreter_graph.cc	2026-12-15 23:55:22.722135399 +0800
++++ /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153/source/micro_interpreter_graph.cc	2026-12-17 14:58:22.434868887 +0800
+@@ -341,6 +341,13 @@
+     const int64_t tcn_v6_graph_elapsed_ms =
+         k_uptime_get() - tcn_v6_graph_start_ms;
+ 
++    static uint32_t tcn_v6_profile_report_count = 0U;
++    const bool tcn_v6_profile_emit =
++        (tcn_v6_profile_report_count < 3U);
++    if (tcn_v6_profile_emit) {
++      ++tcn_v6_profile_report_count;
++    }
++
+     const uint64_t tcn_v6_operator_total_cycles =
+         tcn_v6_cpu_kernel_cycles + tcn_v6_ethosu_call_cycles;
+ 
+@@ -358,7 +365,7 @@
+                   (tcn_v6_ethosu_call_cycles * 10000ULL) /
+                   tcn_v6_operator_total_cycles);
+ 
+-    if (false) printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
++    if (tcn_v6_profile_emit) printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
+            "cpu_kernel_ops=%u ethosu_custom_ops=%u "
+            "cpu_cycles_hi=%u cpu_cycles_lo=%u "
+            "ethosu_call_cycles_hi=%u ethosu_call_cycles_lo=%u "
+@@ -396,7 +403,7 @@
+ 
+       tcn_v6_printed[best] = true;
+ 
+-      if (false) printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
++      if (tcn_v6_profile_emit) printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+              "op_index=%u class=%s cycles=%u name=%s\n",
+              static_cast<uint32_t>(rank + 1),
+              tcn_v6_top[best].operator_index,
+GRAPH_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v28_operator_profile_retry_20261217_145822_graph.diff
+
+===== 7. BUILD V28 =====
+ERROR: V28 sleep.overlay not found
+
+SCRIPT_EXIT_CODE=1
+V28_WORKSPACE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v28_operator_profile_20261217_145153
+V28_BUILD=/home/user/sdk-alif/build_heatstroke_v28_operator_profile_retry_20261217_145822
+V28_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v28_operator_profile_retry_20261217_145822_build.log
+V28_GRAPH_DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v28_operator_profile_retry_20261217_145822_graph.diff
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

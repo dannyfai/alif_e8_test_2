@@ -1,0 +1,1793 @@
+============================================================
+WORK-DEMAND BEST CHECKPOINT / DEPLOYMENT AUDIT
+DATE=2026-12-17T23:08:03+08:00
+PROJECT=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_best_checkpoint_audit_20261217_230803.log
+============================================================
+
+===== 1. CHECKPOINT INVENTORY AND HASHES =====
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/stage1_best.pth | 20102718 bytes | 2026-11-18 16:02:47.934913114 +0800
+0ccf4634ab6f991a0137a63d7e5cf6438ea7839f30943516bbeb1a8f70ec2d73  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/stage1_best.pth
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage2_v2_best.pth | 26940534 bytes | 2026-11-18 16:02:49.042875118 +0800
+e58352fa67f7588341d2f1cbb69ee2486651d497e095e370d676bcece53d10cb  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage2_v2_best.pth
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3a_v2_best.pth | 26675591 bytes | 2026-11-18 16:02:49.728851594 +0800
+5a1cdfa2f5298f87c42c6240eb26f803014c6514b20bd2c34ae3d39766d92ad8  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3a_v2_best.pth
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3b_v2_best.pth | 26675591 bytes | 2026-11-18 16:02:50.427827623 +0800
+0c6597b2d0944341decc592b03e9e75e07a7fdf838ed88167b384ea8cc3192c3  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3b_v2_best.pth
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage1_best.pth | 20102718 bytes | 2026-11-18 16:02:51.327796760 +0800
+8caa1fc8cc27a08f56b87ca571ee40ce4c1c2fc4d254d6c3a1fec3a4415620a6  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage1_best.pth
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage2_best.pth | 20102718 bytes | 2026-11-18 16:02:52.004773545 +0800
+85c6fdec7ff238b6f8f438774953c16556bc3613fe8eac0a6cee7816f2ee34c6  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage2_best.pth
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3a_best.pth | 20101850 bytes | 2026-11-18 16:02:52.860744190 +0800
+a54ac28a70394007b5328e569b66299236e3c5049094328e6b16ce6b6766f07b  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3a_best.pth
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3b_best.pth | 20101850 bytes | 2026-11-18 16:02:53.205732360 +0800
+ad565f3fc92af1eeac947b26c267757fcf564ed5780e2c0c860e4b762b851670  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3b_best.pth
+
+===== 2. MODEL ARCHITECTURE =====
+
+----- /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/model_def.py -----
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+自包含模型定义 —— 智能头盔体力需求估计 · 活动分类器
+=====================================================
+包含全部所需网络结构,不依赖任何外部训练脚本:
+  - ResBlock1D / EndToEndCNN             : 纯 CNN 二分类器
+  - AttentionPool / EndToEndCNN_BiLSTM_v2 : CNN-BiLSTM + attention 二分类器
+
+两套权重共用本文件(接口相同):
+  - models/classifier/        : 默认权重,四级均为 EndToEndCNN(纯 CNN)
+  - models/bilstm_attention/  : BiLSTM+attention 变体;stage1 为 EndToEndCNN,
+                                stage2/3a/3b 为 EndToEndCNN_BiLSTM_v2
+                                (stage2 带 aux_head,推理时只用主输出)
+
+输入约定: (B, 3, 512) float32,三轴加速度,16Hz × 32s,未做归一化。
+"""
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+# ============================================================================
+# CNN 骨干(纯 CNN 级联使用)
+# ============================================================================
+
+class ResBlock1D(nn.Module):
+    def __init__(self, in_ch, out_ch, stride=1):
+        super().__init__()
+        self.conv1 = nn.Conv1d(in_ch, out_ch, 3, stride=stride, padding=1, bias=False)
+        self.bn1 = nn.BatchNorm1d(out_ch)
+        self.conv2 = nn.Conv1d(out_ch, out_ch, 3, stride=1, padding=1, bias=False)
+        self.bn2 = nn.BatchNorm1d(out_ch)
+
+        self.shortcut = nn.Sequential()
+        if stride != 1 or in_ch != out_ch:
+            self.shortcut = nn.Sequential(
+                nn.Conv1d(in_ch, out_ch, 1, stride=stride, bias=False),
+                nn.BatchNorm1d(out_ch)
+            )
+
+    def forward(self, x):
+        identity = self.shortcut(x)
+        out = F.relu(self.bn1(self.conv1(x)))
+        out = self.bn2(self.conv2(out))
+        out += identity
+        return F.relu(out)
+
+
+class EndToEndCNN(nn.Module):
+    """纯 CNN 二分类器(classifier/ 全部四级 + bilstm_attention/ 的 stage1)。"""
+    def __init__(self, num_classes=2):
+        super().__init__()
+
+        self.stem = nn.Sequential(
+            nn.Conv1d(3, 64, kernel_size=7, stride=2, padding=3, bias=False),
+            nn.BatchNorm1d(64),
+            nn.ReLU(inplace=True),
+        )
+
+        self.block1 = ResBlock1D(64, 128, stride=2)
+        self.block2 = ResBlock1D(128, 256, stride=2)
+        self.block3 = ResBlock1D(256, 512, stride=2)
+        self.block4 = ResBlock1D(512, 512, stride=1)
+        self.block5 = ResBlock1D(512, 512, stride=1)
+
+        self.global_pool = nn.AdaptiveAvgPool1d(1)
+
+        self.classifier = nn.Sequential(
+            nn.Linear(512, 256),
+            nn.ReLU(inplace=True),
+            nn.Dropout(0.5),
+            nn.Linear(256, num_classes)
+        )
+
+    def forward(self, x):
+        x = self.stem(x)
+        x = self.block1(x)
+        x = self.block2(x)
+        x = self.block3(x)
+        x = self.block4(x)
+        x = self.block5(x)
+        x = self.global_pool(x).squeeze(-1)
+        x = self.classifier(x)
+        return x
+
+
+# ============================================================================
+# CNN-BiLSTM + Attention(bilstm_attention/ 变体权重)
+# ============================================================================
+
+class AttentionPool(nn.Module):
+    """
+    对时间步的可学习注意力加权。
+    输入:  (B, T, D)
+    输出:  (B, D),权重和为 1
+    """
+    def __init__(self, feature_dim):
+        super().__init__()
+        self.attn = nn.Sequential(
+            nn.Linear(feature_dim, feature_dim // 4),
+            nn.Tanh(),
+            nn.Linear(feature_dim // 4, 1)
+        )
+
+    def forward(self, x):
+        # x: (B, T, D)
+        scores = self.attn(x).squeeze(-1)        # (B, T)
+        weights = F.softmax(scores, dim=1)       # (B, T)
+        output = (weights.unsqueeze(-1) * x).sum(dim=1)  # (B, D)
+        return output, weights
+
+
+class EndToEndCNN_BiLSTM_v2(nn.Module):
+    """
+    CNN 骨干 → BiLSTM → Attention Pooling → 分类器。
+
+    use_aux_head=True 时(仅 bilstm_attention/ 的 stage2 权重)forward 返回 (main_out, aux_out);
+    推理只使用 main_out。
+    """
+    def __init__(self, num_classes=2, num_layers=1, use_aux_head=False):
+        super().__init__()
+
+        # CNN backbone(与 EndToEndCNN 相同)
+        self.stem = nn.Sequential(
+            nn.Conv1d(3, 64, kernel_size=7, stride=2, padding=3, bias=False),
+            nn.BatchNorm1d(64), nn.ReLU(inplace=True),
+        )
+        self.block1 = ResBlock1D(64, 128, stride=2)
+        self.block2 = ResBlock1D(128, 256, stride=2)
+        self.block3 = ResBlock1D(256, 512, stride=2)
+        self.block4 = ResBlock1D(512, 512, stride=1)
+        self.block5 = ResBlock1D(512, 512, stride=1)
+
+        # BiLSTM
+        self.bilstm = nn.LSTM(
+            input_size=512, hidden_size=256,
+            num_layers=num_layers, batch_first=True,
+            bidirectional=True,
+            dropout=0.3 if num_layers > 1 else 0.0,
+        )
+
+        # Attention pooling
+        self.attn_pool = AttentionPool(512)
+
+        # 主分类器
+        self.classifier = nn.Sequential(
+            nn.Linear(512, 256), nn.ReLU(inplace=True),
+            nn.Dropout(0.5), nn.Linear(256, num_classes)
+        )
+
+        # 辅助头(仅 Stage2:是否 Transportation)
+        self.use_aux_head = use_aux_head
+        if use_aux_head:
+            self.aux_head = nn.Sequential(
+                nn.Linear(512, 128), nn.ReLU(inplace=True),
+                nn.Dropout(0.3), nn.Linear(128, 2)
+            )
+
+    def forward(self, x, return_features=False):
+        x = self.stem(x)
+        x = self.block1(x); x = self.block2(x); x = self.block3(x)
+        x = self.block4(x); x = self.block5(x)   # (B, 512, 32)
+
+        x = x.permute(0, 2, 1)                    # (B, 32, 512)
+        x, _ = self.bilstm(x)                     # (B, 32, 512)
+
+        features, _ = self.attn_pool(x)           # (B, 512)
+
+        if return_features:
+            return features
+
+        main_out = self.classifier(features)
+
+        if self.use_aux_head:
+            aux_out = self.aux_head(features)
+            return main_out, aux_out
+
+        return main_out
+
+
+# ============================================================================
+# 权重加载工具(处理 DataParallel 前缀 / checkpoint 包装 / weights_only 兼容)
+# ============================================================================
+
+def safe_torch_load(path, map_location='cpu'):
+    """兼容 torch<2.6 / >=2.6 的 weights_only 默认值差异。"""
+    try:
+        return torch.load(path, map_location=map_location, weights_only=True)
+    except Exception:
+        return torch.load(path, map_location=map_location, weights_only=False)
+
+
+def extract_state_dict(checkpoint):
+    """checkpoint 可能是纯 state_dict,也可能是 {'model_state_dict': ...} 包装。"""
+    if isinstance(checkpoint, dict) and 'model_state_dict' in checkpoint:
+        state_dict = checkpoint['model_state_dict']
+    else:
+        state_dict = checkpoint
+    # 去掉 DataParallel 的 'module.' 前缀
+    if any(k.startswith('module.') for k in state_dict.keys()):
+        state_dict = {k.replace('module.', '', 1): v for k, v in state_dict.items()}
+    return state_dict
+
+
+def build_model_from_checkpoint(path, device='cpu'):
+    """
+    根据 checkpoint 内容自动判断架构并加载(strict):
+      - 含 'bilstm' 键        → EndToEndCNN_BiLSTM_v2(含 aux_head 键则 use_aux_head=True)
+      - 否则                  → EndToEndCNN
+    返回 (model, arch_name)。
+    """
+    ckpt = safe_torch_load(path, map_location='cpu')
+    state_dict = extract_state_dict(ckpt)
+
+    is_bilstm = any('bilstm' in k for k in state_dict.keys())
+    has_aux = any('aux_head' in k for k in state_dict.keys())
+
+    if is_bilstm:
+        model = EndToEndCNN_BiLSTM_v2(num_classes=2, use_aux_head=has_aux)
+        arch = 'bilstm_v2' + ('+aux' if has_aux else '')
+    else:
+        model = EndToEndCNN(num_classes=2)
+        arch = 'cnn'
+
+    model.load_state_dict(state_dict)  # strict=True,加载失败会直接报错
+    model.to(device)
+    model.eval()
+    return model, arch
+
+----- /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py -----
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+体力需求(%HRR)推理 —— 5 类概率序列 + 上下文特征 → Contextual Random Forest
+============================================================================
+输入四级级联分类器输出的 5 类概率序列,构建 8 个时序上下文特征,
+由 RandomForestRegressor 自回归地输出连续 %HRR。
+
+RF 输入 8 特征(顺序固定):
+  1. init              = Σ pⱼ·Dⱼ  本窗口活动组成的需求常数加权和
+  2. cum_work_sec      截至上一窗口的累计工作时长(秒)
+  3. work_frac         近 10 分钟内工作窗口时间占比
+  4. n_switches        近 10 分钟内活动切换次数
+  5. elapsed           会话已进行时间(秒)
+  6. time_since_switch 距上次活动切换的时间(秒)
+  7. prev_pred_hrr     上一窗口的预测 %HRR(自回归;首窗口用本窗口 init 或实测值)
+  8. hr_slope          %HRR 变化速率(每秒;由预测历史差分)
+
+需求常数 D(%HRR):
+  Idling 44.2 / Transferring 44.5 / MatPrep 50.6 / Transportation 47.7 / MatConnecting 47.1
+
+注意:本模块按**不重叠**的 32 s 窗口序列设计。若分类器按 50% 重叠(stride 256)
+输出概率,请先下采样/平均成不重叠的 32 s 序列再输入本模块。
+
+命令行 demo:
+  python infer_demand.py --rf ../models/rf_contextual.joblib
+"""
+import os
+import sys
+import argparse
+import numpy as np
+import joblib
+
+# 5 类概率列顺序(与 infer_classifier.CLASS_NAMES 一致)
+CLASS_NAMES = ['Idling', 'Transportation', 'Transferring', 'MatConnecting', 'MatPrep']
+# 按上述列顺序排列的需求常数(%HRR)
+DEMAND_CONSTANTS = np.array([44.2, 47.7, 44.5, 47.1, 50.6])
+
+FEATURE_NAMES = ['init', 'cum_work_sec', 'work_frac', 'n_switches',
+                 'elapsed', 'time_since_switch', 'prev_pred_hrr', 'hr_slope']
+
+W = 32          # 窗口时长(秒)
+CONTEXT_SEC = 600   # work_frac / n_switches 的回望窗口(秒)
+
+
+def demand_level(hrr):
+    """%HRR → 需求等级 0-4(ACSM 阈值:<30 / 30-40 / 40-60 / 60-90 / ≥90)。"""
+    if hrr < 30: return 0
+    elif hrr < 40: return 1
+    elif hrr < 60: return 2
+    elif hrr < 90: return 3
+    else: return 4
+
+
+class DemandEstimator:
+    """加载 rf_contextual.joblib,对 5 类概率序列做自回归 %HRR 预测。"""
+
+    def __init__(self, rf_path):
+        bundle = joblib.load(rf_path)
+        if isinstance(bundle, dict) and 'model' in bundle:
+            self.rf = bundle['model']
+            self.features = bundle.get('features', FEATURE_NAMES)
+        else:  # 兼容裸模型
+            self.rf = bundle
+            self.features = FEATURE_NAMES
+        assert list(self.features) == FEATURE_NAMES, \
+            f'RF 特征顺序与预期不一致: {self.features}'
+
+    def build_features(self, probs, init_hrr=None):
+        """
+        probs: (N, 5) float,不重叠 32 s 窗口的 5 类概率(列顺序见 CLASS_NAMES)
+        init_hrr: 可选,首窗口的实测 %HRR(用于 prev_pred_hrr 自回归起点);
+                  为 None 时用首窗口的 init 值。
+        返回: (N, 8) 特征矩阵
+        """
+        probs = np.asarray(probs, dtype=np.float64)
+        assert probs.ndim == 2 and probs.shape[1] == 5, f'probs 形状应为 (N, 5),实际 {probs.shape}'
+        n = len(probs)
+
+        inits = probs @ DEMAND_CONSTANTS            # (N,)
+        maj = np.argmax(probs, axis=1)              # 主导活动(0=Idling)
+        is_work = maj != 0                          # 非 Idling 即 work
+
+        feats = np.zeros((n, 8), dtype=np.float64)
+        cum_work = 0.0
+        last_switch = 0
+        prev_pred = None
+        pred_hist = []   # 仅保存预测值(推理时为自回归)
+
+        for wi in range(n):
+            # time_since_switch(先比较上一窗口再更新)
+            if wi > 0 and maj[wi] != maj[wi - 1]:
+                last_switch = wi
+            tss = (wi - last_switch) * W
+
+            # 近 10 分钟 work_frac / n_switches
+            cutoff = wi * W - CONTEXT_SEC
+            rw = rt = 0.0
+            ns = 0
+            for pj in range(wi):
+                if pj * W < cutoff:
+                    continue
+                rt += W
+                if is_work[pj]:
+                    rw += W
+                if pj > 0 and maj[pj - 1] != maj[pj]:
+                    ns += 1
+            wf = rw / rt if rt > 0 else 0.0
+
+            # 自回归特征
+            if prev_pred is not None:
+                ar_val = prev_pred
+            elif init_hrr is not None:
+                ar_val = init_hrr
+            else:
+                ar_val = inits[wi]
+            if len(pred_hist) >= 3:
+                slope = (pred_hist[-1] - pred_hist[-3]) / (3 * W)
+            elif len(pred_hist) >= 1:
+                slope = (pred_hist[-1] - pred_hist[0]) / (len(pred_hist) * W)
+            else:
+                slope = 0.0
+
+            feats[wi] = [inits[wi], cum_work, wf, ns, wi * W, tss, ar_val, slope]
+
+            # 窗口结束后更新状态
+            if is_work[wi]:
+                cum_work += W
+            # prev_pred / pred_hist 在 predict() 中填入真实预测值;
+            # build_features 单独调用时用 init 占位(仅供检查特征形状)
+            prev_pred = ar_val if prev_pred is None and init_hrr is None else prev_pred
+            pred_hist.append(ar_val)
+
+        return feats
+
+    def predict(self, probs, init_hrr=None):
+        """
+        自回归预测整段会话的 %HRR。
+        probs: (N, 5) 5 类概率序列(不重叠 32 s 窗口)
+        init_hrr: 可选首窗口实测 %HRR
+        返回: (N,) float,%HRR
+        """
+        probs = np.asarray(probs, dtype=np.float64)
+        n = len(probs)
+        inits = probs @ DEMAND_CONSTANTS
+        maj = np.argmax(probs, axis=1)
+        is_work = maj != 0
+
+        preds = np.zeros(n, dtype=np.float64)
+        cum_work = 0.0
+        last_switch = 0
+        pred_hist = []
+
+        for wi in range(n):
+            if wi > 0 and maj[wi] != maj[wi - 1]:
+                last_switch = wi
+            tss = (wi - last_switch) * W
+
+            cutoff = wi * W - CONTEXT_SEC
+            rw = rt = 0.0
+            ns = 0
+            for pj in range(wi):
+                if pj * W < cutoff:
+                    continue
+                rt += W
+                if is_work[pj]:
+                    rw += W
+                if pj > 0 and maj[pj - 1] != maj[pj]:
+                    ns += 1
+            wf = rw / rt if rt > 0 else 0.0
+
+            if len(pred_hist) >= 1:
+                ar_val = pred_hist[-1]
+            elif init_hrr is not None:
+                ar_val = init_hrr
+            else:
+                ar_val = inits[wi]
+            if len(pred_hist) >= 3:
+                slope = (pred_hist[-1] - pred_hist[-3]) / (3 * W)
+            elif len(pred_hist) >= 1:
+                slope = (pred_hist[-1] - pred_hist[0]) / (len(pred_hist) * W)
+            else:
+                slope = 0.0
+
+            x = np.array([[inits[wi], cum_work, wf, ns, wi * W, tss, ar_val, slope]])
+            preds[wi] = float(self.rf.predict(x)[0])
+            pred_hist.append(preds[wi])
+            if is_work[wi]:
+                cum_work += W
+
+        return preds
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Contextual RF 体力需求推理 demo')
+    ap.add_argument('--rf', default=os.path.join(os.path.dirname(__file__), '..', 'models', 'rf_contextual.joblib'))
+    args = ap.parse_args()
+
+    if not os.path.exists(args.rf):
+        print(f'未找到 {args.rf} —— 请确认 models/rf_contextual.joblib 在 deploy 包内。')
+        sys.exit(1)
+
+    est = DemandEstimator(args.rf)
+    print(f'已加载 RF: {args.rf}')
+    print(f'特征顺序: {est.features}')
+
+    # 合成一段 10 窗口会话:前 5 窗口以 Idling 为主,后 5 窗口以 MatConnecting 为主
+    rng = np.random.default_rng(0)
+    probs = np.zeros((10, 5))
+    for i in range(10):
+        dom = 0 if i < 5 else 3
+        probs[i] = rng.dirichlet(np.ones(5) * 0.5)
+        probs[i, dom] += 1.0
+        probs[i] /= probs[i].sum()
+
+    preds = est.predict(probs)
+    print('\n窗口  主导活动          init   预测%HRR  等级')
+    for i in range(10):
+        dom = CLASS_NAMES[int(np.argmax(probs[i]))]
+        init = float(probs[i] @ DEMAND_CONSTANTS)
+        print(f'  {i:2d}   {dom:<16s} {init:5.1f}   {preds[i]:6.2f}    {demand_level(preds[i])}')
+
+
+if __name__ == '__main__':
+    main()
+
+----- /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_classifier.py -----
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+活动分类器推理 —— 四阶段级联 → 5 类概率
+==========================================
+级联逻辑(链式法则组合):
+
+    P(Idling)          = S1[0]
+    P(Transportation)  = S1[1] × S2[0] × S3a[0]
+    P(Transferring)    = S1[1] × S2[0] × S3a[1]
+    P(MatConnecting)   = S1[1] × S2[1] × S3b[0]
+    P(MatPrep)         = S1[1] × S2[1] × S3b[1]
+
+  S1: Stationary(0) vs Work(1)
+  S2: Traveling(0) vs MatInstallation(1)
+  S3a: Transportation(0) vs Transferring(1)
+  S3b: MatConnecting(0) vs MatPrep(1)
+
+输出列顺序(固定):
+  [Idling, Transportation, Transferring, MatConnecting, MatPrep]
+
+输入: (N, 3, 512) float32 三轴加速度,16Hz × 32s,未归一化。
+
+命令行示例:
+  python infer_classifier.py --input windows.npy --weights ../models/classifier --output probs.npy
+"""
+import os
+import sys
+import argparse
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from model_def import build_model_from_checkpoint
+
+# 5 类输出列顺序
+CLASS_NAMES = ['Idling', 'Transportation', 'Transferring', 'MatConnecting', 'MatPrep']
+
+# 各级权重文件名候选(按目录内实际命名匹配)
+STAGE_FILE_CANDIDATES = {
+    'stage1':  ['stage1_best.pth'],
+    'stage2':  ['stage2_best.pth', 'Stage2_v2_best.pth'],
+    'stage3a': ['stage3a_best.pth', 'Stage3a_v2_best.pth'],
+    'stage3b': ['stage3b_best.pth', 'Stage3b_v2_best.pth'],
+}
+
+
+def _find_stage_file(weights_dir, stage):
+    for name in STAGE_FILE_CANDIDATES[stage]:
+        p = os.path.join(weights_dir, name)
+        if os.path.exists(p):
+            return p
+    # 兜底:目录内任何以 stage 名开头的 .pth
+    for fn in sorted(os.listdir(weights_dir)):
+        if fn.lower().startswith(stage) and fn.endswith('.pth'):
+            return os.path.join(weights_dir, fn)
+    raise FileNotFoundError(f'在 {weights_dir} 中找不到 {stage} 的权重文件')
+
+
+class CascadeClassifier:
+    """四阶段级联分类器。自动识别每级是纯 CNN 还是 BiLSTM 架构。"""
+
+    def __init__(self, weights_dir, device='cpu'):
+        self.device = torch.device(device)
+        self.models = {}
+        self.archs = {}
+        for stage in ['stage1', 'stage2', 'stage3a', 'stage3b']:
+            path = _find_stage_file(weights_dir, stage)
+            model, arch = build_model_from_checkpoint(path, device=self.device)
+            self.models[stage] = model
+            self.archs[stage] = arch
+
+    def _probs2(self, model, x, batch_size=256):
+        """单级二分类 softmax 概率,返回 (N, 2)。"""
+        out_list = []
+        with torch.no_grad():
+            for i in range(0, len(x), batch_size):
+                batch = torch.from_numpy(x[i:i + batch_size]).float().to(self.device)
+                out = model(batch)
+                if isinstance(out, tuple):   # BiLSTM stage2 带 aux_head
+                    out = out[0]
+                out_list.append(torch.softmax(out, dim=1).cpu().numpy())
+        return np.vstack(out_list)
+
+    def predict_probs(self, windows, batch_size=256):
+        """
+        windows: (N, 3, 512) float32/float64 numpy 数组(未归一化)
+        返回:    (N, 5) float32,列顺序见 CLASS_NAMES,每行和 ≈ 1
+        """
+        x = np.asarray(windows, dtype=np.float32)
+        assert x.ndim == 3 and x.shape[1] == 3 and x.shape[2] == 512, \
+            f'输入形状应为 (N, 3, 512),实际为 {x.shape}'
+
+        s1 = self._probs2(self.models['stage1'], x, batch_size)
+        s2 = self._probs2(self.models['stage2'], x, batch_size)
+        s3a = self._probs2(self.models['stage3a'], x, batch_size)
+        s3b = self._probs2(self.models['stage3b'], x, batch_size)
+
+        final = np.zeros((len(x), 5), dtype=np.float64)
+        final[:, 0] = s1[:, 0]                                # Idling
+        final[:, 1] = s1[:, 1] * s2[:, 0] * s3a[:, 0]        # Transportation
+        final[:, 2] = s1[:, 1] * s2[:, 0] * s3a[:, 1]        # Transferring
+        final[:, 3] = s1[:, 1] * s2[:, 1] * s3b[:, 0]        # MatConnecting
+        final[:, 4] = s1[:, 1] * s2[:, 1] * s3b[:, 1]        # MatPrep
+        return final.astype(np.float32)
+
+
+def main():
+    ap = argparse.ArgumentParser(description='四阶段级联活动分类器推理 demo')
+    ap.add_argument('--input', required=True, help='.npy 文件,形状 (N, 3, 512) float32')
+    ap.add_argument('--weights', default=os.path.join(os.path.dirname(__file__), '..', 'models', 'classifier'),
+                    help='四级权重所在目录(默认: models/classifier)')
+    ap.add_argument('--output', default=None, help='可选:概率输出 .npy 路径')
+    ap.add_argument('--device', default='cpu')
+    args = ap.parse_args()
+
+    windows = np.load(args.input)
+    print(f'输入: {args.input}  shape={windows.shape} dtype={windows.dtype}')
+
+    clf = CascadeClassifier(args.weights, device=args.device)
+    print('加载权重:')
+    for stage, arch in clf.archs.items():
+        print(f'  {stage}: {arch}')
+
+    probs = clf.predict_probs(windows)
+    print(f'\n输出概率 shape={probs.shape}')
+    print('列顺序:', CLASS_NAMES)
+    sums = probs.sum(axis=1)
+    print(f'每行概率和: mean={sums.mean():.4f} min={sums.min():.4f} max={sums.max():.4f}')
+    for i in range(min(5, len(probs))):
+        pred = int(np.argmax(probs[i]))
+        print(f'  窗口 {i}: ' +
+              '  '.join(f'{CLASS_NAMES[j]}={probs[i, j]:.3f}' for j in range(5)) +
+              f'  → 预测: {CLASS_NAMES[pred]}')
+
+    if args.output:
+        np.save(args.output, probs)
+        print(f'\n已保存: {args.output}')
+
+
+if __name__ == '__main__':
+    main()
+
+----- /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py -----
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+统一管线 —— 智能头盔体力需求估计 · 单一模型接口
+==================================================
+把「四级活动分类级联 + 8 时序特征构建 + Contextual RF 回归」封装成单一对象:
+输入一个 32 s 三轴加速度窗口,输出预测活动、%HRR 与 demand level。
+
+**这是一个会话级有状态模型**:RF 的 8 个特征里有 6 个依赖会话历史
+(cum_work_sec / work_frac / n_switches / elapsed / time_since_switch /
+prev_pred_hrr / hr_slope),因此同一对象必须按时间顺序逐窗喂入同一个 session;
+开始新会话前调用 reset_session()。
+
+demand_level 分箱规则(5 级,序数):
+    %HRR < 30 → 0(极轻); 30–40 → 1(轻); 40–60 → 2(中);
+    60–90 → 3(重); ≥ 90 → 4(极重)
+
+特征公式与 code/infer_demand.py 完全一致。
+首窗口 prev_pred_hrr 约定同 infer_demand.py:有实测 init_hrr 用实测值,
+否则用本窗口的 init(= ΣpⱼDⱼ)。
+
+用法:
+    from unified_pipeline import HelmetDemandPipeline
+    pipe = HelmetDemandPipeline(deploy_dir='..')      # 加载 4 级 .pth + RF
+    pipe.reset_session()
+    for w in windows:                                  # w: (3,512)
+        r = pipe.predict_window(w)
+        print(r['activity'], r['hrr'], r['demand_level'])
+
+    # 或整段:
+    results = pipe.predict_sequence(windows)           # (N,3,512) → list[dict]
+
+    # 单文件打包 / 加载:
+    pipe.save_bundle('helmet_demand_bundle.zip')
+    pipe2 = HelmetDemandPipeline.from_bundle('helmet_demand_bundle.zip')
+"""
+import os
+import sys
+import zipfile
+import tempfile
+import numpy as np
+import joblib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from infer_classifier import CascadeClassifier, CLASS_NAMES          # noqa: E402
+from infer_demand import (DEMAND_CONSTANTS, FEATURE_NAMES,           # noqa: E402
+                          demand_level, W, CONTEXT_SEC)
+
+DEMAND_LEVEL_NAMES = ['极轻 (<30)', '轻 (30-40)', '中 (40-60)',
+                      '重 (60-90)', '极重 (>=90)']
+NUM_DEMAND_LEVELS = 5   # 见模块 docstring 的分箱规则
+
+# bundle 内需要的文件(相对 models/ 的路径由 weights 子目录决定)
+RF_FILENAME = 'rf_contextual.joblib'
+
+
+class HelmetDemandPipeline:
+    """活动分类 + 体力需求估计的统一有状态管线。"""
+
+    def __init__(self, deploy_dir, weights='classifier', device='cpu',
+                 init_hrr=None):
+        """
+        deploy_dir: deploy 包根目录(含 models/ 子目录)
+        weights:    models/ 下的权重子目录名('classifier' 或 'bilstm_attention')
+        device:     'cpu' 或 'cuda'
+        init_hrr:   可选,会话起始实测 %HRR(用于首窗口 prev_pred_hrr)
+        """
+        self.deploy_dir = os.path.abspath(deploy_dir)
+        self.weights = weights
+        self.device = device
+        self.init_hrr = init_hrr
+
+        weights_dir = os.path.join(self.deploy_dir, 'models', weights)
+        self.classifier = CascadeClassifier(weights_dir, device=device)
+
+        rf_path = os.path.join(self.deploy_dir, 'models', RF_FILENAME)
+        bundle = joblib.load(rf_path)
+        if isinstance(bundle, dict) and 'model' in bundle:
+            self.rf = bundle['model']
+            features = bundle.get('features', FEATURE_NAMES)
+            assert list(features) == FEATURE_NAMES, \
+                f'RF 特征顺序与预期不一致: {features}'
+        else:
+            self.rf = bundle
+
+        self.reset_session(init_hrr=init_hrr)
+
+    # ------------------------------------------------------------------
+    # 会话状态
+    # ------------------------------------------------------------------
+    def reset_session(self, init_hrr=None):
+        """重置时序状态,开始新会话。可在此更新 init_hrr。"""
+        if init_hrr is not None:
+            self.init_hrr = init_hrr
+        self.n_windows = 0          # 已处理窗口数(elapsed = n*W)
+        self.cum_work = 0.0         # 累计工作秒数
+        self.last_switch = 0        # 上次活动切换的窗口索引
+        self.maj_hist = []          # 每窗主导活动(argmax 类索引)
+        self.pred_hist = []         # 每窗预测 %HRR(自回归历史)
+
+    # ------------------------------------------------------------------
+    # 推理
+    # ------------------------------------------------------------------
+    def _features_for_window(self, probs5):
+        """由当前窗口 5 类概率 + 会话状态构建 8 维特征(与 infer_demand.py 一致)。"""
+        wi = self.n_windows
+        init = float(probs5 @ DEMAND_CONSTANTS)
+        maj = int(np.argmax(probs5))
+
+        if wi > 0 and maj != self.maj_hist[-1]:
+            self.last_switch = wi
+        tss = (wi - self.last_switch) * W
+
+        # 近 10 分钟 work_frac / n_switches
+        cutoff = wi * W - CONTEXT_SEC
+        rw = rt = 0.0
+        ns = 0
+        for pj in range(wi):
+            if pj * W < cutoff:
+                continue
+            rt += W
+            if self.maj_hist[pj] != 0:        # 非 Idling 即 work
+                rw += W
+            if pj > 0 and self.maj_hist[pj - 1] != self.maj_hist[pj]:
+                ns += 1
+        wf = rw / rt if rt > 0 else 0.0
+
+        # 自回归特征
+        if len(self.pred_hist) >= 1:
+            ar_val = self.pred_hist[-1]
+        elif self.init_hrr is not None:
+            ar_val = self.init_hrr
+        else:
+            ar_val = init
+        if len(self.pred_hist) >= 3:
+            slope = (self.pred_hist[-1] - self.pred_hist[-3]) / (3 * W)
+        elif len(self.pred_hist) >= 1:
+            slope = (self.pred_hist[-1] - self.pred_hist[0]) / (len(self.pred_hist) * W)
+        else:
+            slope = 0.0
+
+        feats = np.array([[init, self.cum_work, wf, ns, wi * W, tss, ar_val, slope]])
+        return feats, init, maj
+
+    def predict_window(self, window):
+        """
+        单窗推理并推进会话状态。
+        window: (3,512) 或 (1,3,512) numpy / torch 张量,float,未归一化
+        返回 dict:
+          activity       5 类标签名(argmax)
+          activity_probs (5,) float,列顺序 [Idling, Transportation, Transferring,
+                                          MatConnecting, MatPrep]
+          hrr            float,预测 %HRR
+          demand_level   0-4 序数等级(阈值 30/40/60/90,见模块 docstring)
+        """
+        x = np.asarray(window, dtype=np.float32)
+        if x.ndim == 2:
+            x = x[None, ...]
+        assert x.shape == (1, 3, 512), f'单窗形状应为 (3,512) 或 (1,3,512),实际 {x.shape}'
+
+        probs5 = self.classifier.predict_probs(x)[0].astype(np.float64)
+        feats, init, maj = self._features_for_window(probs5)
+
+        hrr = float(self.rf.predict(feats)[0])
+
+        # 推进状态(与 infer_demand.py 的循环末尾一致)
+        self.pred_hist.append(hrr)
+        self.maj_hist.append(maj)
+        if maj != 0:                          # 非 Idling 即 work
+            self.cum_work += W
+        self.n_windows += 1
+
+        return {
+            'activity': CLASS_NAMES[maj],
+            'activity_probs': probs5.astype(np.float32),
+            'hrr': hrr,
+            'demand_level': demand_level(hrr),
+        }
+
+    def predict_sequence(self, windows, reset=True):
+        """
+        整段会话推理。windows: (N,3,512)。
+        reset=True(默认)先重置状态;返回 list[dict],长度 N。
+        """
+        if reset:
+            self.reset_session()
+        x = np.asarray(windows, dtype=np.float32)
+        assert x.ndim == 3 and x.shape[1] == 3 and x.shape[2] == 512, \
+            f'输入形状应为 (N,3,512),实际 {x.shape}'
+        return [self.predict_window(x[i]) for i in range(len(x))]
+
+    # ------------------------------------------------------------------
+    # 单文件打包
+    # ------------------------------------------------------------------
+    def save_bundle(self, path):
+        """
+        把当前管线所需的全部模型文件(4 级 .pth + rf_contextual.joblib)
+        打成一个 zip 单文件。bundle 内记录 weights 子目录名。
+        """
+        weights_dir = os.path.join(self.deploy_dir, 'models', self.weights)
+        rf_path = os.path.join(self.deploy_dir, 'models', RF_FILENAME)
+        with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_DEFLATED,
+                             compresslevel=1) as zf:   # level=1:.pth 几乎不可压,求快
+            zf.writestr('bundle_meta.txt',
+                        f'weights={self.weights}\n')
+            for fn in sorted(os.listdir(weights_dir)):
+                if fn.endswith('.pth'):
+                    zf.write(os.path.join(weights_dir, fn),
+                             arcname=f'{self.weights}/{fn}')
+            zf.write(rf_path, arcname=RF_FILENAME)
+        return path
+
+    @classmethod
+    def from_bundle(cls, path, device='cpu', init_hrr=None):
+        """从 save_bundle 生成的 zip 加载(解压到临时目录,进程结束自动清理)。"""
+        tmp = tempfile.mkdtemp(prefix='helmet_demand_bundle_')
+        with zipfile.ZipFile(path) as zf:
+            zf.extractall(tmp)
+        with open(os.path.join(tmp, 'bundle_meta.txt')) as f:
+            meta = dict(line.split('=', 1) for line in f.read().splitlines() if '=' in line)
+        weights = meta.get('weights', 'classifier')
+        # 重组为 deploy 目录结构: models/<weights>/*.pth + models/rf_contextual.joblib
+        models_dir = os.path.join(tmp, 'models')
+        os.makedirs(models_dir, exist_ok=True)
+        os.rename(os.path.join(tmp, weights), os.path.join(models_dir, weights))
+        os.rename(os.path.join(tmp, RF_FILENAME), os.path.join(models_dir, RF_FILENAME))
+        return cls(deploy_dir=tmp, weights=weights, device=device, init_hrr=init_hrr)
+
+
+def main():
+    """命令行 demo:合成 12 窗会话跑一遍。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    pipe = HelmetDemandPipeline(deploy_dir=os.path.join(here, '..'))
+    print(f'权重: {pipe.weights}  分类级联: {pipe.classifier.archs}')
+
+    rng = np.random.default_rng(0)
+    windows = rng.standard_normal((12, 3, 512)).astype(np.float32)
+    results = pipe.predict_sequence(windows)
+    print('\n窗口  活动           %HRR    等级')
+    for i, r in enumerate(results):
+        print(f'  {i:2d}   {r["activity"]:<14s} {r["hrr"]:6.2f}  '
+              f'{r["demand_level"]} ({DEMAND_LEVEL_NAMES[r["demand_level"]]})')
+
+
+if __name__ == '__main__':
+    main()
+
+===== 3. DEPLOYMENT DOCUMENTATION =====
+
+----- /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/README_DEPLOY.md -----
+# 智能头盔体力需求估计 —— 模型部署包
+
+把"活动分类 + 体力需求(%HRR)估计"两级模型迁移到其他机器上运行所需的全部文件:
+**模型权重 + 完整推理算法 + 变量意义说明**。本包在 **Python 3.10.14 + torch 2.5.1(CPU)** 下实测通过(见文末"验证")。
+
+---
+
+## 输入 / 输出速查(最重要,先看这里)
+
+**输入 —— 唯一需要的传感器数据**
+
+| 项 | 要求 |
+|---|---|
+| 数据 | 三轴加速度(x / y / z),心率**不需要**输入 |
+| 采样率 | **16 Hz** |
+| 单位 | **g**(静止合量约 1 g;若数据是 m/s²,先 ÷9.80665) |
+| 窗口 | **512 点 = 32 秒**;demand 推理用**不重叠**窗口序列 |
+| 形状 | `(N, 3, 512)`,float32,**通道在前** |
+| 预处理 | **无** —— 不归一化,直接喂原始 g 值 |
+
+**输出 —— `predict_window` 每窗返回一个 dict**
+
+| 字段 | 类型 | 含义 |
+|---|---|---|
+| `activity` | str | 预测活动,5 类之一(Idling / Transportation / Transferring / MatConnecting / MatPrep) |
+| `activity_probs` | (5,) float | 5 类概率,列顺序同上一行,和 = 1 |
+| `hrr` | float | 预测 %HRR(心率储备百分比,0–100 连续值) |
+| `demand_level` | int 0–4 | 需求等级:%HRR <30→0 极轻 / 30–40→1 轻 / 40–60→2 中 / 60–90→3 重 / ≥90→4 极重 |
+
+> **用法铁律**:这是会话级有状态模型 —— 同一会话按时间顺序逐窗连续喂入,
+> **不能乱序、不能跳窗**;开始新会话前必须 `reset_session()`。
+> 喂过的原始窗口数据**即可丢弃**,模型内部只保留派生统计量。
+> 输入详细规格见第 4 节,输出详解见第 6 节。
+
+---
+
+## 1. 这个模型是什么
+
+智能头盔(Smart Helmet)基于三轴加速度的施工人员活动识别与体力需求估计,两级架构:
+
+- **第一级 · 活动分类器**:四阶段级联二分类器,输入 32 秒三轴加速度窗口
+  (512 点 @ 16Hz),输出 5 类概率:
+  **Idling(=Stationary)、Transportation、Transferring、Material Preparation、Material Connecting**。
+  级联结构:S1(Stationary vs Work)→ S2(Traveling vs MatInstallation)→
+  S3a(Transportation vs Transferring)/ S3b(MatConnecting vs MatPrep),
+  5 类概率按链式法则组合(见 `code/infer_classifier.py` 文件头注释)。
+- **第二级 · Contextual Random Forest 回归器**:以 5 类概率序列 + 会话上下文
+  构建 8 个特征(见第 5 节),自回归地输出连续 **%HRR**(心率储备百分比,0–100),
+  再按阈值映射为 5 级体力需求等级。
+
+**性能**:对应研究报告 R²≈0.71、Top-2 序数准确率≈94.8%。
+
+**两套权重(接口相同,仅架构不同)**:
+
+- `models/classifier/`:**默认权重**,四级均为纯 CNN(`EndToEndCNN`)。
+- `models/bilstm_attention/`:BiLSTM+attention 变体;stage1 为纯 CNN,
+  stage2/3a/3b 为 CNN-BiLSTM+attention(`EndToEndCNN_BiLSTM_v2`,stage2 带辅助头)。
+
+---
+
+## 2. 环境要求
+
+- **Python**:3.10+(本包在 3.10.14 实测)
+- **CPU / GPU 均可**:加载代码统一 `map_location='cpu'`,无 GPU 的机器直接可用;
+  有 GPU 可传 `--device cuda`。
+- **磁盘空间**:整个 deploy 包约 **175 MB**(权重 ≈172 MB + RF 2.5 MB)。
+- **内存建议**:≥2 GB(CPU 推理 batch=256 时远低于此)。
+
+---
+
+## 3. 安装步骤
+
+```bash
+cd deploy
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+
+# 无 GPU 的机器先装 CPU 版 torch(体积小很多):
+pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+# 有 CUDA 的机器直接装默认版即可
+
+pip install -r requirements.txt
+```
+
+冒烟测试(应在 1 分钟内全部 PASS):
+
+```bash
+python test_deploy.py
+```
+
+---
+
+## 4. 输入数据规格
+
+- **传感器**:三轴加速度计(x/y/z),采样率 **16 Hz**。
+- **单位**:**g**(静止时合量约 1 g)。若你的数据是 m/s²,请除以 9.80665。
+- **窗口**:512 点 = **32 秒**;建议 stride 256(50% 重叠)用于分类;
+  **demand(RF)推理需不重叠的 32 s 窗口序列**(见第 5 节)。
+- **形状**:`(N, 3, 512)`,dtype `float32`,**不做任何归一化**(直接喂原始 g 值)。
+  - 第 0 维 N:窗口个数;
+  - 第 1 维 3:加速度计 x / y / z 三个通道(通道在前);
+  - 第 2 维 512:一个窗口内的采样点(16 Hz × 32 s)。
+- 数据缺采样点/长度不足 512 的窗口请丢弃或补齐后再切窗。
+
+---
+
+## 5. 使用示例
+
+### 5.1 活动分类(命令行)
+
+```bash
+# windows.npy: (N, 3, 512) float32
+python code/infer_classifier.py \
+    --input windows.npy \
+    --weights models/classifier \
+    --output probs.npy
+```
+
+### 5.2 活动分类(Python)
+
+```python
+import sys; sys.path.insert(0, 'code')
+from infer_classifier import CascadeClassifier, CLASS_NAMES
+
+clf = CascadeClassifier('models/classifier', device='cpu')
+probs = clf.predict_probs(windows)   # windows: (N,3,512) → probs: (N,5)
+```
+
+### 5.3 体力需求(%HRR)推理
+
+```python
+import sys; sys.path.insert(0, 'code')
+from infer_demand import DemandEstimator, demand_level
+
+est = DemandEstimator('models/rf_contextual.joblib')
+# probs: (N,5) 不重叠 32 s 窗口的 5 类概率序列
+# init_hrr: 可选,会话开始时的实测 %HRR;不给则首窗口用活动组成估计值起步
+hrr = est.predict(probs, init_hrr=None)   # (N,) %HRR
+levels = [demand_level(v) for v in hrr]   # 0-4 需求等级
+```
+
+RF 的 8 个输入特征(顺序固定,`code/infer_demand.py` 自动构建),各自的意义:
+
+1. `init` = Σ pⱼ·Dⱼ:本窗口活动组成的需求常数加权和
+   (D: Idling 44.2 / Transferring 44.5 / MatPrep 50.6 /
+   Transportation 47.7 / MatConnecting 47.1 %HRR)
+2. `cum_work_sec` 累计工作时长(秒)
+3. `work_frac` 近 10 分钟工作占比
+4. `n_switches` 近 10 分钟活动切换次数
+5. `elapsed` 会话已进行秒数
+6. `time_since_switch` 距上次切换秒数
+7. `prev_pred_hrr` 上一窗口预测值(**自回归**;首窗口用 `init_hrr` 或本窗口 init)
+8. `hr_slope` 预测值变化速率(%HRR/秒)
+
+> 注意:本模块按不重叠 32 s 窗口序列设计。分类器若按 50% 重叠(stride 256)
+> 输出概率,喂给 RF 前请先下采样为不重叠 32 s 序列(如相邻两窗平均)。
+
+### 5.4 统一管线 `HelmetDemandPipeline`(推荐用法)
+
+`code/unified_pipeline.py` 把四级分类级联 + 8 时序特征 + RF 封装成**单一对象**:
+输入一个 acc 窗口,直接输出预测活动、%HRR 和 demand level。
+
+```python
+import sys; sys.path.insert(0, 'code')
+from unified_pipeline import HelmetDemandPipeline
+
+pipe = HelmetDemandPipeline(deploy_dir='.', weights='classifier', device='cpu')
+
+# 整段会话(自动重置状态):
+results = pipe.predict_sequence(windows)        # (N,3,512) → list[dict]
+for r in results:
+    print(r['activity'], r['activity_probs'], r['hrr'], r['demand_level'])
+
+# 或逐窗流式喂入:
+pipe.reset_session()
+for w in stream:                                # w: (3,512) 或 (1,3,512)
+    r = pipe.predict_window(w)
+```
+
+`predict_window` 返回 dict 的每个字段:
+
+- `activity`:str,预测活动标签(argmax),取值见 `CLASS_NAMES`;
+- `activity_probs`:(5,) float32,5 类概率,列顺序固定为
+  `[Idling, Transportation, Transferring, MatConnecting, MatPrep]`,和为 1;
+- `hrr`:float,预测 %HRR(心率储备百分比,0–100 连续值);
+- `demand_level`:int,0–4 序数需求等级(阈值见下)。
+
+**demand_level 分箱(5 级,序数)**:
+%HRR <30→0(极轻),30–40→1(轻),40–60→2(中),60–90→3(重),≥90→4(极重)。
+
+**重要:这是会话级有状态模型。** RF 的 8 个特征中多数依赖会话历史
+(elapsed / cum_work_sec / work_frac / n_switches / time_since_switch /
+prev_pred_hrr / hr_slope),所以必须按时间顺序逐窗连续喂入同一会话,
+**不能乱序、不能跳窗**(否则 elapsed / 累计工作时长 / 切换统计与自回归历史
+都会错乱),%HRR 才有意义;**开始新会话前务必 `reset_session()`**。
+单窗孤立调用也能跑,但时序特征会用首窗默认值(elapsed=0、work_frac=0、
+prev_pred_hrr=init 等),%HRR 只能视为粗略起点估计——这正是 RF 自回归设计的固有特性。
+
+**内存占用提示**:模型内部只保留派生统计量(窗口计数、主导活动索引、预测值历史),
+喂完一窗的原始加速度数据即可丢弃;若分类端使用 50% 重叠窗,只需额外保留
+最新 16 秒(256 点)原始数据作为下一窗的重叠缓冲。
+
+**单文件打包**:torch state_dict 塞不进 joblib,故用 zip 把 4 级 .pth +
+rf_contextual.joblib 打成一个 bundle(实测 75.7 MB):
+
+```python
+pipe.save_bundle('helmet_demand_bundle.zip')          # 打包当前权重+RF
+pipe2 = HelmetDemandPipeline.from_bundle('helmet_demand_bundle.zip')  # 解压加载
+```
+
+迁移时只需拷贝 `code/` 目录 + 一个 bundle 文件(或整个 deploy/ 目录)。
+
+---
+
+## 6. 输出说明
+
+- **5 类概率**:`(N, 5)` float32,列顺序固定为
+  `[Idling, Transportation, Transferring, MatConnecting, MatPrep]`,每行和=1。
+  取 argmax 得预测活动。
+- **%HRR**:心率储备百分比 =(HR−HR_rest)/(HR_max−HR_rest)×100,0–100 连续值。
+  需求等级(ACSM 阈值):<30→0(极轻),30–40→1(轻),40–60→2(中),
+  60–90→3(重),≥90→4(极重)。
+
+---
+
+## 7. 常见坑
+
+- **CUDA 权重在纯 CPU 机器加载**:本包加载代码已统一 `map_location='cpu'`,
+  不要去掉;手动 `torch.load` 时也必须加。
+- **`torch.load` 的 `weights_only`**:torch ≥2.6 默认 `weights_only=True`,
+  <2.6 默认 False。本包 `safe_torch_load` 先尝试 `True` 再回退 `False`,两版兼容。
+  若自己写加载代码遇到 `WeightsUnpickler` 报错,加 `weights_only=False`
+  (权重文件来自可信来源,安全)。
+- **DataParallel 前缀**:部分 checkpoint 的键带 `module.` 前缀,
+  本包 `extract_state_dict` 已自动剥离。
+- **stage2 BiLSTM 带辅助头**:其 `forward` 返回 `(main, aux)` 元组,
+  推理只取 `main`(本包已处理)。
+- **numpy 2.x**:本包在 numpy 2.2.6 实测通过;若旧环境 numpy 1.x 一般也兼容,
+  但建议按 requirements.txt 安装。
+- **joblib/sklearn 版本**:RF 用 sklearn 1.7.2 保存;加载端 sklearn 大版本不一致
+  可能有警告或行为差异,建议保持 1.7.x。
+- **窗口方向**:输入是 `(N, 3, 512)`(通道在前)。若你的数组是 `(N, 512, 3)`,
+  先 `x.transpose(0, 2, 1)`。
+
+---
+
+## 8. 验证(本机实测输出)
+
+`python test_deploy.py`(CPU,torch 2.5.1)输出:
+
+```
+============================================================
+deploy 包冒烟测试
+============================================================
+
+== 纯 CNN 级联(classifier/,默认) ==
+  权重目录: <deploy>/models/classifier
+  加载 stage1: cnn
+  加载 stage2: cnn
+  加载 stage3a: cnn
+  加载 stage3b: cnn
+  [PASS] 纯 CNN 级联(classifier/,默认) 四级权重加载
+  [PASS] 纯 CNN 级联(classifier/,默认) 输出形状 (2,5) 实际 (2, 5)
+  [PASS] 纯 CNN 级联(classifier/,默认) 每行概率和≈1 sums=[1. 1.]
+  [PASS] 纯 CNN 级联(classifier/,默认) 概率非负
+
+== BiLSTM+attention 变体级联 ==
+  权重目录: <deploy>/models/bilstm_attention
+  加载 stage1: cnn
+  加载 stage2: bilstm_v2+aux
+  加载 stage3a: bilstm_v2
+  加载 stage3b: bilstm_v2
+  [PASS] BiLSTM+attention 变体级联 四级权重加载
+  [PASS] BiLSTM+attention 变体级联 输出形状 (2,5) 实际 (2, 5)
+  [PASS] BiLSTM+attention 变体级联 每行概率和≈1 sums=[0.99999994 1.        ]
+  [PASS] BiLSTM+attention 变体级联 概率非负
+
+== Contextual RF ==
+  [PASS] RF joblib 加载 features=['init', 'cum_work_sec', 'work_frac', 'n_switches', 'elapsed', 'time_since_switch', 'prev_pred_hrr', 'hr_slope']
+  [PASS] RF 输出形状 (8,) 实际 (8,)
+  [PASS] RF 输出为有限值
+  [PASS] RF 输出在 [0,100] 合理区间 min=26.75 max=35.64
+
+结果: 全部通过 ✔
+```
+
+`python test_unified.py` 同样全部通过(序列推理 / 状态重置 / 逐窗一致性 /
+bundle 打包加载往返,详见该文件)。
+
+---
+
+## 9. 文件清单
+
+```
+deploy/
+├── README_DEPLOY.md            # 本文档
+├── requirements.txt            # 精确版本依赖
+├── test_deploy.py              # 冒烟测试(已实测通过)
+├── test_unified.py             # 统一管线测试(已实测通过)
+├── models/
+
+----- /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py -----
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+deploy 包冒烟测试
+==================
+验证:
+  1. 默认纯 CNN 级联(models/classifier/)四件套可加载,
+     随机 (2,3,512) 输入产出 (2,5) 概率且每行和≈1
+  2. BiLSTM+attention 变体(models/bilstm_attention/)可加载并跑通同样的级联
+  3. rf_contextual.joblib 可加载并用伪特征序列做一次自回归预测
+
+用法: python test_deploy.py
+"""
+import os
+import sys
+import numpy as np
+
+DEPLOY_ROOT = os.path.dirname(os.path.abspath(__file__))
+CODE_DIR = os.path.join(DEPLOY_ROOT, 'code')
+sys.path.insert(0, CODE_DIR)
+
+from infer_classifier import CascadeClassifier, CLASS_NAMES          # noqa: E402
+from infer_demand import DemandEstimator, demand_level               # noqa: E402
+
+CNN_DIR = os.path.join(DEPLOY_ROOT, 'models', 'classifier')
+BILSTM_DIR = os.path.join(DEPLOY_ROOT, 'models', 'bilstm_attention')
+RF_PATH = os.path.join(DEPLOY_ROOT, 'models', 'rf_contextual.joblib')
+
+FAILURES = []
+
+
+def check(name, cond, detail=''):
+    status = 'PASS' if cond else 'FAIL'
+    print(f'  [{status}] {name} {detail}')
+    if not cond:
+        FAILURES.append(name)
+
+
+def test_cascade(weights_dir, tag):
+    print(f'\n== {tag} ==')
+    print(f'  权重目录: {weights_dir}')
+    clf = CascadeClassifier(weights_dir, device='cpu')
+    for stage, arch in clf.archs.items():
+        print(f'  加载 {stage}: {arch}')
+    check(f'{tag} 四级权重加载', True)
+
+    rng = np.random.default_rng(42)
+    x = rng.standard_normal((2, 3, 512)).astype(np.float32)
+    probs = clf.predict_probs(x)
+    check(f'{tag} 输出形状 (2,5)', probs.shape == (2, 5), f'实际 {probs.shape}')
+    sums = probs.sum(axis=1)
+    check(f'{tag} 每行概率和≈1', np.allclose(sums, 1.0, atol=1e-4),
+          f'sums={sums}')
+    check(f'{tag} 概率非负', bool((probs >= 0).all()))
+    for i in range(2):
+        pred = int(np.argmax(probs[i]))
+        print(f'  窗口 {i}: ' +
+              '  '.join(f'{CLASS_NAMES[j]}={probs[i, j]:.3f}' for j in range(5)) +
+              f'  → {CLASS_NAMES[pred]}')
+    return probs
+
+
+def test_rf():
+    print('\n== Contextual RF ==')
+    if not os.path.exists(RF_PATH):
+        print(f'  [SKIP] 未找到 {RF_PATH}')
+        return
+    est = DemandEstimator(RF_PATH)
+    check('RF joblib 加载', True, f'features={est.features}')
+
+    # 伪特征序列:8 窗口,前半 Idling 主导,后半 MatConnecting 主导
+    rng = np.random.default_rng(0)
+    probs = np.zeros((8, 5))
+    for i in range(8):
+        dom = 0 if i < 4 else 3
+        probs[i] = rng.dirichlet(np.ones(5) * 0.5)
+        probs[i, dom] += 1.0
+        probs[i] /= probs[i].sum()
+    preds = est.predict(probs)
+    check('RF 输出形状 (8,)', preds.shape == (8,), f'实际 {preds.shape}')
+    check('RF 输出为有限值', bool(np.isfinite(preds).all()))
+    check('RF 输出在 [0,100] 合理区间', bool(((preds >= 0) & (preds <= 100)).all()),
+          f'min={preds.min():.2f} max={preds.max():.2f}')
+    for i, p in enumerate(preds):
+        print(f'  窗口 {i}: 预测 {p:6.2f} %HRR (等级 {demand_level(p)})')
+
+
+def main():
+    print('=' * 60)
+    print('deploy 包冒烟测试')
+    print('=' * 60)
+    test_cascade(CNN_DIR, '纯 CNN 级联(classifier/,默认)')
+    test_cascade(BILSTM_DIR, 'BiLSTM+attention 变体级联')
+    test_rf()
+
+    print('\n' + '=' * 60)
+    if FAILURES:
+        print(f'结果: 失败 {len(FAILURES)} 项: {FAILURES}')
+        sys.exit(1)
+    print('结果: 全部通过 ✔')
+    print('=' * 60)
+
+
+if __name__ == '__main__':
+    main()
+
+----- /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py -----
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+统一管线(HelmetDemandPipeline)测试
+====================================
+1. 随机 (20,3,512) 会话跑 predict_sequence:
+   - 每窗 activity_probs 行和≈1、非负
+   - hrr 有限且在 [0,100]
+   - demand_level ∈ {0,1,2,3,4}(阈值 30/40/60/90,见 unified_pipeline.py docstring)
+2. reset_session 后重跑同一段,输出逐窗一致(证明状态重置生效、无残留)
+3. predict_window 逐步喂入与 predict_sequence 结果一致
+4. save_bundle → from_bundle 单文件打包往返,加载后预测与原管线一致
+
+用法: python test_unified.py
+"""
+import os
+import sys
+import tempfile
+import numpy as np
+
+DEPLOY_ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(DEPLOY_ROOT, 'code'))
+
+from unified_pipeline import HelmetDemandPipeline, NUM_DEMAND_LEVELS   # noqa: E402
+
+FAILURES = []
+
+
+def check(name, cond, detail=''):
+    status = 'PASS' if cond else 'FAIL'
+    print(f'  [{status}] {name} {detail}')
+    if not cond:
+        FAILURES.append(name)
+
+
+def validate_results(results, tag):
+    check(f'{tag} 结果数=20', len(results) == 20, f'实际 {len(results)}')
+    probs = np.array([r['activity_probs'] for r in results])
+    check(f'{tag} 概率形状 (20,5)', probs.shape == (20, 5), f'实际 {probs.shape}')
+    sums = probs.sum(axis=1)
+    check(f'{tag} 概率行和≈1', np.allclose(sums, 1.0, atol=1e-4),
+          f'min={sums.min():.6f} max={sums.max():.6f}')
+    check(f'{tag} 概率非负', bool((probs >= 0).all()))
+    hrr = np.array([r['hrr'] for r in results])
+    check(f'{tag} hrr 有限', bool(np.isfinite(hrr).all()))
+    check(f'{tag} hrr ∈ [0,100]', bool(((hrr >= 0) & (hrr <= 100)).all()),
+          f'min={hrr.min():.2f} max={hrr.max():.2f}')
+    levels = {r['demand_level'] for r in results}
+    check(f'{tag} demand_level ∈ {{0..{NUM_DEMAND_LEVELS-1}}}',
+          levels.issubset(set(range(NUM_DEMAND_LEVELS))), f'出现等级 {sorted(levels)}')
+    acts = {r['activity'] for r in results}
+    print(f'  出现的活动: {sorted(acts)};hrr 范围 [{hrr.min():.2f}, {hrr.max():.2f}];'
+          f'等级 {sorted(levels)}')
+    return hrr
+
+
+def main():
+    print('=' * 60)
+    print('统一管线 HelmetDemandPipeline 测试')
+    print('=' * 60)
+
+    pipe = HelmetDemandPipeline(deploy_dir=DEPLOY_ROOT, weights='classifier',
+                                device='cpu')
+    check('管线初始化(4 级权重 + RF)', True, f'archs={pipe.classifier.archs}')
+
+    rng = np.random.default_rng(123)
+    windows = rng.standard_normal((20, 3, 512)).astype(np.float32)
+
+    print('\n== 1. predict_sequence(20 窗会话) ==')
+    res1 = pipe.predict_sequence(windows)
+    hrr1 = validate_results(res1, '序列')
+
+    print('\n== 2. reset_session 后重跑(状态重置验证) ==')
+    pipe.reset_session()
+    res2 = pipe.predict_sequence(windows, reset=False)   # 已手动 reset,不再重复
+    hrr2 = np.array([r['hrr'] for r in res2])
+    check('reset 后输出逐窗一致', np.allclose(hrr1, hrr2, atol=1e-6),
+          f'max|Δ|={np.abs(hrr1-hrr2).max():.2e}')
+
+    print('\n== 3. predict_window 逐步喂入 ==')
+    pipe.reset_session()
+    hrr3 = np.array([pipe.predict_window(windows[i])['hrr'] for i in range(20)])
+    check('逐窗与整段结果一致', np.allclose(hrr1, hrr3, atol=1e-6),
+          f'max|Δ|={np.abs(hrr1-hrr3).max():.2e}')
+
+    print('\n== 4. bundle 打包 / 加载往返 ==')
+    bundle_path = os.path.join(tempfile.mkdtemp(prefix='unified_test_'),
+                               'helmet_demand_bundle.zip')
+    pipe.save_bundle(bundle_path)
+    size_mb = os.path.getsize(bundle_path) / 1e6
+    check('save_bundle 生成单文件', os.path.exists(bundle_path), f'{size_mb:.1f} MB')
+    pipe2 = HelmetDemandPipeline.from_bundle(bundle_path, device='cpu')
+    r_orig = pipe.predict_sequence(windows[:3])
+    r_bund = pipe2.predict_sequence(windows[:3])
+    hrr_b = np.array([r['hrr'] for r in r_bund])
+    check('from_bundle 预测与原管线一致', np.allclose(hrr1[:3], hrr_b, atol=1e-6),
+          f'max|Δ|={np.abs(hrr1[:3]-hrr_b).max():.2e}')
+    check('bundle 活动标签一致',
+          all(r_orig[i]['activity'] == r_bund[i]['activity'] for i in range(3)))
+
+    print('\n' + '=' * 60)
+    if FAILURES:
+        print(f'结果: 失败 {len(FAILURES)} 项: {FAILURES}')
+        sys.exit(1)
+    print('结果: 全部通过 ✔')
+    print('=' * 60)
+
+
+if __name__ == '__main__':
+    main()
+
+----- /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/requirements.txt -----
+# 智能头盔体力需求估计 —— 部署包依赖
+# 版本为本机实测通过版本(Python 3.10.14)
+# PyTorch CPU 版(无 GPU 的机器推荐):
+#   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+# 然后再装其余依赖:
+#   pip install -r requirements.txt
+torch==2.5.1
+scikit-learn==1.7.2
+numpy==2.2.6
+joblib==1.5.3
+
+===== 4. EXISTING WORK-DEMAND CONVERTED ARTIFACTS =====
+
+--- SEARCH ROOT: /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model ---
+
+--- SEARCH ROOT: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32_opset17.onnx | 80094604 bytes | 2026-11-18 22:41:07.393076803 +0800
+dcc23d913564da5e40661489b79de90f86aa4dd1a0175a729198e9229ac6e316  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32_opset17.onnx
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32.tflite | 80112760 bytes | 2026-11-18 22:41:10.339533669 +0800
+71238783a02cfe1beb4b9349fc508eb70e009b7514171821a5a725d46fa8e4ea  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL.tflite | 20633416 bytes | 2026-11-18 22:41:20.694410436 +0800
+2b444e3505eb56f1bc54ea1271c2406f88302d9759af666f04c7e5afbb0eac3c  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_qdq_SYNTHETIC_NOT_FOR_FINAL.onnx | 20528364 bytes | 2026-11-18 22:41:18.342444942 +0800
+474f4f1d67aea05b7841b116f018aeae94dd4bc18e84ead868fc70b7fcbc3a90  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_qdq_SYNTHETIC_NOT_FOR_FINAL.onnx
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite | 18652944 bytes | 2026-11-18 22:41:24.802829483 +0800
+9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Size/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite | 18638128 bytes | 2026-11-18 22:41:30.107121404 +0800
+7d88f7331d77dbadbb0a40c6bacfbd61d4a4f21fb4d367d53e002e6018e9e4be  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Size/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL.onnx | 20561314 bytes | 2026-11-19 12:05:36.798365083 +0800
+6599a12ac77e2c2f286a3db5eb4e7808d8793476b3fbc081885ef6aa10e40d9c  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL.onnx
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL.tflite | 20631312 bytes | 2026-11-19 12:05:38.842553424 +0800
+5103d5fac75dc8ff162d1ac45c9836a74497c8d0f8ead859c2e69ef7745177a5  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/vela_e8_hp_u55_256/Performance/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL_vela.tflite | 18660688 bytes | 2026-11-19 12:11:17.667632417 +0800
+928a715cd57a3260ae4eafc816d8a03ddafe0261b4e2c19ef64a0999b8e11674  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/vela_e8_hp_u55_256/Performance/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/vela_e8_hp_u55_256/Size/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL_vela.tflite | 18694096 bytes | 2026-11-19 12:11:22.372739085 +0800
+67bf9d2900d9c2221acd0b83b3dee78e9a7675614c6992b0e89c3cdf42889f53  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/vela_e8_hp_u55_256/Size/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/onnx/stage1_fp32_opset17.onnx | 20022187 bytes | 2026-11-18 21:12:04.172402841 +0800
+4e66b9b68a23faf58d26eb0eeb79c4e56825311058a695a5e37272e2614bf02c  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/onnx/stage1_fp32_opset17.onnx
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/onnx/stage2_fp32_opset17.onnx | 20022187 bytes | 2026-11-18 21:12:04.445471215 +0800
+eae58a78c58daf896e6ec0f4e9d0a72114083937a57e69c179b8048eed17e8b5  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/onnx/stage2_fp32_opset17.onnx
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/onnx/stage3a_fp32_opset17.onnx | 20022187 bytes | 2026-11-18 21:12:04.748312560 +0800
+b4c7889fa7171a34332324b8d602695398574e6fb5ff45d5627375d26c3eef9c  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/onnx/stage3a_fp32_opset17.onnx
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/onnx/stage3b_fp32_opset17.onnx | 20022187 bytes | 2026-11-18 21:12:05.037260355 +0800
+06bd722a0ba0fd626ce2ce73743f33ff0042f3194f1a5fc511c5bc672c948676  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/onnx/stage3b_fp32_opset17.onnx
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage1_fp32.tflite | 20027936 bytes | 2026-11-18 21:37:34.037778847 +0800
+b47e71c401a075c44c8e66257e0bd740a5d5f1a31156096f2b9b4547d56bc625  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage1_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage2_fp32.tflite | 20027936 bytes | 2026-11-18 21:37:35.673860370 +0800
+e97ad51ed54427213e732f2197db2a54333b08e5c99e7404c2814c5ce73f95ca  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage2_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3a_fp32.tflite | 20027936 bytes | 2026-11-18 21:37:37.396101702 +0800
+b1fdeb3fe7b36941cb0bd12fcf58cfc708ba32854e57fe5eadab80cb4ba32b4a  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3a_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3b_fp32.tflite | 20027936 bytes | 2026-11-18 21:37:38.997462654 +0800
+323f8908d09a6854e32f6d2ad9d649d9cae746bd178b795cc276c26f4577158d  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3b_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/.venv_onnx/lib/python3.12/site-packages/onnxruntime/datasets/logreg_iris.onnx | 670 bytes | 2026-11-18 20:30:31.299134658 +0800
+8224784c98d73412d9fd99abcd57a38568bd590980d0fbe5916464531c52e8fc  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/.venv_onnx/lib/python3.12/site-packages/onnxruntime/datasets/logreg_iris.onnx
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/.venv_onnx/lib/python3.12/site-packages/onnxruntime/datasets/mul_1.onnx | 130 bytes | 2026-11-18 20:30:31.299171092 +0800
+71f431c4e9321ec6fbeb158d02ed240459a7dcc98673fa79a4f439ce42efaf10  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/.venv_onnx/lib/python3.12/site-packages/onnxruntime/datasets/mul_1.onnx
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/.venv_onnx/lib/python3.12/site-packages/onnxruntime/datasets/sigmoid.onnx | 103 bytes | 2026-11-18 20:30:31.299091826 +0800
+5340aba67a7e3475162ad794378af55f1718f55f9a5d74b4af60ecc7f7a624b6  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/.venv_onnx/lib/python3.12/site-packages/onnxruntime/datasets/sigmoid.onnx
+
+--- SEARCH ROOT: /home/user/sdk-alif/beeinventor/PolyU/ai-models ---
+/home/user/sdk-alif/beeinventor/PolyU/ai-models/cla_quant_uint8.tflite | 2545108 bytes | 2026-10-28 12:17:55.274007706 +0800
+4e46d1c9142084b67f0b72792c21e8aecfb92f3d349cef83dbbd6d1f946812f2  /home/user/sdk-alif/beeinventor/PolyU/ai-models/cla_quant_uint8.tflite
+/home/user/sdk-alif/beeinventor/PolyU/ai-models/cla_quant_uint8_vela.tflite | 2611152 bytes | 2026-10-29 22:48:05.470119120 +0800
+d1b0cc79547e320fa7bd4ed1650c6b8d551eb12f3b6ff5980f51bbe9c5d7d29c  /home/user/sdk-alif/beeinventor/PolyU/ai-models/cla_quant_uint8_vela.tflite
+/home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_pipeline_dynamic_range.tflite | 17097272 bytes | 2026-10-20 16:08:10.927726817 +0800
+c876d840a25bdee3e9ea5fd907e9c534123330076691556d9cd808a136de6f50  /home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_pipeline_dynamic_range.tflite
+/home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_pipeline.tflite | 49360548 bytes | 2026-10-20 16:08:12.449727209 +0800
+e7d069311c5e1ec808a980e0b8b707eeca72f2bfe96849f19d9e668bb128c3ed  /home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_pipeline.tflite
+/home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_static_dynamic_range_quant.tflite | 16447592 bytes | 2026-10-27 15:33:19.152960062 +0800
+801bf6dc4bd2088756ab2a61732ab3c7cc58509cfff3bfe86bce51a8ea4863e2  /home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_static_dynamic_range_quant.tflite
+/home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_static_quant_int8.tflite | 57452840 bytes | 2026-10-27 15:34:23.509320453 +0800
+5afaeeb1647396ab32b3c6af8fd64a7460abf656bd2e72f20a63ebeb9a0398ef  /home/user/sdk-alif/beeinventor/PolyU/ai-models/model1_static_quant_int8.tflite
+
+===== 5. CONVERSION / VALIDATION LOG REFERENCES =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:371:[234/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/softmax.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:372:[235/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/round.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:373:[236/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/space_to_depth.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:374:[237/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/slice.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:375:[238/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/split.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:376:[239/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/space_to_batch_nd.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:377:[240/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/squeeze.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:378:[241/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/split_v.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:379:[242/353] Building CXX object CMakeFiles/app.dir/generated/src/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:380:[243/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/squared_difference.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:392:[255/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub_common.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:394:[257/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/strided_slice.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:398:[261/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:399:[262/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/strided_slice_common.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:407:[270/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/svdf.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:409:[272/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/tanh.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:414:[277/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/svdf_common.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:416:[279/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:457:[320/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/var_handle.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:460:[323/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:461:[324/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/unidirectional_sequence_lstm.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:462:[325/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/unpack.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:464:[327/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/while.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:465:[328/353] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/zeros_like.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:466:[329/353] Linking CXX static library modules/tflite-micro/libmodules__tflite-micro.a
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:485:: && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -O3 -DNDEBUG -gdwarf-4 zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj -o zephyr/zephyr_pre0.elf  zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj  -T  zephyr/linker_zephyr_pre0.cmd  -Wl,-Map=/home/user/sdk-alif/build_work_demand_e8_hp_u55_256_tflm_probe_20261119_125012/zephyr/zephyr_pre0.map  -Wl,--whole-archive  app/libapp.a  zephyr/libzephyr.a  zephyr/arch/common/libarch__common.a  zephyr/arch/arch/arm/core/libarch__arm__core.a  zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a  zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a  zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a  zephyr/lib/libc/newlib/liblib__libc__newlib.a  zephyr/lib/libc/common/liblib__libc__common.a  zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a  zephyr/drivers/clock_control/libdrivers__clock_control.a  zephyr/drivers/console/libdrivers__console.a  zephyr/drivers/flash/libdrivers__flash.a  zephyr/drivers/gpio/libdrivers__gpio.a  zephyr/drivers/ipm/libdrivers__ipm.a  zephyr/drivers/pinctrl/libdrivers__pinctrl.a  zephyr/drivers/serial/libdrivers__serial.a  zephyr/drivers/timer/libdrivers__timer.a  modules/tflite-micro/libmodules__tflite-micro.a  modules/cmsis-dsp/libmodules__cmsis-dsp.a  modules/alif/drivers/ospi/lib..__modules__hal__alif__drivers__ospi.a  modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a  modules/alif/se_services/lib..__modules__hal__alif__se_services.a  -Wl,--no-whole-archive  zephyr/kernel/libkernel.a  -L/home/user/sdk-alif/build_work_demand_e8_hp_u55_256_tflm_probe_20261119_125012/zephyr  zephyr/arch/common/libisr_tables.a  modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a  modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a  -mcpu=cortex-m55  -mthumb  -mabi=aapcs  -mfpu=auto  -mfloat-abi=hard  -mfp16-format=ieee  -fuse-ld=bfd  -Wl,--gc-sections  -Wl,--build-id=none  -Wl,--sort-common=descending  -Wl,--sort-section=alignment  -Wl,-u,_OffsetAbsSyms  -Wl,-u,_ConfigAbsSyms  -nostdlib  -static  -Wl,-X  -Wl,-N  -Wl,--orphan-handling=warn  -Wl,-no-pie  -L"/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi"/lib/thumb/v8-m.main+dp/hard -L"/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/arm-zephyr-eabi/12.2.0/thumb/v8-m.main+dp/hard" -lstdc++ -lm -lc -lgcc -lc && cd /home/user/sdk-alif/build_work_demand_e8_hp_u55_256_tflm_probe_20261119_125012/zephyr && /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/cmake/data/bin/cmake -E true
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_firmware_rebuild_20261119_125404.log:531:/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/fwk/tflm/TflmModel.cc: In function 'std::string arm::app::fwk::tflm::{anonymous}::InferNpuMemoryModeFromEthosUOp(const tflite::Model*)':
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_linkfix_20261119_125859.log:115:-- Work-Demand Vela model: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_linkfix_20261119_125859.log:119:-- Using /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_linkfix_20261119_125859.log:120:++ Converting combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite to    combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_linkfix_20261119_125859.log:132:[7/14] Building CXX object CMakeFiles/app.dir/generated/src/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:7:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:8:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:9:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:10:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:11:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/boards/alif_e8_common.overlay
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:12:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:13:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:14:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:15:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/prj.conf
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:16:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/sleep.overlay
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:17:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/application/main/Main.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:18:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/power/power_mgr.h
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:19:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/use_case/alif_asr/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:20:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:23:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/CMakeLists.txt:11:if(NOT ospi-flash IN_LIST SNIPPET)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:24:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/CMakeLists.txt:12:  set(SNIPPET ospi-flash ${SNIPPET} CACHE STRING "" FORCE)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:25:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/CMakeLists.txt:160:generate_model_code(
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:28:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/application/main/Main.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:29:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/power/power_mgr.h
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:30:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/use_case/alif_asr/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:31:/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:89:# The parsed value is also used to pick the correct Vela-compiled model below.
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:90:# Vela config-ID prefix: U55 -> H, U65 -> Y, U85 -> Z (e.g. ethos-u85-256 -> Z256).
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:140:    "Path to MLEK resources (models compiled with Vela)")
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:166:    "Use repaired Vela model and single-step BiLSTM experiment" OFF)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:170:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite"
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:174:        "${CMAKE_CURRENT_SOURCE_DIR}/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite"
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:180:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp.tflite"
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:189:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp_ethosu_aligned16_20261111.tflite"
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:193:# E8 HP U55-256 Vela model selection
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:194:option(HEATSTROKE_E8_U55_256_VELA_EXPERIMENT
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:195:    "Use the E8 HP Ethos-U55-256 Vela model" OFF)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:197:if (HEATSTROKE_E8_U55_256_VELA_EXPERIMENT)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:202:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_e8_hp_u55_256_20261117.tflite"
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:203:        CACHE FILEPATH "E8 HP Ethos-U55-256 Vela model" FORCE)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:227:if (HEATSTROKE_E8_U55_256_VELA_EXPERIMENT)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:417:66502616 /home/user/sdk-alif/build_heatstroke_e8_hp_u55_256_directout_arena1a0000_int64castsum_mul_floormod_sub_add_splitv_20261118/generated/src/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:465:1131:                              modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a(TflmModel.cc.obj) (arm::app::fwk::tflm::TflmTensor::TflmTensor(TfLiteTensor*))
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:527:3063: .text._ZN6tflite16FakeMicroContext20set_external_contextEPv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:528:3065: .text._ZN6tflite16FakeMicroContext16external_contextEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:529:3205: .text._ZN6tflite7testing12_GLOBAL__N_112ModelBuilderC2EPN11flatbuffers21FlatBufferBuilderImplILb0EEE.isra.0
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:530:3239: .text._ZN6tflite7testing19GetModelTensorCountEPKNS_5ModelE
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:531:3259: .text._ZN11flatbuffers14GetMutableRootIN6tflite5ModelEEEPT_Pv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:532:3299: .text._ZN6tflite11CreateModelERN11flatbuffers21FlatBufferBuilderImplILb0EEEjNS0_6OffsetINS0_6VectorINS4_INS_12OperatorCodeEEEjEEEENS4_INS5_INS4_INS_8SubGraphEEEjEEEENS4_INS0_6StringEEENS4_INS5_INS4_INS_6BufferEEEjEEEENS4_INS5_IijEEEENS4_INS5_INS4_INS_8MetadataEEEjEEEENS4_INS5_INS4_INS_12SignatureDefEEEjEEEE
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:533:3317: .rodata._ZN6tflite17FinishModelBufferERN11flatbuffers21FlatBufferBuilderImplILb0EEENS0_6OffsetINS_5ModelEEE.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:534:3319: .text._ZN6tflite17FinishModelBufferERN11flatbuffers21FlatBufferBuilderImplILb0EEENS0_6OffsetINS_5ModelEEE
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:535:3339: .text._ZN6tflite7testing12_GLOBAL__N_112ModelBuilder9AddTensorENS_10TensorTypeESt16initializer_listIiE
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:536:3341: .text._ZN6tflite7testing12_GLOBAL__N_112ModelBuilder7AddNodeEiSt16initializer_listIiES4_S4_.isra.0
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:537:3351: .text._ZN6tflite7testing12_GLOBAL__N_112ModelBuilder10RegisterOpENS_15BuiltinOperatorEPKc.constprop.0
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:538:3353: .rodata._ZN6tflite7testing24GetModelWithUnusedInputsEv.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:539:3355: .text._ZN6tflite7testing24GetModelWithUnusedInputsEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:540:3357: .rodata._ZN6tflite7testing33GetModelWithUnusedOperatorOutputsEv.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:541:3359: .text._ZN6tflite7testing33GetModelWithUnusedOperatorOutputsEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:542:3361: .text._ZN6tflite7testing12_GLOBAL__N_112ModelBuilder10BuildModelESt16initializer_listIiES4_j
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:543:3363: .text._ZN6tflite7testing12_GLOBAL__N_127BuildModelWith256x256TensorEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:544:3365: .text._ZN6tflite7testing25GetModelWith256x256TensorEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:545:3367: .text._ZN6tflite7testing12_GLOBAL__N_126BuildSimpleModelWithBranchEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:546:3369: .text._ZN6tflite7testing24GetSimpleModelWithBranchEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:547:3371: .text._ZN6tflite7testing12_GLOBAL__N_124BuildSimpleStatefulModelEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:548:3373: .text._ZN6tflite7testing22GetSimpleStatefulModelEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:549:3375: .rodata._ZN6tflite7testing28GetSimpleMultipleInputsModelEv.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:550:3377: .text._ZN6tflite7testing28GetSimpleMultipleInputsModelEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:551:3379: .rodata._ZN6tflite7testing32GetSimpleModelWithSubgraphsAndIfEv.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:552:3381: .text._ZN6tflite7testing32GetSimpleModelWithSubgraphsAndIfEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:553:3383: .text._ZN6tflite7testing36GetSimpleModelWithIfAndEmptySubgraphEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:554:3385: .rodata._ZN6tflite7testing43GetModelWithIfAndSubgraphInputTensorOverlapEv.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:555:3387: .text._ZN6tflite7testing43GetModelWithIfAndSubgraphInputTensorOverlapEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:556:3389: .rodata._ZN6tflite7testing35GetSimpleModelWithSubgraphsAndWhileEv.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:557:3391: .text._ZN6tflite7testing35GetSimpleModelWithSubgraphsAndWhileEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:558:3393: .rodata._ZN6tflite7testing38GetSimpleModelWithNullInputsAndOutputsEv.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:559:3395: .text._ZN6tflite7testing38GetSimpleModelWithNullInputsAndOutputsEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:560:3401: .rodata._ZN6tflite7testing18GetSimpleMockModelEv.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:561:3403: .text._ZN6tflite7testing18GetSimpleMockModelEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:562:3405: .rodata._ZN6tflite7testing19GetComplexMockModelEv.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:563:3407: .text._ZN6tflite7testing19GetComplexMockModelEv
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:564:3409: .rodata._ZN6tflite7testing12_GLOBAL__N_129BuildModelWithOfflinePlanningEiPKiPNS0_15NodeConnection_Eii.str1.1
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:565:3411: .text._ZN6tflite7testing12_GLOBAL__N_129BuildModelWithOfflinePlanningEiPKiPNS0_15NodeConnection_Eii
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:566:3413: .text._ZN6tflite7testing27GetModelWithOfflinePlanningEiPKiPNS0_15NodeConnection_Eii
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:567:3421: .bss._ZZN6tflite7testing22GetSimpleStatefulModelEvE5model
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:568:3423: .bss._ZZN6tflite7testing24GetSimpleModelWithBranchEvE5model
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:569:3425: .bss._ZZN6tflite7testing19GetComplexMockModelEvE5model
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:570:3427: .bss._ZZN6tflite7testing38GetSimpleModelWithNullInputsAndOutputsEvE5model
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:571:3429: .bss._ZZN6tflite7testing43GetModelWithIfAndSubgraphInputTensorOverlapEvE5model
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:572:3431: .bss._ZZN6tflite7testing35GetSimpleModelWithSubgraphsAndWhileEvE5model
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:573:3433: .bss._ZZN6tflite7testing36GetSimpleModelWithIfAndEmptySubgraphEvE5model
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:576:-rw-rw-r-- 1 user user 20M Nov 18 21:37 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage1_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:577:b47e71c401a075c44c8e66257e0bd740a5d5f1a31156096f2b9b4547d56bc625  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage1_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:578:-rw-rw-r-- 1 user user 20M Nov 18 21:37 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage2_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:579:e97ad51ed54427213e732f2197db2a54333b08e5c99e7404c2814c5ce73f95ca  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage2_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:580:-rw-rw-r-- 1 user user 20M Nov 18 21:37 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3a_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:581:b1fdeb3fe7b36941cb0bd12fcf58cfc708ba32854e57fe5eadab80cb4ba32b4a  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3a_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:582:-rw-rw-r-- 1 user user 20M Nov 18 21:37 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3b_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_model_storage_audit_20261118.log:583:323f8908d09a6854e32f6d2ad9d649d9cae746bd178b795cc276c26f4577158d  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3b_fp32.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:7:[FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:8:[NOT FOUND] /home/user/sdk-alif/modules/tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:9:[NOT FOUND] /home/user/sdk-alif/build_tflm_ethosu/modules/tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:10:[NOT FOUND] /home/user/sdk-alif/build_heatstroke_e8_hp_u55_256_directout_arena1a0000_int64castsum_mul_floormod_sub_add_splitv_20261118/modules/tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:14:--- TFLM root: /home/user/sdk-alif/optional/modules/lib/tflite-micro ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:15:[FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:16:[FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:17:[FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:18:[FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pad.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:19:[NOT FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/relu.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:20:[FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reshape.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:21:[FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:22:[NOT FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sum.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:23:[FOUND] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:26:137:  TfLiteStatus AddAdd(const TFLMRegistration& registration = Register_ADD()) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:27:141:  TfLiteStatus AddAddN() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:28:207:  TfLiteStatus AddConv2D(
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:29:345:  TfLiteStatus AddFullyConnected(
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:30:487:  TfLiteStatus AddPad(const TFLMRegistration& registration = Register_PAD()) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:31:491:  TfLiteStatus AddPadV2() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:32:520:  TfLiteStatus AddRelu() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:33:524:  TfLiteStatus AddRelu6() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:34:529:  TfLiteStatus AddReshape() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:35:632:  TfLiteStatus AddSum() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:36:644:  TfLiteStatus AddTransposeConv(
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:37:650:  TfLiteStatus AddTranspose() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:40:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.h:64:TFLMRegistration Register_ADD();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:41:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.h:67:TFLMRegistration Register_ADD_INT8();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:42:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.h:69:TFLMRegistration Register_ADD_INT16();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:43:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.h:72:inline TFLMRegistration Register_ADD_INT8() { return Register_ADD(); }
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:44:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.h:74:inline TFLMRegistration Register_ADD_INT16() { return Register_ADD(); }
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:45:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc:119:TFLMRegistration Register_TRANSPOSE() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:46:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/fully_connected_int8.cc:160:TFLMRegistration Register_FULLY_CONNECTED_INT8() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:47:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/conv_int8_reference.cc:98:TFLMRegistration Register_CONV_2D_INT8REF() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:48:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/conv.cc:139:TFLMRegistration Register_CONV_2D() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:49:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/conv_int8_int16.cc:80:TFLMRegistration Register_CONV_2D_INT8() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:50:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/conv_int8_int16.cc:84:TFLMRegistration Register_CONV_2D_INT16() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:51:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/add.cc:271:TFLMRegistration Register_ADD() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:52:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/transpose_conv.cc:580:TFLMRegistration Register_TRANSPOSE_CONV() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:53:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/pad.cc:266:TFLMRegistration Register_PAD() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:54:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/pad.cc:271:TFLMRegistration Register_PADV2() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:55:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/reshape.cc:94:TFLMRegistration Register_RESHAPE() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:56:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/fully_connected.cc:153:TFLMRegistration Register_FULLY_CONNECTED() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:57:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/xtensa/reduce.cc:113:TFLMRegistration Register_SUM() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:58:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected_test.cc:326:  const TFLMRegistration registration = Register_FULLY_CONNECTED();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:59:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ceva/conv.cc:254:TFLMRegistration Register_CONV_2D() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:60:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ceva/fully_connected.cc:246:TFLMRegistration Register_FULLY_CONNECTED() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:61:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reshape_test.cc:41:  const TFLMRegistration registration = tflite::Register_RESHAPE();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:62:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.h:42:TFLMRegistration Register_TRANSPOSE_CONV();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:63:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.h:47:TFLMRegistration Register_TRANSPOSE_CONV_INT8();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:64:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.h:55:inline TFLMRegistration Register_TRANSPOSE_CONV_INT8() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:65:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.h:56:  return Register_TRANSPOSE_CONV();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:66:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:574:      actual_output_data, expected_output, tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:67:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:593:      actual_output_data, expected_output, tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:68:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:611:      actual_output_data, expected_output, tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:69:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:623:      tflite::testing::kGoldenDataSum2D, tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:70:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:646:      output_zero_point, tflite::Register_SUM(), &params, 1.0);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:71:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:669:      output_zero_point, tflite::Register_SUM(), &params, 1.0);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:72:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:681:      tflite::testing::kGoldenDataSum3D, tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:73:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:704:      output_zero_point, tflite::Register_SUM(), &params, 1.0);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:74:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:727:      output_zero_point, tflite::Register_SUM(), &params, 1.0);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:75:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:741:      tflite::testing::kGoldenDataSum4D, tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:76:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:764:      output_zero_point, tflite::Register_SUM(), &params, 1.0);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:77:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:787:      output_zero_point, tflite::Register_SUM(), &params, 1.0);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:78:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:801:      tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:79:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:824:      tflite::Register_SUM(), &params, 1.0);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:80:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:847:      tflite::Register_SUM(), &params, 1.0);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:81:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:870:      tflite::Register_SUM(), &params, 1.0);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:82:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:886:      actual_output_data, expected_output, tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:83:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:902:      actual_output_data, expected_output, tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:84:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_test.cc:918:      actual_output_data, expected_output, tflite::Register_SUM(), &params);
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:85:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:177:          &tflite::testing::common_conv_params, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:86:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:207:          &tflite::testing::common_conv_params, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:87:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:264:          &tflite::testing::common_conv_params_q1, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:88:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:280:          &tflite::testing::common_conv_params, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:89:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:312:          &tflite::testing::common_conv_params, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:90:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:335:          tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:91:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:364:                                  tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:92:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:395:                                  tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:93:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:424:          &tflite::testing::common_conv_params, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:94:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:481:          &tflite::testing::common_conv_params_q1, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:95:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:513:          &tflite::testing::common_conv_params, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:96:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:570:          &tflite::testing::common_conv_params_q1, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:97:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:617:          tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:98:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:648:          &tflite::testing::common_conv_params, tflite::Register_CONV_2D(),
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:99:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:682:          &conv_params, tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:100:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:715:          &conv_params, tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:101:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:768:                     &conv_params, tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:102:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:821:                     &conv_params, tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:103:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:870:                     &conv_params, tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:104:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:957:                     tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:105:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:1055:                                     tflite::Register_CONV_2D(), output_data,
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:106:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:1154:                                     tflite::Register_CONV_2D(), output_data,
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:107:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:1230:                        tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:108:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:1239:                        tflite::Register_CONV_2D(), output_data));
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:109:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:1374:                     &conv_params, tflite::Register_CONV_2D(), output_quantized,
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:110:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_test.cc:1485:                          tflite::Register_CONV_2D(), output_data,
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:111:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:92:TFLMRegistration Register_CONV_2D();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:112:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:98:TFLMRegistration Register_CONV_2D_INT8REF();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:113:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:101:inline TFLMRegistration Register_CONV_2D_INT8REF() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:114:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:102:  return Register_CONV_2D();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:115:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:110:TFLMRegistration Register_CONV_2D_INT4();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:116:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:112:inline TFLMRegistration Register_CONV_2D_INT4() { return Register_CONV_2D(); }
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:117:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:119:TFLMRegistration Register_CONV_2D_INT8();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:118:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:124:TFLMRegistration Register_CONV_2D_INT16();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:119:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:127:inline TFLMRegistration Register_CONV_2D_INT8() { return Register_CONV_2D(); }
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:120:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.h:129:inline TFLMRegistration Register_CONV_2D_INT16() { return Register_CONV_2D(); }
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:121:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:86:TFLMRegistration Register_FULLY_CONNECTED();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:122:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:91:TFLMRegistration Register_FULLY_CONNECTED_INT8();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:123:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:99:inline TFLMRegistration Register_FULLY_CONNECTED_INT8() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:124:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:100:  return Register_FULLY_CONNECTED();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:125:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:108:TFLMRegistration Register_FULLY_CONNECTED_INT16();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:126:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:112:TFLMRegistration Register_FULLY_CONNECTED_INT4();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:127:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:120:inline TFLMRegistration Register_FULLY_CONNECTED_INT16() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:128:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:121:  return Register_FULLY_CONNECTED();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:129:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:124:inline TFLMRegistration Register_FULLY_CONNECTED_INT4() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:130:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.h:125:  return Register_FULLY_CONNECTED();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:131:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pad_test.cc:35:  const TFLMRegistration registration = Register_PAD();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:132:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pad_test.cc:67:  const TFLMRegistration registration = Register_PADV2();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:133:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.cc:193:TFLMRegistration Register_CONV_2D() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:134:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv_test.cc:179:  const TFLMRegistration registration = tflite::Register_TRANSPOSE_CONV();
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:135:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc:196:TFLMRegistration Register_ADD() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:136:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.cc:410:TFLMRegistration Register_TRANSPOSE_CONV() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:137:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/arc_mli/conv.cc:707:TFLMRegistration Register_CONV_2D() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:138:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/arc_mli/add.cc:420:TFLMRegistration Register_ADD() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:139:/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/arc_mli/fully_connected.cc:472:TFLMRegistration Register_FULLY_CONNECTED() {
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:146:POLYU_MODEL_PATH:FILEPATH=/home/user/sdk-alif/beeinventor/test_heatstroke/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:165:CONFIG_ZEPHYR_TFLITE_MICRO_MODULE=y
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:231:/home/user/sdk-alif/build_heatstroke_e8_hp_u55_256_directout_arena1a0000_int64castsum_mul_floormod_sub_add_splitv_20261118/modules/tflite-micro/libmodules__tflite-micro.a
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:234:/home/user/sdk-alif/build_tflm_ethosu/modules/tflite-micro/libmodules__tflite-micro.a
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:238:--- /home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/CMakeLists.txt ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:283:# The parsed value is also used to pick the correct Vela-compiled model below.
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:284:# Vela config-ID prefix: U55 -> H, U65 -> Y, U85 -> Z (e.g. ethos-u85-256 -> Z256).
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:334:    "Path to MLEK resources (models compiled with Vela)")
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:362:    # with Vela for a smaller arena (--optimise Size), see readme.
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:363:    set(_asr_default_model ${MLEK_ROOT}/vela_output/wav2letter_pruned_int8_vela.tflite)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:367:        "Balletto and E1C need a model compiled with Vela for a smaller arena. Run in ${MLEK_ROOT}:\n"
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:368:        "  vela --output-dir vela_output --accelerator-config ethos-u55-128 --optimise Size "
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:369:        "--config scripts/vela/ensemble_vela.ini --system-config RTSS_HE_SRAM_MRAM "
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:370:        "--memory-mode Shared_Sram resources_downloaded/asr/wav2letter_pruned_int8.tflite\n")
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:373:        ${RESOURCES_PATH}/asr/wav2letter_pruned_int8_vela_${ETHOS_U_NPU_CONFIG_ID}.tflite)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:381:    CACHE FILEPATH "Path to the ASR TFLite model (Vela-compiled)")
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_operator_source_audit_20261118.log:420:--- /home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/prj.conf ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_testdata_20261119_125012.log:9:/home/user/onnx2tflite_env/lib/python3.12/site-packages/tensorflow/lite/python/interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflm_testdata_20261119_125012.log:26:[PASS] Synthetic test data and reference logits generated.
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:17:c8181831c27299bc4bf197380570aa97dd8249d6 2026-10-19 samples: modules: tflite-micro: fixes to asr example on balletto
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:22: M modules/tflite-micro/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:23:?? modules/tflite-micro/CMakeLists.txt.bak_topk_int8
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:38:===== 5. VELA INSTALLATIONS =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:39:--- /home/user/zephyrproject/.py3.12_venv/bin/vela ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:41:--- /home/user/zephyrproject/.py3.12_venv/bin/vela ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:45:Name: ethos-u-vela
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:48:--- Python: /home/user/onnx2tflite_env/bin/python ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:60:/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/stage1_best.pth  (20102718 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:61:/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage2_v2_best.pth  (26940534 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:62:/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3a_v2_best.pth  (26675591 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:63:/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3b_v2_best.pth  (26675591 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:64:/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage1_best.pth  (20102718 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:65:/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage2_best.pth  (20102718 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:66:/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3a_best.pth  (20101850 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:67:/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3b_best.pth  (20101850 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:78:MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/stage1_best.pth
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:81:MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage2_v2_best.pth
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:84:MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3a_v2_best.pth
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:87:MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/bilstm_attention/Stage3b_v2_best.pth
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:90:MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage1_best.pth
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:93:MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage2_best.pth
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:96:MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3a_best.pth
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:99:MODEL_FILE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3b_best.pth
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:111:/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_fourcnn_merge_quant_vela_20261118_223508.log  (233 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:112:/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_fp32_tflite_conversion_20261118.log  (16265 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:115:/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_int8_io_rewrite_vela_20261119_120534.log  (12700 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:116:/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_int8_io_vela_20261119_121114.log  (26647 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:119:/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_onnx_export_20261118.log  (2285 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:129:/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflite_builtin_cpu_validation_20261118.log  (4171 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_u85_preflight_20261217_224851.log:130:/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_tflite_fp32_runtime_validation_20261118.log  (12610 bytes)
+
+===== 6. PREVIOUS NOVEMBER 20 BASELINE REMINDER =====
+Historical 45-46 ms result:
+  RTSS-HP / Ethos-U55-256
+  FP32 input [1,3,512]
+  Four FP32 outputs [1,2]
+  Model size 18,652,944 bytes
+  Model artifact explicitly marked SYNTHETIC_NOT_FOR_FINAL
+  Historical firmware model XIP address 0xC0AA0000
+
+============================================================
+WORK_DEMAND_CHECKPOINT_AUDIT_COMPLETE
+NO_BUILD=YES
+NO_FLASH=YES
+NO_OSPI_MODIFICATION=YES
+NO_MODEL_MODIFICATION=YES
+RESULT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_best_checkpoint_audit_20261217_230803.log
+============================================================

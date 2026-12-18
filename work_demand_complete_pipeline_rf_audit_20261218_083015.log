@@ -1,0 +1,1039 @@
+============================================================
+WORK-DEMAND COMPLETE PIPELINE / RF EMBEDDED AUDIT
+DATE=2026-12-18T08:30:15+08:00
+SDK=/home/user/sdk-alif
+WORK_DEMAND=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_complete_pipeline_rf_audit_20261218_083015.log
+============================================================
+
+===== 1. DISK SPACE =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  153G  109G  59% /
+
+===== 2. REQUIRED FILES =====
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/rf_contextual.joblib | 2517851 bytes | modified=2026-11-18 16:02:46.983945726 +0800
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage1_best.pth | 20102718 bytes | modified=2026-11-18 16:02:51.327796760 +0800
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage2_best.pth | 20102718 bytes | modified=2026-11-18 16:02:52.004773545 +0800
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3a_best.pth | 20101850 bytes | modified=2026-11-18 16:02:52.860744190 +0800
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3b_best.pth | 20101850 bytes | modified=2026-11-18 16:02:53.205732360 +0800
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py | 8388 bytes | modified=2026-11-18 16:02:46.676956253 +0800
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py | 10486 bytes | modified=2026-11-18 16:02:46.715954916 +0800
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_classifier.py | 5657 bytes | modified=2026-11-18 16:02:46.676956253 +0800
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/README_DEPLOY.md | 13430 bytes | modified=2026-11-18 16:02:46.578959614 +0800
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py | 4465 bytes | modified=2026-11-18 16:02:46.613958413 +0800
+
+===== 3. MODEL FILE HASHES =====
+082cc2f281eb5dab24c52d7a74ed3bcd3e46b60818c7ad67e99f069a68f040f8  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/rf_contextual.joblib
+8caa1fc8cc27a08f56b87ca571ee40ce4c1c2fc4d254d6c3a1fec3a4415620a6  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage1_best.pth
+85c6fdec7ff238b6f8f438774953c16556bc3613fe8eac0a6cee7816f2ee34c6  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage2_best.pth
+a54ac28a70394007b5328e569b66299236e3c5049094328e6b16ce6b6766f07b  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3a_best.pth
+ad565f3fc92af1eeac947b26c267757fcf564ed5780e2c0c860e4b762b851670  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3b_best.pth
+
+===== 4. PYTHON ENVIRONMENT =====
+PYTHON=/home/user/onnx2tflite_env/bin/python
+Python 3.12.16
+Name: numpy
+Version: 2.5.4
+Summary: Fundamental package for array computing in Python
+Home-page: https://numpy.org
+Author: Travis E. Oliphant et al.
+Author-email: 
+License-Expression: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+Location: /home/user/onnx2tflite_env/lib/python3.12/site-packages
+Requires: 
+Required-by: eiq-onnx2tflite, h5py, keras, ml_dtypes, onnx, onnxruntime, pandas, scikit-learn, scipy, tensorflow
+---
+Name: joblib
+Version: 1.6.0
+Summary: Lightweight pipelining with Python functions
+Home-page: https://joblib.readthedocs.io
+Author: 
+Author-email: Gael Varoquaux <gael.varoquaux@normalesup.org>
+License-Expression: BSD-3-Clause
+Location: /home/user/onnx2tflite_env/lib/python3.12/site-packages
+Requires: cloudpickle
+Required-by: scikit-learn
+---
+Name: scikit-learn
+Version: 1.9.1
+Summary: A set of python modules for machine learning and data mining
+Home-page: https://scikit-learn.org
+Author: 
+Author-email: 
+License-Expression: BSD-3-Clause
+Location: /home/user/onnx2tflite_env/lib/python3.12/site-packages
+Requires: joblib, narwhals, numpy, scipy, threadpoolctl
+Required-by: 
+
+===== 5. RANDOM FOREST STRUCTURE / MEMORY / TRAVERSAL AUDIT =====
+/home/user/onnx2tflite_env/lib/python3.12/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator DecisionTreeRegressor from version 1.7.2 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/home/user/onnx2tflite_env/lib/python3.12/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator RandomForestRegressor from version 1.7.2 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+numpy: 2.5.4
+joblib: 1.6.0
+sklearn: 1.9.1
+RF path: /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/rf_contextual.joblib
+Loaded object type: dict
+Bundle keys: ['features', 'meta', 'model']
+Estimator type: RandomForestRegressor
+Feature order: ['init', 'cum_work_sec', 'work_frac', 'n_switches', 'elapsed', 'time_since_switch', 'prev_pred_hrr', 'hr_slope']
+Expected order: ['init', 'cum_work_sec', 'work_frac', 'n_switches', 'elapsed', 'time_since_switch', 'prev_pred_hrr', 'hr_slope']
+FEATURE_ORDER_PASS: True
+n_estimators: 100
+n_features_in_: 8
+max_depth: 8
+max_features: 1.0
+criterion: squared_error
+bootstrap: True
+n_jobs: 4
+TREE_COUNT: 100
+TOTAL_NODES: 34514
+TOTAL_LEAVES: 17307
+MAX_TREE_DEPTH: 8
+MEAN_TREE_DEPTH: 8
+MAX_TREE_NODES: 395
+MEAN_TREE_NODES: 345.14
+SKLEARN_TREE_ARRAY_BYTES: 1380560
+ESTIMATED_COMPACT_C_BYTES: 586738
+FEATURE_IMPORTANCES:
+  init: 0.00586070
+  cum_work_sec: 0.00631682
+  work_frac: 0.00512648
+  n_switches: 0.00428217
+  elapsed: 0.00850821
+  time_since_switch: 0.00588030
+  prev_pred_hrr: 0.94551610
+  hr_slope: 0.01850922
+PROBE_PREDICTIONS: [24.257241045363727, 46.62272972240856, 53.588798076952806, 63.819550263283226, 74.43815271757842]
+MEAN_NODES_VISITED_PER_TREE: 8.778
+MAX_NODES_VISITED_PER_TREE: 9
+ESTIMATED_NODE_VISITS_PER_RF_PREDICTION: 877.8000000000001
+TREE_ARRAY_DTYPES: {'children_left': 'int64', 'children_right': 'int64', 'feature': 'int64', 'threshold': 'float64', 'value': 'float64'}
+TREE_VALUE_SHAPE: (323, 1, 1)
+RF_AUDIT_PASS
+
+===== 6. REFERENCE PIPELINE SOURCE HASHES =====
+f488c0c099f4600435a4fb272baa71decb6f7a4c060815365d8ffcb20f519775  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py
+24b5968f08b526f34e2f7b1ccfc2c866efc58ad96fcc8a10f3eb8c426082b73c  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py
+74d344f0cacf14085dbbdfd66755e72edcb867069447ef6f459cf8cb484b2b63  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_classifier.py
+20dfc4cdc9f4dec9e6c0709e7c86600a76a6182e8da1299e9929ea7481e20a24  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py
+
+===== 7. STATEFUL FEATURE IMPLEMENTATION =====
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-41-import numpy as np
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-42-import joblib
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-43-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-44-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-45-from infer_classifier import CascadeClassifier, CLASS_NAMES          # noqa: E402
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py:46:from infer_demand import (DEMAND_CONSTANTS, FEATURE_NAMES,           # noqa: E402
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py:47:                          demand_level, W, CONTEXT_SEC)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-48-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-49-DEMAND_LEVEL_NAMES = ['极轻 (<30)', '轻 (30-40)', '中 (40-60)',
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-50-                      '重 (60-90)', '极重 (>=90)']
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-51-NUM_DEMAND_LEVELS = 5   # 见模块 docstring 的分箱规则
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-52-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-53-# bundle 内需要的文件(相对 models/ 的路径由 weights 子目录决定)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-54-RF_FILENAME = 'rf_contextual.joblib'
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-55-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-56-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-57-class HelmetDemandPipeline:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-58-    """活动分类 + 体力需求估计的统一有状态管线。"""
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-59-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-60-    def __init__(self, deploy_dir, weights='classifier', device='cpu',
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-61-                 init_hrr=None):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-62-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-63-        deploy_dir: deploy 包根目录(含 models/ 子目录)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-64-        weights:    models/ 下的权重子目录名('classifier' 或 'bilstm_attention')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-65-        device:     'cpu' 或 'cuda'
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-66-        init_hrr:   可选,会话起始实测 %HRR(用于首窗口 prev_pred_hrr)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-67-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-68-        self.deploy_dir = os.path.abspath(deploy_dir)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-69-        self.weights = weights
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-70-        self.device = device
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-71-        self.init_hrr = init_hrr
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-72-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-73-        weights_dir = os.path.join(self.deploy_dir, 'models', weights)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-74-        self.classifier = CascadeClassifier(weights_dir, device=device)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-75-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-76-        rf_path = os.path.join(self.deploy_dir, 'models', RF_FILENAME)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-77-        bundle = joblib.load(rf_path)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-78-        if isinstance(bundle, dict) and 'model' in bundle:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-79-            self.rf = bundle['model']
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py:80:            features = bundle.get('features', FEATURE_NAMES)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py:81:            assert list(features) == FEATURE_NAMES, \
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-82-                f'RF 特征顺序与预期不一致: {features}'
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-83-        else:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-84-            self.rf = bundle
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-85-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-86-        self.reset_session(init_hrr=init_hrr)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-87-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-88-    # ------------------------------------------------------------------
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-89-    # 会话状态
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-90-    # ------------------------------------------------------------------
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py:91:    def reset_session(self, init_hrr=None):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-92-        """重置时序状态,开始新会话。可在此更新 init_hrr。"""
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-93-        if init_hrr is not None:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-94-            self.init_hrr = init_hrr
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-95-        self.n_windows = 0          # 已处理窗口数(elapsed = n*W)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-96-        self.cum_work = 0.0         # 累计工作秒数
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-97-        self.last_switch = 0        # 上次活动切换的窗口索引
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-98-        self.maj_hist = []          # 每窗主导活动(argmax 类索引)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-99-        self.pred_hist = []         # 每窗预测 %HRR(自回归历史)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-100-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-101-    # ------------------------------------------------------------------
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-102-    # 推理
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-103-    # ------------------------------------------------------------------
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py:104:    def _features_for_window(self, probs5):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-105-        """由当前窗口 5 类概率 + 会话状态构建 8 维特征(与 infer_demand.py 一致)。"""
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-106-        wi = self.n_windows
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py:107:        init = float(probs5 @ DEMAND_CONSTANTS)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-108-        maj = int(np.argmax(probs5))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-109-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-110-        if wi > 0 and maj != self.maj_hist[-1]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-111-            self.last_switch = wi
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-112-        tss = (wi - self.last_switch) * W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-113-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-114-        # 近 10 分钟 work_frac / n_switches
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py:115:        cutoff = wi * W - CONTEXT_SEC
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-116-        rw = rt = 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-117-        ns = 0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-118-        for pj in range(wi):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-119-            if pj * W < cutoff:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-120-                continue
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-121-            rt += W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-122-            if self.maj_hist[pj] != 0:        # 非 Idling 即 work
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-123-                rw += W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-124-            if pj > 0 and self.maj_hist[pj - 1] != self.maj_hist[pj]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-125-                ns += 1
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-126-        wf = rw / rt if rt > 0 else 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-127-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-128-        # 自回归特征
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-129-        if len(self.pred_hist) >= 1:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-130-            ar_val = self.pred_hist[-1]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-131-        elif self.init_hrr is not None:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-132-            ar_val = self.init_hrr
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-133-        else:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-134-            ar_val = init
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-135-        if len(self.pred_hist) >= 3:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-136-            slope = (self.pred_hist[-1] - self.pred_hist[-3]) / (3 * W)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-137-        elif len(self.pred_hist) >= 1:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-138-            slope = (self.pred_hist[-1] - self.pred_hist[0]) / (len(self.pred_hist) * W)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-139-        else:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-140-            slope = 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-141-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-142-        feats = np.array([[init, self.cum_work, wf, ns, wi * W, tss, ar_val, slope]])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-143-        return feats, init, maj
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-144-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py:145:    def predict_window(self, window):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-146-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-147-        单窗推理并推进会话状态。
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-148-        window: (3,512) 或 (1,3,512) numpy / torch 张量,float,未归一化
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-149-        返回 dict:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-150-          activity       5 类标签名(argmax)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-151-          activity_probs (5,) float,列顺序 [Idling, Transportation, Transferring,
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-152-                                          MatConnecting, MatPrep]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-153-          hrr            float,预测 %HRR
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-154-          demand_level   0-4 序数等级(阈值 30/40/60/90,见模块 docstring)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-155-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-156-        x = np.asarray(window, dtype=np.float32)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-157-        if x.ndim == 2:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-158-            x = x[None, ...]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-159-        assert x.shape == (1, 3, 512), f'单窗形状应为 (3,512) 或 (1,3,512),实际 {x.shape}'
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-160-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-161-        probs5 = self.classifier.predict_probs(x)[0].astype(np.float64)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-162-        feats, init, maj = self._features_for_window(probs5)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-163-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-164-        hrr = float(self.rf.predict(feats)[0])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-165-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-166-        # 推进状态(与 infer_demand.py 的循环末尾一致)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-167-        self.pred_hist.append(hrr)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-168-        self.maj_hist.append(maj)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-169-        if maj != 0:                          # 非 Idling 即 work
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-170-            self.cum_work += W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-171-        self.n_windows += 1
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-172-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-173-        return {
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-174-            'activity': CLASS_NAMES[maj],
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-175-            'activity_probs': probs5.astype(np.float32),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-176-            'hrr': hrr,
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-177-            'demand_level': demand_level(hrr),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-178-        }
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-179-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-180-    def predict_sequence(self, windows, reset=True):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-181-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-182-        整段会话推理。windows: (N,3,512)。
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-183-        reset=True(默认)先重置状态;返回 list[dict],长度 N。
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-184-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-185-        if reset:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-186-            self.reset_session()
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-187-        x = np.asarray(windows, dtype=np.float32)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-188-        assert x.ndim == 3 and x.shape[1] == 3 and x.shape[2] == 512, \
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-189-            f'输入形状应为 (N,3,512),实际 {x.shape}'
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-190-        return [self.predict_window(x[i]) for i in range(len(x))]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-191-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-192-    # ------------------------------------------------------------------
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-193-    # 单文件打包
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-194-    # ------------------------------------------------------------------
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-195-    def save_bundle(self, path):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-196-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-197-        把当前管线所需的全部模型文件(4 级 .pth + rf_contextual.joblib)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-198-        打成一个 zip 单文件。bundle 内记录 weights 子目录名。
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-199-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-200-        weights_dir = os.path.join(self.deploy_dir, 'models', self.weights)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-201-        rf_path = os.path.join(self.deploy_dir, 'models', RF_FILENAME)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-202-        with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_DEFLATED,
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-203-                             compresslevel=1) as zf:   # level=1:.pth 几乎不可压,求快
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-204-            zf.writestr('bundle_meta.txt',
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-205-                        f'weights={self.weights}\n')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-206-            for fn in sorted(os.listdir(weights_dir)):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-207-                if fn.endswith('.pth'):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-208-                    zf.write(os.path.join(weights_dir, fn),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-209-                             arcname=f'{self.weights}/{fn}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-210-            zf.write(rf_path, arcname=RF_FILENAME)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-211-        return path
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-212-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-213-    @classmethod
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-214-    def from_bundle(cls, path, device='cpu', init_hrr=None):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-215-        """从 save_bundle 生成的 zip 加载(解压到临时目录,进程结束自动清理)。"""
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-216-        tmp = tempfile.mkdtemp(prefix='helmet_demand_bundle_')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-217-        with zipfile.ZipFile(path) as zf:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-218-            zf.extractall(tmp)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-219-        with open(os.path.join(tmp, 'bundle_meta.txt')) as f:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-220-            meta = dict(line.split('=', 1) for line in f.read().splitlines() if '=' in line)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-221-        weights = meta.get('weights', 'classifier')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-222-        # 重组为 deploy 目录结构: models/<weights>/*.pth + models/rf_contextual.joblib
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-223-        models_dir = os.path.join(tmp, 'models')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-224-        os.makedirs(models_dir, exist_ok=True)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-225-        os.rename(os.path.join(tmp, weights), os.path.join(models_dir, weights))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-226-        os.rename(os.path.join(tmp, RF_FILENAME), os.path.join(models_dir, RF_FILENAME))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-227-        return cls(deploy_dir=tmp, weights=weights, device=device, init_hrr=init_hrr)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-228-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-229-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-230-def main():
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-231-    """命令行 demo:合成 12 窗会话跑一遍。"""
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-232-    here = os.path.dirname(os.path.abspath(__file__))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-233-    pipe = HelmetDemandPipeline(deploy_dir=os.path.join(here, '..'))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-234-    print(f'权重: {pipe.weights}  分类级联: {pipe.classifier.archs}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-235-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-236-    rng = np.random.default_rng(0)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-237-    windows = rng.standard_normal((12, 3, 512)).astype(np.float32)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-238-    results = pipe.predict_sequence(windows)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-239-    print('\n窗口  活动           %HRR    等级')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/unified_pipeline.py-240-    for i, r in enumerate(results):
+--
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-32-import joblib
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-33-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-34-# 5 类概率列顺序(与 infer_classifier.CLASS_NAMES 一致)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-35-CLASS_NAMES = ['Idling', 'Transportation', 'Transferring', 'MatConnecting', 'MatPrep']
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-36-# 按上述列顺序排列的需求常数(%HRR)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:37:DEMAND_CONSTANTS = np.array([44.2, 47.7, 44.5, 47.1, 50.6])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-38-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:39:FEATURE_NAMES = ['init', 'cum_work_sec', 'work_frac', 'n_switches',
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-40-                 'elapsed', 'time_since_switch', 'prev_pred_hrr', 'hr_slope']
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-41-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-42-W = 32          # 窗口时长(秒)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:43:CONTEXT_SEC = 600   # work_frac / n_switches 的回望窗口(秒)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-44-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-45-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:46:def demand_level(hrr):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-47-    """%HRR → 需求等级 0-4(ACSM 阈值:<30 / 30-40 / 40-60 / 60-90 / ≥90)。"""
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-48-    if hrr < 30: return 0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-49-    elif hrr < 40: return 1
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-50-    elif hrr < 60: return 2
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-51-    elif hrr < 90: return 3
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-52-    else: return 4
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-53-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-54-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-55-class DemandEstimator:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-56-    """加载 rf_contextual.joblib,对 5 类概率序列做自回归 %HRR 预测。"""
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-57-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-58-    def __init__(self, rf_path):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-59-        bundle = joblib.load(rf_path)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-60-        if isinstance(bundle, dict) and 'model' in bundle:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-61-            self.rf = bundle['model']
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:62:            self.features = bundle.get('features', FEATURE_NAMES)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-63-        else:  # 兼容裸模型
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-64-            self.rf = bundle
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:65:            self.features = FEATURE_NAMES
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:66:        assert list(self.features) == FEATURE_NAMES, \
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-67-            f'RF 特征顺序与预期不一致: {self.features}'
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-68-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-69-    def build_features(self, probs, init_hrr=None):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-70-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-71-        probs: (N, 5) float,不重叠 32 s 窗口的 5 类概率(列顺序见 CLASS_NAMES)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-72-        init_hrr: 可选,首窗口的实测 %HRR(用于 prev_pred_hrr 自回归起点);
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-73-                  为 None 时用首窗口的 init 值。
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-74-        返回: (N, 8) 特征矩阵
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-75-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-76-        probs = np.asarray(probs, dtype=np.float64)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-77-        assert probs.ndim == 2 and probs.shape[1] == 5, f'probs 形状应为 (N, 5),实际 {probs.shape}'
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-78-        n = len(probs)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-79-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:80:        inits = probs @ DEMAND_CONSTANTS            # (N,)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-81-        maj = np.argmax(probs, axis=1)              # 主导活动(0=Idling)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-82-        is_work = maj != 0                          # 非 Idling 即 work
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-83-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-84-        feats = np.zeros((n, 8), dtype=np.float64)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-85-        cum_work = 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-86-        last_switch = 0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-87-        prev_pred = None
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-88-        pred_hist = []   # 仅保存预测值(推理时为自回归)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-89-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-90-        for wi in range(n):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-91-            # time_since_switch(先比较上一窗口再更新)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-92-            if wi > 0 and maj[wi] != maj[wi - 1]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-93-                last_switch = wi
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-94-            tss = (wi - last_switch) * W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-95-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-96-            # 近 10 分钟 work_frac / n_switches
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:97:            cutoff = wi * W - CONTEXT_SEC
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-98-            rw = rt = 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-99-            ns = 0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-100-            for pj in range(wi):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-101-                if pj * W < cutoff:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-102-                    continue
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-103-                rt += W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-104-                if is_work[pj]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-105-                    rw += W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-106-                if pj > 0 and maj[pj - 1] != maj[pj]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-107-                    ns += 1
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-108-            wf = rw / rt if rt > 0 else 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-109-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-110-            # 自回归特征
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-111-            if prev_pred is not None:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-112-                ar_val = prev_pred
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-113-            elif init_hrr is not None:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-114-                ar_val = init_hrr
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-115-            else:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-116-                ar_val = inits[wi]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-117-            if len(pred_hist) >= 3:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-118-                slope = (pred_hist[-1] - pred_hist[-3]) / (3 * W)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-119-            elif len(pred_hist) >= 1:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-120-                slope = (pred_hist[-1] - pred_hist[0]) / (len(pred_hist) * W)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-121-            else:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-122-                slope = 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-123-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-124-            feats[wi] = [inits[wi], cum_work, wf, ns, wi * W, tss, ar_val, slope]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-125-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-126-            # 窗口结束后更新状态
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-127-            if is_work[wi]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-128-                cum_work += W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-129-            # prev_pred / pred_hist 在 predict() 中填入真实预测值;
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-130-            # build_features 单独调用时用 init 占位(仅供检查特征形状)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-131-            prev_pred = ar_val if prev_pred is None and init_hrr is None else prev_pred
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-132-            pred_hist.append(ar_val)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-133-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-134-        return feats
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-135-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-136-    def predict(self, probs, init_hrr=None):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-137-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-138-        自回归预测整段会话的 %HRR。
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-139-        probs: (N, 5) 5 类概率序列(不重叠 32 s 窗口)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-140-        init_hrr: 可选首窗口实测 %HRR
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-141-        返回: (N,) float,%HRR
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-142-        """
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-143-        probs = np.asarray(probs, dtype=np.float64)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-144-        n = len(probs)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:145:        inits = probs @ DEMAND_CONSTANTS
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-146-        maj = np.argmax(probs, axis=1)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-147-        is_work = maj != 0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-148-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-149-        preds = np.zeros(n, dtype=np.float64)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-150-        cum_work = 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-151-        last_switch = 0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-152-        pred_hist = []
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-153-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-154-        for wi in range(n):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-155-            if wi > 0 and maj[wi] != maj[wi - 1]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-156-                last_switch = wi
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-157-            tss = (wi - last_switch) * W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-158-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:159:            cutoff = wi * W - CONTEXT_SEC
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-160-            rw = rt = 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-161-            ns = 0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-162-            for pj in range(wi):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-163-                if pj * W < cutoff:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-164-                    continue
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-165-                rt += W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-166-                if is_work[pj]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-167-                    rw += W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-168-                if pj > 0 and maj[pj - 1] != maj[pj]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-169-                    ns += 1
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-170-            wf = rw / rt if rt > 0 else 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-171-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-172-            if len(pred_hist) >= 1:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-173-                ar_val = pred_hist[-1]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-174-            elif init_hrr is not None:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-175-                ar_val = init_hrr
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-176-            else:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-177-                ar_val = inits[wi]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-178-            if len(pred_hist) >= 3:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-179-                slope = (pred_hist[-1] - pred_hist[-3]) / (3 * W)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-180-            elif len(pred_hist) >= 1:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-181-                slope = (pred_hist[-1] - pred_hist[0]) / (len(pred_hist) * W)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-182-            else:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-183-                slope = 0.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-184-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-185-            x = np.array([[inits[wi], cum_work, wf, ns, wi * W, tss, ar_val, slope]])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-186-            preds[wi] = float(self.rf.predict(x)[0])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-187-            pred_hist.append(preds[wi])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-188-            if is_work[wi]:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-189-                cum_work += W
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-190-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-191-        return preds
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-192-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-193-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-194-def main():
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-195-    ap = argparse.ArgumentParser(description='Contextual RF 体力需求推理 demo')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-196-    ap.add_argument('--rf', default=os.path.join(os.path.dirname(__file__), '..', 'models', 'rf_contextual.joblib'))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-197-    args = ap.parse_args()
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-198-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-199-    if not os.path.exists(args.rf):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-200-        print(f'未找到 {args.rf} —— 请确认 models/rf_contextual.joblib 在 deploy 包内。')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-201-        sys.exit(1)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-202-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-203-    est = DemandEstimator(args.rf)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-204-    print(f'已加载 RF: {args.rf}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-205-    print(f'特征顺序: {est.features}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-206-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-207-    # 合成一段 10 窗口会话:前 5 窗口以 Idling 为主,后 5 窗口以 MatConnecting 为主
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-208-    rng = np.random.default_rng(0)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-209-    probs = np.zeros((10, 5))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-210-    for i in range(10):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-211-        dom = 0 if i < 5 else 3
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-212-        probs[i] = rng.dirichlet(np.ones(5) * 0.5)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-213-        probs[i, dom] += 1.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-214-        probs[i] /= probs[i].sum()
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-215-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-216-    preds = est.predict(probs)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-217-    print('\n窗口  主导活动          init   预测%HRR  等级')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-218-    for i in range(10):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-219-        dom = CLASS_NAMES[int(np.argmax(probs[i]))]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py:220:        init = float(probs[i] @ DEMAND_CONSTANTS)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-221-        print(f'  {i:2d}   {dom:<16s} {init:5.1f}   {preds[i]:6.2f}    {demand_level(preds[i])}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-222-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-223-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-224-if __name__ == '__main__':
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_demand.py-225-    main()
+
+===== 8. EXISTING TEST DATA / SENSOR DATA DISCOVERY =====
+DATA_FILE_COUNT: 1657
+       82795 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/int8_calibration/test_non_seq.csv
+    13901986 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/int8_calibration/test_seq.feather
+       83333 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid/test_non_seq.csv
+    20862546 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_byid/test_seq.feather
+       98417 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_random/test_non_seq.csv
+    17517618 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/data/split_random/test_seq.feather
+        1608 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv
+        1611 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_performance/symmetric394_int8mask_cast_cvf1_gather_summary_RTSS_HE_SRAM_MRAM.csv
+        1596 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_sameinput_regor_20261124_144341/vela/asymmetric394/asymmetric394_floatmask_summary_RTSS_HE_SRAM_MRAM.csv
+        1595 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_floatmask_sameinput_regor_20261124_144341/vela/symmetric394/symmetric394_floatmask_summary_RTSS_HE_SRAM_MRAM.csv
+        1599 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/tflite_int8mask_cast_gather_audit_20261124_151459/vela/symmetric394_int8mask_cast_summary_RTSS_HE_SRAM_MRAM.csv
+        1599 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/vela_internal_schedule_audit_20261126_230826/vela/symmetric394_int8mask_cast_summary_RTSS_HE_SRAM_MRAM.csv
+       75416 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_testdev_train302_holdout147_20261211_110451/per_sample_heldout_metrics.csv
+        3921 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample164_ruy_avx2_rounding_20261123_131127/ruy_avx2_rounding_summary.csv
+    58726411 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample164_tensor_audit_20261123_101740/sample164_tflite_intermediates.npz
+       30955 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/sample317_combined_firmware_validation_20261124_175211/sample317_inputs_and_reference.npz
+        3880 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/testdev_training_history.csv
+       19023 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/tflite_testdev_gemm_only_20261211_111301/heldout_sample_metrics.csv
+       27137 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/three_model_pack_aligned_eval_20261211_103639/per_sample_predictions.csv
+       18864 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_artifact_audit_20261123_134523/cpu_operator_inventory.csv
+        3531 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_artifact_audit_20261123_134523/ethosu_custom_operator_inventory.csv
+       15454 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_tcn_dw_qdqpair_dup_legacy_u55_128_size_20261122_223746/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup_per-layer.csv
+        1667 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_tcn_dw_qdqpair_dup_legacy_u55_128_size_20261122_223746/heatstroke_tcn_reg_fold2_v6_int8_qdq_qdqpair_dup_summary_RTSS_HE_SRAM_MRAM.csv
+       24608 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_testdev_gemm_only_20261211_111733/performance/heatstroke_tcn_reg_testdev_gemm_only_per-layer.csv
+        1596 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_testdev_gemm_only_20261211_111733/performance/heatstroke_tcn_reg_testdev_gemm_only_summary_Ethos_U55_High_End_Embedded.csv
+       24608 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_testdev_gemm_only_20261211_111733/size/heatstroke_tcn_reg_testdev_gemm_only_per-layer.csv
+        1596 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_testdev_gemm_only_20261211_111733/size/heatstroke_tcn_reg_testdev_gemm_only_summary_Ethos_U55_High_End_Embedded.csv
+        1598 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/vela_v5_2_0_retest_20261202_u55_128_regor_performance/symmetric394_int8mask_cast_summary_RTSS_HE_SRAM_MRAM.csv
+       16160 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/compare_conv0_output_bypass/two_onnx_logits.npz
+       23014 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/compare_conv0_output_bypass/two_onnx_sample_comparison.csv
+       23157 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/compare_conv1_bypass_vs_fp32/two_onnx_logits.npz
+       66547 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/compare_conv1_bypass_vs_fp32/two_onnx_sample_comparison.csv
+       16173 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/compare_conv1_output_bypass/two_onnx_logits.npz
+       50731 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/compare_conv1_output_bypass/two_onnx_sample_comparison.csv
+       23166 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/compare_preprocess_fp32_v2/two_onnx_logits.npz
+       66495 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/compare_preprocess_fp32_v2/two_onnx_sample_comparison.csv
+        3064 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/conv0_output_quantization_analysis/by_missing_count.csv
+        1657 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/conv0_output_quantization_analysis/per_channel_quantization.csv
+       46426 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/conv0_output_quantization_analysis/per_sample_quantization.csv
+    43711275 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/conv0_output_quantization_capture/conv0_output_tensors.npz
+    96736373 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/conv1_output_quantization_capture/conv1_output_tensors.npz
+       30991 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/expand3_branch_measurement_fixed/expand3_branch_measurements.npz
+       25682 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_conv0_operand_measurement/conv_measurements.npz
+       26426 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_conv0_operand_measurement_preprocess_fp32_v2/conv_measurements.npz
+       25682 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_conv0_operand_measurement_validation_fixed/conv_measurements.npz
+       41144 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_conv_operand_measurement/conv_measurements.npz
+   117448515 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_layernorm_centered_measurement/centered_qdq_measurements.npz
+   278157390 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_layernorm_operand_measurement/operand_measurements.npz
+       41673 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_layernorm_qdq_experiment/logits.npz
+      159911 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_layernorm_qdq_experiment/sample_comparison.csv
+    56268831 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_layernorm_squared_measurement/squared_qdq_measurements.npz
+      108024 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/first_layernorm_variance_measurement/variance_qdq_measurements.npz
+       28004 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/layernorm_variance_eps_experiment/logits.npz
+       82558 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/layernorm_variance_eps_experiment/sample_comparison.csv
+       41630 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/layernorm_variance_eps_isolation_experiment/logits.npz
+      159015 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/layernorm_variance_eps_isolation_experiment/sample_comparison.csv
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000000.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000001.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000002.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000003.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000004.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000005.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000006.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000007.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000008.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000009.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000010.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000011.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000012.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000013.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000014.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000015.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000016.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000017.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000018.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000019.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000020.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000021.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000022.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000023.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000024.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000025.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000026.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000027.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000028.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000029.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000030.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000031.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000032.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000033.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000034.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000035.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000036.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000037.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000038.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000039.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000040.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000041.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000042.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000043.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000044.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000045.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000046.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000047.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000048.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000049.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000050.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000051.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000052.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000053.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000054.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000055.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000056.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000057.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000058.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000059.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000060.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000061.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000062.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000063.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000064.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000065.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000066.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000067.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000068.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000069.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000070.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000071.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000072.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000073.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000074.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000075.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000076.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000077.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000078.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000079.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000080.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000081.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000082.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000083.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000084.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000085.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000086.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000087.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000088.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000089.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000090.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000091.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000092.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000093.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000094.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000095.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000096.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000097.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000098.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000099.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000100.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000101.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000102.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000103.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000104.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000105.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000106.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000107.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000108.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000109.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000110.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000111.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000112.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000113.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000114.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000115.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000116.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000117.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000118.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000119.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000120.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000121.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000122.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000123.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000124.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000125.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000126.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000127.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000128.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000129.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000130.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000131.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000132.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000133.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000134.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000135.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000136.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000137.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000138.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000139.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000140.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000141.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000142.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000143.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000144.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000145.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000146.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000147.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000148.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000149.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000150.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000151.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000152.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000153.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000154.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000155.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000156.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000157.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000158.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000159.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000160.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000161.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000162.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000163.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000164.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000165.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000166.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000167.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000168.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000169.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000170.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000171.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000172.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000173.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000174.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000175.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000176.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000177.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000178.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000179.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000180.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000181.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000182.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000183.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000184.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000185.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000186.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000187.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000188.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000189.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000190.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000191.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000192.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000193.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000194.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000195.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000196.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000197.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000198.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000199.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000200.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000201.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000202.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000203.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000204.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000205.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000206.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000207.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000208.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000209.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000210.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000211.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000212.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000213.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000214.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000215.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000216.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000217.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000218.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000219.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000220.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000221.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000222.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000223.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000224.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000225.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000226.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000227.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000228.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000229.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000230.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000231.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000232.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000233.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000234.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000235.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000236.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000237.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000238.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000239.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000240.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000241.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000242.npy
+       21728 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/nxp_calibration/missing_mask/000243.npy
+TRUNCATED: only first 300 files shown
+
+--- Existing probe project files ---
+        3678 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/CMakeLists.txt
+         418 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/Kconfig
+        1824 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/boards/alif_e8_common.overlay
+        1827 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/boards/alif_e8_common.overlay.bak_20261119_131654
+          70 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+        1240 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/prj.conf
+        1244 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/src/WorkDemandModel.cpp
+         471 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/src/WorkDemandModel.hpp
+        1488 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/src/include/BufAttributes.hpp
+        8677 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/src/main.cpp
+      122621 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/src/work_demand_test_vectors.hpp
+         299 bytes | /home/user/sdk-alif/beeinventor/test_work_demand_tflm_probe_20261119_125012/testdata_manifest.txt
+
+--- Work-Demand Python input-loading references ---
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/code/infer_classifier.py:117: windows = np.load(args.input)
+
+===== 9. EXISTING PYTHON TEST INPUT TYPE =====
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-1-#!/usr/bin/env python3
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-2-# -*- coding: utf-8 -*-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-3-"""
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-4-统一管线(HelmetDemandPipeline)测试
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-5-====================================
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:6:1. 随机 (20,3,512) 会话跑 predict_sequence:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-7-   - 每窗 activity_probs 行和≈1、非负
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:8:   - hrr 有限且在 [0,100]
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-9-   - demand_level ∈ {0,1,2,3,4}(阈值 30/40/60/90,见 unified_pipeline.py docstring)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-10-2. reset_session 后重跑同一段,输出逐窗一致(证明状态重置生效、无残留)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:11:3. predict_window 逐步喂入与 predict_sequence 结果一致
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-12-4. save_bundle → from_bundle 单文件打包往返,加载后预测与原管线一致
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-13-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-14-用法: python test_unified.py
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-15-"""
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-16-import os
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-17-import sys
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-18-import tempfile
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-19-import numpy as np
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-20-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-21-DEPLOY_ROOT = os.path.dirname(os.path.abspath(__file__))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-22-sys.path.insert(0, os.path.join(DEPLOY_ROOT, 'code'))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-23-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-24-from unified_pipeline import HelmetDemandPipeline, NUM_DEMAND_LEVELS   # noqa: E402
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-25-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-26-FAILURES = []
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-27-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-28-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-29-def check(name, cond, detail=''):
+--
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-39-    check(f'{tag} 概率形状 (20,5)', probs.shape == (20, 5), f'实际 {probs.shape}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-40-    sums = probs.sum(axis=1)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-41-    check(f'{tag} 概率行和≈1', np.allclose(sums, 1.0, atol=1e-4),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-42-          f'min={sums.min():.6f} max={sums.max():.6f}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-43-    check(f'{tag} 概率非负', bool((probs >= 0).all()))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:44:    hrr = np.array([r['hrr'] for r in results])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:45:    check(f'{tag} hrr 有限', bool(np.isfinite(hrr).all()))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:46:    check(f'{tag} hrr ∈ [0,100]', bool(((hrr >= 0) & (hrr <= 100)).all()),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:47:          f'min={hrr.min():.2f} max={hrr.max():.2f}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-48-    levels = {r['demand_level'] for r in results}
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-49-    check(f'{tag} demand_level ∈ {{0..{NUM_DEMAND_LEVELS-1}}}',
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-50-          levels.issubset(set(range(NUM_DEMAND_LEVELS))), f'出现等级 {sorted(levels)}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-51-    acts = {r['activity'] for r in results}
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:52:    print(f'  出现的活动: {sorted(acts)};hrr 范围 [{hrr.min():.2f}, {hrr.max():.2f}];'
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-53-          f'等级 {sorted(levels)}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:54:    return hrr
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-55-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-56-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-57-def main():
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-58-    print('=' * 60)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-59-    print('统一管线 HelmetDemandPipeline 测试')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-60-    print('=' * 60)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-61-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-62-    pipe = HelmetDemandPipeline(deploy_dir=DEPLOY_ROOT, weights='classifier',
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-63-                                device='cpu')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:64:    check('管线初始化(4 级权重 + RF)', True, f'archs={pipe.classifier.archs}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-65-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:66:    rng = np.random.default_rng(123)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:67:    windows = rng.standard_normal((20, 3, 512)).astype(np.float32)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-68-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:69:    print('\n== 1. predict_sequence(20 窗会话) ==')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:70:    res1 = pipe.predict_sequence(windows)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:71:    hrr1 = validate_results(res1, '序列')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-72-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-73-    print('\n== 2. reset_session 后重跑(状态重置验证) ==')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-74-    pipe.reset_session()
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:75:    res2 = pipe.predict_sequence(windows, reset=False)   # 已手动 reset,不再重复
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:76:    hrr2 = np.array([r['hrr'] for r in res2])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:77:    check('reset 后输出逐窗一致', np.allclose(hrr1, hrr2, atol=1e-6),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:78:          f'max|Δ|={np.abs(hrr1-hrr2).max():.2e}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-79-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:80:    print('\n== 3. predict_window 逐步喂入 ==')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-81-    pipe.reset_session()
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:82:    hrr3 = np.array([pipe.predict_window(windows[i])['hrr'] for i in range(20)])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:83:    check('逐窗与整段结果一致', np.allclose(hrr1, hrr3, atol=1e-6),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:84:          f'max|Δ|={np.abs(hrr1-hrr3).max():.2e}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-85-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-86-    print('\n== 4. bundle 打包 / 加载往返 ==')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-87-    bundle_path = os.path.join(tempfile.mkdtemp(prefix='unified_test_'),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-88-                               'helmet_demand_bundle.zip')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-89-    pipe.save_bundle(bundle_path)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-90-    size_mb = os.path.getsize(bundle_path) / 1e6
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-91-    check('save_bundle 生成单文件', os.path.exists(bundle_path), f'{size_mb:.1f} MB')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-92-    pipe2 = HelmetDemandPipeline.from_bundle(bundle_path, device='cpu')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:93:    r_orig = pipe.predict_sequence(windows[:3])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:94:    r_bund = pipe2.predict_sequence(windows[:3])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:95:    hrr_b = np.array([r['hrr'] for r in r_bund])
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:96:    check('from_bundle 预测与原管线一致', np.allclose(hrr1[:3], hrr_b, atol=1e-6),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py:97:          f'max|Δ|={np.abs(hrr1[:3]-hrr_b).max():.2e}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-98-    check('bundle 活动标签一致',
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-99-          all(r_orig[i]['activity'] == r_bund[i]['activity'] for i in range(3)))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-100-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-101-    print('\n' + '=' * 60)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-102-    if FAILURES:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-103-        print(f'结果: 失败 {len(FAILURES)} 项: {FAILURES}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-104-        sys.exit(1)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-105-    print('结果: 全部通过 ✔')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-106-    print('=' * 60)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-107-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-108-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-109-if __name__ == '__main__':
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_unified.py-110-    main()
+--
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-22-from infer_classifier import CascadeClassifier, CLASS_NAMES          # noqa: E402
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-23-from infer_demand import DemandEstimator, demand_level               # noqa: E402
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-24-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-25-CNN_DIR = os.path.join(DEPLOY_ROOT, 'models', 'classifier')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-26-BILSTM_DIR = os.path.join(DEPLOY_ROOT, 'models', 'bilstm_attention')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:27:RF_PATH = os.path.join(DEPLOY_ROOT, 'models', 'rf_contextual.joblib')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-28-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-29-FAILURES = []
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-30-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-31-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-32-def check(name, cond, detail=''):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-33-    status = 'PASS' if cond else 'FAIL'
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-34-    print(f'  [{status}] {name} {detail}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-35-    if not cond:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-36-        FAILURES.append(name)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-37-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-38-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-39-def test_cascade(weights_dir, tag):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-40-    print(f'\n== {tag} ==')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-41-    print(f'  权重目录: {weights_dir}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-42-    clf = CascadeClassifier(weights_dir, device='cpu')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-43-    for stage, arch in clf.archs.items():
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-44-        print(f'  加载 {stage}: {arch}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-45-    check(f'{tag} 四级权重加载', True)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-46-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:47:    rng = np.random.default_rng(42)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:48:    x = rng.standard_normal((2, 3, 512)).astype(np.float32)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-49-    probs = clf.predict_probs(x)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-50-    check(f'{tag} 输出形状 (2,5)', probs.shape == (2, 5), f'实际 {probs.shape}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-51-    sums = probs.sum(axis=1)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-52-    check(f'{tag} 每行概率和≈1', np.allclose(sums, 1.0, atol=1e-4),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-53-          f'sums={sums}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-54-    check(f'{tag} 概率非负', bool((probs >= 0).all()))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-55-    for i in range(2):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-56-        pred = int(np.argmax(probs[i]))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-57-        print(f'  窗口 {i}: ' +
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-58-              '  '.join(f'{CLASS_NAMES[j]}={probs[i, j]:.3f}' for j in range(5)) +
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-59-              f'  → {CLASS_NAMES[pred]}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-60-    return probs
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-61-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-62-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-63-def test_rf():
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:64:    print('\n== Contextual RF ==')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:65:    if not os.path.exists(RF_PATH):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:66:        print(f'  [SKIP] 未找到 {RF_PATH}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-67-        return
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:68:    est = DemandEstimator(RF_PATH)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:69:    check('RF joblib 加载', True, f'features={est.features}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-70-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-71-    # 伪特征序列:8 窗口,前半 Idling 主导,后半 MatConnecting 主导
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:72:    rng = np.random.default_rng(0)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-73-    probs = np.zeros((8, 5))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-74-    for i in range(8):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-75-        dom = 0 if i < 4 else 3
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-76-        probs[i] = rng.dirichlet(np.ones(5) * 0.5)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-77-        probs[i, dom] += 1.0
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-78-        probs[i] /= probs[i].sum()
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-79-    preds = est.predict(probs)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:80:    check('RF 输出形状 (8,)', preds.shape == (8,), f'实际 {preds.shape}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:81:    check('RF 输出为有限值', bool(np.isfinite(preds).all()))
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py:82:    check('RF 输出在 [0,100] 合理区间', bool(((preds >= 0) & (preds <= 100)).all()),
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-83-          f'min={preds.min():.2f} max={preds.max():.2f}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-84-    for i, p in enumerate(preds):
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-85-        print(f'  窗口 {i}: 预测 {p:6.2f} %HRR (等级 {demand_level(p)})')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-86-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-87-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-88-def main():
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-89-    print('=' * 60)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-90-    print('deploy 包冒烟测试')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-91-    print('=' * 60)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-92-    test_cascade(CNN_DIR, '纯 CNN 级联(classifier/,默认)')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-93-    test_cascade(BILSTM_DIR, 'BiLSTM+attention 变体级联')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-94-    test_rf()
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-95-
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-96-    print('\n' + '=' * 60)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-97-    if FAILURES:
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-98-        print(f'结果: 失败 {len(FAILURES)} 项: {FAILURES}')
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-99-        sys.exit(1)
+/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/test_deploy.py-100-    print('结果: 全部通过 ✔')
+
+===== 10. PREVIOUS U55-256 MODEL ARTIFACT =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL.tflite | 20633416 bytes
+2b444e3505eb56f1bc54ea1271c2406f88302d9759af666f04c7e5afbb0eac3c  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite | 18652944 bytes
+9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+
+============================================================
+WORK_DEMAND_COMPLETE_PIPELINE_RF_AUDIT_COMPLETE
+NO_SOURCE_MODIFICATION=YES
+NO_BUILD=YES
+NO_FLASH=YES
+NO_OSPI_MODIFICATION=YES
+RESULT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_complete_pipeline_rf_audit_20261218_083015.log
+============================================================

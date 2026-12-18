@@ -1,0 +1,409 @@
+============================================================
+WORK-DEMAND U55-256 SRAM0 DIAGNOSTIC
+DATE=2026-12-18T19:37:58+08:00
+BUILD=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_256_sram0_diagnostic_20261218_193758.log
+============================================================
+
+===== 1. GENERATED CONFIGURATION =====
+350:# CONFIG_ARM_ETHOS_U55_64 is not set
+351:# CONFIG_ARM_ETHOS_U55_128 is not set
+352:CONFIG_ARM_ETHOS_U55_256=y
+1836:CONFIG_ACTIVATION_BUF_SECTION="SRAM0"
+1837:CONFIG_ACTIVATION_BUF_SZ=0x00091000
+
+===== 2. ACTIVATION BUFFER SYMBOLS (RAW) =====
+00000001 A CONFIG_ACTIVATION_BUF_SECTION
+00091000 A CONFIG_ACTIVATION_BUF_SZ
+02000000 00091000 b _ZN12_GLOBAL__N_1L25g_workDemandActivationBufE
+
+===== 3. ACTIVATION BUFFER SYMBOLS (DEMANGLED) =====
+00000001 A CONFIG_ACTIVATION_BUF_SECTION
+00091000 A CONFIG_ACTIVATION_BUF_SZ
+02000000 00091000 b (anonymous namespace)::g_workDemandActivationBuf
+
+===== 4. ALL LARGE SRAM/BSS SYMBOLS (TOP 60) =====
+8020a4d8 00000150 t alif_pd_pm_action
+80211f10 00000160 T __mdiff
+80211bcc 00000164 T __multiply
+8020b4ec 00000164 T sys_clock_set_timeout
+80206ab0 00000168 t mem_manage_fault.constprop.0
+20000908 0000016c D __global_locale
+80209f6c 00000170 t i2c_dw_pm_action
+802079fc 00000170 t mpu_configure_regions_and_partition.constprop.0
+8020d5bc 00000180 t queue_insert
+8020eed8 00000180 T z_add_timeout
+80207cc8 00000194 T z_arm_mpu_init
+8021434c 0000019a t i2c_dw_isr
+8020d3e0 0000019c T z_impl_k_mutex_unlock
+8020d240 000001a0 T z_impl_k_mutex_lock
+80214a4c 000001a4 T ospi_irq_handler
+8020c61c 000001b4 t send_msg_to_se_ex.constprop.0
+802008ac 000001ba T strcmp
+8020bb18 000001dc t cwm_stop_output
+802076a0 000001e8 T pm_s2ram_restore_ext_regs
+802074b0 000001f0 T pm_s2ram_save_ext_regs
+802116b0 000001fc T _free_r
+8020c8d0 000001fc t se_service_set_run_cfg_common
+80208f78 00000204 t flash_is25wx_ospi_init
+8020917c 0000020c t flash_is25wx_ospi_erase
+80206404 00000210 T pm_system_suspend
+80209d40 0000022c t i2c_dw_transfer
+8020182e 00000244 T __gnu_unwind_execute
+80200ed4 00000250 t __gnu_unwind_pr_common
+8020e938 00000250 T z_thread_abort
+80201130 00000268 T _Unwind_VRS_Pop
+80206e7c 00000268 T z_arm_fault
+8020afa4 00000274 t uart_ns16550_configure
+20000000 00000290 d impure_data
+80201548 0000029c T __udivmoddi4
+80209388 000002e4 t flash_is25wx_ospi_read
+8021018c 00000300 T __sfvwrite_r
+802083a4 00000310 t alif_get_input_clock
+80205e04 00000320 T log_output_process
+8020fd04 00000336 T __gxx_personality_v0
+80210c84 00000370 T _realloc_r
+802088ec 00000388 t uart_console_isr
+20000290 00000408 D __malloc_av_
+8020459c 00000434 T cbvprintf_package
+20001224 00000444 b flash_ospi_data
+200018c8 00000478 b backup_data
+8020bcf4 00000488 t cwm_start_output
+8020966c 000004bc t flash_is25wx_ospi_write
+802104ac 00000580 T _malloc_r
+80200040 00000780 T _irq_vector_table
+20002d40 00000800 b z_idle_stacks
+80203468 00000ca4 T _dtoa_r
+80204aac 00000d14 T z_cbvprintf_impl
+802121e4 00000db8 T _vfiprintf_r
+80215dc8 00000f00 D _sw_isr_table
+20001d40 00001000 B z_interrupt_stacks
+20003540 00001000 B z_main_stack
+80201b38 0000192e T _vfprintf_r
+20004540 00028000 B kheap__system_heap
+02000000 00091000 b _ZN12_GLOBAL__N_1L25g_workDemandActivationBufE
+c0000000 00a83f20 r _ZN3arm3app16polyu_heatstrokeL8nn_modelE
+
+===== 5. ELF SECTION TABLE =====
+Idx Name          Size      VMA       LMA       File off  Algn
+ 37 SRAM0         00091000  02000000  02000000  00000120  2**4
+
+===== 6. LINKER MAP: SRAM0 / ACTIVATION BUFFERS =====
+19753:SRAM0            0x0000000002000000 0x0000000000400000 rw
+19805:.alif_sram0
+19806: *(SORT_BY_ALIGNMENT(.alif_sram0))
+19807: *(SORT_BY_ALIGNMENT(.alif_sram0.*))
+26044:SRAM0           0x0000000002000000    0x91000
+26045:                0x0000000002000000                __SRAM0_start = .
+26046: *(SORT_BY_ALIGNMENT(SRAM0))
+26047: SRAM0          0x0000000002000000    0x91000 app/libapp.a(WorkDemandRunner.cpp.obj)
+26048: *(SORT_BY_ALIGNMENT(SRAM0.*))
+26049:                0x0000000002091000                __SRAM0_end = .
+26050:                0x0000000000091000                __SRAM0_size = (__SRAM0_end - __SRAM0_start)
+26051:                0x0000000002000000                __SRAM0_load_start = LOADADDR (SRAM0)
+
+===== 7. LINKER MAP SRAM0 SECTION CONTEXT =====
+
+--- MAP LINE 19753 ---
+19749: 
+19750: Name             Origin             Length             Attributes
+19751: FLASH            0x0000000080200000 0x0000000000380000 xr
+19752: RAM              0x0000000020000000 0x0000000000100000 xw
+19753: SRAM0            0x0000000002000000 0x0000000000400000 rw
+19754: HOST_PERIPHERAL  0x000000001a000000 0x0000000001000000 rw
+19755: SRAM1            0x0000000002400000 0x0000000000400000 rw
+19756: OSPI1            0x00000000c0000000 0x0000000004000000 rw
+19757: IDT_LIST         0x00000000ffff7fff 0x0000000000008000 xw
+19758: *default*        0x0000000000000000 0xffffffffffffffff
+19759: 
+19760: Linker script and memory map
+19761: 
+19762: LOAD zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+19763: LOAD zephyr/CMakeFiles/zephyr_final.dir/device_deps.c.obj
+19764: LOAD zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+19765: LOAD zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj
+19766: LOAD app/libapp.a
+19767: LOAD zephyr/libzephyr.a
+19768: LOAD zephyr/arch/common/libarch__common.a
+19769: LOAD zephyr/arch/arch/arm/core/libarch__arm__core.a
+19770: LOAD zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+19771: LOAD zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a
+19772: LOAD zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a
+19773: LOAD zephyr/lib/libc/newlib/liblib__libc__newlib.a
+19774: LOAD zephyr/lib/libc/common/liblib__libc__common.a
+19775: LOAD zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a
+19776: LOAD zephyr/drivers/clock_control/libdrivers__clock_control.a
+19777: LOAD zephyr/drivers/console/libdrivers__console.a
+19778: LOAD zephyr/drivers/flash/libdrivers__flash.a
+19779: LOAD zephyr/drivers/gpio/libdrivers__gpio.a
+19780: LOAD zephyr/drivers/i2c/libdrivers__i2c.a
+19781: LOAD zephyr/drivers/ipm/libdrivers__ipm.a
+19782: LOAD zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+
+--- MAP LINE 26044 ---
+26040:  .ARM.attributes
+26041:                 0x000000000000a038       0x24 /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/arm-zephyr-eabi/12.2.0/thumb/v8-m.main+dp/hard/libgcc.a(_dvmd_tls.o)
+26042:  *(SORT_BY_ALIGNMENT(.gnu.attributes))
+26043: 
+26044: SRAM0           0x0000000002000000    0x91000
+26045:                 0x0000000002000000                __SRAM0_start = .
+26046:  *(SORT_BY_ALIGNMENT(SRAM0))
+26047:  SRAM0          0x0000000002000000    0x91000 app/libapp.a(WorkDemandRunner.cpp.obj)
+26048:  *(SORT_BY_ALIGNMENT(SRAM0.*))
+26049:                 0x0000000002091000                __SRAM0_end = .
+26050:                 0x0000000000091000                __SRAM0_size = (__SRAM0_end - __SRAM0_start)
+26051:                 0x0000000002000000                __SRAM0_load_start = LOADADDR (SRAM0)
+26052: 
+26053: HOST_PERIPHERAL
+26054:                 0x000000001a000000        0x0
+26055:                 0x000000001a000000                __HOST_PERIPHERAL_start = .
+26056:  *(SORT_BY_ALIGNMENT(HOST_PERIPHERAL))
+26057:  *(SORT_BY_ALIGNMENT(HOST_PERIPHERAL.*))
+26058:                 0x000000001a000000                __HOST_PERIPHERAL_end = .
+26059:                 0x0000000000000000                __HOST_PERIPHERAL_size = (__HOST_PERIPHERAL_end - __HOST_PERIPHERAL_start)
+26060:                 0x000000001a000000                __HOST_PERIPHERAL_load_start = LOADADDR (HOST_PERIPHERAL)
+26061: 
+26062: SRAM1           0x0000000002400000        0x0
+26063:                 0x0000000002400000                __SRAM1_start = .
+26064:  *(SORT_BY_ALIGNMENT(SRAM1))
+26065:  *(SORT_BY_ALIGNMENT(SRAM1.*))
+26066:                 0x0000000002400000                __SRAM1_end = .
+26067:                 0x0000000000000000                __SRAM1_size = (__SRAM1_end - __SRAM1_start)
+26068:                 0x0000000002400000                __SRAM1_load_start = LOADADDR (SRAM1)
+26069: 
+26070: OSPI1           0x00000000c0a83f20        0x0
+26071:                 0x00000000c0a83f20                __OSPI1_start = .
+26072:  *(SORT_BY_ALIGNMENT(OSPI1))
+26073:  *(SORT_BY_ALIGNMENT(OSPI1.*))
+
+--- MAP LINE 26047 ---
+26043: 
+26044: SRAM0           0x0000000002000000    0x91000
+26045:                 0x0000000002000000                __SRAM0_start = .
+26046:  *(SORT_BY_ALIGNMENT(SRAM0))
+26047:  SRAM0          0x0000000002000000    0x91000 app/libapp.a(WorkDemandRunner.cpp.obj)
+26048:  *(SORT_BY_ALIGNMENT(SRAM0.*))
+26049:                 0x0000000002091000                __SRAM0_end = .
+26050:                 0x0000000000091000                __SRAM0_size = (__SRAM0_end - __SRAM0_start)
+26051:                 0x0000000002000000                __SRAM0_load_start = LOADADDR (SRAM0)
+26052: 
+26053: HOST_PERIPHERAL
+26054:                 0x000000001a000000        0x0
+26055:                 0x000000001a000000                __HOST_PERIPHERAL_start = .
+26056:  *(SORT_BY_ALIGNMENT(HOST_PERIPHERAL))
+26057:  *(SORT_BY_ALIGNMENT(HOST_PERIPHERAL.*))
+26058:                 0x000000001a000000                __HOST_PERIPHERAL_end = .
+26059:                 0x0000000000000000                __HOST_PERIPHERAL_size = (__HOST_PERIPHERAL_end - __HOST_PERIPHERAL_start)
+26060:                 0x000000001a000000                __HOST_PERIPHERAL_load_start = LOADADDR (HOST_PERIPHERAL)
+26061: 
+26062: SRAM1           0x0000000002400000        0x0
+26063:                 0x0000000002400000                __SRAM1_start = .
+26064:  *(SORT_BY_ALIGNMENT(SRAM1))
+26065:  *(SORT_BY_ALIGNMENT(SRAM1.*))
+26066:                 0x0000000002400000                __SRAM1_end = .
+26067:                 0x0000000000000000                __SRAM1_size = (__SRAM1_end - __SRAM1_start)
+26068:                 0x0000000002400000                __SRAM1_load_start = LOADADDR (SRAM1)
+26069: 
+26070: OSPI1           0x00000000c0a83f20        0x0
+26071:                 0x00000000c0a83f20                __OSPI1_start = .
+26072:  *(SORT_BY_ALIGNMENT(OSPI1))
+26073:  *(SORT_BY_ALIGNMENT(OSPI1.*))
+26074:                 0x00000000c0a83f20                __OSPI1_end = .
+26075:                 0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+26076:                 0x00000000c0a83f20                __OSPI1_load_start = LOADADDR (OSPI1)
+
+===== 8. HEAT-STROKE BUFFER SOURCE REFERENCES =====
+160-#endif
+161-
+162-namespace arm {
+163-namespace app {
+164:    static uint8_t activationBuf[ACTIVATION_BUF_SZ] ACTIVATION_BUF_ATTRIBUTE;
+165-
+166-
+167-
+168-    namespace polyu_heatstroke {
+--
+413-    return best;
+414-}
+415-
+416-
+417:static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+418-{
+419-    static_assert(sizeof(float) == sizeof(std::uint32_t),
+420-                  "Smoke test requires 32-bit FP32");
+421-
+--
+615-    /* MLEK MemoryRegion is mutable; the generated model itself is const. */
+616-    arm::app::fwk::iface::MemoryRegion modelMem{
+617-        const_cast<uint8_t*>(modelPointer), modelLength};
+618-
+619:    arm::app::fwk::iface::MemoryRegion computeMem{
+620:        arm::app::activationBuf, sizeof(arm::app::activationBuf)};
+621-
+622-    PolyUModel1 model;
+623-
+624-    printk("HP_BOOT_TRACE: entering model.Init\r\n");
+--
+756-        k_sleep(K_SECONDS(1));
+757-    }
+758-
+759-
+760:    if (!RunHeatstrokeSmokeInference(model)) {
+761-        LOG_ERR("One-sample heat-stress inference failed");
+762-        return;
+763-    }
+764-    LOG_INF("One-sample heat-stress inference: COMPLETE.");
+
+===== 9. WORK-DEMAND BUFFER SOURCE REFERENCES =====
+19-constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+20-constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+21-
+22-/* Separate from Heat-Stroke's arena: both interpreters stay initialised. */
+23:static std::uint8_t g_workDemandActivationBuf[ACTIVATION_BUF_SZ]
+24-    ACTIVATION_BUF_ATTRIBUTE;
+25-
+26-int FloatToMicro(const float value)
+27-{
+--
+61-    constexpr std::uintptr_t kSram0Begin = 0x02000000UL;
+62-    constexpr std::uintptr_t kSram0End   = 0x02400000UL;
+63-
+64-    const std::uintptr_t arenaAddress =
+65:        reinterpret_cast<std::uintptr_t>(g_workDemandActivationBuf);
+66-
+67-    if (arenaAddress < kSram0Begin ||
+68-        arenaAddress >= kSram0End ||
+69:        sizeof(g_workDemandActivationBuf) > (kSram0End - arenaAddress)) {
+70-        LOG_ERR("Work-Demand activation buffer outside SRAM0: addr=0x%08x size=%u",
+71-                static_cast<unsigned int>(arenaAddress),
+72:                static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+73-        return false;
+74-    }
+75-
+76:    LOG_INF("WD_ACTIVATION_SRAM0_PASS addr=0x%08x size=%u",
+77-            static_cast<unsigned int>(arenaAddress),
+78:            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+79-
+80:    arm::app::fwk::iface::MemoryRegion modelMem{
+81-        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+82:    arm::app::fwk::iface::MemoryRegion computeMem{
+83:        g_workDemandActivationBuf, sizeof(g_workDemandActivationBuf)};
+84-
+85-    LOG_INF("Initialising Work-Demand model at 0x%08x, length=%u",
+86-            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+87-            static_cast<unsigned int>(kWorkDemandModelBytes));
+88-    LOG_INF("Work-Demand arena=%p bytes=%u",
+89:            static_cast<void*>(g_workDemandActivationBuf),
+90:            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+91-
+92-    if (!m_model.Init(computeMem, modelMem)) {
+93-        LOG_ERR("Work-Demand TFLM model.Init() failed");
+94-        return false;
+
+===== 10. CMAKE MODEL REFERENCES =====
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/CMakeCache.txt:428:POLYU_MODEL_PATH:FILEPATH=/home/user/sdk-alif/beeinventor/work_demand_cnn_benchmark_u55_256_sram0_20261218_190427_889581/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:16:app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:1687: .text          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:1688: .data          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:1689: .bss           0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:1691:                0x0000000000000000        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:1693:                0x0000000000000000        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:23429:                0x00000000c0000000   0xa83f20 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:23474: .comment       0x0000000000000020       0x21 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:23603:                0x00000000000002b0       0x28 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:23792: .debug_info    0x00000000000e6722   0xa84407 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:23896: .debug_abbrev  0x00000000000031f7      0x14f app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:24000: .debug_line    0x0000000000005093      0x379 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:24103: .debug_frame   0x00000000000004f0       0x30 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:24225: .debug_str     0x00000000000a7ab6       0xc8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:24529: .debug_ranges  0x00000000000009f0       0x18 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre1.map:24668:                0x000000000000026c       0x3e app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:16:app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:1688: .text          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:1689: .data          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:1690: .bss           0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:1692:                0x0000000000000000        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:1694:                0x0000000000000000        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:23428:                0x00000000c0000000   0xa83f20 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:23466: .comment       0x0000000000000020       0x21 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:23596:                0x00000000000002c8       0x28 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:23784: .debug_info    0x00000000000e68b5   0xa84407 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:23888: .debug_abbrev  0x000000000000330f      0x14f app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:23992: .debug_line    0x000000000000522b      0x379 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:24094: .debug_frame   0x00000000000004f0       0x30 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:24218: .debug_str     0x00000000000a7b6f       0xc8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:24520: .debug_ranges  0x00000000000009f0       0x18 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr.map:24661:                0x00000000000002aa       0x3e app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:16:app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:1688: .text          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:1689: .data          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:1690: .bss           0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:1692:                0x0000000000000000        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:1694:                0x0000000000000000        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:23428:                0x00000000c0000000   0xa83f20 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:23466: .comment       0x0000000000000020       0x21 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:23596:                0x00000000000002c8       0x28 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:23784: .debug_info    0x00000000000e68b5   0xa84407 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:23888: .debug_abbrev  0x000000000000330f      0x14f app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:23992: .debug_line    0x000000000000522b      0x379 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:24094: .debug_frame   0x00000000000004f0       0x30 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:24218: .debug_str     0x00000000000a7b6f       0xc8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:24520: .debug_ranges  0x00000000000009f0       0x18 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_final.map:24661:                0x00000000000002aa       0x3e app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:16:app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:1684: .text          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:1685: .data          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:1686: .bss           0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:1688:                0x0000000000000000        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:1690:                0x0000000000000000        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:23423:                0x00000000c0000000   0xa83f20 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:23467: .comment       0x0000000000000020       0x21 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:23594:                0x0000000000000298       0x28 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:23782: .debug_info    0x00000000000e63eb   0xa84407 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:23885: .debug_abbrev  0x0000000000003186      0x14f app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:23988: .debug_line    0x0000000000004f11      0x379 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:24091: .debug_frame   0x00000000000004f0       0x30 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:24211: .debug_str     0x00000000000a7812       0xc8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:24515: .debug_ranges  0x00000000000009f0       0x18 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/zephyr_pre0.map:24652:                0x000000000000022e       0x3e app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+
+===== 11. GENERATED MODEL SOURCE FILES =====
+qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc  66502616 bytes
+
+===== 12. SELECTED HEAT-STROKE MODEL FILE =====
+MODEL_BYTES=11026208
+b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+
+===== 13. LINKER-PRODUCED OSPI1 IMAGE =====
+OSPI1_BYTES=11026208
+b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3  /home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/ospi1.bin
+
+OSPI1_FIRST_32_BYTES:
+ 20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00
+ 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00
+
+===== 14. LARGE TFLITE MODEL FILES =====
+11023200 /home/user/sdk-alif/beeinventor/work_demand_cnn_benchmark_u55_256_sram0_20261218_190427_889581/model_candidates/vela_e8_hp_u55_256_20261117.tflite
+18638128 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Size/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+18652944 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+18660688 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/vela_e8_hp_u55_256/Performance/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+18694096 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/vela_e8_hp_u55_256/Size/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+20027936 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage1_fp32.tflite
+20027936 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage2_fp32.tflite
+20027936 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3a_fp32.tflite
+20027936 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/tflite_fp32/stage3b_fp32.tflite
+20631312 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_int8_io_20261119_120534/combined_4cnn_external_int8_io_SYNTHETIC_NOT_FOR_FINAL.tflite
+20633416 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL.tflite
+80112760 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/combined_4cnn_fp32.tflite
+
+===== 15. KNOWN WORK-DEMAND MODEL CHECKSUM =====
+[PASS] Work-Demand model found: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0
+
+============================================================
+DIAGNOSTIC COMPLETE
+NO_SOURCE_CHANGES=YES
+NO_BUILD=YES
+NO_FLASHING=YES
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_256_sram0_diagnostic_20261218_193758.log
+============================================================

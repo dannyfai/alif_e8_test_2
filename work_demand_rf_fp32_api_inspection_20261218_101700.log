@@ -1,0 +1,291 @@
+WORK-DEMAND RF FP32 API INSPECTION
+DATE=2026-12-18T10:17:00+08:00
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app
+
+===== COMPLETE RF EVALUATOR HEADER =====
+#ifndef WORK_DEMAND_RF_EVAL_H
+#define WORK_DEMAND_RF_EVAL_H
+
+#include <stdint.h>
+
+#include "work_demand_rf_export.h"
+#include "work_demand_rf_fp32.h"
+
+
+/*
+ * Variant A:
+ * Original FP64 thresholds, FP64 leaves, FP64 accumulation.
+ */
+static inline int wd_rf_eval_fp64(
+    const float x[WD_RF_FEATURE_COUNT],
+    double *prediction
+)
+{
+    double sum = 0.0;
+
+    for (uint32_t t = 0; t < WD_RF_TREE_COUNT; ++t) {
+        uint16_t node = wd_rf_roots[t];
+        int found_leaf = 0;
+
+        for (uint32_t depth = 0;
+             depth <= WD_RF_MAX_DEPTH;
+             ++depth) {
+
+            if (node >= WD_RF_NODE_COUNT) {
+                return -1;
+            }
+
+            uint8_t f = wd_rf_feature[node];
+
+            if (f == WD_RF_LEAF_FEATURE) {
+                sum += wd_rf_leaf_value[node];
+                found_leaf = 1;
+                break;
+            }
+
+            if (f >= WD_RF_FEATURE_COUNT) {
+                return -2;
+            }
+
+            if ((double)x[f] <= wd_rf_threshold[node]) {
+                node = wd_rf_left[node];
+            } else {
+                node = wd_rf_right[node];
+            }
+        }
+
+        if (!found_leaf) {
+            return -3;
+        }
+    }
+
+    *prediction = sum / (double)WD_RF_TREE_COUNT;
+    return 0;
+}
+
+
+/*
+ * Variant B:
+ * FP32 thresholds, FP32 leaves, FP32 accumulation.
+ */
+static inline int wd_rf_eval_fp32(
+    const float x[WD_RF_F32_FEATURE_COUNT],
+    float *prediction
+)
+{
+    float sum = 0.0f;
+
+    for (uint32_t t = 0; t < WD_RF_F32_TREE_COUNT; ++t) {
+        uint16_t node = wd_rf_f32_roots[t];
+        int found_leaf = 0;
+
+        for (uint32_t depth = 0;
+             depth <= WD_RF_F32_MAX_DEPTH;
+             ++depth) {
+
+            if (node >= WD_RF_F32_NODE_COUNT) {
+                return -1;
+            }
+
+            uint8_t f = wd_rf_f32_feature[node];
+
+            if (f == WD_RF_F32_LEAF_FEATURE) {
+                sum += wd_rf_f32_leaf_value[node];
+                found_leaf = 1;
+                break;
+            }
+
+            if (f >= WD_RF_F32_FEATURE_COUNT) {
+                return -2;
+            }
+
+            if (x[f] <= wd_rf_f32_threshold[node]) {
+                node = wd_rf_f32_left[node];
+            } else {
+                node = wd_rf_f32_right[node];
+            }
+        }
+
+        if (!found_leaf) {
+            return -3;
+        }
+    }
+
+    *prediction = sum / (float)WD_RF_F32_TREE_COUNT;
+    return 0;
+}
+
+
+/*
+ * Variant C:
+ * FP32 thresholds, FP32 leaves, FP64 accumulation.
+ */
+static inline int wd_rf_eval_fp32_fp64acc(
+    const float x[WD_RF_F32_FEATURE_COUNT],
+    double *prediction
+)
+{
+    double sum = 0.0;
+
+    for (uint32_t t = 0; t < WD_RF_F32_TREE_COUNT; ++t) {
+        uint16_t node = wd_rf_f32_roots[t];
+        int found_leaf = 0;
+
+        for (uint32_t depth = 0;
+             depth <= WD_RF_F32_MAX_DEPTH;
+             ++depth) {
+
+            if (node >= WD_RF_F32_NODE_COUNT) {
+                return -1;
+            }
+
+            uint8_t f = wd_rf_f32_feature[node];
+
+            if (f == WD_RF_F32_LEAF_FEATURE) {
+                sum += (double)wd_rf_f32_leaf_value[node];
+                found_leaf = 1;
+                break;
+            }
+
+            if (f >= WD_RF_F32_FEATURE_COUNT) {
+                return -2;
+            }
+
+            if (x[f] <= wd_rf_f32_threshold[node]) {
+                node = wd_rf_f32_left[node];
+            } else {
+                node = wd_rf_f32_right[node];
+            }
+        }
+
+        if (!found_leaf) {
+            return -3;
+        }
+    }
+
+    *prediction = sum / (double)WD_RF_F32_TREE_COUNT;
+    return 0;
+}
+
+
+/*
+ * Work-Demand demand-level mapping.
+ */
+static inline uint8_t wd_rf_demand_level(double hrr)
+{
+    if (hrr < 30.0) return 0;
+    if (hrr < 40.0) return 1;
+    if (hrr < 60.0) return 2;
+    if (hrr < 90.0) return 3;
+    return 4;
+}
+
+#endif
+
+===== EXISTING MAIN.C EVALUATOR CALL SITES =====
+
+--- Lines 44-61 ---
+   44:          ++repeat) {
+   45: 
+   46:         for (uint32_t i = 0; i < WD_RF_BENCH_COUNT; ++i) {
+   47:             float x[8];
+   48:             double prediction = 0.0;
+   49: 
+   50:             load_input(i, x);
+   51: 
+   52:             if (wd_rf_eval_fp64(x, &prediction) != 0) {
+   53:                 return 0;
+   54:             }
+   55: 
+   56:             checksum += prediction;
+   57:         }
+   58:     }
+   59: 
+   60:     uint32_t end = k_cycle_get_32();
+   61: 
+
+--- Lines 76-93 ---
+   76:          ++repeat) {
+   77: 
+   78:         for (uint32_t i = 0; i < WD_RF_BENCH_COUNT; ++i) {
+   79:             float x[8];
+   80:             float prediction = 0.0f;
+   81: 
+   82:             load_input(i, x);
+   83: 
+   84:             if (wd_rf_eval_fp32(x, &prediction) != 0) {
+   85:                 return 0;
+   86:             }
+   87: 
+   88:             checksum += prediction;
+   89:         }
+   90:     }
+   91: 
+   92:     uint32_t end = k_cycle_get_32();
+   93: 
+
+--- Lines 108-125 ---
+  108:          ++repeat) {
+  109: 
+  110:         for (uint32_t i = 0; i < WD_RF_BENCH_COUNT; ++i) {
+  111:             float x[8];
+  112:             double prediction = 0.0;
+  113: 
+  114:             load_input(i, x);
+  115: 
+  116:             if (wd_rf_eval_fp32_fp64acc(x, &prediction) != 0) {
+  117:                 return 0;
+  118:             }
+  119: 
+  120:             checksum += prediction;
+  121:         }
+  122:     }
+  123: 
+  124:     uint32_t end = k_cycle_get_32();
+  125: 
+
+--- Lines 201-218 ---
+  201:     for (uint32_t i = 0; i < WD_RF_BENCH_COUNT; ++i) {
+  202:         float x[8];
+  203:         double p64 = 0.0;
+  204:         double p32d = 0.0;
+  205:         float p32 = 0.0f;
+  206: 
+  207:         load_input(i, x);
+  208: 
+  209:         if (wd_rf_eval_fp64(x, &p64) != 0 ||
+  210:             wd_rf_eval_fp32(x, &p32) != 0 ||
+  211:             wd_rf_eval_fp32_fp64acc(x, &p32d) != 0) {
+  212:             printk("ERROR: Demand-level inference failed at %u\n", i);
+  213:             return -1;
+  214:         }
+  215: 
+  216:         uint8_t l64 = wd_rf_demand_level(p64);
+  217:         uint8_t l32 = wd_rf_demand_level((double)p32);
+  218:         uint8_t l32d = wd_rf_demand_level(p32d);
+
+--- Lines 318-335 ---
+  318:     for (uint32_t i = 0; i < WD_RF_BENCH_COUNT; ++i) {
+  319:         float x[8];
+  320:         double p64 = 0.0;
+  321:         double p32d = 0.0;
+  322:         float p32 = 0.0f;
+  323: 
+  324:         load_input(i, x);
+  325: 
+  326:         if (wd_rf_eval_fp64(x, &p64) != 0 ||
+  327:             wd_rf_eval_fp32(x, &p32) != 0 ||
+  328:             wd_rf_eval_fp32_fp64acc(x, &p32d) != 0) {
+  329:             printk("WARMUP_FAIL\n");
+  330:             return 0;
+  331:         }
+  332: 
+  333:         wd_sink_fp64 = p64 + p32d;
+  334:         wd_sink_fp32 = p32;
+  335:     }
+
+===== SOURCE FILE CHECKSUMS =====
+b40efd1ce1d1ba1a3b73459e8289829a37b84e84c9583fdbb2e934e643703238  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/include/rf_eval.h
+38a64e6f21b07ac41f218e626f9ca7a3f140bb84b272fd69206288a80fea5042  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/src/main.c
+
+RF_FP32_API_INSPECTION_COMPLETE

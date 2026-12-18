@@ -1,0 +1,373 @@
+============================================================
+WORK-DEMAND RF E8 RTSS-HP BUILD RETRY
+DATE=2026-12-18T10:02:10+08:00
+PREVIOUS_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_20261218_095902_881715/zephyr_app
+NEW_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app
+BUILD=/home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_rf_cpu_bench_retry_20261218_100210_883667.log
+============================================================
+
+===== 1. DISK SPACE =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  154G  108G  59% /
+
+===== 2. COPY PREVIOUS APPLICATION =====
+[PASS] Previous generated source preserved.
+New application: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app
+
+===== 3. REMOVE INVALID KCONFIG OPTION =====
+10:CONFIG_LINKER_MAP=y
+[INFO] Invalid setting found in copied prj.conf.
+[PASS] Invalid Kconfig symbol removed.
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_UART_CONSOLE=y
+CONFIG_STDOUT_CONSOLE=y
+CONFIG_PRINTK=y
+
+CONFIG_MAIN_STACK_SIZE=8192
+CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE=2048
+
+CONFIG_LOG=n
+
+===== 4. VERIFY APPLICATION SOURCE =====
+Source file sizes:
+   9528 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/src/main.c
+   3857 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/include/rf_eval.h
+1622137 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/include/work_demand_rf_export.h
+1410513 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/include/work_demand_rf_fp32.h
+  56991 /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/include/rf_bench_vectors.h
+3103026 total
+
+===== 5. RECHECK HOST AUDIT =====
+Golden vectors: 55717
+
+===== FP64 BASELINE =====
+Max absolute error: 2.8421709430404007e-14
+Errors > 1e-10: 0
+Demand-level mismatches: 0
+
+===== FP32 LEAF + FP32 ACCUMULATION =====
+Max absolute error: 5.38396573546e-05
+Mean absolute error: 4.0244282355e-06
+Errors > 1e-4: 0
+Demand-level mismatches: 0
+
+===== FP32 LEAF + FP64 ACCUMULATION =====
+Max absolute error: 1.52181469559e-06
+Mean absolute error: 3.73000556463e-07
+Errors > 1e-4: 0
+Demand-level mismatches: 0
+
+===== LEVEL DISTRIBUTIONS =====
+Level 0: FP64=45482 FP32=45482 FP32_FP64ACC=45482
+Level 1: FP64=2720 FP32=2720 FP32_FP64ACC=2720
+Level 2: FP64=5065 FP32=5065 FP32_FP64ACC=5065
+Level 3: FP64=2448 FP32=2448 FP32_FP64ACC=2448
+Level 4: FP64=2 FP32=2 FP32_FP64ACC=2
+
+===== THRESHOLD PROXIMITY =====
+Within 1e-3 HRR of demand threshold: 0
+Within 1e-4 HRR of demand threshold: 0
+
+===== HOST AUDIT STATUS =====
+Traversal errors: 0
+RF_FP64_HOST_REFERENCE_PASS
+RF_FP32_DEMAND_LEVEL_PASS
+RF_FP32_FP64ACC_DEMAND_LEVEL_PASS
+
+===== 6. PREPARE ZEPHYR ENVIRONMENT =====
+Python:
+Python 3.12.16
+West:
+West version: v1.5.0
+Zephyr:
+zephyr       zephyr                       f7f3f548f357b1a4094486d91bb4a13ec5c74959 https://github.com/alifsemi/zephyr_alif
+Board:
+alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+
+===== 7. BUILD FRESH RTSS-HP FIRMWARE =====
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_hp
+-- ZEPHYR_TOOLCHAIN_VARIANT not set, trying to locate Zephyr SDK
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found Dtc: /home/user/zephyr-sdk-0.17.0/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.6.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.dts
+-- Generated zephyr.dts: /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.dts
+-- Generated pickled edt: /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/dts.cmake
+Parsing /home/user/sdk-alif/zephyr/Kconfig
+Loaded configuration '/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp_defconfig'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/prj.conf'
+Configuration saved to '/home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/.config'
+Kconfig header saved to '/home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+CMake Warning at /home/user/sdk-alif/zephyr/soc/alif/ensemble/common/debug_metadata.cmake:23 (message):
+  Alif SVD file not found:
+  /home/user/sdk-alif/tools/alif_ensemble-cmsis-dfp/Debug/SVD/AE822FA0E5597BS0_CM55_HP_View.svd
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:8 (include)
+
+
+-- *******************************************************
+-- PROJECT_NAME                           : ethosu_core_driver
+-- ETHOSU_TARGET_NPU_CONFIG               : ethos-u55-256
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- CMSIS_PATH                             : /home/user/sdk-alif/modules/hal/ethos_u/../cmsis
+-- ETHOSU_LOG_ENABLE                      : ON
+-- ETHOSU_LOG_SEVERITY                    : warning
+-- ETHOSU_INFERENCE_TIMEOUT               : Default (no timeout)
+-- *******************************************************
+-- Configuring done (3.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667
+-- west build: building application
+[1/145] Preparing syscall dependency handling
+
+[2/145] Generating misc/generated/syscalls_subdirs.trigger
+[3/145] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[4/145] Generating include/generated/device-api-sections.ld, include/generated/device-api-sections.cmake
+[5/145] Generating include/generated/zephyr/syscall_dispatch.c, include/generated/zephyr/syscall_exports_llext.c, syscall_weakdefs_llext.c, include/generated/zephyr/syscall_list.h
+[6/145] Generating include/generated/zephyr/kobj-types-enum.h, include/generated/zephyr/otype-to-str.h, include/generated/zephyr/otype-to-size.h
+[7/145] Generating include/generated/zephyr/driver-validation.h
+[8/145] Building C object modules/hal_ethos_u/ethos-u-core-driver/CMakeFiles/ethosu_core_driver.dir/src/ethosu_driver.c.obj
+[9/145] Building C object modules/hal_ethos_u/ethos-u-core-driver/CMakeFiles/ethosu_core_driver.dir/src/ethosu_device_u55_u65.c.obj
+[10/145] Building C object modules/hal_ethos_u/ethos-u-core-driver/CMakeFiles/ethosu_core_driver.dir/src/ethosu_pmu.c.obj
+[11/145] Linking C static library modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a
+[12/145] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[13/145] Generating include/generated/zephyr/offsets.h
+[14/145] Generating include/generated/zephyr/version.h
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr), build: f7f3f548f357
+[15/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/hex.c.obj
+[16/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/dec.c.obj
+[17/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/timeutil.c.obj
+[18/145] Building C object zephyr/CMakeFiles/zephyr.dir/misc/generated/configs.c.obj
+[19/145] Building ASM object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/startup.S.obj
+[20/145] Building C object zephyr/arch/common/CMakeFiles/isr_tables.dir/isr_tables.c.obj
+[21/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/reboot.c.obj
+[22/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[23/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/thread_entry.c.obj
+[24/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/sem.c.obj
+[25/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/printk.c.obj
+[26/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/ring_buffer.c.obj
+[27/145] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/tracing/tracing_none.c.obj
+[28/145] Linking C static library zephyr/arch/common/libisr_tables.a
+[29/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/heap/heap.c.obj
+[30/145] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/mpu_regions.c.obj
+[31/145] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/soc_common.c.obj
+[32/145] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/sau_tcm_ns_setup.c.obj
+[33/145] Building ASM object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi_on_reset.S.obj
+[34/145] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/system.c.obj
+[35/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_packaged.c.obj
+[36/145] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/tgu.c.obj
+[37/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/rb.c.obj
+[38/145] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault_s.S.obj
+[39/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/bitarray.c.obj
+[40/145] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/mem_mgmt/mem_attr.c.obj
+[41/145] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/vector_table.S.obj
+[42/145] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/mram_rw.c.obj
+[43/145] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_complete.c.obj
+[44/145] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/reset.S.obj
+[45/145] Generating linker_zephyr_pre0.cmd
+[46/145] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi.c.obj
+[47/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/scb.c.obj
+[48/145] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap_helper.S.obj
+[49/145] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/fatal.c.obj
+[50/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/exc_exit.c.obj
+[51/145] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/__aeabi_read_tp.S.obj
+[52/145] Building C object zephyr/arch/common/CMakeFiles/arch__common.dir/sw_isr_common.c.obj
+[53/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread_abort.c.obj
+[54/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault.c.obj
+[55/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/prep_c.c.obj
+[56/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_manage.c.obj
+[57/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fpu.c.obj
+[58/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cpu_idle.c.obj
+[59/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/isr_wrapper.c.obj
+[60/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread.c.obj
+[61/145] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/errno_wrap.c.obj
+[62/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cache.c.obj
+[63/145] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/tls.c.obj
+[64/145] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/exit.c.obj
+[65/145] Building C object zephyr/arch/arch/arm/core/cortex_m/cmse/CMakeFiles/arch__arm__core__cortex_m__cmse.dir/arm_core_cmse.c.obj
+[66/145] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/chk_fail.c.obj
+[67/145] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_init.c.obj
+[68/145] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_core_mpu.c.obj
+[69/145] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/cbprintf.c.obj
+[70/145] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_mpu.c.obj
+[71/145] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/assert.c.obj
+[72/145] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/malloc.c.obj
+[73/145] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/abort.c.obj
+[74/145] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/locks.c.obj
+[75/145] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/stdio.c.obj
+[76/145] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_alif.c.obj
+[77/145] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj
+[78/145] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_control_alif_ensemble.c.obj
+[79/145] Building C object CMakeFiles/app.dir/src/main.c.obj
+[80/145] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/common.c.obj
+[81/145] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_dw.c.obj
+[82/145] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/cortex_m_systick.c.obj
+[83/145] Building C object zephyr/drivers/console/CMakeFiles/drivers__console.dir/uart_console.c.obj
+[84/145] Building C object modules/alif/drivers/ethos_u/CMakeFiles/..__modules__hal__alif__drivers__ethos_u.dir/src/ethosu_callback.c.obj
+[85/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init_static.c.obj
+[86/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[87/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[88/145] Building C object zephyr/drivers/ipm/CMakeFiles/drivers__ipm.dir/ipm_arm_mhuv2.c.obj
+[89/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[90/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[91/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[92/145] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_ns16550.c.obj
+[93/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[94/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj
+[95/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[96/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[97/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[98/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[99/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[100/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[101/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[102/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[103/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[104/145] Building C object modules/alif/se_services/CMakeFiles/..__modules__hal__alif__se_services.dir/zephyr/src/se_service.c.obj
+[105/145] Linking C static library app/libapp.a
+[106/145] Linking C static library zephyr/libzephyr.a
+[107/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[108/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[109/145] Linking C static library zephyr/arch/common/libarch__common.a
+[110/145] Building C object zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj
+[111/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[112/145] Linking C static library zephyr/arch/arch/arm/core/libarch__arm__core.a
+[113/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[114/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[115/145] Linking C static library zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+[116/145] Linking C static library zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a
+[117/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[118/145] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a
+[119/145] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a
+[120/145] Linking C static library zephyr/drivers/ipm/libdrivers__ipm.a
+[121/145] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[122/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj
+[123/145] Linking C static library zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a
+[124/145] Linking C static library zephyr/drivers/console/libdrivers__console.a
+[125/145] Linking C static library zephyr/drivers/serial/libdrivers__serial.a
+[126/145] Linking C static library zephyr/lib/libc/picolibc/liblib__libc__picolibc.a
+[127/145] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[128/145] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[129/145] Linking C static library modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a
+[130/145] Linking C static library modules/alif/se_services/lib..__modules__hal__alif__se_services.a
+[131/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj
+[132/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[133/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj
+[134/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[135/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/pipe.c.obj
+[136/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[137/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[138/145] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[139/145] Linking C static library zephyr/kernel/libkernel.a
+[140/145] Linking C executable zephyr/zephyr_pre0.elf
+[141/145] Generating linker.cmd
+[142/145] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[143/145] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[144/145] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[145/145] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:     1050968 B      3584 KB     28.64%
+             RAM:       28424 B         1 MB      2.71%
+           SRAM0:          0 GB         4 MB      0.00%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM1:          0 GB         4 MB      0.00%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.elf for board: alif_e8_dk
+
+===== 8. VERIFY BUILD ARTIFACTS =====
+[PASS] ELF and BIN generated.
+-rwxrwxr-x 1 user user 1.1M Dec 18 10:02 /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.bin
+-rwxrwxr-x 1 user user 1.6M Dec 18 10:02 /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.elf
+92e85d789d6172e6419e8fb3e2c0c422d7a33fd19f2ace3714f1e5371816a9c6  /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.elf
+2218c263ec534d03da3ed96d01eee3f6989ff33166057446c832596edc47f27b  /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.bin
+
+===== 9. LINKER MAP DISCOVERY =====
+[PASS] Linker map: /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.map
+
+===== 10. ELF MEMORY AUDIT =====
+   text	   data	    bss	    dec	    hex	filename
+1030536	  20428	  11820	1062784	 103780	/home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.elf
+20004478 00000004 b wd_sink_fp32
+20004200 00000008 b wd_sink_fp64
+80200a90 00000068 t wd_rf_demand_level
+802012b8 000000b8 t wd_rf_eval_fp32.constprop.0
+80200bc8 000000c8 t wd_rf_eval_fp32_fp64acc.constprop.0
+80200d00 000000c8 t wd_rf_eval_fp64.constprop.0
+802d1f04 000000c8 r wd_rf_f32_roots
+802d1f04 000000c8 r wd_rf_roots
+20000000 00004000 d wd_rf_bench_x
+802f4022 000086d2 r wd_rf_f32_feature
+802f4022 000086d2 r wd_rf_feature
+802e2d70 00010da4 r wd_rf_f32_left
+802d1fcc 00010da4 r wd_rf_f32_right
+802e2d70 00010da4 r wd_rf_left
+802d1fcc 00010da4 r wd_rf_right
+8028e550 00021b48 r wd_rf_f32_leaf_value
+802b0098 00021b48 r wd_rf_f32_threshold
+802075a0 00043690 r wd_rf_leaf_value
+8024ac30 00043690 r wd_rf_threshold
+
+===== 11. FINAL KCONFIG VERIFICATION =====
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_UART_CONSOLE=y
+CONFIG_PRINTK=y
+
+===== 12. BUILD SOURCE HASHES =====
+ca622e9b0bcc866e6a3d4f309a0af3059dce8ef625e0913093dd8e2fffdb1c92  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/CMakeLists.txt
+55b6b91342b813e40b2a6340edb6d04072d492aad2f1ce39f276483277a7cb0d  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/include/rf_bench_vectors.h
+b40efd1ce1d1ba1a3b73459e8289829a37b84e84c9583fdbb2e934e643703238  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/include/rf_eval.h
+86c3003ae32f4cfd82aa610deaf89659b9fa0915a6015106a84b657e98a84b64  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/include/work_demand_rf_export.h
+d7513e4cdca2c4e6347a510c8e2e346e204d3b442a44951172680a0b5796fe2d  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/include/work_demand_rf_fp32.h
+f72e8cc10e6d10741a1f0394ac8b00b5eab3a8401206ff33f6807a4acd6d9bab  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/prj.conf
+38a64e6f21b07ac41f218e626f9ca7a3f140bb84b272fd69206288a80fea5042  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/src/main.c
+5c3f9d3455bff154ecc04509e82411fbc7449ba16d870711101513d78d6e837d  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app/src/rf_host_audit.c
+
+===== 13. FINAL OUTPUT =====
+Application:
+  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app
+Build:
+  /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667
+ELF:
+  /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.elf
+BIN:
+  /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.bin
+Map:
+  /home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.map
+Host audit:
+  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/rf_host_audit_results.txt
+RF symbols:
+  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/rf_symbols.txt
+Log:
+  /home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_rf_cpu_bench_retry_20261218_100210_883667.log
+
+============================================================
+RF_RTSS_HP_BUILD_RETRY_PASS
+NO_FLASH=YES
+NO_OSPI_MODIFICATION=YES
+NO_HEATSTROKE_SOURCE_MODIFICATION=YES
+NO_U55_INFERENCE=YES
+============================================================
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667
+BUILD=/home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667
+BIN=/home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.bin
+ELF=/home/user/sdk-alif/build_work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr/zephyr.elf
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_rf_cpu_bench_retry_20261218_100210_883667.log
+============================================================

@@ -1,0 +1,973 @@
+==============================================================
+WORK-DEMAND FOUR-CNN ONNX OPERATOR AND ETHOS-U55 AUDIT
+==============================================================
+DATE=2026-12-18T14:31:25+08:00
+INPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_onnx_operator_audit_20261218_143125.log
+
+===== INPUT FILES AND CHECKSUMS =====
+total 77M
+-rw-rw-r-- 1 user user 20M Dec 18 11:00 stage1_fp32_opset17.onnx
+-rw-rw-r-- 1 user user 20M Dec 18 11:00 stage2_fp32_opset17.onnx
+-rw-rw-r-- 1 user user 20M Dec 18 11:00 stage3a_fp32_opset17.onnx
+-rw-rw-r-- 1 user user 20M Dec 18 11:00 stage3b_fp32_opset17.onnx
+4e66b9b68a23faf58d26eb0eeb79c4e56825311058a695a5e37272e2614bf02c  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage1_fp32_opset17.onnx
+eae58a78c58daf896e6ec0f4e9d0a72114083937a57e69c179b8048eed17e8b5  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage2_fp32_opset17.onnx
+b4c7889fa7171a34332324b8d602695398574e6fb5ff45d5627375d26c3eef9c  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage3a_fp32_opset17.onnx
+06bd722a0ba0fd626ce2ce73743f33ff0042f3194f1a5fc511c5bc672c948676  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage3b_fp32_opset17.onnx
+
+===== PYTHON PACKAGE VERSIONS =====
+Python: 3.12.16 (main, Oct 26 2026, 15:28:01) [GCC 15.2.0]
+ONNX: 1.17.0
+NumPy: 1.26.4
+ONNX Runtime: 1.20.1
+
+===== OPTIONAL ALIF CONVERTER ENVIRONMENT =====
+Python: 3.12.16 (main, Oct 26 2026, 15:28:01) [GCC 15.2.0]
+eiq-onnx2tflite: 0.11.0
+onnx2tflite: NOT INSTALLED
+ethos-u-vela: NOT INSTALLED
+tensorflow: 2.21.0
+tflite: NOT INSTALLED
+
+===== RUN ONNX GRAPH AUDIT =====
+
+============================================================================
+STAGE: stage1
+============================================================================
+FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage1_fp32_opset17.onnx
+FILE_BYTES: 20022187
+ONNX_CHECKER: PASS
+IR_VERSION: 8
+OPSET_IMPORTS: [{'domain': 'ai.onnx', 'version': 17}]
+SHAPE_INFERENCE: PASS
+GRAPH_INPUTS: [{"name": "acc_window", "shape": [1, 3, 512], "dtype": "FLOAT"}]
+GRAPH_OUTPUTS: [{"name": "logits", "shape": [1, 2], "dtype": "FLOAT"}]
+NODE_COUNT: 36
+OPERATOR_COUNTS:
+  ai.onnx::Add: 5
+  ai.onnx::Constant: 1
+  ai.onnx::Conv: 14
+  ai.onnx::Gemm: 2
+  ai.onnx::GlobalAveragePool: 1
+  ai.onnx::Relu: 12
+  ai.onnx::Squeeze: 1
+INITIALIZER_COUNT: 32
+INITIALIZER_ELEMENTS: 5004034
+INITIALIZER_BYTES: 20016136
+INITIALIZER_DTYPE_TOTALS: {"float32": {"bytes": 20016136, "elements": 5004034}}
+INITIALIZERS:
+  classifier.0.weight: shape=[256, 512] dtype=float32 elements=131072 bytes=524288
+  classifier.0.bias: shape=[256] dtype=float32 elements=256 bytes=1024
+  classifier.3.weight: shape=[2, 256] dtype=float32 elements=512 bytes=2048
+  classifier.3.bias: shape=[2] dtype=float32 elements=2 bytes=8
+  onnx::Conv_140: shape=[64, 3, 7] dtype=float32 elements=1344 bytes=5376
+  onnx::Conv_141: shape=[64] dtype=float32 elements=64 bytes=256
+  onnx::Conv_143: shape=[128, 64, 1] dtype=float32 elements=8192 bytes=32768
+  onnx::Conv_144: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_146: shape=[128, 64, 3] dtype=float32 elements=24576 bytes=98304
+  onnx::Conv_147: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_149: shape=[128, 128, 3] dtype=float32 elements=49152 bytes=196608
+  onnx::Conv_150: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_152: shape=[256, 128, 1] dtype=float32 elements=32768 bytes=131072
+  onnx::Conv_153: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_155: shape=[256, 128, 3] dtype=float32 elements=98304 bytes=393216
+  onnx::Conv_156: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_158: shape=[256, 256, 3] dtype=float32 elements=196608 bytes=786432
+  onnx::Conv_159: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_161: shape=[512, 256, 1] dtype=float32 elements=131072 bytes=524288
+  onnx::Conv_162: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_164: shape=[512, 256, 3] dtype=float32 elements=393216 bytes=1572864
+  onnx::Conv_165: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_167: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_168: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_170: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_171: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_173: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_174: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_176: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_177: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_179: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_180: shape=[512] dtype=float32 elements=512 bytes=2048
+NODE_DETAILS:
+  [000] Conv name='/stem/stem.0/Conv'
+       inputs : [{"name": "acc_window", "shape": [1, 3, 512]}, {"name": "onnx::Conv_140", "shape": [64, 3, 7], "initializer": true}, {"name": "onnx::Conv_141", "shape": [64], "initializer": true}]
+       outputs: [{"name": "/stem/stem.0/Conv_output_0", "shape": [1, 64, 256]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [7], "pads": [3, 3], "strides": [2]}
+       MACs   : 344,064
+  [001] Relu name='/stem/stem.2/Relu'
+       inputs : [{"name": "/stem/stem.0/Conv_output_0", "shape": [1, 64, 256]}]
+       outputs: [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}]
+  [002] Conv name='/block1/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}, {"name": "onnx::Conv_143", "shape": [128, 64, 1], "initializer": true}, {"name": "onnx::Conv_144", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/shortcut/shortcut.0/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 1,048,576
+  [003] Conv name='/block1/conv1/Conv'
+       inputs : [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}, {"name": "onnx::Conv_146", "shape": [128, 64, 3], "initializer": true}, {"name": "onnx::Conv_147", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/conv1/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 3,145,728
+  [004] Relu name='/block1/Relu'
+       inputs : [{"name": "/block1/conv1/Conv_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Relu_output_0", "shape": [1, 128, 128]}]
+  [005] Conv name='/block1/conv2/Conv'
+       inputs : [{"name": "/block1/Relu_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_149", "shape": [128, 128, 3], "initializer": true}, {"name": "onnx::Conv_150", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/conv2/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 6,291,456
+  [006] Add name='/block1/Add'
+       inputs : [{"name": "/block1/conv2/Conv_output_0", "shape": [1, 128, 128]}, {"name": "/block1/shortcut/shortcut.0/Conv_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Add_output_0", "shape": [1, 128, 128]}]
+  [007] Relu name='/block1/Relu_1'
+       inputs : [{"name": "/block1/Add_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}]
+  [008] Conv name='/block2/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_152", "shape": [256, 128, 1], "initializer": true}, {"name": "onnx::Conv_153", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/shortcut/shortcut.0/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 2,097,152
+  [009] Conv name='/block2/conv1/Conv'
+       inputs : [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_155", "shape": [256, 128, 3], "initializer": true}, {"name": "onnx::Conv_156", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/conv1/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 6,291,456
+  [010] Relu name='/block2/Relu'
+       inputs : [{"name": "/block2/conv1/Conv_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Relu_output_0", "shape": [1, 256, 64]}]
+  [011] Conv name='/block2/conv2/Conv'
+       inputs : [{"name": "/block2/Relu_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_158", "shape": [256, 256, 3], "initializer": true}, {"name": "onnx::Conv_159", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/conv2/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 12,582,912
+  [012] Add name='/block2/Add'
+       inputs : [{"name": "/block2/conv2/Conv_output_0", "shape": [1, 256, 64]}, {"name": "/block2/shortcut/shortcut.0/Conv_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Add_output_0", "shape": [1, 256, 64]}]
+  [013] Relu name='/block2/Relu_1'
+       inputs : [{"name": "/block2/Add_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}]
+  [014] Conv name='/block3/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_161", "shape": [512, 256, 1], "initializer": true}, {"name": "onnx::Conv_162", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/shortcut/shortcut.0/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 4,194,304
+  [015] Conv name='/block3/conv1/Conv'
+       inputs : [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_164", "shape": [512, 256, 3], "initializer": true}, {"name": "onnx::Conv_165", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 12,582,912
+  [016] Relu name='/block3/Relu'
+       inputs : [{"name": "/block3/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Relu_output_0", "shape": [1, 512, 32]}]
+  [017] Conv name='/block3/conv2/Conv'
+       inputs : [{"name": "/block3/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_167", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_168", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [018] Add name='/block3/Add'
+       inputs : [{"name": "/block3/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block3/shortcut/shortcut.0/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Add_output_0", "shape": [1, 512, 32]}]
+  [019] Relu name='/block3/Relu_1'
+       inputs : [{"name": "/block3/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [020] Conv name='/block4/conv1/Conv'
+       inputs : [{"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_170", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_171", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block4/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [021] Relu name='/block4/Relu'
+       inputs : [{"name": "/block4/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Relu_output_0", "shape": [1, 512, 32]}]
+  [022] Conv name='/block4/conv2/Conv'
+       inputs : [{"name": "/block4/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_173", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_174", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block4/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [023] Add name='/block4/Add'
+       inputs : [{"name": "/block4/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Add_output_0", "shape": [1, 512, 32]}]
+  [024] Relu name='/block4/Relu_1'
+       inputs : [{"name": "/block4/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [025] Conv name='/block5/conv1/Conv'
+       inputs : [{"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_176", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_177", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block5/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [026] Relu name='/block5/Relu'
+       inputs : [{"name": "/block5/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Relu_output_0", "shape": [1, 512, 32]}]
+  [027] Conv name='/block5/conv2/Conv'
+       inputs : [{"name": "/block5/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_179", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_180", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block5/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [028] Add name='/block5/Add'
+       inputs : [{"name": "/block5/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Add_output_0", "shape": [1, 512, 32]}]
+  [029] Relu name='/block5/Relu_1'
+       inputs : [{"name": "/block5/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [030] GlobalAveragePool name='/global_pool/GlobalAveragePool'
+       inputs : [{"name": "/block5/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/global_pool/GlobalAveragePool_output_0", "shape": [1, 512, 1]}]
+  [031] Constant name='/Constant'
+       inputs : []
+       outputs: [{"name": "/Constant_output_0", "shape": [1]}]
+       attrs  : {"value": "dims: 1\ndata_type: 7\nraw_data: \"\\002\\000\\000\\000\\000\\000\\000\\000\"\n"}
+  [032] Squeeze name='/Squeeze'
+       inputs : [{"name": "/global_pool/GlobalAveragePool_output_0", "shape": [1, 512, 1]}, {"name": "/Constant_output_0", "shape": [1]}]
+       outputs: [{"name": "/Squeeze_output_0", "shape": [1, 512]}]
+  [033] Gemm name='/classifier/classifier.0/Gemm'
+       inputs : [{"name": "/Squeeze_output_0", "shape": [1, 512]}, {"name": "classifier.0.weight", "shape": [256, 512], "initializer": true}, {"name": "classifier.0.bias", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/classifier/classifier.0/Gemm_output_0", "shape": [1, 256]}]
+       attrs  : {"alpha": 1.0, "beta": 1.0, "transB": 1}
+       MACs   : 131,072
+  [034] Relu name='/classifier/classifier.1/Relu'
+       inputs : [{"name": "/classifier/classifier.0/Gemm_output_0", "shape": [1, 256]}]
+       outputs: [{"name": "/classifier/classifier.1/Relu_output_0", "shape": [1, 256]}]
+  [035] Gemm name='/classifier/classifier.3/Gemm'
+       inputs : [{"name": "/classifier/classifier.1/Relu_output_0", "shape": [1, 256]}, {"name": "classifier.3.weight", "shape": [2, 256], "initializer": true}, {"name": "classifier.3.bias", "shape": [2], "initializer": true}]
+       outputs: [{"name": "logits", "shape": [1, 2]}]
+       attrs  : {"alpha": 1.0, "beta": 1.0, "transB": 1}
+       MACs   : 512
+CONV_WEIGHT_RANK_COUNTS: {"3": 14}
+KNOWN_MAC_ESTIMATES_BY_OP:
+  Conv: 174,407,680 MACs (14 node(s))
+  Gemm: 131,584 MACs (2 node(s))
+TOTAL_KNOWN_MAC_ESTIMATE: 174,539,264
+NOTE: MAC estimate covers Conv/Gemm/MatMul where shapes were available; it is not an on-device cycle or energy estimate.
+AUDIT_JSON: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/stage1_onnx_audit.json
+
+============================================================================
+STAGE: stage2
+============================================================================
+FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage2_fp32_opset17.onnx
+FILE_BYTES: 20022187
+ONNX_CHECKER: PASS
+IR_VERSION: 8
+OPSET_IMPORTS: [{'domain': 'ai.onnx', 'version': 17}]
+SHAPE_INFERENCE: PASS
+GRAPH_INPUTS: [{"name": "acc_window", "shape": [1, 3, 512], "dtype": "FLOAT"}]
+GRAPH_OUTPUTS: [{"name": "logits", "shape": [1, 2], "dtype": "FLOAT"}]
+NODE_COUNT: 36
+OPERATOR_COUNTS:
+  ai.onnx::Add: 5
+  ai.onnx::Constant: 1
+  ai.onnx::Conv: 14
+  ai.onnx::Gemm: 2
+  ai.onnx::GlobalAveragePool: 1
+  ai.onnx::Relu: 12
+  ai.onnx::Squeeze: 1
+INITIALIZER_COUNT: 32
+INITIALIZER_ELEMENTS: 5004034
+INITIALIZER_BYTES: 20016136
+INITIALIZER_DTYPE_TOTALS: {"float32": {"bytes": 20016136, "elements": 5004034}}
+INITIALIZERS:
+  classifier.0.weight: shape=[256, 512] dtype=float32 elements=131072 bytes=524288
+  classifier.0.bias: shape=[256] dtype=float32 elements=256 bytes=1024
+  classifier.3.weight: shape=[2, 256] dtype=float32 elements=512 bytes=2048
+  classifier.3.bias: shape=[2] dtype=float32 elements=2 bytes=8
+  onnx::Conv_140: shape=[64, 3, 7] dtype=float32 elements=1344 bytes=5376
+  onnx::Conv_141: shape=[64] dtype=float32 elements=64 bytes=256
+  onnx::Conv_143: shape=[128, 64, 1] dtype=float32 elements=8192 bytes=32768
+  onnx::Conv_144: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_146: shape=[128, 64, 3] dtype=float32 elements=24576 bytes=98304
+  onnx::Conv_147: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_149: shape=[128, 128, 3] dtype=float32 elements=49152 bytes=196608
+  onnx::Conv_150: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_152: shape=[256, 128, 1] dtype=float32 elements=32768 bytes=131072
+  onnx::Conv_153: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_155: shape=[256, 128, 3] dtype=float32 elements=98304 bytes=393216
+  onnx::Conv_156: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_158: shape=[256, 256, 3] dtype=float32 elements=196608 bytes=786432
+  onnx::Conv_159: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_161: shape=[512, 256, 1] dtype=float32 elements=131072 bytes=524288
+  onnx::Conv_162: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_164: shape=[512, 256, 3] dtype=float32 elements=393216 bytes=1572864
+  onnx::Conv_165: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_167: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_168: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_170: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_171: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_173: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_174: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_176: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_177: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_179: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_180: shape=[512] dtype=float32 elements=512 bytes=2048
+NODE_DETAILS:
+  [000] Conv name='/stem/stem.0/Conv'
+       inputs : [{"name": "acc_window", "shape": [1, 3, 512]}, {"name": "onnx::Conv_140", "shape": [64, 3, 7], "initializer": true}, {"name": "onnx::Conv_141", "shape": [64], "initializer": true}]
+       outputs: [{"name": "/stem/stem.0/Conv_output_0", "shape": [1, 64, 256]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [7], "pads": [3, 3], "strides": [2]}
+       MACs   : 344,064
+  [001] Relu name='/stem/stem.2/Relu'
+       inputs : [{"name": "/stem/stem.0/Conv_output_0", "shape": [1, 64, 256]}]
+       outputs: [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}]
+  [002] Conv name='/block1/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}, {"name": "onnx::Conv_143", "shape": [128, 64, 1], "initializer": true}, {"name": "onnx::Conv_144", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/shortcut/shortcut.0/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 1,048,576
+  [003] Conv name='/block1/conv1/Conv'
+       inputs : [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}, {"name": "onnx::Conv_146", "shape": [128, 64, 3], "initializer": true}, {"name": "onnx::Conv_147", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/conv1/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 3,145,728
+  [004] Relu name='/block1/Relu'
+       inputs : [{"name": "/block1/conv1/Conv_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Relu_output_0", "shape": [1, 128, 128]}]
+  [005] Conv name='/block1/conv2/Conv'
+       inputs : [{"name": "/block1/Relu_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_149", "shape": [128, 128, 3], "initializer": true}, {"name": "onnx::Conv_150", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/conv2/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 6,291,456
+  [006] Add name='/block1/Add'
+       inputs : [{"name": "/block1/conv2/Conv_output_0", "shape": [1, 128, 128]}, {"name": "/block1/shortcut/shortcut.0/Conv_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Add_output_0", "shape": [1, 128, 128]}]
+  [007] Relu name='/block1/Relu_1'
+       inputs : [{"name": "/block1/Add_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}]
+  [008] Conv name='/block2/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_152", "shape": [256, 128, 1], "initializer": true}, {"name": "onnx::Conv_153", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/shortcut/shortcut.0/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 2,097,152
+  [009] Conv name='/block2/conv1/Conv'
+       inputs : [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_155", "shape": [256, 128, 3], "initializer": true}, {"name": "onnx::Conv_156", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/conv1/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 6,291,456
+  [010] Relu name='/block2/Relu'
+       inputs : [{"name": "/block2/conv1/Conv_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Relu_output_0", "shape": [1, 256, 64]}]
+  [011] Conv name='/block2/conv2/Conv'
+       inputs : [{"name": "/block2/Relu_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_158", "shape": [256, 256, 3], "initializer": true}, {"name": "onnx::Conv_159", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/conv2/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 12,582,912
+  [012] Add name='/block2/Add'
+       inputs : [{"name": "/block2/conv2/Conv_output_0", "shape": [1, 256, 64]}, {"name": "/block2/shortcut/shortcut.0/Conv_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Add_output_0", "shape": [1, 256, 64]}]
+  [013] Relu name='/block2/Relu_1'
+       inputs : [{"name": "/block2/Add_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}]
+  [014] Conv name='/block3/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_161", "shape": [512, 256, 1], "initializer": true}, {"name": "onnx::Conv_162", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/shortcut/shortcut.0/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 4,194,304
+  [015] Conv name='/block3/conv1/Conv'
+       inputs : [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_164", "shape": [512, 256, 3], "initializer": true}, {"name": "onnx::Conv_165", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 12,582,912
+  [016] Relu name='/block3/Relu'
+       inputs : [{"name": "/block3/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Relu_output_0", "shape": [1, 512, 32]}]
+  [017] Conv name='/block3/conv2/Conv'
+       inputs : [{"name": "/block3/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_167", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_168", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [018] Add name='/block3/Add'
+       inputs : [{"name": "/block3/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block3/shortcut/shortcut.0/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Add_output_0", "shape": [1, 512, 32]}]
+  [019] Relu name='/block3/Relu_1'
+       inputs : [{"name": "/block3/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [020] Conv name='/block4/conv1/Conv'
+       inputs : [{"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_170", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_171", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block4/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [021] Relu name='/block4/Relu'
+       inputs : [{"name": "/block4/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Relu_output_0", "shape": [1, 512, 32]}]
+  [022] Conv name='/block4/conv2/Conv'
+       inputs : [{"name": "/block4/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_173", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_174", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block4/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [023] Add name='/block4/Add'
+       inputs : [{"name": "/block4/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Add_output_0", "shape": [1, 512, 32]}]
+  [024] Relu name='/block4/Relu_1'
+       inputs : [{"name": "/block4/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [025] Conv name='/block5/conv1/Conv'
+       inputs : [{"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_176", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_177", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block5/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [026] Relu name='/block5/Relu'
+       inputs : [{"name": "/block5/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Relu_output_0", "shape": [1, 512, 32]}]
+  [027] Conv name='/block5/conv2/Conv'
+       inputs : [{"name": "/block5/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_179", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_180", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block5/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [028] Add name='/block5/Add'
+       inputs : [{"name": "/block5/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Add_output_0", "shape": [1, 512, 32]}]
+  [029] Relu name='/block5/Relu_1'
+       inputs : [{"name": "/block5/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [030] GlobalAveragePool name='/global_pool/GlobalAveragePool'
+       inputs : [{"name": "/block5/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/global_pool/GlobalAveragePool_output_0", "shape": [1, 512, 1]}]
+  [031] Constant name='/Constant'
+       inputs : []
+       outputs: [{"name": "/Constant_output_0", "shape": [1]}]
+       attrs  : {"value": "dims: 1\ndata_type: 7\nraw_data: \"\\002\\000\\000\\000\\000\\000\\000\\000\"\n"}
+  [032] Squeeze name='/Squeeze'
+       inputs : [{"name": "/global_pool/GlobalAveragePool_output_0", "shape": [1, 512, 1]}, {"name": "/Constant_output_0", "shape": [1]}]
+       outputs: [{"name": "/Squeeze_output_0", "shape": [1, 512]}]
+  [033] Gemm name='/classifier/classifier.0/Gemm'
+       inputs : [{"name": "/Squeeze_output_0", "shape": [1, 512]}, {"name": "classifier.0.weight", "shape": [256, 512], "initializer": true}, {"name": "classifier.0.bias", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/classifier/classifier.0/Gemm_output_0", "shape": [1, 256]}]
+       attrs  : {"alpha": 1.0, "beta": 1.0, "transB": 1}
+       MACs   : 131,072
+  [034] Relu name='/classifier/classifier.1/Relu'
+       inputs : [{"name": "/classifier/classifier.0/Gemm_output_0", "shape": [1, 256]}]
+       outputs: [{"name": "/classifier/classifier.1/Relu_output_0", "shape": [1, 256]}]
+  [035] Gemm name='/classifier/classifier.3/Gemm'
+       inputs : [{"name": "/classifier/classifier.1/Relu_output_0", "shape": [1, 256]}, {"name": "classifier.3.weight", "shape": [2, 256], "initializer": true}, {"name": "classifier.3.bias", "shape": [2], "initializer": true}]
+       outputs: [{"name": "logits", "shape": [1, 2]}]
+       attrs  : {"alpha": 1.0, "beta": 1.0, "transB": 1}
+       MACs   : 512
+CONV_WEIGHT_RANK_COUNTS: {"3": 14}
+KNOWN_MAC_ESTIMATES_BY_OP:
+  Conv: 174,407,680 MACs (14 node(s))
+  Gemm: 131,584 MACs (2 node(s))
+TOTAL_KNOWN_MAC_ESTIMATE: 174,539,264
+NOTE: MAC estimate covers Conv/Gemm/MatMul where shapes were available; it is not an on-device cycle or energy estimate.
+AUDIT_JSON: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/stage2_onnx_audit.json
+
+============================================================================
+STAGE: stage3a
+============================================================================
+FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage3a_fp32_opset17.onnx
+FILE_BYTES: 20022187
+ONNX_CHECKER: PASS
+IR_VERSION: 8
+OPSET_IMPORTS: [{'domain': 'ai.onnx', 'version': 17}]
+SHAPE_INFERENCE: PASS
+GRAPH_INPUTS: [{"name": "acc_window", "shape": [1, 3, 512], "dtype": "FLOAT"}]
+GRAPH_OUTPUTS: [{"name": "logits", "shape": [1, 2], "dtype": "FLOAT"}]
+NODE_COUNT: 36
+OPERATOR_COUNTS:
+  ai.onnx::Add: 5
+  ai.onnx::Constant: 1
+  ai.onnx::Conv: 14
+  ai.onnx::Gemm: 2
+  ai.onnx::GlobalAveragePool: 1
+  ai.onnx::Relu: 12
+  ai.onnx::Squeeze: 1
+INITIALIZER_COUNT: 32
+INITIALIZER_ELEMENTS: 5004034
+INITIALIZER_BYTES: 20016136
+INITIALIZER_DTYPE_TOTALS: {"float32": {"bytes": 20016136, "elements": 5004034}}
+INITIALIZERS:
+  classifier.0.weight: shape=[256, 512] dtype=float32 elements=131072 bytes=524288
+  classifier.0.bias: shape=[256] dtype=float32 elements=256 bytes=1024
+  classifier.3.weight: shape=[2, 256] dtype=float32 elements=512 bytes=2048
+  classifier.3.bias: shape=[2] dtype=float32 elements=2 bytes=8
+  onnx::Conv_140: shape=[64, 3, 7] dtype=float32 elements=1344 bytes=5376
+  onnx::Conv_141: shape=[64] dtype=float32 elements=64 bytes=256
+  onnx::Conv_143: shape=[128, 64, 1] dtype=float32 elements=8192 bytes=32768
+  onnx::Conv_144: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_146: shape=[128, 64, 3] dtype=float32 elements=24576 bytes=98304
+  onnx::Conv_147: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_149: shape=[128, 128, 3] dtype=float32 elements=49152 bytes=196608
+  onnx::Conv_150: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_152: shape=[256, 128, 1] dtype=float32 elements=32768 bytes=131072
+  onnx::Conv_153: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_155: shape=[256, 128, 3] dtype=float32 elements=98304 bytes=393216
+  onnx::Conv_156: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_158: shape=[256, 256, 3] dtype=float32 elements=196608 bytes=786432
+  onnx::Conv_159: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_161: shape=[512, 256, 1] dtype=float32 elements=131072 bytes=524288
+  onnx::Conv_162: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_164: shape=[512, 256, 3] dtype=float32 elements=393216 bytes=1572864
+  onnx::Conv_165: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_167: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_168: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_170: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_171: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_173: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_174: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_176: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_177: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_179: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_180: shape=[512] dtype=float32 elements=512 bytes=2048
+NODE_DETAILS:
+  [000] Conv name='/stem/stem.0/Conv'
+       inputs : [{"name": "acc_window", "shape": [1, 3, 512]}, {"name": "onnx::Conv_140", "shape": [64, 3, 7], "initializer": true}, {"name": "onnx::Conv_141", "shape": [64], "initializer": true}]
+       outputs: [{"name": "/stem/stem.0/Conv_output_0", "shape": [1, 64, 256]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [7], "pads": [3, 3], "strides": [2]}
+       MACs   : 344,064
+  [001] Relu name='/stem/stem.2/Relu'
+       inputs : [{"name": "/stem/stem.0/Conv_output_0", "shape": [1, 64, 256]}]
+       outputs: [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}]
+  [002] Conv name='/block1/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}, {"name": "onnx::Conv_143", "shape": [128, 64, 1], "initializer": true}, {"name": "onnx::Conv_144", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/shortcut/shortcut.0/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 1,048,576
+  [003] Conv name='/block1/conv1/Conv'
+       inputs : [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}, {"name": "onnx::Conv_146", "shape": [128, 64, 3], "initializer": true}, {"name": "onnx::Conv_147", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/conv1/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 3,145,728
+  [004] Relu name='/block1/Relu'
+       inputs : [{"name": "/block1/conv1/Conv_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Relu_output_0", "shape": [1, 128, 128]}]
+  [005] Conv name='/block1/conv2/Conv'
+       inputs : [{"name": "/block1/Relu_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_149", "shape": [128, 128, 3], "initializer": true}, {"name": "onnx::Conv_150", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/conv2/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 6,291,456
+  [006] Add name='/block1/Add'
+       inputs : [{"name": "/block1/conv2/Conv_output_0", "shape": [1, 128, 128]}, {"name": "/block1/shortcut/shortcut.0/Conv_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Add_output_0", "shape": [1, 128, 128]}]
+  [007] Relu name='/block1/Relu_1'
+       inputs : [{"name": "/block1/Add_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}]
+  [008] Conv name='/block2/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_152", "shape": [256, 128, 1], "initializer": true}, {"name": "onnx::Conv_153", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/shortcut/shortcut.0/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 2,097,152
+  [009] Conv name='/block2/conv1/Conv'
+       inputs : [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_155", "shape": [256, 128, 3], "initializer": true}, {"name": "onnx::Conv_156", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/conv1/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 6,291,456
+  [010] Relu name='/block2/Relu'
+       inputs : [{"name": "/block2/conv1/Conv_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Relu_output_0", "shape": [1, 256, 64]}]
+  [011] Conv name='/block2/conv2/Conv'
+       inputs : [{"name": "/block2/Relu_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_158", "shape": [256, 256, 3], "initializer": true}, {"name": "onnx::Conv_159", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/conv2/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 12,582,912
+  [012] Add name='/block2/Add'
+       inputs : [{"name": "/block2/conv2/Conv_output_0", "shape": [1, 256, 64]}, {"name": "/block2/shortcut/shortcut.0/Conv_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Add_output_0", "shape": [1, 256, 64]}]
+  [013] Relu name='/block2/Relu_1'
+       inputs : [{"name": "/block2/Add_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}]
+  [014] Conv name='/block3/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_161", "shape": [512, 256, 1], "initializer": true}, {"name": "onnx::Conv_162", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/shortcut/shortcut.0/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 4,194,304
+  [015] Conv name='/block3/conv1/Conv'
+       inputs : [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_164", "shape": [512, 256, 3], "initializer": true}, {"name": "onnx::Conv_165", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 12,582,912
+  [016] Relu name='/block3/Relu'
+       inputs : [{"name": "/block3/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Relu_output_0", "shape": [1, 512, 32]}]
+  [017] Conv name='/block3/conv2/Conv'
+       inputs : [{"name": "/block3/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_167", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_168", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [018] Add name='/block3/Add'
+       inputs : [{"name": "/block3/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block3/shortcut/shortcut.0/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Add_output_0", "shape": [1, 512, 32]}]
+  [019] Relu name='/block3/Relu_1'
+       inputs : [{"name": "/block3/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [020] Conv name='/block4/conv1/Conv'
+       inputs : [{"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_170", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_171", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block4/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [021] Relu name='/block4/Relu'
+       inputs : [{"name": "/block4/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Relu_output_0", "shape": [1, 512, 32]}]
+  [022] Conv name='/block4/conv2/Conv'
+       inputs : [{"name": "/block4/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_173", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_174", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block4/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [023] Add name='/block4/Add'
+       inputs : [{"name": "/block4/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Add_output_0", "shape": [1, 512, 32]}]
+  [024] Relu name='/block4/Relu_1'
+       inputs : [{"name": "/block4/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [025] Conv name='/block5/conv1/Conv'
+       inputs : [{"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_176", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_177", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block5/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [026] Relu name='/block5/Relu'
+       inputs : [{"name": "/block5/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Relu_output_0", "shape": [1, 512, 32]}]
+  [027] Conv name='/block5/conv2/Conv'
+       inputs : [{"name": "/block5/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_179", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_180", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block5/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [028] Add name='/block5/Add'
+       inputs : [{"name": "/block5/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Add_output_0", "shape": [1, 512, 32]}]
+  [029] Relu name='/block5/Relu_1'
+       inputs : [{"name": "/block5/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [030] GlobalAveragePool name='/global_pool/GlobalAveragePool'
+       inputs : [{"name": "/block5/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/global_pool/GlobalAveragePool_output_0", "shape": [1, 512, 1]}]
+  [031] Constant name='/Constant'
+       inputs : []
+       outputs: [{"name": "/Constant_output_0", "shape": [1]}]
+       attrs  : {"value": "dims: 1\ndata_type: 7\nraw_data: \"\\002\\000\\000\\000\\000\\000\\000\\000\"\n"}
+  [032] Squeeze name='/Squeeze'
+       inputs : [{"name": "/global_pool/GlobalAveragePool_output_0", "shape": [1, 512, 1]}, {"name": "/Constant_output_0", "shape": [1]}]
+       outputs: [{"name": "/Squeeze_output_0", "shape": [1, 512]}]
+  [033] Gemm name='/classifier/classifier.0/Gemm'
+       inputs : [{"name": "/Squeeze_output_0", "shape": [1, 512]}, {"name": "classifier.0.weight", "shape": [256, 512], "initializer": true}, {"name": "classifier.0.bias", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/classifier/classifier.0/Gemm_output_0", "shape": [1, 256]}]
+       attrs  : {"alpha": 1.0, "beta": 1.0, "transB": 1}
+       MACs   : 131,072
+  [034] Relu name='/classifier/classifier.1/Relu'
+       inputs : [{"name": "/classifier/classifier.0/Gemm_output_0", "shape": [1, 256]}]
+       outputs: [{"name": "/classifier/classifier.1/Relu_output_0", "shape": [1, 256]}]
+  [035] Gemm name='/classifier/classifier.3/Gemm'
+       inputs : [{"name": "/classifier/classifier.1/Relu_output_0", "shape": [1, 256]}, {"name": "classifier.3.weight", "shape": [2, 256], "initializer": true}, {"name": "classifier.3.bias", "shape": [2], "initializer": true}]
+       outputs: [{"name": "logits", "shape": [1, 2]}]
+       attrs  : {"alpha": 1.0, "beta": 1.0, "transB": 1}
+       MACs   : 512
+CONV_WEIGHT_RANK_COUNTS: {"3": 14}
+KNOWN_MAC_ESTIMATES_BY_OP:
+  Conv: 174,407,680 MACs (14 node(s))
+  Gemm: 131,584 MACs (2 node(s))
+TOTAL_KNOWN_MAC_ESTIMATE: 174,539,264
+NOTE: MAC estimate covers Conv/Gemm/MatMul where shapes were available; it is not an on-device cycle or energy estimate.
+AUDIT_JSON: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/stage3a_onnx_audit.json
+
+============================================================================
+STAGE: stage3b
+============================================================================
+FILE: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage3b_fp32_opset17.onnx
+FILE_BYTES: 20022187
+ONNX_CHECKER: PASS
+IR_VERSION: 8
+OPSET_IMPORTS: [{'domain': 'ai.onnx', 'version': 17}]
+SHAPE_INFERENCE: PASS
+GRAPH_INPUTS: [{"name": "acc_window", "shape": [1, 3, 512], "dtype": "FLOAT"}]
+GRAPH_OUTPUTS: [{"name": "logits", "shape": [1, 2], "dtype": "FLOAT"}]
+NODE_COUNT: 36
+OPERATOR_COUNTS:
+  ai.onnx::Add: 5
+  ai.onnx::Constant: 1
+  ai.onnx::Conv: 14
+  ai.onnx::Gemm: 2
+  ai.onnx::GlobalAveragePool: 1
+  ai.onnx::Relu: 12
+  ai.onnx::Squeeze: 1
+INITIALIZER_COUNT: 32
+INITIALIZER_ELEMENTS: 5004034
+INITIALIZER_BYTES: 20016136
+INITIALIZER_DTYPE_TOTALS: {"float32": {"bytes": 20016136, "elements": 5004034}}
+INITIALIZERS:
+  classifier.0.weight: shape=[256, 512] dtype=float32 elements=131072 bytes=524288
+  classifier.0.bias: shape=[256] dtype=float32 elements=256 bytes=1024
+  classifier.3.weight: shape=[2, 256] dtype=float32 elements=512 bytes=2048
+  classifier.3.bias: shape=[2] dtype=float32 elements=2 bytes=8
+  onnx::Conv_140: shape=[64, 3, 7] dtype=float32 elements=1344 bytes=5376
+  onnx::Conv_141: shape=[64] dtype=float32 elements=64 bytes=256
+  onnx::Conv_143: shape=[128, 64, 1] dtype=float32 elements=8192 bytes=32768
+  onnx::Conv_144: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_146: shape=[128, 64, 3] dtype=float32 elements=24576 bytes=98304
+  onnx::Conv_147: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_149: shape=[128, 128, 3] dtype=float32 elements=49152 bytes=196608
+  onnx::Conv_150: shape=[128] dtype=float32 elements=128 bytes=512
+  onnx::Conv_152: shape=[256, 128, 1] dtype=float32 elements=32768 bytes=131072
+  onnx::Conv_153: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_155: shape=[256, 128, 3] dtype=float32 elements=98304 bytes=393216
+  onnx::Conv_156: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_158: shape=[256, 256, 3] dtype=float32 elements=196608 bytes=786432
+  onnx::Conv_159: shape=[256] dtype=float32 elements=256 bytes=1024
+  onnx::Conv_161: shape=[512, 256, 1] dtype=float32 elements=131072 bytes=524288
+  onnx::Conv_162: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_164: shape=[512, 256, 3] dtype=float32 elements=393216 bytes=1572864
+  onnx::Conv_165: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_167: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_168: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_170: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_171: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_173: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_174: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_176: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_177: shape=[512] dtype=float32 elements=512 bytes=2048
+  onnx::Conv_179: shape=[512, 512, 3] dtype=float32 elements=786432 bytes=3145728
+  onnx::Conv_180: shape=[512] dtype=float32 elements=512 bytes=2048
+NODE_DETAILS:
+  [000] Conv name='/stem/stem.0/Conv'
+       inputs : [{"name": "acc_window", "shape": [1, 3, 512]}, {"name": "onnx::Conv_140", "shape": [64, 3, 7], "initializer": true}, {"name": "onnx::Conv_141", "shape": [64], "initializer": true}]
+       outputs: [{"name": "/stem/stem.0/Conv_output_0", "shape": [1, 64, 256]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [7], "pads": [3, 3], "strides": [2]}
+       MACs   : 344,064
+  [001] Relu name='/stem/stem.2/Relu'
+       inputs : [{"name": "/stem/stem.0/Conv_output_0", "shape": [1, 64, 256]}]
+       outputs: [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}]
+  [002] Conv name='/block1/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}, {"name": "onnx::Conv_143", "shape": [128, 64, 1], "initializer": true}, {"name": "onnx::Conv_144", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/shortcut/shortcut.0/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 1,048,576
+  [003] Conv name='/block1/conv1/Conv'
+       inputs : [{"name": "/stem/stem.2/Relu_output_0", "shape": [1, 64, 256]}, {"name": "onnx::Conv_146", "shape": [128, 64, 3], "initializer": true}, {"name": "onnx::Conv_147", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/conv1/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 3,145,728
+  [004] Relu name='/block1/Relu'
+       inputs : [{"name": "/block1/conv1/Conv_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Relu_output_0", "shape": [1, 128, 128]}]
+  [005] Conv name='/block1/conv2/Conv'
+       inputs : [{"name": "/block1/Relu_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_149", "shape": [128, 128, 3], "initializer": true}, {"name": "onnx::Conv_150", "shape": [128], "initializer": true}]
+       outputs: [{"name": "/block1/conv2/Conv_output_0", "shape": [1, 128, 128]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 6,291,456
+  [006] Add name='/block1/Add'
+       inputs : [{"name": "/block1/conv2/Conv_output_0", "shape": [1, 128, 128]}, {"name": "/block1/shortcut/shortcut.0/Conv_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Add_output_0", "shape": [1, 128, 128]}]
+  [007] Relu name='/block1/Relu_1'
+       inputs : [{"name": "/block1/Add_output_0", "shape": [1, 128, 128]}]
+       outputs: [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}]
+  [008] Conv name='/block2/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_152", "shape": [256, 128, 1], "initializer": true}, {"name": "onnx::Conv_153", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/shortcut/shortcut.0/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 2,097,152
+  [009] Conv name='/block2/conv1/Conv'
+       inputs : [{"name": "/block1/Relu_1_output_0", "shape": [1, 128, 128]}, {"name": "onnx::Conv_155", "shape": [256, 128, 3], "initializer": true}, {"name": "onnx::Conv_156", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/conv1/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 6,291,456
+  [010] Relu name='/block2/Relu'
+       inputs : [{"name": "/block2/conv1/Conv_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Relu_output_0", "shape": [1, 256, 64]}]
+  [011] Conv name='/block2/conv2/Conv'
+       inputs : [{"name": "/block2/Relu_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_158", "shape": [256, 256, 3], "initializer": true}, {"name": "onnx::Conv_159", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/block2/conv2/Conv_output_0", "shape": [1, 256, 64]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 12,582,912
+  [012] Add name='/block2/Add'
+       inputs : [{"name": "/block2/conv2/Conv_output_0", "shape": [1, 256, 64]}, {"name": "/block2/shortcut/shortcut.0/Conv_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Add_output_0", "shape": [1, 256, 64]}]
+  [013] Relu name='/block2/Relu_1'
+       inputs : [{"name": "/block2/Add_output_0", "shape": [1, 256, 64]}]
+       outputs: [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}]
+  [014] Conv name='/block3/shortcut/shortcut.0/Conv'
+       inputs : [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_161", "shape": [512, 256, 1], "initializer": true}, {"name": "onnx::Conv_162", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/shortcut/shortcut.0/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [1], "pads": [0, 0], "strides": [2]}
+       MACs   : 4,194,304
+  [015] Conv name='/block3/conv1/Conv'
+       inputs : [{"name": "/block2/Relu_1_output_0", "shape": [1, 256, 64]}, {"name": "onnx::Conv_164", "shape": [512, 256, 3], "initializer": true}, {"name": "onnx::Conv_165", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [2]}
+       MACs   : 12,582,912
+  [016] Relu name='/block3/Relu'
+       inputs : [{"name": "/block3/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Relu_output_0", "shape": [1, 512, 32]}]
+  [017] Conv name='/block3/conv2/Conv'
+       inputs : [{"name": "/block3/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_167", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_168", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block3/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [018] Add name='/block3/Add'
+       inputs : [{"name": "/block3/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block3/shortcut/shortcut.0/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Add_output_0", "shape": [1, 512, 32]}]
+  [019] Relu name='/block3/Relu_1'
+       inputs : [{"name": "/block3/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [020] Conv name='/block4/conv1/Conv'
+       inputs : [{"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_170", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_171", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block4/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [021] Relu name='/block4/Relu'
+       inputs : [{"name": "/block4/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Relu_output_0", "shape": [1, 512, 32]}]
+  [022] Conv name='/block4/conv2/Conv'
+       inputs : [{"name": "/block4/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_173", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_174", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block4/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [023] Add name='/block4/Add'
+       inputs : [{"name": "/block4/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block3/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Add_output_0", "shape": [1, 512, 32]}]
+  [024] Relu name='/block4/Relu_1'
+       inputs : [{"name": "/block4/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [025] Conv name='/block5/conv1/Conv'
+       inputs : [{"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_176", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_177", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block5/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [026] Relu name='/block5/Relu'
+       inputs : [{"name": "/block5/conv1/Conv_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Relu_output_0", "shape": [1, 512, 32]}]
+  [027] Conv name='/block5/conv2/Conv'
+       inputs : [{"name": "/block5/Relu_output_0", "shape": [1, 512, 32]}, {"name": "onnx::Conv_179", "shape": [512, 512, 3], "initializer": true}, {"name": "onnx::Conv_180", "shape": [512], "initializer": true}]
+       outputs: [{"name": "/block5/conv2/Conv_output_0", "shape": [1, 512, 32]}]
+       attrs  : {"dilations": [1], "group": 1, "kernel_shape": [3], "pads": [1, 1], "strides": [1]}
+       MACs   : 25,165,824
+  [028] Add name='/block5/Add'
+       inputs : [{"name": "/block5/conv2/Conv_output_0", "shape": [1, 512, 32]}, {"name": "/block4/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Add_output_0", "shape": [1, 512, 32]}]
+  [029] Relu name='/block5/Relu_1'
+       inputs : [{"name": "/block5/Add_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/block5/Relu_1_output_0", "shape": [1, 512, 32]}]
+  [030] GlobalAveragePool name='/global_pool/GlobalAveragePool'
+       inputs : [{"name": "/block5/Relu_1_output_0", "shape": [1, 512, 32]}]
+       outputs: [{"name": "/global_pool/GlobalAveragePool_output_0", "shape": [1, 512, 1]}]
+  [031] Constant name='/Constant'
+       inputs : []
+       outputs: [{"name": "/Constant_output_0", "shape": [1]}]
+       attrs  : {"value": "dims: 1\ndata_type: 7\nraw_data: \"\\002\\000\\000\\000\\000\\000\\000\\000\"\n"}
+  [032] Squeeze name='/Squeeze'
+       inputs : [{"name": "/global_pool/GlobalAveragePool_output_0", "shape": [1, 512, 1]}, {"name": "/Constant_output_0", "shape": [1]}]
+       outputs: [{"name": "/Squeeze_output_0", "shape": [1, 512]}]
+  [033] Gemm name='/classifier/classifier.0/Gemm'
+       inputs : [{"name": "/Squeeze_output_0", "shape": [1, 512]}, {"name": "classifier.0.weight", "shape": [256, 512], "initializer": true}, {"name": "classifier.0.bias", "shape": [256], "initializer": true}]
+       outputs: [{"name": "/classifier/classifier.0/Gemm_output_0", "shape": [1, 256]}]
+       attrs  : {"alpha": 1.0, "beta": 1.0, "transB": 1}
+       MACs   : 131,072
+  [034] Relu name='/classifier/classifier.1/Relu'
+       inputs : [{"name": "/classifier/classifier.0/Gemm_output_0", "shape": [1, 256]}]
+       outputs: [{"name": "/classifier/classifier.1/Relu_output_0", "shape": [1, 256]}]
+  [035] Gemm name='/classifier/classifier.3/Gemm'
+       inputs : [{"name": "/classifier/classifier.1/Relu_output_0", "shape": [1, 256]}, {"name": "classifier.3.weight", "shape": [2, 256], "initializer": true}, {"name": "classifier.3.bias", "shape": [2], "initializer": true}]
+       outputs: [{"name": "logits", "shape": [1, 2]}]
+       attrs  : {"alpha": 1.0, "beta": 1.0, "transB": 1}
+       MACs   : 512
+CONV_WEIGHT_RANK_COUNTS: {"3": 14}
+KNOWN_MAC_ESTIMATES_BY_OP:
+  Conv: 174,407,680 MACs (14 node(s))
+  Gemm: 131,584 MACs (2 node(s))
+TOTAL_KNOWN_MAC_ESTIMATE: 174,539,264
+NOTE: MAC estimate covers Conv/Gemm/MatMul where shapes were available; it is not an on-device cycle or energy estimate.
+AUDIT_JSON: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/stage3b_onnx_audit.json
+
+============================================================================
+CROSS-STAGE COMPARISON
+============================================================================
+stage1 nodes= 36 initializers= 32 weights= 5004034 MACs= 174539264
+stage2 nodes= 36 initializers= 32 weights= 5004034 MACs= 174539264
+stage3a nodes= 36 initializers= 32 weights= 5004034 MACs= 174539264
+stage3b nodes= 36 initializers= 32 weights= 5004034 MACs= 174539264
+IDENTICAL_OPERATOR_COUNTS_AND_DOMAINS: True
+SUMMARY_JSON: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/four_stage_onnx_audit.json
+ONNX_GRAPH_AUDIT_COMPLETE
+
+===== DISCOVER INSTALLED VELA =====
+VELA_EXECUTABLE=/home/user/zephyrproject/.py3.12_venv/bin/vela
+5.0.0
+
+===== GENERATE VELA SUPPORTED-OPS REPORT =====
+Report file: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/vela/SUPPORTED_OPS.md
+VELA_SUPPORTED_OPS_REPORT=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/SUPPORTED_OPS.md
+
+===== ETHOS-U55/U65 TFLITE SUPPORTED OPERATORS =====
+## Ethos-U55 and Ethos-U65 TFLite Summary Table
+
+The table below contains TFLite operators that can be placed on the Ethos-U55 and Ethos-U65.  
+If the constraints are not met, then that operator will be scheduled on the CPU instead.  
+For any other TFLite operator not listed, will be left untouched and scheduled on the CPU.  
+Please check the supported operator list for your chosen runtime for further information.
+
+| Operator | TFLite Constraints |
+| --- | --- |
+| ABS | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-abs-constraints) |
+| ADD | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints) |
+| ARG_MAX | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-arg_max-constraints) |
+| AVERAGE_POOL_2D | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-average_pool_2d-constraints) |
+| BATCH_MATMUL | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-batch_matmul-constraints) |
+| CONCATENATION | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-concatenation-constraints) |
+| CONV_2D | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-conv_2d-constraints) |
+| DEPTHWISE_CONV_2D | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-depthwise_conv_2d-constraints) |
+| EXP | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-exp-constraints) |
+| EXPAND_DIMS | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints) |
+| FULLY_CONNECTED | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-fully_connected-constraints) |
+| HARD_SWISH | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-hard_swish-constraints) |
+| LEAKY_RELU | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-leaky_relu-constraints) |
+| LOG | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-log-constraints) |
+| LOGISTIC | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-logistic-constraints) |
+| MAXIMUM | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-maximum-constraints) |
+| MAX_POOL_2D | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-max_pool_2d-constraints) |
+| MEAN | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-mean-constraints) |
+| MINIMUM | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-minimum-constraints) |
+| MIRROR_PAD | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-mirror_pad-constraints) |
+| MUL | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints) |
+| PACK | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-pack-constraints) |
+| PAD | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-pad-constraints) |
+| PADV2 | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-padv2-constraints) |
+| PRELU | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-prelu-constraints) |
+| QUANTIZE | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-quantize-constraints) |
+| REDUCE_MAX | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-reduce_max-constraints) |
+| REDUCE_MIN | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-reduce_min-constraints) |
+| RELU | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-relu-constraints) |
+| RELU6 | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-relu6-constraints) |
+| RELU_0_TO_1 | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-relu_0_to_1-constraints) |
+| RELU_N1_TO_1 | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-relu_n1_to_1-constraints) |
+| RESHAPE | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints) |
+| RESIZE_BILINEAR | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-resize_bilinear-constraints) |
+| RESIZE_NEAREST_NEIGHBOR | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-resize_nearest_neighbor-constraints) |
+| REVERSE_V2 | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-reverse_v2-constraints) |
+| RSQRT | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-rsqrt-constraints) |
+| SLICE | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-slice-constraints) |
+| SOFTMAX | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-softmax-constraints) |
+| SPLIT | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-split-constraints) |
+| SPLIT_V | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-split_v-constraints) |
+| SQUARED_DIFFERENCE | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-squared_difference-constraints) |
+| SQUEEZE | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints) |
+| STRIDED_SLICE | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-strided_slice-constraints) |
+| SUB | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints) |
+| SUM | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-sum-constraints) |
+| TANH | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-tanh-constraints) |
+| TILE | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-tile-constraints) |
+| TRANSPOSE | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-transpose-constraints) |
+| TRANSPOSE_CONV | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-transpose_conv-constraints) |
+| UNIDIRECTIONAL_SEQUENCE_LSTM | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-unidirectional_sequence_lstm-constraints) |
+| UNPACK | [Generic](#ethos-u55-and-ethos-u65-tflite-generic-constraints), [Specific](#ethos-u55-and-ethos-u65-tflite-unpack-constraints) |
+
+## Ethos-U85 TFLite Summary Table
+
+===== FINAL ARTIFACTS =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/audit_onnx.py (12416 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/four_stage_onnx_audit.json (169187 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/stage1_onnx_audit.json (34533 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/stage2_onnx_audit.json (34533 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/stage3a_onnx_audit.json (34535 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/stage3b_onnx_audit.json (34535 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/SUPPORTED_OPS.md (54745 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125/vela/SUPPORTED_OPS.md (54745 bytes)
+
+===== FINAL STATUS =====
+ONNX_GRAPH_AUDIT=PASS
+TFLITE_CONVERSION=NOT_RUN
+INT8_QUANTIZATION=NOT_RUN
+VELA_MODEL_COMPILATION=NOT_RUN
+FIRMWARE_BUILD=NOT_RUN
+FLASHING=NOT_RUN
+OSPI_PROGRAMMING=NOT_RUN
+HEATSTROKE_SOURCE_MODIFIED=NO
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_onnx_operator_audit_20261218_143125.log
+/home/user/sdk-alif/beeinventor/test_heatstroke/chatgpt_scripts/work_demand_onnx_operator_audit_20261218_143125.sh: line 546: BASH: command not found
+
+EXIT_CODE=127
+AUDIT_OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_onnx_operator_audit_20261218_143125
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_onnx_operator_audit_20261218_143125.log

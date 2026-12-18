@@ -1,0 +1,61 @@
+============================================================
+WORK-DEMAND RF EXPORT AND C PARITY TEST
+DATE=2026-12-18T08:33:38+08:00
+WORK_DEMAND=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_port_20261218_20261218_083338
+RF_ENV=/home/user/.venvs/work_demand_rf_172_20261218_083338
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_rf_export_c_parity_20261218_083338.log
+============================================================
+
+===== 1. DISK SPACE =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  153G  109G  59% /
+
+===== 2. ORIGINAL RF SHA256 =====
+082cc2f281eb5dab24c52d7a74ed3bcd3e46b60818c7ad67e99f069a68f040f8  /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/rf_contextual.joblib
+
+===== 3. CREATE ISOLATED PYTHON ENVIRONMENT =====
+Collecting numpy==2.2.6
+  Using cached numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (62 kB)
+Collecting joblib==1.5.2
+  Downloading joblib-1.5.2-py3-none-any.whl.metadata (5.6 kB)
+Collecting scikit-learn==1.7.2
+  Downloading scikit_learn-1.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (11 kB)
+Collecting scipy>=1.8.0 (from scikit-learn==1.7.2)
+  Using cached scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+Collecting threadpoolctl>=3.1.0 (from scikit-learn==1.7.2)
+  Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+Using cached numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.5 MB)
+Downloading joblib-1.5.2-py3-none-any.whl (308 kB)
+Downloading scikit_learn-1.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.5/9.5 MB 81.2 MB/s eta 0:00:00
+Using cached scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+Installing collected packages: threadpoolctl, numpy, joblib, scipy, scikit-learn
+Successfully installed joblib-1.5.2 numpy-2.2.6 scikit-learn-1.7.2 scipy-1.18.1 threadpoolctl-3.8.0
+
+===== 4. PYTHON PACKAGE VERSIONS =====
+Python: 3.12.16 (main, Oct 26 2026, 15:28:01) [GCC 15.2.0]
+NumPy: 2.2.6
+Joblib: 1.5.2
+Scikit-learn: 1.7.2
+
+===== 5. CREATE RF EXPORTER =====
+
+===== 6. RUN EXPORTER =====
+Python: 3.12.16 (main, Oct 26 2026, 15:28:01) [GCC 15.2.0]
+NumPy: 2.2.6
+Joblib: 1.5.2
+Scikit-learn: 1.7.2
+RF model: RandomForestRegressor
+Model metadata: {'window_sec': 32, 'context_sec': 600, 'demand_level_thresholds_hrr': [30, 40, 60, 90], 'note': '推理时 prev_pred_hrr 自回归,首窗口用 init 或实测值。'}
+Feature order: ['init', 'cum_work_sec', 'work_frac', 'n_switches', 'elapsed', 'time_since_switch', 'prev_pred_hrr', 'hr_slope']
+Tree count: 100
+Maximum depth: 8
+Total nodes: 34514
+Traceback (most recent call last):
+  File "/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_port_20261218_20261218_083338/export_rf.py", line 112, in <module>
+    assert max(max(left), max(right)) < 65535
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ERROR] line=355 rc=1

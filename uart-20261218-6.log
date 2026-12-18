@@ -1,0 +1,43 @@
+=~=~=~=~=~=~=~=~=~=~=~= PuTTY log 2026.12.18 22:55:25 =~=~=~=~=~=~=~=~=~=~=~=
+*** Booting Zephyr OS build f7f3f548f357 ***
+HP_BOOT_TRACE: main entered
+HP_BOOT_TRACE: console_getline_init returned
+[00:00:00.002,000] <inf> Main: BeeInventor - PolyU Model1 Test
+
+[00:00:00.004,000] <inf> Main: Version  Build date: Dec 18 2026 @ 22:44:31
+
+HP_BOOT_TRACE: application intro returned
+HP_BOOT_TRACE: ITGU probe bypassed
+HP_BOOT_TRACE: calling MainLoop
+HP_BOOT_TRACE: MainLoop entered
+HP_BOOT_TRACE: before configure_lpgpio
+[00:00:00.010,000] <err> MainLoop: lpgpio invalid
+HP_BOOT_TRACE: configure_lpgpio returned -19
+[00:00:00.012,000] <wrn> MainLoop: LPGPIO setup failed (-19); continuing without button input for this benchmark
+HP_BOOT_TRACE: model pointer=0xc0000000 length=11023200
+[00:00:00.016,000] <inf> MainLoop: =====================
+[00:00:00.018,000] <inf> MainLoop: Combined model pointer: 0xc0000000
+[00:00:00.019,000] <inf> MainLoop: Combined model size: 11023200 bytes
+[00:00:00.021,000] <inf> MainLoop: ============================================================
+[00:00:00.023,000] <inf> MainLoop: WORK-DEMAND FOUR-CNN BENCHMARK START
+[00:00:00.025,000] <inf> MainLoop: Target: E8 RTSS-HP / Ethos-U55-256
+[00:00:00.027,000] <inf> MainLoop: Input: synthetic Work-Demand test vectors
+[00:00:00.029,000] <inf> MainLoop: Timing scope: TFLM RunInference() only
+[00:00:00.031,000] <inf> MainLoop: ============================================================
+[00:00:00.033,000] <inf> WorkDemandRunner: WD_ACTIVATION_SRAM0_PASS addr=0x02000000 size=593920
+[00:00:00.035,000] <inf> WorkDemandRunner: Initialising Work-Demand model at 0xc0aa0000, length=18652944
+[00:00:00.038,000] <inf> WorkDemandRunner: Work-Demand arena=0x2000000 bytes=593920
+[00:00:00.040,000] <inf> WorkDemandRunner: Work-Demand initialisation PASS: FP32 [1,3,512] -> four FP32 [1,2] outputs; Ethos-U present
+[00:00:00.043,000] <inf> MainLoop: WD_BENCH_VECTOR_COUNT=7
+[00:00:00.045,000] <inf> MainLoop: WD_BENCH_WARMUP_RUNS=5
+[00:00:00.046,000] <inf> MainLoop: WD_BENCH_MEASURED_RUNS=50
+[00:00:00.048,000] <inf> MainLoop: WD_BENCH_CYCLE_HZ=400000000
+[00:00:00.277,000] <inf> MainLoop: WD_BENCH_WARMUP_COMPLETE
+[00:00:02.556,000] <inf> MainLoop: WD_BENCH_CYCLES min=18199988 median=18208511 mean=18206702 p95=18212450 max=18212939
+[00:00:02.559,000] <inf> MainLoop: WD_BENCH_LATENCY_US min=45499 median=45521 mean=45516 p95=45531 max=45532
+[00:00:02.562,000] <inf> MainLoop: WD_BENCH_SCOPE=FOUR_CNN_COMBINED_MODEL_RUNINFERENCE_ONLY
+[00:00:02.564,000] <inf> MainLoop: WD_BENCH_INPUT=SYNTHETIC_TEST_VECTORS
+[00:00:02.566,000] <inf> MainLoop: WD_BENCH_REAL_DATA_VALIDATION=NOT_AVAILABLE
+[00:00:02.567,000] <inf> MainLoop: WD_BENCH_HEATSTROKE_INFERENCE=NOT_RUN
+[00:00:02.569,000] <inf> MainLoop: WD_BENCH_PASS
+[00:00:02.570,000] <inf> MainLoop: Work-Demand benchmark completed; entering idle wait.

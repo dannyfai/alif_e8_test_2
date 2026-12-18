@@ -1,0 +1,35 @@
+============================================================
+WORK-DEMAND FP32-ONLY RF FIRMWARE BUILD - FIXED API
+============================================================
+DATE=2026-12-18T10:26:26+08:00
+SOURCE_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_cpu_bench_retry_20261218_100210_883667/zephyr_app
+NEW_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_fp32_only_fixed_20261218_102626/zephyr_app
+BUILD_DIR=/home/user/sdk-alif/build_work_demand_rf_fp32_only_fixed_20261218_102626
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_rf_fp32_only_fixed_20261218_102626.log
+
+===== DISK SPACE =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  154G  108G  59% /
+
+===== VALIDATED SOURCE CHECKSUMS =====
+include/rf_eval.h
+  SHA256: b40efd1ce1d1ba1a3b73459e8289829a37b84e84c9583fdbb2e934e643703238
+include/work_demand_rf_fp32.h
+  SHA256: d7513e4cdca2c4e6347a510c8e2e346e204d3b442a44951172680a0b5796fe2d
+[PASS] Actual evaluator API verified.
+
+===== COPY APPLICATION =====
+[PASS] Original benchmark application preserved.
+
+[PASS] Created isolated FP32-only evaluator.
+
+===== REMOVE FP64 MODEL HEADER =====
+[PASS] FP64 model export header removed from new application.
+[PASS] Benchmark vector header removed.
+[PASS] Created one-inference FP32 main.c.
+
+===== SOURCE AUDIT =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_fp32_only_fixed_20261218_102626/zephyr_app/src/rf_host_audit.c:83:        int rc64 = wd_rf_eval_fp64(x, &p64);
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_fp32_only_fixed_20261218_102626/zephyr_app/src/rf_host_audit.c:85:        int rc32d = wd_rf_eval_fp32_fp64acc(x, &p32d);
+[FAIL] FP64 or benchmark references found.

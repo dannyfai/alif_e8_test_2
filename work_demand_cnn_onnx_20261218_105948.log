@@ -1,0 +1,214 @@
+============================================================
+WORK-DEMAND FOUR-STAGE CNN FP32 ONNX EXPORT
+============================================================
+DATE=2026-12-18T10:59:48+08:00
+SOURCE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_cnn_onnx_20261218_105948.log
+
+===== DISK SPACE =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5  275G  154G  108G  59% /
+
+===== SOURCE CHECKS =====
+stage1_best.pth
+  EXPECTED=8caa1fc8cc27a08f56b87ca571ee40ce4c1c2fc4d254d6c3a1fec3a4415620a6
+  ACTUAL  =8caa1fc8cc27a08f56b87ca571ee40ce4c1c2fc4d254d6c3a1fec3a4415620a6
+stage3b_best.pth
+  EXPECTED=ad565f3fc92af1eeac947b26c267757fcf564ed5780e2c0c860e4b762b851670
+  ACTUAL  =ad565f3fc92af1eeac947b26c267757fcf564ed5780e2c0c860e4b762b851670
+stage2_best.pth
+  EXPECTED=85c6fdec7ff238b6f8f438774953c16556bc3613fe8eac0a6cee7816f2ee34c6
+  ACTUAL  =85c6fdec7ff238b6f8f438774953c16556bc3613fe8eac0a6cee7816f2ee34c6
+stage3a_best.pth
+  EXPECTED=a54ac28a70394007b5328e569b66299236e3c5049094328e6b16ce6b6766f07b
+  ACTUAL  =a54ac28a70394007b5328e569b66299236e3c5049094328e6b16ce6b6766f07b
+[PASS] All four original CNN checkpoints verified.
+
+===== PYTHON ENVIRONMENT =====
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+ModuleNotFoundError: No module named 'torch'
+[INFO] Installing pinned export dependencies.
+Requirement already satisfied: pip in ./beeinventor/test_heatstroke/.venvs/work_demand_onnx_torch251/lib/python3.12/site-packages (25.0.1)
+Collecting pip
+  Downloading pip-26.3.1-py3-none-any.whl.metadata (4.6 kB)
+Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 23.0 MB/s eta 0:00:00
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 25.0.1
+    Uninstalling pip-25.0.1:
+      Successfully uninstalled pip-25.0.1
+Successfully installed pip-26.3.1
+Looking in indexes: https://download.pytorch.org/whl/cpu
+Collecting torch==2.5.1
+  Using cached torch-2.5.1%2Bcpu-cp312-cp312-linux_x86_64.whl (174.6 MB)
+Collecting filelock (from torch==2.5.1)
+  Downloading filelock-4.6.1-py3-none-any.whl.metadata (2.3 kB)
+Collecting typing-extensions>=4.8.0 (from torch==2.5.1)
+  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting networkx (from torch==2.5.1)
+  Using cached networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+Collecting jinja2 (from torch==2.5.1)
+  Using cached jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting fsspec (from torch==2.5.1)
+  Using cached fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting setuptools (from torch==2.5.1)
+  Using cached setuptools-78.1.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting sympy==1.13.1 (from torch==2.5.1)
+  Using cached sympy-1.13.1-py3-none-any.whl.metadata (12 kB)
+Collecting mpmath<1.4,>=1.1.0 (from sympy==1.13.1->torch==2.5.1)
+  Using cached mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting MarkupSafe>=2.0 (from jinja2->torch==2.5.1)
+  Using cached markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Using cached sympy-1.13.1-py3-none-any.whl (6.2 MB)
+Using cached mpmath-1.3.0-py3-none-any.whl (536 kB)
+Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading filelock-4.6.1-py3-none-any.whl (250 kB)
+Using cached fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Using cached jinja2-3.1.6-py3-none-any.whl (134 kB)
+Using cached markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Using cached networkx-3.7-py3-none-any.whl (2.1 MB)
+Using cached setuptools-78.1.0-py3-none-any.whl (1.3 MB)
+Installing collected packages: mpmath, typing-extensions, sympy, setuptools, networkx, MarkupSafe, fsspec, filelock, jinja2, torch
+
+Successfully installed MarkupSafe-3.0.3 filelock-4.6.1 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 setuptools-78.1.0 sympy-1.13.1 torch-2.5.1+cpu typing-extensions-4.16.0
+Collecting numpy==1.26.4
+  Downloading numpy-1.26.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (61 kB)
+Collecting onnx==1.17.0
+  Downloading onnx-1.17.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (16 kB)
+Collecting onnxruntime==1.20.1
+  Using cached onnxruntime-1.20.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (4.5 kB)
+Collecting protobuf>=3.20.2 (from onnx==1.17.0)
+  Downloading protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+Collecting coloredlogs (from onnxruntime==1.20.1)
+  Using cached coloredlogs-15.0.1-py2.py3-none-any.whl.metadata (12 kB)
+Collecting flatbuffers (from onnxruntime==1.20.1)
+  Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+Collecting packaging (from onnxruntime==1.20.1)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Requirement already satisfied: sympy in ./beeinventor/test_heatstroke/.venvs/work_demand_onnx_torch251/lib/python3.12/site-packages (from onnxruntime==1.20.1) (1.13.1)
+Collecting humanfriendly>=9.1 (from coloredlogs->onnxruntime==1.20.1)
+  Downloading humanfriendly-10.1-py2.py3-none-any.whl.metadata (9.2 kB)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./beeinventor/test_heatstroke/.venvs/work_demand_onnx_torch251/lib/python3.12/site-packages (from sympy->onnxruntime==1.20.1) (1.3.0)
+Downloading numpy-1.26.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (18.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.0/18.0 MB 81.6 MB/s  0:00:00
+Downloading onnx-1.17.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.0/16.0 MB 88.5 MB/s  0:00:00
+Using cached onnxruntime-1.20.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (13.3 MB)
+Downloading protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+Using cached coloredlogs-15.0.1-py2.py3-none-any.whl (46 kB)
+Downloading humanfriendly-10.1-py2.py3-none-any.whl (86 kB)
+Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Installing collected packages: flatbuffers, protobuf, packaging, numpy, humanfriendly, onnx, coloredlogs, onnxruntime
+
+Successfully installed coloredlogs-15.0.1 flatbuffers-26.12.11 humanfriendly-10.1 numpy-1.26.4 onnx-1.17.0 onnxruntime-1.20.1 packaging-26.4 protobuf-7.37.0
+Python: 3.12.16 (main, Oct 26 2026, 15:28:01) [GCC 15.2.0]
+PyTorch: 2.5.1+cpu
+NumPy: 1.26.4
+ONNX: 1.17.0
+ONNX Runtime: 1.20.1
+
+===== CREATE EXPORTER =====
+
+===== RUN FOUR-STAGE EXPORT AND VALIDATION =====
+PyTorch: 2.5.1+cpu
+ONNX: 1.17.0
+ONNX Runtime: 1.20.1
+Input: FP32 [1,3,512], XYZ acceleration in g, no normalization
+Output: FP32 [1,2] stage logits
+Synthetic smoke vectors: 7
+These vectors are NOT calibration or accuracy-validation data.
+
+===== EXPORT stage1 =====
+Checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage1_best.pth
+Checkpoint bytes: 20102718
+Checkpoint SHA256: 8caa1fc8cc27a08f56b87ca571ee40ce4c1c2fc4d254d6c3a1fec3a4415620a6
+Architecture: cnn
+Parameters: 5008834
+ONNX bytes: 20022187
+ONNX SHA256: 4e66b9b68a23faf58d26eb0eeb79c4e56825311058a695a5e37272e2614bf02c
+PyTorch vs ONNX max_abs: 1.5497208e-06
+PyTorch vs ONNX RMSE: 8.791144e-07
+[PASS] stage1
+
+===== EXPORT stage2 =====
+Checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage2_best.pth
+Checkpoint bytes: 20102718
+Checkpoint SHA256: 85c6fdec7ff238b6f8f438774953c16556bc3613fe8eac0a6cee7816f2ee34c6
+Architecture: cnn
+Parameters: 5008834
+ONNX bytes: 20022187
+ONNX SHA256: eae58a78c58daf896e6ec0f4e9d0a72114083937a57e69c179b8048eed17e8b5
+PyTorch vs ONNX max_abs: 1.1920929e-06
+PyTorch vs ONNX RMSE: 7.0277355e-07
+[PASS] stage2
+
+===== EXPORT stage3a =====
+Checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3a_best.pth
+Checkpoint bytes: 20101850
+Checkpoint SHA256: a54ac28a70394007b5328e569b66299236e3c5049094328e6b16ce6b6766f07b
+Architecture: cnn
+Parameters: 5008834
+ONNX bytes: 20022187
+ONNX SHA256: b4c7889fa7171a34332324b8d602695398574e6fb5ff45d5627375d26c3eef9c
+PyTorch vs ONNX max_abs: 1.7881393e-06
+PyTorch vs ONNX RMSE: 5.586445e-07
+[PASS] stage3a
+
+===== EXPORT stage3b =====
+Checkpoint: /home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model/models/classifier/stage3b_best.pth
+Checkpoint bytes: 20101850
+Checkpoint SHA256: ad565f3fc92af1eeac947b26c267757fcf564ed5780e2c0c860e4b762b851670
+Architecture: cnn
+Parameters: 5008834
+ONNX bytes: 20022187
+ONNX SHA256: 06bd722a0ba0fd626ce2ce73743f33ff0042f3194f1a5fc511c5bc672c948676
+PyTorch vs ONNX max_abs: 1.1920929e-06
+PyTorch vs ONNX RMSE: 4.5634425e-07
+[PASS] stage3b
+
+===== FINAL RESULT =====
+Cascade PyTorch/ONNX max_abs: 3.8743019e-07
+Cascade PyTorch/ONNX RMSE: 1.1778658e-07
+[PASS] All four individual CNN exports
+[PASS] Five-class cascade probability parity
+MANIFEST: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/validation/onnx_export_manifest.json
+WORK_DEMAND_FOUR_CNN_ONNX_EXPORT_PASS
+
+===== OUTPUT FILES =====
+total 77M
+-rw-rw-r-- 1 user user 20M Dec 18 11:00 stage1_fp32_opset17.onnx
+-rw-rw-r-- 1 user user 20M Dec 18 11:00 stage2_fp32_opset17.onnx
+-rw-rw-r-- 1 user user 20M Dec 18 11:00 stage3a_fp32_opset17.onnx
+-rw-rw-r-- 1 user user 20M Dec 18 11:00 stage3b_fp32_opset17.onnx
+total 56K
+-rw-rw-r-- 1 user user  684 Dec 18 11:00 cascade_probabilities.npz
+-rw-rw-r-- 1 user user 3.3K Dec 18 11:00 onnx_export_manifest.json
+-rw-rw-r-- 1 user user 2.1K Dec 18 11:00 stage_logits_pytorch_vs_onnx.npz
+-rw-rw-r-- 1 user user  43K Dec 18 11:00 synthetic_test_vectors_NOT_FOR_CALIBRATION.npy
+
+===== ONNX CHECKSUMS =====
+4e66b9b68a23faf58d26eb0eeb79c4e56825311058a695a5e37272e2614bf02c  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage1_fp32_opset17.onnx
+eae58a78c58daf896e6ec0f4e9d0a72114083937a57e69c179b8048eed17e8b5  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage2_fp32_opset17.onnx
+b4c7889fa7171a34332324b8d602695398574e6fb5ff45d5627375d26c3eef9c  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage3a_fp32_opset17.onnx
+06bd722a0ba0fd626ce2ce73743f33ff0042f3194f1a5fc511c5bc672c948676  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx/stage3b_fp32_opset17.onnx
+
+===== FINAL STATUS =====
+BUILD_STATUS=WORK_DEMAND_FOUR_CNN_ONNX_EXPORT_PASS
+SOURCE=/home/user/sdk-alif/beeinventor/PolyU/Work_Demand_Model
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948
+ONNX_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/onnx
+VALIDATION=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_cnn_onnx_20261218_105948/validation/onnx_export_manifest.json
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_cnn_onnx_20261218_105948.log
+NO_INT8_QUANTIZATION=YES
+NO_VELA_COMPILATION=YES
+NO_FIRMWARE_BUILD=YES
+NO_FLASHING=YES
+NO_OSPI_PROGRAMMING=YES
+HEATSTROKE_SOURCE_MODIFIED=NO
+
+EXIT_CODE=0
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_cnn_onnx_20261218_105948.log

@@ -1,0 +1,356 @@
+============================================================
+WORK-DEMAND U55-256 OBJECT AND MODEL AUDIT
+DATE=2026-12-18T19:41:13+08:00
+BUILD=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_256_object_audit_20261218_194113.log
+============================================================
+
+===== 1. OBJECT FILE PATHS =====
+MAIN_OBJ=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/CMakeFiles/app.dir/src/use_case/alif_asr/src/MainLoop.cc.obj
+WD_OBJ=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/CMakeFiles/app.dir/src/use_case/work_demand/src/WorkDemandRunner.cpp.obj
+
+===== 2. MAINLOOP OBJECT: ACTIVATION SYMBOL =====
+
+===== 3. MAINLOOP OBJECT: SRAM0/BSS SECTIONS =====
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/CMakeFiles/app.dir/src/use_case/alif_asr/src/MainLoop.cc.obj:     file format elf32-littlearm
+ 17 .bss          00000000  00000000  00000000  000000e4  2**0
+ 47 .bss._ZL15button_wait_sem 00000010  00000000  00000000  00000968  2**2
+ 48 .bss.button_pressed 00000001  00000000  00000000  00000968  2**0
+
+===== 4. MAINLOOP OBJECT: RELOCATIONS =====
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/CMakeFiles/app.dir/src/use_case/alif_asr/src/MainLoop.cc.obj:     file format elf32-littlearm
+
+===== 5. WORK-DEMAND OBJECT: ACTIVATION SYMBOL =====
+00000000 00091000 d (anonymous namespace)::g_workDemandActivationBuf
+
+===== 6. WORK-DEMAND OBJECT: SRAM0 SECTION =====
+/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/CMakeFiles/app.dir/src/use_case/work_demand/src/WorkDemandRunner.cpp.obj:     file format elf32-littlearm
+  2 .bss          00000000  00000000  00000000  00000034  2**0
+ 12 SRAM0         00091000  00000000  00000000  00000940  2**4
+
+===== 7. FINAL ELF: MAINLOOP AND ACTIVATION SYMBOLS =====
+80216e1c 00000008 R log_const_MainLoop
+00000000 a MainLoop.cc
+802041e8 00000070 T MainLoop()
+02000000 00091000 b (anonymous namespace)::g_workDemandActivationBuf
+
+===== 8. SOURCE: MAINLOOP MODEL AND BENCHMARK FLOW =====
+   580	}
+   581	
+   582	void MainLoop()
+   583	{
+   584	    printk("HP_BOOT_TRACE: MainLoop entered\r\n");
+   585	    por_boot = true;
+   586	    k_sem_init(&button_wait_sem, 0, 1);
+   587	
+   588	    printk("HP_BOOT_TRACE: before configure_lpgpio\r\n");
+   589	    const int lpgpioRet = configure_lpgpio();
+   590	    printk("HP_BOOT_TRACE: configure_lpgpio returned %d\r\n", lpgpioRet);
+   591	    if (lpgpioRet) {
+   592	        LOG_ERR("Failed to configure LPGPIO for button input");
+   593	        return;
+   594	    }
+   595	
+   596	    const uint8_t* modelPointer =
+   597	        arm::app::polyu_heatstroke::GetModelPointer();
+   598	    const size_t modelLength =
+   599	        arm::app::polyu_heatstroke::GetModelLen();
+   600	    printk("HP_BOOT_TRACE: model pointer=%p length=%u\r\n",
+   601	           static_cast<const void*>(modelPointer),
+   602	           static_cast<unsigned int>(modelLength));
+   603	
+   604	    if (modelPointer == nullptr || modelLength == 0U) {
+   605	        LOG_ERR("Combined heat-stress model pointer or length is invalid");
+   606	        return;
+   607	    }
+   608	
+   609	    LOG_INF("=====================");
+   610	    LOG_INF("Combined model pointer: %p",
+   611	            static_cast<const void*>(modelPointer));
+   612	    LOG_INF("Combined model size: %u bytes",
+   613	            static_cast<unsigned int>(modelLength));
+   614	
+   615	    /* MLEK MemoryRegion is mutable; the generated model itself is const. */
+   616	    arm::app::fwk::iface::MemoryRegion modelMem{
+   617	        const_cast<uint8_t*>(modelPointer), modelLength};
+   618	
+   619	    arm::app::fwk::iface::MemoryRegion computeMem{
+   620	        arm::app::activationBuf, sizeof(arm::app::activationBuf)};
+   621	
+   622	    PolyUModel1 model;
+   623	
+   624	    printk("HP_BOOT_TRACE: entering model.Init\r\n");
+   625	    if (!model.Init(computeMem, modelMem)) {
+   626	        LOG_ERR("Failed to initialise combined heat-stress model");
+   627	        return;
+   628	    }
+   629	
+   630	    printk("HP_BOOT_TRACE: model.Init SUCCESS\r\n");
+   631	    LOG_INF("Combined heat-stress model initialisation: OK");
+   632	    LOG_INF("Contains Ethos-U operators: %s",
+   633	            model.ContainsEthosUOperator() ? "yes" : "no");
+   634	
+   635	    if (!VerifyTensorInterface(model)) {
+   636	        LOG_ERR("Combined heat-stress model I/O contract verification failed");
+   637	        return;
+   638	    }
+   639	
+   640	    LOG_INF("Combined heat-stress model I/O contract verified.");
+   641	
+   642	    // --------------------------------------------------------
+   643	    // Work-Demand CNN-only latency benchmark.
+   644	    // Heat-Stroke is initialised above to preserve the combined
+   645	    // application memory layout, but no Heat-Stroke inference
+   646	    // is executed in this benchmark.
+   647	    // --------------------------------------------------------
+   648	
+   649	    LOG_INF("============================================================");
+   650	    LOG_INF("WORK-DEMAND FOUR-CNN BENCHMARK START");
+   651	    LOG_INF("Target: E8 RTSS-HP / Ethos-U55-256");
+   652	    LOG_INF("Input: synthetic Work-Demand test vectors");
+   653	    LOG_INF("Timing scope: TFLM RunInference() only");
+   654	    LOG_INF("============================================================");
+   655	
+   656	    WorkDemandRunner workDemandRunner;
+   657	
+   658	    if (!workDemandRunner.Init()) {
+   659	        LOG_ERR("Work-Demand model initialisation failed");
+   660	        return;
+   661	    }
+   662	
+   663	    const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+   664	    if (wdVectorCount == 0U) {
+   665	        LOG_ERR("Work-Demand test vector count is zero");
+   666	        return;
+   667	    }
+   668	
+   669	    constexpr std::size_t kWarmupRuns = 5U;
+   670	    constexpr std::size_t kMeasuredRuns = 50U;
+   671	
+   672	    std::uint32_t wdCycles[kMeasuredRuns]{};
+   673	
+   674	    const std::uint32_t cycleHz = sys_clock_hw_cycles_per_sec();
+   675	    if (cycleHz == 0U) {
+   676	        LOG_ERR("System cycle-counter frequency is zero");
+   677	        return;
+   678	    }
+   679	
+   680	    LOG_INF("WD_BENCH_VECTOR_COUNT=%u",
+   681	            static_cast<unsigned int>(wdVectorCount));
+   682	    LOG_INF("WD_BENCH_WARMUP_RUNS=%u",
+   683	            static_cast<unsigned int>(kWarmupRuns));
+   684	    LOG_INF("WD_BENCH_MEASURED_RUNS=%u",
+   685	            static_cast<unsigned int>(kMeasuredRuns));
+   686	    LOG_INF("WD_BENCH_CYCLE_HZ=%u",
+   687	            static_cast<unsigned int>(cycleHz));
+   688	
+   689	    // Warm-up executions are excluded from the reported statistics.
+   690	    for (std::size_t i = 0U; i < kWarmupRuns; ++i) {
+   691	        const std::size_t slot = i % wdVectorCount;
+   692	        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+   693	            LOG_ERR("Work-Demand warm-up failed at run %u",
+   694	                    static_cast<unsigned int>(i));
+   695	            return;
+   696	        }
+   697	    }
+   698	
+   699	    LOG_INF("WD_BENCH_WARMUP_COMPLETE");
+   700	
+   701	    // Each timed sample measures only RunInference().
+   702	    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+   703	        const std::size_t slot = (kWarmupRuns + i) % wdVectorCount;
+   704	
+   705	        if (!workDemandRunner.RunOnce(slot, &wdCycles[i], true)) {
+   706	            LOG_ERR("Work-Demand measured inference failed at run %u",
+   707	                    static_cast<unsigned int>(i));
+   708	            return;
+   709	        }
+   710	    }
+   711	
+   712	    std::uint64_t totalCycles = 0ULL;
+   713	    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+   714	        totalCycles += wdCycles[i];
+   715	    }
+   716	
+   717	    std::sort(wdCycles, wdCycles + kMeasuredRuns);
+   718	
+   719	    const std::uint32_t minCycles = wdCycles[0U];
+   720	    const std::uint32_t medianCycles = static_cast<std::uint32_t>(
+   721	        (static_cast<std::uint64_t>(wdCycles[24U]) +
+   722	         static_cast<std::uint64_t>(wdCycles[25U])) / 2ULL);
+   723	    const std::uint32_t meanCycles = static_cast<std::uint32_t>(
+   724	        totalCycles / kMeasuredRuns);
+   725	    const std::uint32_t p95Cycles = wdCycles[47U];
+   726	    const std::uint32_t maxCycles = wdCycles[kMeasuredRuns - 1U];
+   727	
+   728	    const auto cyclesToUs = [cycleHz](const std::uint32_t cycles) {
+   729	        return (static_cast<std::uint64_t>(cycles) * 1000000ULL) /
+   730	               static_cast<std::uint64_t>(cycleHz);
+   731	    };
+   732	
+   733	    LOG_INF("WD_BENCH_CYCLES min=%u median=%u mean=%u p95=%u max=%u",
+   734	            static_cast<unsigned int>(minCycles),
+   735	            static_cast<unsigned int>(medianCycles),
+   736	            static_cast<unsigned int>(meanCycles),
+   737	            static_cast<unsigned int>(p95Cycles),
+   738	            static_cast<unsigned int>(maxCycles));
+   739	
+   740	    LOG_INF("WD_BENCH_LATENCY_US min=%llu median=%llu mean=%llu p95=%llu max=%llu",
+   741	            static_cast<unsigned long long>(cyclesToUs(minCycles)),
+   742	            static_cast<unsigned long long>(cyclesToUs(medianCycles)),
+   743	            static_cast<unsigned long long>(cyclesToUs(meanCycles)),
+   744	            static_cast<unsigned long long>(cyclesToUs(p95Cycles)),
+   745	            static_cast<unsigned long long>(cyclesToUs(maxCycles)));
+   746	
+   747	    LOG_INF("WD_BENCH_SCOPE=FOUR_CNN_COMBINED_MODEL_RUNINFERENCE_ONLY");
+   748	    LOG_INF("WD_BENCH_INPUT=SYNTHETIC_TEST_VECTORS");
+   749	    LOG_INF("WD_BENCH_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+   750	    LOG_INF("WD_BENCH_HEATSTROKE_INFERENCE=NOT_RUN");
+   751	    LOG_INF("WD_BENCH_PASS");
+   752	
+   753	    // Keep the firmware alive without running additional inference.
+   754	    LOG_INF("Work-Demand benchmark completed; entering idle wait.");
+   755	    while (true) {
+   756	        k_sleep(K_SECONDS(1));
+   757	    }
+   758	
+   759	
+   760	    if (!RunHeatstrokeSmokeInference(model)) {
+   761	        LOG_ERR("One-sample heat-stress inference failed");
+   762	        return;
+   763	    }
+   764	    LOG_INF("One-sample heat-stress inference: COMPLETE.");
+   765	}
+
+===== 9. LINKER MAP: MAINLOOP / SRAM0 =====
+1283:                              app/libapp.a(MainLoop.cc.obj) (memcpy)
+1285:                              app/libapp.a(MainLoop.cc.obj) (memmove)
+1297:                              app/libapp.a(MainLoop.cc.obj) (strcmp)
+1375:                              app/libapp.a(WorkDemandRunner.cpp.obj) (__aeabi_ldivmod)
+1377:                              app/libapp.a(WorkDemandRunner.cpp.obj) (__aeabi_uldivmod)
+1417: .group         0x0000000000000000       0x10 app/libapp.a(MainLoop.cc.obj)
+1418: .group         0x0000000000000000       0x10 app/libapp.a(MainLoop.cc.obj)
+1419: .group         0x0000000000000000        0x8 app/libapp.a(MainLoop.cc.obj)
+1420: .group         0x0000000000000000        0x8 app/libapp.a(MainLoop.cc.obj)
+1421: .group         0x0000000000000000        0xc app/libapp.a(MainLoop.cc.obj)
+1422: .group         0x0000000000000000        0xc app/libapp.a(MainLoop.cc.obj)
+1423: .group         0x0000000000000000        0x8 app/libapp.a(MainLoop.cc.obj)
+1424: .group         0x0000000000000000        0x8 app/libapp.a(MainLoop.cc.obj)
+1425: .group         0x0000000000000000        0xc app/libapp.a(MainLoop.cc.obj)
+1426: .group         0x0000000000000000        0xc app/libapp.a(MainLoop.cc.obj)
+1427: .group         0x0000000000000000        0x8 app/libapp.a(MainLoop.cc.obj)
+1428: .group         0x0000000000000000        0xc app/libapp.a(MainLoop.cc.obj)
+1429: .group         0x0000000000000000       0x14 app/libapp.a(MainLoop.cc.obj)
+1430: .group         0x0000000000000000        0xc app/libapp.a(MainLoop.cc.obj)
+1431: .group         0x0000000000000000        0xc app/libapp.a(MainLoop.cc.obj)
+1432: .text          0x0000000000000000        0x0 app/libapp.a(MainLoop.cc.obj)
+1433: .data          0x0000000000000000        0x0 app/libapp.a(MainLoop.cc.obj)
+1434: .bss           0x0000000000000000        0x0 app/libapp.a(MainLoop.cc.obj)
+1436:                0x0000000000000000        0x2 app/libapp.a(MainLoop.cc.obj)
+1438:                0x0000000000000000        0x2 app/libapp.a(MainLoop.cc.obj)
+1440:                0x0000000000000000       0x2a app/libapp.a(MainLoop.cc.obj)
+1442:                0x0000000000000000       0x2c app/libapp.a(MainLoop.cc.obj)
+1444:                0x0000000000000000       0x10 app/libapp.a(MainLoop.cc.obj)
+1446:                0x0000000000000000       0x10 app/libapp.a(MainLoop.cc.obj)
+1448:                0x0000000000000000       0x3a app/libapp.a(MainLoop.cc.obj)
+1450:                0x0000000000000000       0x3a app/libapp.a(MainLoop.cc.obj)
+1452:                0x0000000000000000       0x30 app/libapp.a(MainLoop.cc.obj)
+1454:                0x0000000000000000       0x30 app/libapp.a(MainLoop.cc.obj)
+1456:                0x0000000000000000       0x84 app/libapp.a(MainLoop.cc.obj)
+1458:                0x0000000000000000       0x42 app/libapp.a(MainLoop.cc.obj)
+1460:                0x0000000000000000       0xc4 app/libapp.a(MainLoop.cc.obj)
+1462:                0x0000000000000000       0x31 app/libapp.a(MainLoop.cc.obj)
+1464:                0x0000000000000000       0x50 app/libapp.a(MainLoop.cc.obj)
+1466:                0x0000000000000000       0xcc app/libapp.a(MainLoop.cc.obj)
+1468:                0x0000000000000000       0x2c app/libapp.a(MainLoop.cc.obj)
+1470:                0x0000000000000000       0x26 app/libapp.a(MainLoop.cc.obj)
+1472:                0x0000000000000000       0x30 app/libapp.a(MainLoop.cc.obj)
+1474:                0x0000000000000000       0x14 app/libapp.a(MainLoop.cc.obj)
+1476:                0x0000000000000000       0x14 app/libapp.a(MainLoop.cc.obj)
+1478:                0x0000000000000000       0x26 app/libapp.a(MainLoop.cc.obj)
+1480:                0x0000000000000000       0xb7 app/libapp.a(MainLoop.cc.obj)
+1482:                0x0000000000000000      0x14c app/libapp.a(MainLoop.cc.obj)
+1484:                0x0000000000000000       0x18 app/libapp.a(MainLoop.cc.obj)
+1486:                0x0000000000000000        0x1 app/libapp.a(MainLoop.cc.obj)
+1652: .text          0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1653: .data          0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1654: .bss           0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1656:                0x0000000000000000       0x70 app/libapp.a(WorkDemandRunner.cpp.obj)
+1658:                0x0000000000000000       0x1e app/libapp.a(WorkDemandRunner.cpp.obj)
+1660:                0x0000000000000000       0x29 app/libapp.a(WorkDemandRunner.cpp.obj)
+1662:                0x0000000000000000       0x54 app/libapp.a(WorkDemandRunner.cpp.obj)
+1664:                0x0000000000000000        0x4 app/libapp.a(WorkDemandRunner.cpp.obj)
+1666:                0x0000000000000000      0x24b app/libapp.a(WorkDemandRunner.cpp.obj)
+1668:                0x0000000000000000      0x1f8 app/libapp.a(WorkDemandRunner.cpp.obj)
+1670:                0x0000000000000000      0x187 app/libapp.a(WorkDemandRunner.cpp.obj)
+1672:                0x0000000000000000      0x220 app/libapp.a(WorkDemandRunner.cpp.obj)
+1674:                0x0000000000000000       0xe0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1676:                0x0000000000000000     0xa800 app/libapp.a(WorkDemandRunner.cpp.obj)
+19753:SRAM0            0x0000000002000000 0x0000000000400000 rw
+19934:                0x00000000802041e8       0x70 app/libapp.a(MainLoop.cc.obj)
+20849:                0x0000000080213240       0x1e app/libapp.a(MainLoop.cc.obj)
+22479:                0x0000000080216e1c        0x8 app/libapp.a(MainLoop.cc.obj)
+22488:                0x0000000080216e34        0x8 app/libapp.a(WorkDemandRunner.cpp.obj)
+22812:                0x00000000802178de       0xb4 app/libapp.a(MainLoop.cc.obj)
+22814:                0x0000000080217992       0x25 app/libapp.a(MainLoop.cc.obj)
+22817:                0x00000000802179b7       0x11 app/libapp.a(WorkDemandRunner.cpp.obj)
+23463: .comment       0x0000000000000020       0x21 app/libapp.a(MainLoop.cc.obj)
+23464: .comment       0x0000000000000020       0x21 app/libapp.a(WorkDemandRunner.cpp.obj)
+23590:                0x0000000000000150       0xd8 app/libapp.a(MainLoop.cc.obj)
+23592:                0x0000000000000228       0x48 app/libapp.a(WorkDemandRunner.cpp.obj)
+23781: .debug_info    0x00000000000036a8    0x876b5 app/libapp.a(MainLoop.cc.obj)
+23782: .debug_info    0x000000000008ad5d    0x5ad26 app/libapp.a(WorkDemandRunner.cpp.obj)
+23885: .debug_abbrev  0x0000000000000944     0x151e app/libapp.a(MainLoop.cc.obj)
+23886: .debug_abbrev  0x0000000000001e62     0x10a1 app/libapp.a(WorkDemandRunner.cpp.obj)
+23989: .debug_line    0x0000000000000fc3     0x23f7 app/libapp.a(MainLoop.cc.obj)
+23990: .debug_line    0x00000000000033ba     0x191f app/libapp.a(WorkDemandRunner.cpp.obj)
+24091: .debug_frame   0x0000000000000080      0x2c4 app/libapp.a(MainLoop.cc.obj)
+24092: .debug_frame   0x0000000000000344       0xcc app/libapp.a(WorkDemandRunner.cpp.obj)
+24212: .debug_str     0x000000000000268a    0xa4649 app/libapp.a(MainLoop.cc.obj)
+24214: .debug_str     0x00000000000a6cd3      0x3f0 app/libapp.a(WorkDemandRunner.cpp.obj)
+24410: .debug_loc     0x0000000000000094     0x2f5e app/libapp.a(MainLoop.cc.obj)
+24411: .debug_loc     0x0000000000002ff2      0x8e4 app/libapp.a(WorkDemandRunner.cpp.obj)
+24517: .debug_ranges  0x00000000000000b8      0x7a8 app/libapp.a(MainLoop.cc.obj)
+24518: .debug_ranges  0x0000000000000860      0x148 app/libapp.a(WorkDemandRunner.cpp.obj)
+24649:                0x0000000000000136       0x3e app/libapp.a(MainLoop.cc.obj)
+24657:                0x000000000000022e       0x3e app/libapp.a(WorkDemandRunner.cpp.obj)
+26044:SRAM0           0x0000000002000000    0x91000
+26045:                0x0000000002000000                __SRAM0_start = .
+26046: *(SORT_BY_ALIGNMENT(SRAM0))
+26047: SRAM0          0x0000000002000000    0x91000 app/libapp.a(WorkDemandRunner.cpp.obj)
+26048: *(SORT_BY_ALIGNMENT(SRAM0.*))
+26049:                0x0000000002091000                __SRAM0_end = .
+26050:                0x0000000000091000                __SRAM0_size = (__SRAM0_end - __SRAM0_start)
+26051:                0x0000000002000000                __SRAM0_load_start = LOADADDR (SRAM0)
+26110:                0x0000000020001028       0x10 app/libapp.a(MainLoop.cc.obj)
+
+===== 10. CMAKE MODEL PATH =====
+428:POLYU_MODEL_PATH:FILEPATH=/home/user/sdk-alif/beeinventor/work_demand_cnn_benchmark_u55_256_sram0_20261218_190427_889581/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+
+===== 11. H256 HEAT-STROKE MODEL CANDIDATE =====
+H256_BYTES=11023200
+4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d  /home/user/sdk-alif/beeinventor/work_demand_cnn_benchmark_u55_256_sram0_20261218_190427_889581/model_candidates/vela_e8_hp_u55_256_20261117.tflite
+
+===== 12. CMAKE-SELECTED H128 MODEL =====
+H128_BYTES=11026208
+b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+
+===== 13. WORK-DEMAND VELA MODEL =====
+WD_MODEL_BYTES=18652944
+9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+
+===== 14. OSPI IMAGE CAPACITY CHECK =====
+OSPI1_IMAGE_BYTES=11026208
+b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3  /home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_sram0_final_20261218_193207/zephyr/ospi1.bin
+Work-Demand XIP offset: 0xAA0000
+Work-Demand expected end: 0x1C69F10
+Current OSPI image end:   0xA83F20
+[CONFIRMED] Current OSPI image does not contain the Work-Demand model.
+
+============================================================
+OBJECT AUDIT COMPLETE
+SOURCE_CHANGES=NO
+BUILD=NO
+FLASHING=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_256_object_audit_20261218_194113.log
+============================================================

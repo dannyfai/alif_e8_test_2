@@ -1,0 +1,300 @@
+=~=~=~=~=~=~=~=~=~=~=~= PuTTY log 2026.12.18 22:26:11 =~=~=~=~=~=~=~=~=~=~=~=
+*** Booting Zephyr OS build f7f3f548f357 ***
+HP_BOOT_TRACE: main entered
+HP_BOOT_TRACE: console_getline_init returned
+[00:00:00.002,000] <inf> Main: BeeInventor - PolyU Model1 Test
+
+[00:00:00.004,000] <inf> Main: Version  Build date: Dec 18 2026 @ 20:20:39
+
+HP_BOOT_TRACE: application intro returned
+HP_BOOT_TRACE: ITGU probe bypassed
+HP_BOOT_TRACE: calling MainLoop
+HP_BOOT_TRACE: MainLoop entered
+HP_BOOT_TRACE: before configure_lpgpio
+[00:00:00.010,000] <err> MainLoop: lpgpio invalid
+HP_BOOT_TRACE: configure_lpgpio returned -19
+[00:00:00.012,000] <wrn> MainLoop: LPGPIO setup failed (-19); continuing without button input for this benchmark
+HP_BOOT_TRACE: model pointer=0xc0000000 length=11023200
+[00:00:00.016,000] <inf> MainLoop: =====================
+[00:00:00.018,000] <inf> MainLoop: Combined model pointer: 0xc0000000
+[00:00:00.019,000] <inf> MainLoop: Combined model size: 11023200 bytes
+[00:00:00.021,000] <inf> MainLoop: ============================================================
+[00:00:00.023,000] <inf> MainLoop: WORK-DEMAND FOUR-CNN BENCHMARK START
+[00:00:00.025,000] <inf> MainLoop: Target: E8 RTSS-HP / Ethos-U55-256
+[00:00:00.027,000] <inf> MainLoop: Input: synthetic Work-Demand test vectors
+[00:00:00.029,000] <inf> MainLoop: Timing scope: TFLM RunInference() only
+[00:00:00.031,000] <inf> MainLoop: ============================================================
+[00:00:00.033,000] <inf> WorkDemandRunner: WD_ACTIVATION_SRAM0_PASS addr=0x02000000 size=593920
+[00:00:00.035,000] <inf> WorkDemandRunner: Initialising Work-Demand model at 0xc0aa0000, length=18652944
+[00:00:00.038,000] <inf> WorkDemandRunner: Work-Demand arena=0x2000000 bytes=593920
+[00:00:00.040,000] <inf> WorkDemandRunner: Work-Demand initialisation PASS: FP32 [1,3,512] -> four FP32 [1,2] outputs; Ethos-U present
+[00:00:00.043,000] <inf> MainLoop: WD_BENCH_VECTOR_COUNT=7
+[00:00:00.045,000] <inf> MainLoop: WD_BENCH_WARMUP_RUNS=5
+[00:00:00.046,000] <inf> MainLoop: WD_BENCH_MEASURED_RUNS=50
+[00:00:00.048,000] <inf> MainLoop: WD_BENCH_CYCLE_HZ=400000000
+TCN_V6_NPU_PROFILE: idx=1 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=0 irq_after=1 irq_delta=1 cumulative_invoke_ms=45 cumulative_irq_delta=1
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=97530 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19905843 operator_cycles_hi=0 operator_cycles_lo=20003373 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19905843 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51905 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41906 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1110 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=874 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=873 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=862 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=2 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=1 irq_after=2 irq_delta=1 cumulative_invoke_ms=90 cumulative_irq_delta=2
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=97956 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19904293 operator_cycles_hi=0 operator_cycles_lo=20002249 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19904293 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=52751 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41623 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=967 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=3 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=2 irq_after=3 irq_delta=1 cumulative_invoke_ms=135 cumulative_irq_delta=3
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96923 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19912756 operator_cycles_hi=0 operator_cycles_lo=20009679 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19912756 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51722 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41593 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=993 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=4 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=3 irq_after=4 irq_delta=1 cumulative_invoke_ms=181 cumulative_irq_delta=4
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109259 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19912813 operator_cycles_hi=0 operator_cycles_lo=20022072 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19912813 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=63994 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41606 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1044 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=5 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=4 irq_after=5 irq_delta=1 cumulative_invoke_ms=226 cumulative_irq_delta=5
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109122 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19912776 operator_cycles_hi=0 operator_cycles_lo=20021898 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19912776 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=63996 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41488 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1023 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+[00:00:00.401,000] <inf> MainLoop: WD_BENCH_WARMUP_COMPLETE
+TCN_V6_NPU_PROFILE: idx=6 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=5 irq_after=6 irq_delta=1 cumulative_invoke_ms=272 cumulative_irq_delta=6
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109131 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19912683 operator_cycles_hi=0 operator_cycles_lo=20021814 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19912683 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=64031 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41458 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1036 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=855 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=7 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=6 irq_after=7 irq_delta=1 cumulative_invoke_ms=317 cumulative_irq_delta=7
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=105272 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19912691 operator_cycles_hi=0 operator_cycles_lo=20017963 cpu_pct_x100=52 ethosu_call_pct_x100=9947 graph_elapsed_ms=51 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19912691 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=60169 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41495 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=993 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=8 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=7 irq_after=8 irq_delta=1 cumulative_invoke_ms=362 cumulative_irq_delta=8
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96802 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19912746 operator_cycles_hi=0 operator_cycles_lo=20009548 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19912746 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51726 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41439 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1022 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=9 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=8 irq_after=9 irq_delta=1 cumulative_invoke_ms=407 cumulative_irq_delta=9
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96833 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19912762 operator_cycles_hi=0 operator_cycles_lo=20009595 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19912762 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51718 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41499 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1001 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=10 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=9 irq_after=10 irq_delta=1 cumulative_invoke_ms=453 cumulative_irq_delta=10
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96788 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19938707 operator_cycles_hi=0 operator_cycles_lo=20035495 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19938707 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51743 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41487 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=943 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=11 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=10 irq_after=11 irq_delta=1 cumulative_invoke_ms=498 cumulative_irq_delta=11
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109095 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19947430 operator_cycles_hi=0 operator_cycles_lo=20056525 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19947430 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=63994 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41470 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1000 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_indexTCN_V6_OPERATOR_PROFITCN_V6_NPU_PROFILE: idx=12 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=11 irq_after=12 irq_delta=1 cumulative_invoke_ms=543 cumulative_irq_delta=12
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=1090u_call_cycles_hi=0 ethosull_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19947500 naLE_TOP: rank=4 op_index=3 classTCN_V6_NPU_PROFILE: idx=13 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=12 irq_after=13 irq_delta=1 cumulative_invoke_ms=588 cumulative_irq_delta=13
+TCN_V6_OPERATOR_PROFILE_SUM47535 graph_elapsed_ms=50 status=0
+TCN_Vank=1 op_index=2 class=ETHOSU_CALL cycles=19947537 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL EQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=14 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=13 irq_after=14 irqraETHOSU_CALL cycles=19947458 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=60151 name=QUT
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=892 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=TCN_V6_NPU_PROFILE: idx=15 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irqTCN_V6_NPU_PROFILE: idx=16 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=15 _KERNEL cycles=41537 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1002 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROTCN_V6_NPU_PROFILE: idx=17 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=16 irq_after=17 irq_delta=1 cumulative_invoke_ms=769 cumulative_irq_delta=17
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_c
+TCN_V6_OPERATOR_PROFILE_TOP: TCN_V6_NPU_PROFILE: idx=18 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=17 irq_after=1891all_cycles_lo=19947382 operator_cycles_hi=0 operator_cycles_lo=20056550 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=TCN_V6_NPU_PROFILE: idx=19 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=18 irq_after=19 irq_class=ETHOS7440 name=ethos-u
+TCN_V6_OPERA=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 TCN_V6_NPU_PROFILE: idx=20 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=19acumulative_invoke_ms=9TCN_V6_NPU_PROFILE: idx=21 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=20 irq_after=21 irq_delta=1 cumulative_invoke_ms=950 cumulative_irq_delta=21
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_1 op_index=2 class=ETHOSU_CALL cycles=19947452 name=ethos-u
+TCN_V6_OPERATOR_PROFILnk=2 op_index=1 class=MCU_KERNEL cycles=60169 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cyclTCN_V6_NPU_PROFILE: idx=22 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=217hos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51741 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: _iEL cycles=1038 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTCN_V6_NPU_PROFILE: idx=23 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=22 irq_af_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZTCN_V6_NPU_PROFILE: idx=24 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irqerator_cycle51720 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: randex=0 class=MCU_KERNEL cycles=41493 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILETOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cyx=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=25 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=24 irq_after=25 irq_delta=1 cumulative_invoke_ms=1130 cumulative_irq_delta=25
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109105 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956165 operator_cycles_hi=0 or_cycles_loapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956165 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 es=41480 name=TRANSP6_OPERATOR_PRP: rank=7 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=26 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=25 irq_after=26 irq_delta=1 cumulative_invoke_ms=1176 cumulative_irq_delta=26
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109157 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956124 operator_cycles_hi=0 operator_cycles_lo=20065281 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956124 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=63988 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41538 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1001 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=4 class=MCU_KERNEL cycles=879 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=27 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=26 irq_after=27 irq_delta=1 cumulative_invoke_ms=1221 cumulative_irq_delta=27
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109143 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956090 operator_cycles_hi=0 operator_cycles_lo=20065233 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956090 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=64029 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41524 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=975 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=28 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=27 irq_after=28 irq_delta=1 cumulative_invoke_ms=1266 cumulative_irq_delta=28
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=105223 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956188 operator_cycles_hi=0 operator_cycles_lo=20061411 cpu_pct_x100=52 ethosu_call_pct_x100=9947 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956188 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=60147 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41494 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=967 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=29 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=28 irq_after=29 irq_delta=1 cumulative_invoke_ms=1311 cumulative_irq_delta=29
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96883 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956221 operator_cycles_hi=0 operator_cycles_lo=20053104 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956221 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51747 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41507 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1014 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=30 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=29 irq_after=30 irq_delta=1 cumulative_invoke_ms=1356 cumulative_irq_delta=30
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96828 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956074 operator_cycles_hi=0 operator_cycles_lo=20052902 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956074 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51721 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41461 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1031 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=31 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=30 irq_after=31 irq_delta=1 cumulative_invoke_ms=1402 cumulative_irq_delta=31
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96824 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956121 operator_cycles_hi=0 operator_cycles_lo=20052945 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956121 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51715 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41501 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=993 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=32 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=31 irq_after=32 irq_delta=1 cumulative_invoke_ms=1447 cumulative_irq_delta=32
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109117 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956151 operator_cycles_hi=0 operator_cycles_lo=20065268 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=51 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956151 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=63996 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41475 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=1015 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=4 class=MCU_KERNEL cycles=880 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=33 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=32 irq_after=33 irq_delta=1 cumulative_invoke_ms=1492 cumulative_irq_delta=33
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109080 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956230 operator_cycles_hi=0 operator_cycles_lo=20065310 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956230 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_i=MCcles=63995 name=QUANTIZE
+TCN_V6_OPERATOR_PROFI=3 op_index=0 class=MCU_KERNEL cycles=41477 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=993 name=DEQUANTIZE
+TCN_4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=34 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=33 irq_after=34 irq_delta=1 cumulative_invoke_ms=1538 cumulative_irq_delta=34
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109105 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956139 operator_cycles_hi=0 operator_cycles_lo=20065244 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956139 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=64006 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41491 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=993 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=87s=MCU_KTCN_V6_NPU_PROFILE: idx=35 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=34 irq_after=35 irq_delta=1 cumulative_invoke_ms=1583 cumulative_irq_delta=35
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=105203 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956154 operator_cycles_hi=0 operator_cycles_lo=20061357 cpu_pct_x100=52 ethosu_call_pct_x100=9947 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956154 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=6N_V6_OPERATOR_PROP: rank=s=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTTCN_V6_NPU_PROFILE: idx=36 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=35 irq_after=36 irq_delta=1 cumulative_invoke_ms=1628 cumulative_irq_delta=36
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96823 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956139 operator_cycles_hi=0 operator_cycles_lo=20052962 cpu_pct_x100=48 etgraph_elapsed_ms=ass=MCU_KERNEL cycles=41474 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cyclTCN_V6_NPU_PROFILE: idx=37 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=36 irq_after=37 irq_delta=1 cumulative_invoke_ms=1673 cumulative_irq_delta=37
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96876 ethosu_call_cy9956167 opeOPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956167 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_ind cycles=41509 name=TRANSPOSE
+TCN_V6_OPEname=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=TCN_V6_NPU_PROFILE: idx=38 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=37 irq_aftea=1 cumulatoke_ms=1718 =38
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96856 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=1995616OR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=39 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=38 irq_after=39 irq_delta=1 cumulative_invoke_ms=1764 cumulative_irq_delta=39
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 c
+TCN_V6_OPERAT=1000 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=4 class=MCU_KERNEL cycles=880 name=DEQUANTIZE
+TCN_V6_OPERATTCN_V6_NPU_PROFILE: idx=40 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_befo3 op_index=TCN_V6_NPU_PROFILE: idx=41 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=40 irq_after=41 irq_delta=1 cumulative_invoke_ms=1854 cumulative_irq_delta=41
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycl945 graph_el op_index=1 class=MCU_KERNEL cycles=64029 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=e=TRANSP:3 class=MCU_KERNEL cycles=971 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=4 class=MCU_KERNEL cycles=880 name=TCN_V6_NPU_PROFILE: idx=42 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=41 irpcles_hi=0 cpu_cycles_lo=105215 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956102 operator_cycles_hi=0 operator_cycles_lo=20OFank=1 op_index=2 class=ETHOSU_CALL cycles=19956102 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 classTCN_V6_NPU_PROFILE: idx=43 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=U_KERNEL cycles=880 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=6 class=MCU_KERNEL cTCN_V6_NPU_PROFILE: idx=44 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=43 irq_after=44 irq_delta=1 cumulative_invoke_ms=1990 cumulative_irq_delta=44
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96827 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956142 operator_cycles_hi=0 operator_cycles_lo=20052969 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956142 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=51744 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41524 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=3 class=MCU_KERNEL cycles=944 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=4 class=MCU_KERNEL cycles=864 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=45 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=44 irq_after=45 irq_delta=1 cumulative_invoke_ms=2035 cumulative_irq_delta=45
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=96816 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956188 operator_cycles_hi=0 operator_cycles_lo=20053004 cpu_pct_x100=48 ethosu_call_pct_x100=9951 graph_elapsed_ms=51 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956188 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=5172P: rank=4 op_index=3 class=MCU_KERNEL cycles=1001 n_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KETCN_V6_NPU_PROFILE: idx=46 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=45 irqFTOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956129 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=63996 name=QUANTIZTCN_V6_NPU_PROFILE: idx=47 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=46 release_ms=0 irq_before=46 irq_after=47 irq_delta=1 cumulative_invoke_ms=2126 cumulative_irq_delta=47
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109103 eETHOSU3 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=64016 name=QUANTIZE
+TCN_V6_OPERATOR_PROFTCN_V6_NPU_PROFILE: idx=48 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=47 irq_after=48 TCN_V6_NPU_PROFILE: idx=49 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=48 irq_after=49 irq_delta=1 cumulative_invoke_ms=2216 cumulative_irq_delta=49
+TCN_V6_OPEROFILE_TOP: op_index=3 class=MCU_KERNEL cycles=1000 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=4 class=MCU_KERNEL cycles=88op_index=5 c=6 class=MCU_KERNEL cycles=875 name=DEQUANTIZE
+TCN_V6_NPU_PROFILE: idx=50 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irqdelta=1 cu status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956192 name=ethos-u
+TCN_V6_OPERATOR_PROFILOP: rankRATOR_PROFILE_TOP: rank=7 op_index=6 class=MCU_KERNEL cycles=875 TCN_V6_NPU_PROFILE: idx=51 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_befor=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=41510 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=TCN_V6_NPU_PROFILE: idx=52 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invok22 cpu_pct_x100=48 ethosTCN_V6_NPU_PROFILE: idx=53 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoksTCN_V6_NPU_PROFILE: idx=54 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=53 irq_after=54 irq_delta=1 cumulative_invoke_ms=2442 cumulative_irq_delta=54
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109171 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956118 operator_cycles_hi=0 operator_cycles_lo=20065289 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956118 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=63994 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=0 class=MCU_KERNEL cycles=4152_RNEL cycles=1R_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=6 class=MCU_KERNEL cycles=875 name=DETCN_V6_NPU_PROFILE: idx=55 status=0 drv_valid=1 cmd_tensor_bytes=39092 base_regions=8 reserve_ms=0 invoke_ms=45 release_ms=0 irq_before=54 irq_after=55 irq_delta=1 cumulative_invoke_ms=2487 cumulative_irq_delta=55
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=6 ethosu_custom_ops=1 cpu_cycles_hi=0 cpu_cycles_lo=109185 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=19956176 operator_cycles_hi=0 operator_cycles_lo=20065361 cpu_pct_x100=54 ethosu_call_pct_x100=9945 graph_elapsed_ms=50 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=2 class=ETHOSU_CALL cycles=19956176 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=1 class=MCU_KERNEL cycles=64028 name=QUANTIZE
+TCN_V6_OPERAT=0 class=MCU_KERNEL cclass=MCU_KERNEL cycles=1036 name=DEQUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=5 class=MCU_KERNEL cycles=876 name=DEQUANTIZE
+TCN_V6_OPERATORame=DEQUANTIZE
+[00:00:03.921,000] <inf> MainLoop: WD_BENCH_CYCLES min=28088854 median=28LATENCY_US min=70222 median=70339 m_000] <inf> MainLoop: WD_BENCH_REAL_DATA_VALIDATION=NOT_AVAILABLE
+[00:00:03.932,000] <inf> MainLoop: WD_BENCH_HEATS

@@ -1,0 +1,70 @@
+▒*** Booting Zephyr OS build f7f3f548f357 ***
+HP_BOOT_TRACE: main entered
+HP_BOOT_TRACE: console_getline_init returned
+[00:00:00.002,000] <inf> Main: BeeInventor - PolyU Model1 Test
+
+[00:00:00.004,000] <inf> Main: Version  Build date: Dec 19 2026 @ 10:04:29
+
+HP_BOOT_TRACE: application intro returned
+HP_BOOT_TRACE: ITGU probe bypassed
+HP_BOOT_TRACE: calling MainLoop
+HP_BOOT_TRACE: MainLoop entered
+HP_BOOT_TRACE: before configure_lpgpio
+[00:00:00.010,000] <err> MainLoop: lpgpio invalid
+HP_BOOT_TRACE: configure_lpgpio returned -19
+[00:00:00.012,000] <wrn> MainLoop: LPGPIO setup failed (-19); continuing without button input for this benchmark
+HP_BOOT_TRACE: model pointer=0xc0000000 length=11026208
+[00:00:00.016,000] <inf> MainLoop: =====================
+[00:00:00.018,000] <inf> MainLoop: Combined model pointer: 0xc0000000
+[00:00:00.019,000] <inf> MainLoop: Combined model size: 11026208 bytes
+[00:00:00.021,000] <inf> MainLoop: ============================================================
+[00:00:00.023,000] <inf> MainLoop: WORK-DEMAND FOUR-CNN BENCHMARK START
+[00:00:00.025,000] <inf> MainLoop: Target: E8 RTSS-HP / Ethos-U55-256
+[00:00:00.027,000] <inf> MainLoop: Input: synthetic Work-Demand test vectors
+[00:00:00.029,000] <inf> MainLoop: Timing scope: TFLM RunInference() only
+[00:00:00.031,000] <inf> MainLoop: ============================================================
+[00:00:00.033,000] <inf> WorkDemandRunner: WD_ACTIVATION_SRAM0_PASS addr=0x02000000 size=593920
+[00:00:00.035,000] <inf> WorkDemandRunner: Initialising Work-Demand model at 0xc0aa0000, length=18652944
+[00:00:00.038,000] <inf> WorkDemandRunner: Work-Demand arena=0x2000000 bytes=593920
+[00:00:00.040,000] <inf> WorkDemandRunner: Work-Demand initialisation PASS: FP32 [1,3,512] -> four FP32 [1,2] outputs; Ethos-U present
+[00:00:00.043,000] <inf> MainLoop: WD_BENCH_VECTOR_COUNT=7
+[00:00:00.045,000] <inf> MainLoop: WD_BENCH_WARMUP_RUNS=5
+[00:00:00.046,000] <inf> MainLoop: WD_BENCH_MEASURED_RUNS=50
+[00:00:00.048,000] <inf> MainLoop: WD_BENCH_CYCLE_HZ=400000000
+[00:00:00.278,000] <inf> WorkDemandRunner: WD_RF_WARMUP_COMPLETE
+[00:00:00.279,000] <inf> MainLoop: WD_BENCH_WARMUP_COMPLETE
+[00:00:02.565,000] <inf> WorkDemandRunner: ============================================================
+[00:00:02.567,000] <inf> WorkDemandRunner: WORK-DEMAND COMPLETE CNN + RF PIPELINE TIMING
+[00:00:02.569,000] <inf> WorkDemandRunner: WD_PIPELINE_VECTOR_COUNT=7
+[00:00:02.571,000] <inf> WorkDemandRunner: WD_PIPELINE_WARMUP_RUNS=5
+[00:00:02.573,000] <inf> WorkDemandRunner: WD_PIPELINE_MEASURED_RUNS=50
+[00:00:02.574,000] <inf> WorkDemandRunner: WD_PIPELINE_CLOCK_HZ=400000000
+[00:00:02.576,000] <inf> WorkDemandRunner: WD_INPUT_PREP_CYCLES min=11175 median=11228 mean=11227 p95=11262 max=11289
+[00:00:02.579,000] <inf> WorkDemandRunner: WD_INPUT_PREP_LATENCY_US min=27 median=28 mean=28 p95=28 max=28
+[00:00:02.581,000] <inf> WorkDemandRunner: WD_CNN_CYCLES min=18199302 median=18208772 mean=18206911 p95=18212808 max=18213662
+[00:00:02.584,000] <inf> WorkDemandRunner: WD_CNN_LATENCY_US min=45498 median=45521 mean=45517 p95=45532 max=45534
+[00:00:02.587,000] <inf> WorkDemandRunner: WD_CASCADE_CYCLES min=5111 median=5183 mean=5186 p95=5237 max=5330
+[00:00:02.590,000] <inf> WorkDemandRunner: WD_CASCADE_LATENCY_US min=12 median=12 mean=12 p95=13 max=13
+[00:00:02.592,000] <inf> WorkDemandRunner: WD_TEMPORAL_CYCLES min=522 median=875 mean=805 p95=877 max=877
+[00:00:02.594,000] <inf> WorkDemandRunner: WD_TEMPORAL_LATENCY_US min=1 median=2 mean=2 p95=2 max=2
+[00:00:02.597,000] <inf> WorkDemandRunner: WD_RF_CYCLES min=36632 median=42301 mean=42038 p95=42440 max=42885
+[00:00:02.599,000] <inf> WorkDemandRunner: WD_RF_LATENCY_US min=91 median=105 mean=105 p95=106 max=107
+[00:00:02.602,000] <inf> WorkDemandRunner: WD_STATE_CYCLES min=130 median=130 mean=131 p95=130 max=170
+[00:00:02.604,000] <inf> WorkDemandRunner: WD_STATE_LATENCY_US min=0 median=0 mean=0 p95=0 max=0
+[00:00:02.607,000] <inf> WorkDemandRunner: WD_PIPELINE_TOTAL_CYCLES min=18256417 median=18269025 mean=18266877 p95=18273249 max=18274095
+[00:00:02.610,000] <inf> WorkDemandRunner: WD_PIPELINE_TOTAL_LATENCY_US min=45641 median=45672 mean=45667 p95=45683 max=45685
+[00:00:02.613,000] <inf> WorkDemandRunner: WD_RF_RESULT hrr_milli=48453 demand_level=2
+[00:00:02.615,000] <inf> WorkDemandRunner: WD_PIPELINE_SCOPE=RESET_INPUT_COPY_CNN_SOFTMAX_CASCADE_TEMPORAL_RF_STATE_UPDATE
+[00:00:02.618,000] <inf> WorkDemandRunner: WD_PIPELINE_INPUT=SYNTHETIC_TEST_VECTORS
+[00:00:02.620,000] <inf> WorkDemandRunner: WD_RF_IMPLEMENTATION=100_TREE_FP32_CPU
+[00:00:02.622,000] <inf> WorkDemandRunner: WD_PIPELINE_REAL_DATA_VALIDATION=NOT_AVAILABLE
+[00:00:02.624,000] <inf> WorkDemandRunner: WD_PIPELINE_PASS
+[00:00:02.625,000] <inf> WorkDemandRunner: ============================================================
+[00:00:02.628,000] <inf> MainLoop: WD_BENCH_CYCLES min=18199302 median=18208772 mean=18206911 p95=18212808 max=18213662
+[00:00:02.631,000] <inf> MainLoop: WD_BENCH_LATENCY_US min=45498 median=45521 mean=45517 p95=45532 max=45534
+[00:00:02.633,000] <inf> MainLoop: WD_BENCH_SCOPE=FOUR_CNN_COMBINED_MODEL_RUNINFERENCE_ONLY
+[00:00:02.635,000] <inf> MainLoop: WD_BENCH_INPUT=SYNTHETIC_TEST_VECTORS
+[00:00:02.637,000] <inf> MainLoop: WD_BENCH_REAL_DATA_VALIDATION=NOT_AVAILABLE
+[00:00:02.639,000] <inf> MainLoop: WD_BENCH_HEATSTROKE_INFERENCE=NOT_RUN
+[00:00:02.641,000] <inf> MainLoop: WD_BENCH_PASS
+[00:00:02.642,000] <inf> MainLoop: Work-Demand benchmark completed; entering idle wait.

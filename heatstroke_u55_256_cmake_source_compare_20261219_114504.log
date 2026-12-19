@@ -1,0 +1,619 @@
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\===== HEAT-STROKE / WORK-DEMAND U55-256 CMAKE COMPARISON =====
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\DATE=2026-12-19T11:45:04+08:00
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+===== /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_20261219_113931/CMakeLists.txt lines 1-90 =====
+     1	cmake_minimum_required(VERSION 3.20.0)
+     2	
+     3	# Ensure the OSPI flash snippet is enabled for external model storage.
+     4	if(NOT ospi-flash IN_LIST SNIPPET)
+     5	    set(SNIPPET ospi-flash ${SNIPPET} CACHE STRING "" FORCE)
+     6	endif()
+     7	
+     8	# Locate MLEK in the current west workspace.
+     9	execute_process(
+    10	    COMMAND west list --format "{abspath}" alif-mlek
+    11	    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    12	    OUTPUT_VARIABLE MLEK_ROOT
+    13	    OUTPUT_STRIP_TRAILING_WHITESPACE
+    14	    RESULT_VARIABLE MLEK_LIST_RESULT
+    15	    ERROR_QUIET
+    16	)
+    17	
+    18	if(MLEK_LIST_RESULT OR NOT EXISTS "${MLEK_ROOT}")
+    19	    message(FATAL_ERROR "alif-mlek west module not found")
+    20	endif()
+    21	
+    22	# MLEK's Zephyr port is a nested module and must be registered explicitly.
+    23	list(APPEND ZEPHYR_EXTRA_MODULES
+    24	    "${MLEK_ROOT}/source/lib/ports/zephyr")
+    25	
+    26	# This model was compiled for Ethos-U55-128 (Vela H128).
+    27	set(ETHOS_U_NPU_CONFIG_ID "H128")
+    28	set(ETHOS_U_NPU_MEMORY_MODE "Shared_Sram")
+    29	set(CONFIG_ARM_ETHOS_U55_128 y
+    30	    CACHE INTERNAL "Select Ethos-U55-128 for V6" FORCE)
+    31	
+    32	# Force the application-local E8 OSPI overlay.
+    33	set(DTC_OVERLAY_FILE
+    34	    "${CMAKE_CURRENT_SOURCE_DIR}/boards/alif_e8_common.overlay"
+    35	    CACHE STRING "E8 OSPI and external model flash overlay" FORCE)
+    36	
+    37	find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+    38	
+    39	project(heatstroke_tcn_v6_multisample_xip)
+    40	
+    41	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-psabi")
+    42	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
+    43	
+    44	set(ML_FRAMEWORK TensorFlowLiteMicro)
+    45	set(MLEK_SCRIPTS_DIR "${MLEK_ROOT}/scripts")
+    46	set(RESOURCES_PATH "${MLEK_ROOT}/resources_downloaded" CACHE PATH
+    47	    "MLEK resources")
+    48	
+    49	setup_source_generator()
+    50	
+    51	set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+    52	set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+    53	file(MAKE_DIRECTORY "${SRC_GEN_DIR}" "${INC_GEN_DIR}")
+    54	
+    55	set(POLYU_MODEL_PATH
+    56	    "/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+    57	
+    58	set(POLYU_MODEL_SHA256_EXPECTED
+    59	    "bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad")
+    60	
+    61	if(NOT EXISTS "${POLYU_MODEL_PATH}")
+    62	    message(FATAL_ERROR "V6 Vela model not found: ${POLYU_MODEL_PATH}")
+    63	endif()
+    64	
+    65	file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+    66	if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+    67	    message(FATAL_ERROR
+    68	        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+    69	endif()
+    70	
+    71	message(STATUS "TCN V6 model: ${POLYU_MODEL_PATH}")
+    72	message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+    73	message(STATUS "Ethos-U config: ${ETHOS_U_NPU_CONFIG_ID}")
+    74	message(STATUS "Ethos-U memory mode: ${ETHOS_U_NPU_MEMORY_MODE}")
+    75	
+    76	generate_model_code(
+    77	    MODEL_PATH "${POLYU_MODEL_PATH}"
+    78	    DESTINATION "${SRC_GEN_DIR}"
+    79	    NAMESPACE "arm" "app" "polyu_heatstroke"
+    80	)
+    81	
+    82	get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+    83	set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+    84	set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+    85	
+    86	target_include_directories(app PRIVATE
+    87	    "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+    88	    "${INC_GEN_DIR}"
+    89	)
+    90	
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+===== /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt lines 1-110 =====
+     1	# Copyright (C) Alif Semiconductor - All Rights Reserved.
+     2	# Use, distribution and modification of this code is permitted under the
+     3	# terms stated in the Alif Semiconductor Software License Agreement
+     4	#
+     5	# You should have received a copy of the Alif Semiconductor Software
+     6	# License Agreement with this file. If not, please write to:
+     7	# contact@alifsemi.com, or visit: https://alifsemi.com/license
+     8	
+     9	cmake_minimum_required(VERSION 3.20.0)
+    10	
+    11	if(NOT ospi-flash IN_LIST SNIPPET)
+    12	  set(SNIPPET ospi-flash ${SNIPPET} CACHE STRING "" FORCE)
+    13	endif()
+    14	
+    15	# Locate the alif-mlek west module. Its Zephyr port lives in a sub-directory,
+    16	# so the module is not auto-discovered and must be registered explicitly. Ask
+    17	# west for the module path instead of hardcoding the workspace layout.
+    18	execute_process(
+    19	    COMMAND west list --format "{abspath}" alif-mlek
+    20	    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    21	    OUTPUT_VARIABLE MLEK_ROOT
+    22	    OUTPUT_STRIP_TRAILING_WHITESPACE
+    23	    RESULT_VARIABLE MLEK_LIST_RESULT
+    24	    ERROR_QUIET
+    25	)
+    26	if (MLEK_LIST_RESULT OR NOT EXISTS ${MLEK_ROOT})
+    27	    message(FATAL_ERROR
+    28	        "alif-mlek module not found. Enable and fetch it first:\n"
+    29	        "  west config manifest.project-filter -- +alif-mlek\n"
+    30	        "  west update\n")
+    31	endif()
+    32	
+    33	# Register the MLEK Zephyr port as an extra Zephyr module
+    34	list(APPEND ZEPHYR_EXTRA_MODULES ${MLEK_ROOT}/source/lib/ports/zephyr)
+    35	
+    36	# ---------------------------------------------------------------------------
+    37	# Ethos-U NPU selection
+    38	# ---------------------------------------------------------------------------
+    39	# When ETHOSU_TARGET_NPU_CONFIG is provided on the command line it is the single
+    40	# source of truth for the NPU. We must act on it BEFORE find_package(Zephyr) so
+    41	# that the matching Kconfig choice (CONFIG_ARM_ETHOS_U<arch>_<macs>) is fed into
+    42	# the build and the Ethos-U driver targets the requested NPU. This overrides the
+    43	# board default (E8 rtss_hp defaults to Ethos-U55 with 256 MACs).
+    44	#
+    45	# The parsed value is also used to pick the correct Vela-compiled model below.
+    46	# Vela config-ID prefix: U55 -> H, U65 -> Y, U85 -> Z (e.g. ethos-u85-256 -> Z256).
+    47	if (DEFINED ETHOSU_TARGET_NPU_CONFIG)
+    48	    string(TOLOWER "${ETHOSU_TARGET_NPU_CONFIG}" _npu_cfg)
+    49	    if (_npu_cfg MATCHES "^ethos-(u[0-9]+)-([0-9]+)$")
+    50	        set(_npu_arch "${CMAKE_MATCH_1}")
+    51	        set(_npu_macs "${CMAKE_MATCH_2}")
+    52	        if (_npu_arch STREQUAL "u55")
+    53	            set(_npu_prefix "H")
+    54	        elseif (_npu_arch STREQUAL "u65")
+    55	            set(_npu_prefix "Y")
+    56	        elseif (_npu_arch STREQUAL "u85")
+    57	            set(_npu_prefix "Z")
+    58	        else()
+    59	            message(FATAL_ERROR
+    60	                "Unsupported Ethos-U architecture '${_npu_arch}' in "
+    61	                "ETHOSU_TARGET_NPU_CONFIG='${ETHOSU_TARGET_NPU_CONFIG}'")
+    62	        endif()
+    63	        set(ETHOS_U_NPU_CONFIG_ID "${_npu_prefix}${_npu_macs}")
+    64	
+    65	        # Feed the matching Kconfig choice into the Zephyr configuration.
+    66	        string(TOUPPER "${_npu_arch}" _npu_arch_uc)
+    67	        set(CONFIG_ARM_ETHOS_${_npu_arch_uc}_${_npu_macs} y
+    68	            CACHE INTERNAL "Selected Ethos-U NPU configuration" FORCE)
+    69	        message(STATUS
+    70	            "Ethos-U: ETHOSU_TARGET_NPU_CONFIG=${ETHOSU_TARGET_NPU_CONFIG} -> "
+    71	            "CONFIG_ARM_ETHOS_${_npu_arch_uc}_${_npu_macs}=y, model ID ${ETHOS_U_NPU_CONFIG_ID}")
+    72	    else()
+    73	        message(FATAL_ERROR
+    74	            "Invalid ETHOSU_TARGET_NPU_CONFIG='${ETHOSU_TARGET_NPU_CONFIG}'.\n"
+    75	            "Expected format: ethos-u<arch>-<macs>, e.g. ethos-u55-256 or ethos-u85-256")
+    76	    endif()
+    77	endif()
+    78	
+    79	find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+    80	
+    81	project(alif_asr)
+    82	
+    83	# Silence "changed in GCC 7.1" warnigns from C++ headers
+    84	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-psabi")
+    85	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
+    86	
+    87	set(PLATFORM_DRIVERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/hal/source/platform/zephyr)
+    88	
+    89	set(ML_FRAMEWORK TensorFlowLiteMicro)
+    90	
+    91	# ---------------------------------------------------------------------------
+    92	# Build-time model and labels generation from MLEK resources
+    93	# ---------------------------------------------------------------------------
+    94	set(MLEK_SCRIPTS_DIR ${MLEK_ROOT}/scripts)
+    95	set(RESOURCES_PATH ${MLEK_ROOT}/resources_downloaded CACHE PATH
+    96	    "Path to MLEK resources (models compiled with Vela)")
+    97	setup_source_generator()
+    98	
+    99	# Source generation output directories
+   100	set(SRC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/src)
+   101	set(INC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/include)
+   102	file(MAKE_DIRECTORY ${SRC_GEN_DIR} ${INC_GEN_DIR})
+   103	
+   104	message(STATUS "Using SRC_GEN_DIR:    ${SRC_GEN_DIR}")
+   105	message(STATUS "Using INC_GEN_DIR:    ${INC_GEN_DIR}")
+   106	
+   107	# Determine NPU config ID based on Zephyr Kconfig.
+   108	# If ETHOSU_TARGET_NPU_CONFIG was supplied on the command line, ETHOS_U_NPU_CONFIG_ID
+   109	# has already been computed above. Otherwise fall back to the board Kconfig defaults.
+   110	if (NOT DEFINED ETHOS_U_NPU_CONFIG_ID)
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+===== /home/user/sdk-alif/modules/alif-mlek/source/hal/source/components/npu/CMakeLists.txt lines 35-85 =====
+    35	set(CMSIS_PATH ${CMSIS_SRC_PATH} CACHE PATH "Path to CMSIS directory")
+    36	
+    37	# Definitions that should be overridden by the platform wrapping this project.
+    38	# Otherwise, these defaults will be used.
+    39	set(ETHOS_U_BASE_ADDR    "0x58102000"    CACHE STRING "Ethos-U NPU base address")
+    40	set(ETHOS_U_IRQN         "56"            CACHE STRING "Ethos-U NPU Interrupt")
+    41	set(ETHOS_U_SEC_ENABLED  "1"             CACHE STRING "Ethos-U NPU Security enable")
+    42	set(ETHOS_U_PRIV_ENABLED "1"             CACHE STRING "Ethos-U NPU Privilege enable")
+    43	
+    44	# Driver needs to know what MAC configuration to build for.
+    45	if (NOT DEFINED ETHOS_U_NPU_CONFIG_ID)
+    46	    set(ETHOS_U_NPU_CONFIG_ID "H128")
+    47	endif()
+    48	
+    49	## Memory mode target definition
+    50	if (NOT DEFINED ETHOS_U_NPU_ID)
+    51	    set(ETHOS_U_NPU_ID U55)
+    52	endif()
+    53	
+    54	if(ETHOS_U_NPU_CONFIG_ID MATCHES "^[A-Z]([0-9]+$)")
+    55	    set(ETHOSU_MACS ${CMAKE_MATCH_1})
+    56	else()
+    57	    message(FATAL_ERROR "Couldn't work out Ethos-U number of MACS from ${ETHOS_U_NPU_CONFIG_ID}")
+    58	endif()
+    59	set(ETHOSU_TARGET_NPU_CONFIG
+    60	        "ethos-${ETHOS_U_NPU_ID}-${ETHOSU_MACS}" CACHE STRING "Target Ethos-U configuration for driver.")
+    61	
+    62	if (NOT DEFINED ETHOS_U_NPU_MEMORY_MODE)
+    63	    set(ETHOS_U_NPU_MEMORY_MODE Shared_Sram)
+    64	endif()
+    65	
+    66	if (ETHOS_U_NPU_MEMORY_MODE STREQUAL Sram_Only)
+    67	    set(ETHOS_U_NPU_MEMORY_MODE_FLAG "-DETHOS_U_NPU_MEMORY_MODE=ETHOS_U_NPU_MEM_MODE_SRAM_ONLY")
+    68	elseif (ETHOS_U_NPU_MEMORY_MODE STREQUAL Shared_Sram)
+    69	    # Shared Sram can be used for Ethos-U55 and Ethos-U65
+    70	    set(ETHOS_U_NPU_MEMORY_MODE_FLAG "-DETHOS_U_NPU_MEMORY_MODE=ETHOS_U_NPU_MEMORY_MODE_SHARED_SRAM")
+    71	elseif (ETHOS_U_NPU_MEMORY_MODE STREQUAL Dedicated_Sram)
+    72	    # Dedicated Sram is used only for Ethos-U65 and Ethos-U85
+    73	    if (ETHOS_U_NPU_ID STREQUAL U65 OR ETHOS_U_NPU_ID STREQUAL U85)
+    74	        list(APPEND ETHOS_U_NPU_MEMORY_MODE_FLAG
+    75	            "-DETHOS_U_NPU_MEMORY_MODE=ETHOS_U_NPU_MEMORY_MODE_DEDICATED_SRAM"
+    76	            "-DETHOS_U_NPU_CACHE_SIZE=${ETHOS_U_NPU_CACHE_SIZE}")
+    77	    else ()
+    78	        message(FATAL_ERROR
+    79	            "Non compatible Ethos-U NPU memory mode and processor "
+    80	            "${ETHOS_U_NPU_MEMORY_MODE} - ${ETHOS_U_NPU_ID}. "
+    81	            "`dedicated_sram` can be used only for Ethos-U65 or Ethos-U85.")
+    82	    endif ()
+    83	else ()
+    84	    message(FATAL_ERROR "Non compatible Ethos-U NPU memory mode ${ETHOS_U_NPU_MEMORY_MODE}")
+    85	endif ()
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+===== /home/user/sdk-alif/modules/alif-mlek/scripts/cmake/configuration_options/npu_opts.cmake lines 65-115 =====
+    65	else()
+    66	    message(FATAL_ERROR "Non compatible Ethos-U NPU processor ${ETHOS_U_NPU_ID}")
+    67	endif()
+    68	
+    69	if(DEFAULT_NPU_MEM_MODE STREQUAL "Dedicated_Sram")
+    70	    set(DEFAULT_NPU_CACHE_SIZE  "393216")
+    71	    USER_OPTION(ETHOS_U_NPU_CACHE_SIZE "Arm Ethos-U NPU Cache Size"
+    72	            "${DEFAULT_NPU_CACHE_SIZE}"
+    73	            STRING)
+    74	endif ()
+    75	
+    76	USER_OPTION(ETHOS_U_NPU_MEMORY_MODE "Specifies the memory mode used in the Vela command."
+    77	    "${DEFAULT_NPU_MEM_MODE}"
+    78	    STRING)
+    79	
+    80	USER_OPTION(ETHOS_U_NPU_CONFIG_ID "Specifies the configuration ID for the NPU."
+    81	    "${DEFAULT_NPU_CONFIG_ID}"
+    82	    STRING)
+    83	
+    84	USER_OPTION(ETHOS_U_NPU_TIMING_ADAPTER_ENABLED "Specifies if the Ethos-U timing adapter is enabled"
+    85	    ON
+    86	    BOOL)
+    87	
+    88	if (ETHOS_U_NPU_TIMING_ADAPTER_ENABLED)
+    89	    if (${ETHOS_U_NPU_ID} STREQUAL "U55")
+    90	        set(DEFAULT_TA_CONFIG_FILE  "ta_config_u55_high_end")
+    91	    elseif (${ETHOS_U_NPU_ID} STREQUAL "U65")
+    92	        set(DEFAULT_TA_CONFIG_FILE  "ta_config_u65_high_end")
+    93	    elseif (${ETHOS_U_NPU_ID} STREQUAL "U85")
+    94	        set(U85_TA_LOW  "Z128" "Z256")
+    95	        set(U85_TA_MID  "Z512" "Z1024")
+    96	        set(U85_TA_HIGH "Z2048")
+    97	
+    98	        if(${ETHOS_U_NPU_CONFIG_ID} IN_LIST U85_TA_LOW)
+    99	            set(DEFAULT_TA_CONFIG_FILE  "ta_config_u85_sys_dram_low")
+   100	        elseif (${ETHOS_U_NPU_CONFIG_ID} IN_LIST U85_TA_MID)
+   101	            set(DEFAULT_TA_CONFIG_FILE  "ta_config_u85_sys_dram_mid")
+   102	        elseif (${ETHOS_U_NPU_CONFIG_ID} IN_LIST U85_TA_HIGH)
+   103	            set(DEFAULT_TA_CONFIG_FILE  "ta_config_u85_sys_dram_high")
+   104	        endif ()
+   105	    endif ()
+   106	
+   107	    USER_OPTION(TA_CONFIG_FILE "Path to the timing adapter configuration file"
+   108	        ${DEFAULT_TA_CONFIG_FILE}
+   109	        STRING)
+   110	endif()
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+===== /home/user/sdk-alif/modules/alif-mlek/scripts/cmake/platforms/alif/build_configuration.cmake lines 100-145 =====
+   100	        "U55"
+   101	        STRING)
+   102	    set_property(CACHE ETHOS_U_NPU_ID PROPERTY STRINGS "U55" "U85")
+   103	
+   104	    if (ETHOS_U_NPU_ID STREQUAL U85)
+   105	        set(RTSS_NPU_CONFIG_ID "Z256")
+   106	    elseif (TARGET_SUBSYSTEM STREQUAL RTSS-HP)
+   107	        set(RTSS_NPU_CONFIG_ID "H256")
+   108	    else()
+   109	        set(RTSS_NPU_CONFIG_ID "H128")
+   110	    endif()
+   111	
+   112	    # Sanity check for ETHOS_U_NPU_ID
+   113	    if ((ETHOS_U_NPU_ID STREQUAL U85) AND (NOT IS_EAGLE_DEVICE))
+   114	        message(FATAL_ERROR "U85 NPU is not available on ${TARGET_BOARD}")
+   115	    endif()
+   116	
+   117	    USER_OPTION(ETHOS_U_NPU_CONFIG_ID "Specifies the configuration ID for the NPU."
+   118	        "${RTSS_NPU_CONFIG_ID}"
+   119	        STRING)
+   120	
+   121	    USER_OPTION(ETHOS_U_NPU_MEMORY_MODE "Specifies the memory mode used in the Vela command."
+   122	        "Shared_Sram"
+   123	        STRING)
+   124	
+   125	    # Include NPU, CMSIS and LVGL configuration options
+   126	    include(npu_opts)
+   127	    include(cmsis_opts)
+   128	    include(lvgl_opts)
+   129	
+   130	    message(STATUS "Board            : Alif Semiconductor ${TARGET_BOARD}")
+   131	    message(STATUS "Platform         : Alif ${TARGET_SUBSYSTEM}")
+   132	    message(STATUS "Alif Device SKU  : ${ALIF_DEVICE_SKU}")
+   133	
+   134	    set(ALIF_CMSIS_PATH ${MLEK_DEPENDENCY_ROOT_DIR}/cmsis-alif PARENT_SCOPE)
+   135	
+   136	    set(CMAKE_SYSTEM_PROCESSOR cortex-m55 CACHE STRING "Cortex-M CPU to use")
+   137	
+   138	    if (NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+   139	        set(CMAKE_TOOLCHAIN_FILE ${MLEK_CMAKE_TOOLCHAIN_DIR}/bare-metal-gcc.cmake
+   140	                CACHE FILEPATH "Toolchain file")
+   141	    endif()
+   142	
+   143	    set(LINKER_SCRIPT_NAME "${TARGET_SUBSYSTEM}" CACHE STRING "Linker script name")
+   144	    set(PLATFORM_DRIVERS_DIR "${MLEK_HAL_PLATFORM_DIR}/alif" PARENT_SCOPE)
+   145	
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+===== /home/user/sdk-alif/zephyr/modules/hal_ethos_u/Kconfig lines 1-60 =====
+     1	# SPDX-FileCopyrightText: <text>Copyright 2021-2022, 2024 Arm Limited and/or its
+     2	# affiliates <open-source-office@arm.com></text>
+     3	# SPDX-License-Identifier: Apache-2.0
+     4	
+     5	config ARM_ETHOS_U
+     6		bool "Ethos-U core driver"
+     7		default n
+     8		depends on MULTITHREADING
+     9		help
+    10		  This option enables the Arm Ethos-U core driver.
+    11	
+    12	if ARM_ETHOS_U
+    13	menu "Arm Ethos-U NPU configuration"
+    14	choice  ARM_ETHOS_U_NPU_CONFIG
+    15		prompt "Arm Ethos-U NPU configuration"
+    16		default ARM_ETHOS_U55_128
+    17	config ARM_ETHOS_U55_64
+    18		bool "using Ethos-U55 with 64 macs"
+    19	config ARM_ETHOS_U55_128
+    20		bool "using Ethos-U55 with 128 macs"
+    21	config ARM_ETHOS_U55_256
+    22		bool "using Ethos-U55 with 256 macs"
+    23	config ARM_ETHOS_U65_128
+    24		bool "using Ethos-U65 with 128 macs"
+    25	config ARM_ETHOS_U65_256
+    26		bool "using Ethos-U65 with 256 macs"
+    27	config ARM_ETHOS_U65_512
+    28		bool "using Ethos-U65 with 512 macs"
+    29	config ARM_ETHOS_U85_128
+    30		bool "using Ethos-U85 with 128 macs"
+    31	config ARM_ETHOS_U85_256
+    32		bool "using Ethos-U85 with 256 macs"
+    33	config ARM_ETHOS_U85_512
+    34		bool "using Ethos-U85 with 512 macs"
+    35	config ARM_ETHOS_U85_1024
+    36		bool "using Ethos-U85 with 1024 macs"
+    37	config ARM_ETHOS_U85_2048
+    38		bool "using Ethos-U85 with 2048 macs"
+    39	endchoice
+    40	endmenu
+    41	
+    42	config ARM_ETHOS_U_NPU_NAME
+    43		string
+    44		default "ethos-u55-64" if ARM_ETHOS_U55_64
+    45		default "ethos-u55-128" if ARM_ETHOS_U55_128
+    46		default "ethos-u55-256" if ARM_ETHOS_U55_256
+    47		default "ethos-u65-128" if ARM_ETHOS_U65_128
+    48		default "ethos-u65-256" if ARM_ETHOS_U65_256
+    49		default "ethos-u65-512" if ARM_ETHOS_U65_512
+    50		default "ethos-u85-128" if ARM_ETHOS_U85_128
+    51		default "ethos-u85-256" if ARM_ETHOS_U85_256
+    52		default "ethos-u85-512" if ARM_ETHOS_U85_512
+    53		default "ethos-u85-1024" if ARM_ETHOS_U85_1024
+    54		default "ethos-u85-2048" if ARM_ETHOS_U85_2048
+    55		help
+    56			Name of the used Arm NPU
+    57	
+    58	choice "ARM_ETHOS_U_LOG_LEVEL_CHOICE"
+    59		prompt "Max compiled-in log level for arm_ethos_u"
+    60		default ARM_ETHOS_U_LOG_LEVEL_WRN
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+===== /home/user/sdk-alif/zephyr/modules/hal_ethos_u/CMakeLists.txt lines 1-80 =====
+     1	# SPDX-FileCopyrightText: <text>Copyright 2022, 2024 Arm Limited and/or its
+     2	# affiliates <open-source-office@arm.com></text>
+     3	# SPDX-License-Identifier: Apache-2.0
+     4	
+     5	if(CONFIG_ARM_ETHOS_U AND CONFIG_MULTITHREADING)
+     6	    # Due to CMP0126 not being NEW, ETHOSU_TARGET_NPU_CONFIG originally
+     7	    # as directory variable will fail to override that in ethos-u-core-driver
+     8	    # as cache variable. Fix by passing as cache variable. See:
+     9	    # https://cmake.org/cmake/help/latest/policy/CMP0126.html#policy:CMP0126
+    10	    set(ETHOSU_TARGET_NPU_CONFIG ${CONFIG_ARM_ETHOS_U_NPU_NAME} CACHE STRING "NPU configuration")
+    11	
+    12	    # Mapping log level from Zephyr (none=0, err=1, wrn=2, inf=3, dbg=4) to
+    13	    # Ethos-U driver (err=0, warn=1, info=2, debug=3)
+    14	    set(ETHOSU_LOG_SEVERITY_MAP err err warning info debug)
+    15	    list(LENGTH ETHOSU_LOG_SEVERITY_MAP ETHOSU_LOG_SEVERITY_MAP_LENGTH)
+    16	
+    17	    if (${CONFIG_ARM_ETHOS_U_LOG_LEVEL} EQUAL 0)
+    18	        # The Ethos-U driver does not have a corresponding "none" log level. Disable logging instead.
+    19	        set(ETHOSU_LOG_ENABLE OFF CACHE BOOL "")
+    20	    elseif (${CONFIG_ARM_ETHOS_U_LOG_LEVEL} LESS "${ETHOSU_LOG_SEVERITY_MAP_LENGTH}")
+    21	        list(GET ETHOSU_LOG_SEVERITY_MAP ${CONFIG_ARM_ETHOS_U_LOG_LEVEL} ETHOSU_LOG_SEVERITY)
+    22	        set(ETHOSU_LOG_SEVERITY ${ETHOSU_LOG_SEVERITY} CACHE STRING "")
+    23	    else()
+    24	        set(ETHOSU_LOG_SEVERITY debug CACHE STRING "")
+    25	    endif()
+    26	
+    27	    add_subdirectory(${ZEPHYR_CURRENT_MODULE_DIR} ethos-u-core-driver)
+    28	
+    29	    if (CONFIG_SOC_FAMILY_ENSEMBLE)
+    30	        if(NOT (CONFIG_SOC_SERIES_E1C OR CONFIG_ENSEMBLE_GEN2))
+    31	            target_compile_definitions(ethosu_core_driver PRIVATE
+    32	                NPU_QCONFIG=1
+    33	                NPU_REGIONCFG_0=1
+    34	                NPU_REGIONCFG_1=0
+    35	                NPU_REGIONCFG_2=1
+    36	            )
+    37	        endif()
+    38	    endif()
+    39	
+    40	    if(ETHOSU_TARGET_NPU_CONFIG MATCHES "^ethos-(u[0-9]+)-([0-9]+)$")
+    41	        set(ETHOSU_ARCH "${CMAKE_MATCH_1}")
+    42	        set(ETHOSU_MACS "${CMAKE_MATCH_2}")
+    43	        # Ethos-U55 and Ethos-U65 supports up to 128 bytes,
+    44	        # and Ethos-U85 supports up to 256 bytes.
+    45	        # Although, this is system implementation dependent the platforms we build for should support the
+    46	        # maximum burst length for all NPU configurations.
+    47	        if (ETHOSU_ARCH STREQUAL "u55" OR ETHOSU_ARCH STREQUAL "u65")
+    48	            target_compile_definitions(ethosu_core_driver PUBLIC
+    49	                AXI_LIMIT0_MAX_BEATS_BYTES=1
+    50	                AXI_LIMIT1_MAX_BEATS_BYTES=1
+    51	                AXI_LIMIT2_MAX_BEATS_BYTES=1
+    52	                AXI_LIMIT3_MAX_BEATS_BYTES=1) # 0 = 64 byte burst & 1 = 128 byte burst
+    53	            # Use "normal" (modifiable) transactions, improving interconnect transit
+    54	            target_compile_definitions(ethosu_core_driver PUBLIC
+    55	                AXI_LIMIT0_MEM_TYPE=2
+    56	                AXI_LIMIT1_MEM_TYPE=2
+    57	                AXI_LIMIT2_MEM_TYPE=2
+    58	                AXI_LIMIT3_MEM_TYPE=2) # 2 = Normal Non-cacheable Non-bufferable
+    59	        elseif (ETHOSU_ARCH STREQUAL "u85")
+    60	            target_compile_definitions(ethosu_core_driver PRIVATE
+    61	                AXI_LIMIT_SRAM_MAX_BEATS=2
+    62	                AXI_LIMIT_EXT_MAX_BEATS=2) # 0 = 64 byte burst, 1 = 128 byte burst, 2 = 256 byte burst
+    63	            # Use "normal" (modifiable) transactions, improving interconnect transit
+    64	            target_compile_definitions(ethosu_core_driver PRIVATE
+    65	                NPU_MEM_ATTR_0=0x20  # Normal Non-cacheable Non-bufferable, SRAM ports
+    66	                NPU_MEM_ATTR_1=0x20  # Normal Non-cacheable Non-bufferable, SRAM ports
+    67	                NPU_MEM_ATTR_2=0x24  # Normal Non-cacheable Non-bufferable, EXT ports
+    68	                NPU_MEM_ATTR_3=0x24) # Normal Non-cacheable Non-bufferable, EXT ports
+    69	        endif()
+    70	    endif()
+    71	
+    72	    # For Cortex-A32 (APSS) the Ethos-U core driver needs CMSIS Core_A headers
+    73	    # instead of Core_M headers.  The upstream driver CMakeLists adds
+    74	    # ${CMSIS_PATH}/CMSIS/Core/Include which only contains Cortex-M headers.
+    75	    # Prepend the Core_A include path so cmsis_compiler.h resolves correctly.
+    76	    if(CONFIG_APSS)
+    77	        target_include_directories(ethosu_core_driver BEFORE PUBLIC
+    78	            ${ZEPHYR_HAL_CMSIS_MODULE_DIR}/CMSIS/Core_A/Include)
+    79	    endif()
+    80	
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+===== /home/user/sdk-alif/modules/hal/ethos_u/CMakeLists.txt lines 25-115 =====
+    25	
+    26	add_compile_options(-Werror)
+    27	
+    28	#
+    29	# Build options
+    30	#
+    31	
+    32	set(CMSIS_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmsis" CACHE PATH "Path to CMSIS.")
+    33	
+    34	set(LOG_NAMES err warning info debug)
+    35	set(ETHOSU_LOG_ENABLE ON CACHE BOOL "Toggle driver logs on/off (Defaults to ON)")
+    36	set(ETHOSU_LOG_SEVERITY "warning" CACHE STRING "Driver log severity level ${LOG_NAMES} (Defaults to 'warning')")
+    37	set(ETHOSU_TARGET_NPU_CONFIG "ethos-u55-128" CACHE STRING "Default NPU configuration")
+    38	set(ETHOSU_INFERENCE_TIMEOUT "" CACHE STRING "Inference timeout (unit is implementation defined)")
+    39	set_property(CACHE ETHOSU_LOG_SEVERITY PROPERTY STRINGS ${LOG_NAMES})
+    40	
+    41	#
+    42	# Global settings
+    43	#
+    44	
+    45	# Check that ETHOSU_LOG_SEVERITY has one of the supported levels
+    46	list(FIND LOG_NAMES ${ETHOSU_LOG_SEVERITY} LOG_SEVERITY)
+    47	if (${LOG_SEVERITY} EQUAL -1)
+    48	    message(FATAL_ERROR "Unsupported log level ${ETHOSU_LOG_SEVERITY}")
+    49	endif()
+    50	
+    51	# Make include directories available for current- and sub projects
+    52	include_directories(include src)
+    53	include_directories(${CMSIS_PATH}/CMSIS/Core/Include)
+    54	
+    55	#
+    56	# Build libraries
+    57	#
+    58	
+    59	# Build driver library
+    60	add_library(ethosu_core_driver STATIC)
+    61	target_include_directories(ethosu_core_driver PUBLIC include)
+    62	target_sources(ethosu_core_driver PRIVATE src/ethosu_driver.c src/ethosu_pmu.c)
+    63	
+    64	string(TOLOWER ${ETHOSU_TARGET_NPU_CONFIG} ETHOSU_TARGET_NPU_CONFIG)
+    65	if(ETHOSU_TARGET_NPU_CONFIG MATCHES "^ethos-(u[0-9]+)-([0-9]+$)")
+    66	    set(ETHOSU_ARCH ${CMAKE_MATCH_1})
+    67	    set(ETHOSU_MACS ${CMAKE_MATCH_2})
+    68	else()
+    69	    message(FATAL_ERROR "Invalid Ethos-U target configuration '${ETHOSU_TARGET_NPU_CONFIG}")
+    70	endif()
+    71	
+    72	target_compile_definitions(ethosu_core_driver PUBLIC
+    73	    ETHOSU_ARCH=${ETHOSU_ARCH}
+    74	    ETHOSU_MACS=${ETHOSU_MACS}
+    75	    ETHOS$<UPPER_CASE:${ETHOSU_ARCH}>)
+    76	
+    77	if (ETHOSU_ARCH STREQUAL "u55" OR ETHOSU_ARCH STREQUAL "u65")
+    78	    target_sources(ethosu_core_driver PRIVATE src/ethosu_device_u55_u65.c)
+    79	elseif (ETHOSU_ARCH STREQUAL "u85")
+    80	    target_sources(ethosu_core_driver PRIVATE src/ethosu_device_u85.c)
+    81	else()
+    82	    message(FATAL_ERROR "Invalid NPU configuration")
+    83	endif()
+    84	
+    85	if(NOT "${ETHOSU_INFERENCE_TIMEOUT}" STREQUAL "")
+    86	    target_compile_definitions(ethosu_core_driver PRIVATE
+    87	        ETHOSU_SEMAPHORE_WAIT_INFERENCE=${ETHOSU_INFERENCE_TIMEOUT})
+    88	    set(ETHOSU_INFERENCE_TIMEOUT_TEXT ${ETHOSU_INFERENCE_TIMEOUT})
+    89	else()
+    90	    set(ETHOSU_INFERENCE_TIMEOUT_TEXT "Default (no timeout)")
+    91	endif()
+    92	# Set the log level for the target
+    93	target_compile_definitions(ethosu_core_driver PRIVATE
+    94	    ETHOSU_LOG_SEVERITY=${LOG_SEVERITY}
+    95	    ETHOSU_LOG_ENABLE=$<BOOL:${ETHOSU_LOG_ENABLE}>)
+    96	
+    97	# Install library and include files
+    98	install(TARGETS ethosu_core_driver LIBRARY DESTINATION "lib")
+    99	install(FILES include/ethosu_device.h include/ethosu_driver.h include/pmu_ethosu.h
+   100	        DESTINATION "include")
+   101	
+   102	# Define ETHOSU macro
+   103	target_compile_definitions(ethosu_core_driver PUBLIC ETHOSU)
+   104	
+   105	# Print build status
+   106	message(STATUS "*******************************************************")
+   107	message(STATUS "PROJECT_NAME                           : ${PROJECT_NAME}")
+   108	message(STATUS "ETHOSU_TARGET_NPU_CONFIG               : ${ETHOSU_TARGET_NPU_CONFIG}")
+   109	message(STATUS "CMAKE_SYSTEM_PROCESSOR                 : ${CMAKE_SYSTEM_PROCESSOR}")
+   110	message(STATUS "CMSIS_PATH                             : ${CMSIS_PATH}")
+   111	message(STATUS "ETHOSU_LOG_ENABLE                      : ${ETHOSU_LOG_ENABLE}")
+   112	message(STATUS "ETHOSU_LOG_SEVERITY                    : ${ETHOSU_LOG_SEVERITY}")
+   113	message(STATUS "ETHOSU_INFERENCE_TIMEOUT               : ${ETHOSU_INFERENCE_TIMEOUT_TEXT}")
+   114	message(STATUS "*******************************************************")
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\===== NPU CONFIGURATION REFERENCES IN BOTH APPLICATIONS =====
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_20261219_113931/CMakeLists.txt:27:set(ETHOS_U_NPU_CONFIG_ID "H128")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_20261219_113931/CMakeLists.txt:29:set(CONFIG_ARM_ETHOS_U55_128 y
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_20261219_113931/CMakeLists.txt:73:message(STATUS "Ethos-U config: ${ETHOS_U_NPU_CONFIG_ID}")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:39:# When ETHOSU_TARGET_NPU_CONFIG is provided on the command line it is the single
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:47:if (DEFINED ETHOSU_TARGET_NPU_CONFIG)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:48:    string(TOLOWER "${ETHOSU_TARGET_NPU_CONFIG}" _npu_cfg)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:61:                "ETHOSU_TARGET_NPU_CONFIG='${ETHOSU_TARGET_NPU_CONFIG}'")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:63:        set(ETHOS_U_NPU_CONFIG_ID "${_npu_prefix}${_npu_macs}")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:70:            "Ethos-U: ETHOSU_TARGET_NPU_CONFIG=${ETHOSU_TARGET_NPU_CONFIG} -> "
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:71:            "CONFIG_ARM_ETHOS_${_npu_arch_uc}_${_npu_macs}=y, model ID ${ETHOS_U_NPU_CONFIG_ID}")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:74:            "Invalid ETHOSU_TARGET_NPU_CONFIG='${ETHOSU_TARGET_NPU_CONFIG}'.\n"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:108:# If ETHOSU_TARGET_NPU_CONFIG was supplied on the command line, ETHOS_U_NPU_CONFIG_ID
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:110:if (NOT DEFINED ETHOS_U_NPU_CONFIG_ID)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:112:        set(ETHOS_U_NPU_CONFIG_ID "Z256")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:113:    elseif (CONFIG_ARM_ETHOS_U55_256)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:114:        set(ETHOS_U_NPU_CONFIG_ID "H256")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:116:        set(ETHOS_U_NPU_CONFIG_ID "H128")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:154:    if (NOT CONFIG_ARM_ETHOS_U55_256)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:155:        message(FATAL_ERROR "The E8 HP U55-256 model requires CONFIG_ARM_ETHOS_U55_256")
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\===== INSPECTION COMPLETE =====
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\NO_SOURCE_FILES_MODIFIED=YES
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\NO_BUILD_PERFORMED=YES
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\NO_FLASH_PERFORMED=YES
+]3008;start=272c8db1-1496-449d-b982-532b8f596c9d;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_cmake_source_compare_20261219_114504.log
+]3008;end=272c8db1-1496-449d-b982-532b8f596c9d;exit=success\]3008;start=d02d6681-e540-4913-ae2c-d82d586f862c;type=shell;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=932489;cwd=/home/user/sdk-alif\[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

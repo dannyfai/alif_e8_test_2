@@ -1,0 +1,202 @@
+============================================================
+HEAT-STROKE V31 KERNEL PORT - EXACT SOURCE PATH REPAIR
+TARGET=U55-256 / RTSS-HP
+============================================================
+DATE=2026-12-19T20:03:23+08:00
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255
+OUT_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair2_artifacts_20261219_200323
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v31kernels_repair2_build_20261219_200323.log
+
+===== 1. PREFLIGHT =====
+SHA256 /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  expected=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+  actual=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+SHA256 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/heatstroke_all449_data_pack_u55_256.bin
+  expected=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+  actual=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+SHA256 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/ospi1_heatstroke_u55_256_all449_combined.bin
+  expected=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+  actual=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+MODEL_PACK_LAYOUT_AND_QUIET_MAINLOOP=PASS
+
+===== 2. BACK UP CURRENT CMAKE OVERRIDE =====
+8e97fb5c1c365a7b558bf0d25c3cac50bbf8ef19d83f7c86b751b5e445f90a45  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/cmake/heatstroke_v31_kernel_overrides.cmake
+
+===== 3. INSTALL EXACT TFLM PATH-SUFFIX MATCHING =====
+EXACT_TFLM_PATH_SUFFIX_PATCH=PASS
+ALL_12_SOURCE_SUFFIXES=PASS
+REFERENCE_COMPARISONS_SOURCE_PRESERVED=YES
+PATCHED_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/cmake/heatstroke_v31_kernel_overrides.cmake
+
+===== 4. REVIEW EXACT SOURCE SELECTION RULES =====
+13:function(heatstroke_v31_replace_tflm_source original_suffix replacement_path label)
+167:message(STATUS "HEATSTROKE_V31_MATCH_MODE=EXACT_TFLM_PATH_SUFFIX")
+169:heatstroke_v31_replace_tflm_source(
+172:heatstroke_v31_replace_tflm_source(
+175:heatstroke_v31_replace_tflm_source(
+178:heatstroke_v31_replace_tflm_source(
+179:    "/tensorflow/lite/micro/kernels/comparisons.cc" "${_hs_v31}/comparisons.cc" "COMPARISONS")
+181:heatstroke_v31_replace_tflm_source(
+184:heatstroke_v31_replace_tflm_source(
+187:heatstroke_v31_replace_tflm_source(
+190:heatstroke_v31_replace_tflm_source(
+193:heatstroke_v31_replace_tflm_source(
+196:heatstroke_v31_replace_tflm_source(
+199:heatstroke_v31_replace_tflm_source(
+204:heatstroke_v31_replace_tflm_source(
+
+===== 5. ACTIVATE ZEPHYR ENVIRONMENT =====
+West version: v1.5.0
+
+===== 6. CLEAN CMAKE CONFIGURATION: H256 / RTSS-HP =====
+-- west build: making build dir /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255 pristine
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_hp
+-- Snippet(s): ospi-flash ethos-u55-enable
+-- ZEPHYR_TOOLCHAIN_VARIANT not set, trying to locate Zephyr SDK
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found Dtc: /home/user/zephyr-sdk-0.17.0/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.6.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.dts
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/boards/alif_e8_common.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ospi-flash/e8_ospi1.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ethos-u55-enable/snippet.overlay
+-- Generated zephyr.dts: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/zephyr/zephyr.dts
+-- Generated pickled edt: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/zephyr/dts.cmake
+Parsing /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/Kconfig
+Loaded configuration '/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp_defconfig'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/prj.conf'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf'
+Merged configuration '/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/zephyr/misc/generated/extra_kconfig_options.conf'
+Configuration saved to '/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/zephyr/.config'
+Kconfig header saved to '/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+CMake Warning at /home/user/sdk-alif/zephyr/soc/alif/ensemble/common/debug_metadata.cmake:23 (message):
+  Alif SVD file not found:
+  /home/user/sdk-alif/tools/alif_ensemble-cmsis-dfp/Debug/SVD/AE822FA0E5597BS0_CM55_HP_View.svd
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:8 (include)
+
+
+-- *******************************************************
+-- PROJECT_NAME                           : ethosu_core_driver
+-- ETHOSU_TARGET_NPU_CONFIG               : ethos-u55-256
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- CMSIS_PATH                             : /home/user/sdk-alif/modules/hal/ethos_u/../cmsis
+-- ETHOSU_LOG_ENABLE                      : ON
+-- ETHOSU_LOG_SEVERITY                    : warning
+-- ETHOSU_INFERENCE_TIMEOUT               : Default (no timeout)
+-- *******************************************************
+-- Including default API config parameters...
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- MLEK log is disabled
+-- **************************************************
+-- Library:                mlek_log
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- **************************************************
+-- *******************************************************
+-- Library                    : arm_math
+-- CMAKE_SYSTEM_PROCESSOR     : arm
+-- *******************************************************
+-- Adding TensorFlow Lite Micro framework to the build...
+-- *******************************************************
+-- Library: ml_framework_tflm
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library: ml_framework_iface
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                common_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : asr_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : kws_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : noise_reduction_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : img_class_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : object_detection_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : vww_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : ad_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                inference_runner_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- Created interface target: mlek::asr_impl
+-- Created interface target: mlek::kws_impl
+-- Created interface target: mlek::noise_reduction_impl
+-- Created interface target: mlek::img_class_impl
+-- Created interface target: mlek::object_detection_impl
+-- Created interface target: mlek::vww_impl
+-- Created interface target: mlek::ad_impl
+-- Created interface target: mlek::inference_runner_impl
+CMake Warning at /home/user/sdk-alif/zephyr/CMakeLists.txt:2224 (message):
+  
+
+        The CMake build type was set to 'Release', but the optimization flag was set to '-Os'.
+        This may be intentional and the warning can be turned off by setting the CMake variable 'NO_BUILD_TYPE_WARNING'
+
+
+-- Verified Zephyr NPU target: ethos-u55-256
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- TCN V6 model: /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+-- TCN V6 model SHA256: bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+-- Ethos-U config: H256
+-- Ethos-U memory mode: Shared_Sram
+-- Using /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+++ Converting symmetric394_int8mask_cast_cvf1_gather_vela.tflite to    symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+-- HEATSTROKE_V31_MATCH_MODE=EXACT_TFLM_PATH_SUFFIX
+-- HEATSTROKE_V31_MEAN_ORIGINAL_EXACT_PATH_REMOVED=1
+-- HEATSTROKE_V31_MEAN_SOURCE_SWAP=PASS
+-- HEATSTROKE_V31_MEAN_CANDIDATE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/source_v31/reduce_common.cc
+-- HEATSTROKE_V31_MIRROR_PAD_ORIGINAL_EXACT_PATH_REMOVED=1
+-- HEATSTROKE_V31_MIRROR_PAD_SOURCE_SWAP=PASS
+-- HEATSTROKE_V31_MIRROR_PAD_CANDIDATE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/source_v31/mirror_pad.cc
+CMake Error at cmake/heatstroke_v31_kernel_overrides.cmake:87 (message):
+  V31 port: expected exactly one source ending in
+  '/tensorflow/lite/micro/kernels/mul.cc'; found 0.  Matches=
+Call Stack (most recent call first):
+  cmake/heatstroke_v31_kernel_overrides.cmake:175 (heatstroke_v31_replace_tflm_source)
+  CMakeLists.txt:144 (include)
+
+
+-- Configuring incomplete, errors occurred!
+FATAL ERROR: command exited with status 1: /home/user/zephyrproject/.py3.12_venv/bin/cmake -DWEST_PYTHON=/home/user/zephyrproject/.py3.12_venv/bin/python3.12 -B/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255 -GNinja -DBOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp -DETHOSU_TARGET_NPU_CONFIG=ethos-u55-256 '-DSNIPPET=ospi-flash;ethos-u55-enable' -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -S/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255
+
+REPAIR2_BUILD_FAILED exit_code=1 line=356
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v31kernels_repair2_build_20261219_200323.log

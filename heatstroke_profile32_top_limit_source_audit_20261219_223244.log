@@ -1,0 +1,271 @@
+============================================================
+TOP-32 PROFILE SOURCE LIMIT AUDIT
+============================================================
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036/source_v19/micro_interpreter_graph.cc
+DATE=2026-12-19T22:32:44+08:00
+
+===== ALL TOP-ARRAY AND PROFILE REFERENCES =====
+226-  };
+227-
+228-  static uint64_t tcn_v6_cpu_kernel_cycles = 0;
+229-  static uint64_t tcn_v6_ethosu_call_cycles = 0;
+230-  static uint32_t tcn_v6_cpu_kernel_count = 0;
+231-  static uint32_t tcn_v6_ethosu_call_count = 0;
+232:  static TcnV6ProfileTopEntry tcn_v6_top[32] = {};
+233-
+234-  if (subgraph_idx == 0) {
+235-    tcn_v6_cpu_kernel_cycles = 0;
+236-    tcn_v6_ethosu_call_cycles = 0;
+237-    tcn_v6_cpu_kernel_count = 0;
+238-    tcn_v6_ethosu_call_count = 0;
+239-
+240:    for (auto& entry : tcn_v6_top) {
+241-      entry.operator_index = 0;
+242-      entry.cycles = 0;
+243-      entry.name = nullptr;
+244-      entry.is_ethosu = false;
+245-    }
+246-  }
+--
+307-    } else {
+308-      tcn_v6_cpu_kernel_cycles += tcn_v6_op_cycles;
+309-      ++tcn_v6_cpu_kernel_count;
+310-    }
+311-    int tcn_v6_min_slot = 0;
+312-    for (int j = 1; j < 8; ++j) {
+313:      if (tcn_v6_top[j].cycles < tcn_v6_top[tcn_v6_min_slot].cycles) {
+314-        tcn_v6_min_slot = j;
+315-      }
+316-    }
+317:    if (tcn_v6_op_cycles > tcn_v6_top[tcn_v6_min_slot].cycles) {
+318:      tcn_v6_top[tcn_v6_min_slot] = {current_operator_index_, tcn_v6_op_cycles, tcn_v6_op_name, tcn_v6_is_ethosu};
+319-    }
+320-#ifdef USE_TFLM_COMPRESSION
+321-    GetMicroContext(context_)->ResetDecompressionMemoryAllocations();
+322-#endif  // USE_TFLM_COMPRESSION
+323-
+324-    // All TfLiteTensor structs used in the kernel are allocated from temp
+--
+342-        k_uptime_get() - tcn_v6_graph_start_ms;
+343-
+344-    // Emit only the first three graph-invocation profiles.
+345-    // All cycle measurements remain in RAM; no printk occurs in the
+346-    // per-operator timing loop.
+347-    static uint32_t tcn_v6_profile_report_count = 0U;
+348:    const bool tcn_v6_profile_emit = (tcn_v6_profile_report_count == 1U);
+349-++tcn_v6_profile_report_count;
+350-
+351-    const uint64_t tcn_v6_operator_total_cycles =
+352-        tcn_v6_cpu_kernel_cycles + tcn_v6_ethosu_call_cycles;
+353-
+354-    const uint32_t tcn_v6_cpu_pct_x100 =
+--
+362-        tcn_v6_operator_total_cycles == 0
+363-            ? 0
+364-            : static_cast<uint32_t>(
+365-                  (tcn_v6_ethosu_call_cycles * 10000ULL) /
+366-                  tcn_v6_operator_total_cycles);
+367-
+368:    if (tcn_v6_profile_emit) printk("TCN_V6_OPERATOR_PROFILE_SUMMARY: "
+369-           "cpu_kernel_ops=%u ethosu_custom_ops=%u "
+370-           "cpu_cycles_hi=%u cpu_cycles_lo=%u "
+371-           "ethosu_call_cycles_hi=%u ethosu_call_cycles_lo=%u "
+372-           "operator_cycles_hi=%u operator_cycles_lo=%u "
+373-           "cpu_pct_x100=%u ethosu_call_pct_x100=%u "
+374-           "graph_elapsed_ms=%lld status=%d\n",
+--
+382-           tcn_v6_cpu_pct_x100, tcn_v6_ethosu_pct_x100,
+383-           static_cast<long long>(tcn_v6_graph_elapsed_ms),
+384-           tcn_v6_last_invoke_status);
+385-
+386-    bool tcn_v6_printed[8] = {};
+387-
+388:    for (int rank = 0; rank < 8; ++rank) {
+389-      int best = -1;
+390-
+391-      for (int j = 0; j < 8; ++j) {
+392-        if (!tcn_v6_printed[j] &&
+393:            tcn_v6_top[j].name != nullptr &&
+394-            (best < 0 ||
+395:             tcn_v6_top[j].cycles > tcn_v6_top[best].cycles)) {
+396-          best = j;
+397-        }
+398-      }
+399-
+400-      if (best < 0) {
+401-        break;
+402-      }
+403-
+404-      tcn_v6_printed[best] = true;
+405-
+406:      if (tcn_v6_profile_emit) printk("TCN_V6_OPERATOR_PROFILE_TOP: rank=%u "
+407-             "op_index=%u class=%s cycles=%u name=%s\n",
+408:             static_cast<uint32_t>(rank + 1),
+409:             tcn_v6_top[best].operator_index,
+410:             tcn_v6_top[best].is_ethosu ? "ETHOSU_CALL" : "MCU_KERNEL",
+411:             tcn_v6_top[best].cycles,
+412:             tcn_v6_top[best].name);
+413-    }
+414-  }
+415-
+416-  current_subgraph_index_ = previous_subgraph_idx;
+417-  current_operator_index_ = previous_operator_idx;
+418-  return kTfLiteOk;
+
+===== COMPLETE PROFILER SECTION AROUND TOP ARRAY =====
+   190	      const TFLMRegistration* registration =
+   191	          subgraph_allocations_[subgraph_idx]
+   192	              .node_and_registrations[current_operator_index_]
+   193	              .registration;
+   194	      // registration is allocated outside the interpreter, so double check to
+   195	      // make sure it's not nullptr;
+   196	      if (registration != nullptr && registration->free != nullptr) {
+   197	        registration->free(context_, node->user_data);
+   198	      }
+   199	    }
+   200	  }
+   201	  current_subgraph_index_ = previous_subgraph_idx;
+   202	  current_operator_index_ = previous_operator_idx;
+   203	
+   204	  return kTfLiteOk;
+   205	}
+   206	
+   207	TfLiteStatus MicroInterpreterGraph::InvokeSubgraph(int subgraph_idx) {
+   208	  /*
+   209	   * TCN V6 operator profiling.
+   210	   *
+   211	   * CPU cycles:
+   212	   *   Time inside ordinary TFLM registered kernels.
+   213	   *
+   214	   * Ethos-U call cycles:
+   215	   *   Time inside the synchronous Ethos-U custom kernel, including
+   216	   *   driver overhead, waiting and the existing profile printk.
+   217	   *
+   218	   * These are Cortex-M55 cycle-counter measurements. Ethos-U call
+   219	   * cycles are NOT the accelerator's internal active-cycle counter.
+   220	   */
+   221	  struct TcnV6ProfileTopEntry {
+   222	    uint32_t operator_index;
+   223	    uint32_t cycles;
+   224	    const char* name;
+   225	    bool is_ethosu;
+   226	  };
+   227	
+   228	  static uint64_t tcn_v6_cpu_kernel_cycles = 0;
+   229	  static uint64_t tcn_v6_ethosu_call_cycles = 0;
+   230	  static uint32_t tcn_v6_cpu_kernel_count = 0;
+   231	  static uint32_t tcn_v6_ethosu_call_count = 0;
+   232	  static TcnV6ProfileTopEntry tcn_v6_top[32] = {};
+   233	
+   234	  if (subgraph_idx == 0) {
+   235	    tcn_v6_cpu_kernel_cycles = 0;
+   236	    tcn_v6_ethosu_call_cycles = 0;
+   237	    tcn_v6_cpu_kernel_count = 0;
+   238	    tcn_v6_ethosu_call_count = 0;
+   239	
+   240	    for (auto& entry : tcn_v6_top) {
+   241	      entry.operator_index = 0;
+   242	      entry.cycles = 0;
+   243	      entry.name = nullptr;
+   244	      entry.is_ethosu = false;
+   245	    }
+   246	  }
+   247	
+   248	  const int64_t tcn_v6_graph_start_ms = k_uptime_get();
+   249	  TfLiteStatus tcn_v6_last_invoke_status = kTfLiteOk;
+   250	
+   251	  int previous_subgraph_idx = current_subgraph_index_;
+   252	  uint32_t previous_operator_idx = current_operator_index_;
+   253	  current_subgraph_index_ = subgraph_idx;
+   254	
+   255	  if (static_cast<size_t>(subgraph_idx) >= subgraphs_->size()) {
+   256	    MicroPrintf("Accessing subgraph %d but only %d subgraphs found",
+   257	                subgraph_idx, subgraphs_->size());
+   258	    return kTfLiteError;
+   259	  }
+   260	  uint32_t operators_size = NumSubgraphOperators(model_, subgraph_idx);
+   261	  for (current_operator_index_ = 0; current_operator_index_ < operators_size;
+   262	       ++current_operator_index_) {
+   263	    TfLiteNode* node = &(subgraph_allocations_[subgraph_idx]
+   264	                             .node_and_registrations[current_operator_index_]
+   265	                             .node);
+   266	    const TFLMRegistration* registration =
+   267	        subgraph_allocations_[subgraph_idx]
+   268	            .node_and_registrations[current_operator_index_]
+   269	            .registration;
+   270	
+   271	// This ifdef is needed (even though ScopedMicroProfiler itself is a no-op with
+   272	// -DTF_LITE_STRIP_ERROR_STRINGS) because the function OpNameFromRegistration is
+   273	// only defined for builds with the error strings.
+   274	#if !defined(TF_LITE_STRIP_ERROR_STRINGS)
+   275	    ScopedMicroProfiler scoped_profiler(
+   276	        OpNameFromRegistration(registration),
+   277	        reinterpret_cast<MicroProfilerInterface*>(context_->profiler));
+   278	#endif
+   279	
+   280	    TFLITE_DCHECK(registration->invoke);
+   281	    const uint32_t tcn_v6_op_start_cycles = k_cycle_get_32();
+   282	    const bool tcn_div_diag_v3_is_div =
+   283	        registration->builtin_code == BuiltinOperator_DIV;
+   284	    const int tcn_div_diag_v3_operator_index =
+   285	        static_cast<int>(current_operator_index_);
+   286	    unsigned int tcn_div_diag_v3_cycle_start = 0;
+   287	
+   288	    if (tcn_div_diag_v3_is_div) {
+   289	      tcn_div_diag_v3_cycle_start =
+   290	          TcnDivDiagBeginOperatorV3(tcn_div_diag_v3_operator_index);
+   291	    }
+   292	
+   293	    TfLiteStatus invoke_status = registration->invoke(context_, node);
+   294	
+   295	    if (tcn_div_diag_v3_is_div) {
+   296	      TcnDivDiagEndOperatorV3(
+   297	          tcn_div_diag_v3_operator_index,
+   298	          tcn_div_diag_v3_cycle_start);
+   299	    }
+   300	    const uint32_t tcn_v6_op_cycles = k_cycle_get_32() - tcn_v6_op_start_cycles;
+   301	    const char* tcn_v6_op_name = OpNameFromRegistration(registration);
+   302	    const bool tcn_v6_is_ethosu = (registration->builtin_code == BuiltinOperator_CUSTOM && registration->custom_name != nullptr && std::strcmp(registration->custom_name, "ethos-u") == 0);
+   303	    tcn_v6_last_invoke_status = invoke_status;
+   304	    if (tcn_v6_is_ethosu) {
+   305	      tcn_v6_ethosu_call_cycles += tcn_v6_op_cycles;
+   306	      ++tcn_v6_ethosu_call_count;
+   307	    } else {
+   308	      tcn_v6_cpu_kernel_cycles += tcn_v6_op_cycles;
+   309	      ++tcn_v6_cpu_kernel_count;
+   310	    }
+   311	    int tcn_v6_min_slot = 0;
+   312	    for (int j = 1; j < 8; ++j) {
+   313	      if (tcn_v6_top[j].cycles < tcn_v6_top[tcn_v6_min_slot].cycles) {
+   314	        tcn_v6_min_slot = j;
+   315	      }
+   316	    }
+   317	    if (tcn_v6_op_cycles > tcn_v6_top[tcn_v6_min_slot].cycles) {
+   318	      tcn_v6_top[tcn_v6_min_slot] = {current_operator_index_, tcn_v6_op_cycles, tcn_v6_op_name, tcn_v6_is_ethosu};
+   319	    }
+   320	#ifdef USE_TFLM_COMPRESSION
+   321	    GetMicroContext(context_)->ResetDecompressionMemoryAllocations();
+   322	#endif  // USE_TFLM_COMPRESSION
+   323	
+   324	    // All TfLiteTensor structs used in the kernel are allocated from temp
+   325	    // memory in the allocator. This creates a chain of allocations in the
+   326	    // temp section. The call below resets the chain of allocations to
+   327	    // prepare for the next call.
+   328	    allocator_->ResetTempAllocations();
+   329	
+   330	    if (invoke_status == kTfLiteError) {
+   331	      MicroPrintf("Node %s (number %d) failed to invoke with status %d",
+   332	                  OpNameFromRegistration(registration), current_operator_index_,
+   333	                  invoke_status);
+   334	      return kTfLiteError;
+   335	    } else if (invoke_status != kTfLiteOk) {
+   336	      return invoke_status;
+   337	    }
+   338	  }
+   339	
+   340	  if (subgraph_idx == 0) {
+
+===== ALL POSSIBLE FIXED EIGHT-ENTRY LIMITS =====
+grep: Unmatched ( or \(
+
+SOURCE_AUDIT_COMPLETE=PASS

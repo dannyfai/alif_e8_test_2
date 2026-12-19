@@ -1,0 +1,74 @@
+============================================================
+E8 RTSS-HE / U55-128 FINAL ARTIFACT AUDIT
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633
+BUILD=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_rtss_he_finalize_20261219_090109.log
+============================================================
+[PASS] Existing firmware and build files found.
+
+===== LOCATE HE VELA MODEL =====
+WD_MODEL=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_he_u55_128_performance_20261218_233032/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+MODEL_SIZE=18634560
+MODEL_SHA256=3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76
+VELA_SYSTEM=RTSS_HE_SRAM_MRAM
+VELA_NPU=Ethos_U55_128
+VELA_CLOCK=160 MHz
+VELA_SRAM=1114.75 KiB (1141504 bytes)
+ACTIVATION_ARENA=2097152 bytes
+ARENA_MARGIN=955648 bytes
+[PASS] HE Vela model and arena capacity verified.
+
+===== VERIFY HE BUILD CONFIGURATION =====
+CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC=160000000
+CONFIG_ARM_ETHOS_U55_128=y
+CONFIG_ACTIVATION_BUF_SZ=0x200000
+[PASS] RTSS-HE / U55-128 build configuration verified.
+
+===== VERIFY SDK SOURCE RESTORATION =====
+[PASS] Both shared TFLM files restored byte-for-byte.
+
+===== VERIFY ACTIVATION BUFFER RANGE =====
+ACTIVATION_SYMBOL=02028000 00200000 b _ZN12_GLOBAL__N_1L25g_workDemandActivationBufE
+SRAM0_START=0x02000000
+SRAM0_END=0x02400000
+ARENA_START=0x02028000
+ARENA_END=0x02228000
+ARENA_SIZE=2097152 bytes
+[PASS] Full 2-MiB activation buffer is inside 4-MiB SRAM0.
+
+===== VERIFY WORK-DEMAND XIP SETTINGS =====
+WORK_DEMAND_XIP=0xC0AA0000
+WORK_DEMAND_MODEL_BYTES=18634560
+[PASS] Runner XIP address and model size verified.
+
+===== CREATE MATCHING OSPI1 IMAGE =====
+OSPI1_IMAGE=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/ospi1_work_demand_u55_128_rtss_he_arena2m_combined.bin
+H256_OFFSET=0x000000
+H256_SIZE=11023200
+H256_SHA256=4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d
+WD128_OFFSET=0xAA0000
+WD128_XIP=0xC0AA0000
+WD128_SIZE=18634560
+WD128_SHA256=3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76
+COMBINED_SIZE=29775680
+COMBINED_SHA256=0ddcf96e59b08cad5161e1cafbc43d2a51b3409eb835c79f65079378da037185
+[PASS] Combined OSPI1 image created and verified.
+
+===== FINAL ARTIFACTS =====
+20cc1b377c0a74d5acbdc32450384e91141b20373c0373f2a45f66a6e5d2a59e  /home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/zephyr.bin
+964116009b76c01d271b46039dfca0b8eb37538b66852e5ae90b9297292f6080  /home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/zephyr.elf
+0ddcf96e59b08cad5161e1cafbc43d2a51b3409eb835c79f65079378da037185  /home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/ospi1_work_demand_u55_128_rtss_he_arena2m_combined.bin
+3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_he_u55_128_performance_20261218_233032/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+FIRMWARE_SIZE=218300 bytes FILE=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/zephyr.bin
+OSPI1_SIZE=29775680 bytes FILE=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/ospi1_work_demand_u55_128_rtss_he_arena2m_combined.bin
+
+============================================================
+FIRMWARE_FOR_SETOOL=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/zephyr.bin
+OSPI1_IMAGE_FOR_JFLASH=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/ospi1_work_demand_u55_128_rtss_he_arena2m_combined.bin
+WD_HE_MODEL=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_he_u55_128_performance_20261218_233032/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+BUILD_DIRECTORY=/home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633
+FINALIZE_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_u55_128_rtss_he_finalize_20261219_090109.log
+============================================================
+NO REBUILD PERFORMED.
+NO FLASHING PERFORMED.
+[PASS] E8 RTSS-HE U55-128 firmware audit and OSPI packaging completed.

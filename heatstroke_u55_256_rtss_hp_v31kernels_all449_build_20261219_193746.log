@@ -1,0 +1,42 @@
+============================================================
+HEAT-STROKE V31 CPU KERNEL PORT -> U55-256 / RTSS-HP
+============================================================
+DATE=2026-12-19T19:37:46+08:00
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+BASE_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_20261219_140803
+V31_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application
+V31_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/source
+V19_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source
+NEW_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_193746
+NEW_BUILD=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_193746
+OUT_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_artifacts_20261219_193746
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v31kernels_all449_build_20261219_193746.log
+
+===== 1. CHECK ALL REQUIRED SOURCE WORKSPACES =====
+REQUIRED_SOURCE_FILES=PASS
+
+===== 2. VERIFY BASE H256 MODEL AND DATA ARTIFACTS =====
+SHA256: /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  expected=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+  actual=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+SHA256: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/heatstroke_all449_data_pack_u55_256.bin
+  expected=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+  actual=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+SHA256: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/ospi1_heatstroke_u55_256_all449_combined.bin
+  expected=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+  actual=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+
+===== 3. VERIFY PREVIOUSLY VALIDATED V31 SOURCE IDENTITY =====
+SHA256: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc
+  expected=9fd7369b5d83eb143be9be00268e535035019fd56af361b90b7bcbd62d5f28f2
+  actual=9fd7369b5d83eb143be9be00268e535035019fd56af361b90b7bcbd62d5f28f2
+SHA256: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/source/mul.cc
+  expected=36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+  actual=36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+SHA256: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/micro_interpreter_graph.cc
+  expected=6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f
+  actual=6a3960314330c7c175027662f3a55f9f4844c3b84d4ed0b69cf848bfd49ecb5f
+SHA256: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_20261219_140803/src/MainLoop.cc
+  expected=120feae767800b44823a57d5f7ffc1d21fe50ff4ab9826937abf3f07cbb5d9ed
+  actual=da8a4846ed8d03d671ee3d62777b302ffbfc15e1cdc425672ad69e354ae5364d
+FATAL: SHA256 mismatch: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_20261219_140803/src/MainLoop.cc

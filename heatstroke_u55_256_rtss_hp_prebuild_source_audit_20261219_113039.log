@@ -1,0 +1,297 @@
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\===== HEAT-STROKE HP PREBUILD SOURCE AUDIT =====
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\DATE=2026-12-19T11:30:39+08:00
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_prebuild_source_audit_20261219_113039.log
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\===== 1. BASE APPLICATION BOARD FILES =====
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\alif_e8_common.overlay | 1909 bytes
+alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf | 114 bytes
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+============================================================
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+============================================================
+e59085ee16bc00bb5493d84fe28c479428be7132b8521997361c2d7c073d77c7  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+CONFIG_SYSTEM_HEAP_SRAM0=y
+CONFIG_ACTIVATION_BUF_SECTION="SRAM0.activation_buf"
+CONFIG_ACTIVATION_BUF_SZ=0x280000
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+============================================================
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/boards/alif_e8_common.overlay
+============================================================
+1666822d73d189b6c0dc5aa4a92f0764cd9dfde68f4b7c42a21f39db1d62d06c  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/boards/alif_e8_common.overlay
+/* Copyright (C) Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/ {
+	aliases {
+		audio-codec = &wm8904;
+		spi-flash0 = &ospi_flash;
+	};
+};
+
+/ {
+	ext_flash_xip: memory@c0000000 {
+		compatible = "zephyr,memory-region";
+		reg = <0xc0000000 DT_SIZE_M(64)>;
+		zephyr,memory-region = "OSPI1";
+	};
+};
+
+&ospi1 {
+	pinctrl-0 = <&pinctrl_flash>;
+	status = "okay";
+};
+
+&ospi_flash {
+	status = "okay";
+};
+
+&pinctrl_lpgpio {
+	group0 {
+		pinmux = <PIN_P15_4__LPGPIO>;
+		read-enable = <1>;
+		driver-state-control = <1>;
+		drive-strength = <8>;
+	};
+};
+
+&lpgpio {
+	pinctrl-0 = < &pinctrl_lpgpio >;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+/ {
+	wakeup_pins: wakeup_pins {
+		compatible = "lpgpio-wakeup-pin";
+		lpgpios = <&lpgpio 4 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&pinctrl {
+	pinctrl_flash:pinctrl_flash {
+		group0 {
+			pinmux = <PIN_P5_5__OSPI1_SCLK_C>,
+				 <PIN_P5_7__OSPI1_SS0_C>;
+			read-enable = <0x0>;
+			drive-strength = <12>;
+			slew-rate = <0x1>;
+		};
+		group1 {
+			pinmux = <PIN_P9_5__OSPI1_D0_C>,
+				 <PIN_P9_6__OSPI1_D1_C>,
+				 <PIN_P9_7__OSPI1_D2_C>,
+				 <PIN_P10_0__OSPI1_D3_C>,
+				 <PIN_P10_1__OSPI1_D4_C>,
+				 <PIN_P10_2__OSPI1_D5_C>,
+				 <PIN_P10_3__OSPI1_D6_C>,
+				 <PIN_P10_4__OSPI1_D7_C>,
+				 <PIN_P10_7__OSPI1_RXDS0_C>;
+			read-enable = <0x1>;
+			drive-strength = <12>;
+			slew-rate = <0x1>;
+		};
+	};
+};
+
+&i2c1 {
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+	status = "okay";
+	wm8904: wm8904@1a {
+		compatible = "cirrus,wm8904";
+		reg = <0x1a>;
+		status = "okay";
+	};
+};
+
+/* Enable the E8 RTSS-HE Ethos-U55 device. */
+&ethosu0 {
+    status = "okay";
+};
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\===== 2. WORKING HP BOARD FILES =====
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\alif_b1_dk_ab1c1f4m51820ph0_rtss_he.conf | 1147 bytes
+alif_b1_dk_ab1c1f4m51820ph0_rtss_he.overlay | 1795 bytes
+alif_e8_ak_ae822fa0e5597xx0_rtss_he.conf | 700 bytes
+alif_e8_ak_ae822fa0e5597xx0_rtss_he.overlay | 565 bytes
+alif_e8_common.overlay | 1827 bytes
+alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf | 555 bytes
+alif_e8_dk_ae822fa0e5597xx0_rtss_he.overlay | 618 bytes
+alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf | 38 bytes
+alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf.before_sram0_20261218_193207 | 64 bytes
+alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay | 70 bytes
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+============================================================
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+============================================================
+0b795554e98d406916f5cb679b664ed54c82a2477366b73303707fe3eba7cb11  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+CONFIG_ACTIVATION_BUF_SECTION="SRAM0"
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+============================================================
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+============================================================
+dd3b29f014b084b1c7e46fcdca746ec10379fc2e318c4fd863d1419791ef3857  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+#include "alif_e8_common.overlay"
+
+&ethosu0 {
+    status = "okay";
+};
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\===== 3. APPLICATION CONFIGURATION =====
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+============================================================
+FILE=/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/prj.conf
+============================================================
+78c1f3733374f461db1b8b9546085e4d330bcf74c53c933bee1d5aed2acbfedc  /home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/prj.conf
+# C++ and diagnostics
+CONFIG_LOG=y
+CONFIG_PRINTK=y
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_UART_CONSOLE=y
+CONFIG_STDOUT_CONSOLE=y
+
+CONFIG_MAIN_STACK_SIZE=8192
+CONFIG_HEAP_MEM_POOL_SIZE=65536
+
+# MLEK / TFLM
+CONFIG_MLEK_EXAMPLES_LIB=y
+CONFIG_MLEK_EXAMPLES_FWK_TFLM=y
+CONFIG_TENSORFLOW_LITE_MICRO=y
+
+# CMSIS-DSP required by the MLEK Zephyr port
+CONFIG_CMSIS_DSP=y
+CONFIG_CMSIS_DSP_TRANSFORM=y
+CONFIG_CMSIS_DSP_FASTMATH=y
+CONFIG_CMSIS_DSP_STATISTICS=y
+CONFIG_CMSIS_DSP_COMPLEXMATH=y
+
+# Ethos-U; selected specifically as U55-128 by the build command
+CONFIG_ARM_ETHOS_U=y
+
+# V6 model stored in external OSPI flash
+CONFIG_MODEL_IN_EXT_FLASH=y
+CONFIG_ALIF_OSPI_FLASH_XIP=y
+CONFIG_OSPI_FLASH_IS25WX=y
+CONFIG_OSPI=y
+CONFIG_OSPI_FLASH=y
+CONFIG_USE_ALIF_HAL_OSPI=y
+
+# IMPORTANT: E8 RTSS-HE SRAM0 section, not .alif_sram0
+CONFIG_ACTIVATION_BUF_SECTION="SRAM0.activation_buf"
+
+# Initial experimental arena capacity: 2.5 MiB
+CONFIG_ACTIVATION_BUF_SZ=0x280000
+
+# TFLM checkout uses C++17 language/library features.
+CONFIG_CPP=y
+CONFIG_STD_CPP17=y
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\===== 4. HEAT-STROKE MODEL PATH IN CMAKE =====
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\51-set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+52-set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+53-file(MAKE_DIRECTORY "${SRC_GEN_DIR}" "${INC_GEN_DIR}")
+54-
+55:set(POLYU_MODEL_PATH
+56:    "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+57-
+58-set(POLYU_MODEL_SHA256_EXPECTED
+59-    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681")
+60-
+61:if(NOT EXISTS "${POLYU_MODEL_PATH}")
+62:    message(FATAL_ERROR "V6 Vela model not found: ${POLYU_MODEL_PATH}")
+63-endif()
+64-
+65:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+66-if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+67-    message(FATAL_ERROR
+68-        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+69-endif()
+70-
+71:message(STATUS "TCN V6 model: ${POLYU_MODEL_PATH}")
+72:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+73-message(STATUS "Ethos-U config: ${ETHOS_U_NPU_CONFIG_ID}")
+74-message(STATUS "Ethos-U memory mode: ${ETHOS_U_NPU_MEMORY_MODE}")
+75-
+76-generate_model_code(
+77:    MODEL_PATH "${POLYU_MODEL_PATH}"
+78-    DESTINATION "${SRC_GEN_DIR}"
+79-    NAMESPACE "arm" "app" "polyu_heatstroke"
+80-)
+81-
+82:get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+83:set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+84-set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+85-
+86-target_include_directories(app PRIVATE
+87-    "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\===== 5. BASE APPLICATION MODEL CONSTANTS =====
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-27-
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-28-constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc:29:constexpr size_t kExpectedModelBytes = 9690576U;
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc:30:constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-31-
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-32-constexpr uint32_t kExpectedSeedBase = 20261210U;
+--
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-366-
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-367-    if (model_address != kExpectedModelAddress ||
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc:368:        model_length != kExpectedModelBytes) {
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-369-        printk("MULTISAMPLE_ERROR: model address/length does not match audited XIP layout\n");
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-370-        return;
+--
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-375-        (model_end + 4095U) & ~static_cast<uintptr_t>(4095U);
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-376-
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc:377:    if (pack_address != kExpectedPackAddress ||
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-378-        pack_address != aligned_model_end) {
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-379-        printk("MULTISAMPLE_ERROR: pack address does not follow model at audited offset\n");
+--
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-397-            pack_pointer,
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-398-            multisample_layout::kPackBytes,
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc:399:            multisample_layout::kModelSha256,
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-400-            &pack_error)) {
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/MainLoop.cc-401-        printk("MULTISAMPLE_ERROR: pack open failed: %s\n",
+--
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp-13-constexpr uint32_t kSampleCount = 449U;
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp-14-
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp:15:constexpr char kPackSha256[] =
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp-16-    "cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4";
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp-17-
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp:18:constexpr char kModelSha256Hex[] =
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp-19-    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681";
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp-20-
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp:21:constexpr uint8_t kModelSha256[32] = {
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp-22-    0x06, 0x81, 0xCB, 0x13, 0x54, 0x4C, 0x45, 0x6D,
+/home/user/sdk-alif/beeinventor/heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/src/include/MultisampleOspiLayout.hpp-23-    0xC8, 0xAB, 0xAB, 0xBF, 0x8B, 0x7B, 0x3B, 0x6A,
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\===== 6. VERIFY MODEL AND PACK FILES =====
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | 9690064 bytes
+/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin | 46135712 bytes
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4  /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\===== 7. AUDIT ALL-449 PACK HEADER AND RECORD CRCs =====
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\PACK_BYTES: 46135712
+PACK_SHA256: cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+PACK_EMBEDDED_MODEL_SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+PACK_CRC32: 1bf35d2a
+UNIQUE_SAMPLE_IDS=449/449
+SEED_IDENTITY=PASS
+CHANNEL_COUNT_VALIDATION=PASS
+PAYLOAD_CRC_VALIDATION=449/449 PASS
+PACK_AUDIT=PASS
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\===== AUDIT COMPLETE =====
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\NO_SOURCE_FILES_MODIFIED=YES
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\NO_PACK_FILES_MODIFIED=YES
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\NO_BUILD_PERFORMED=YES
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\NO_FLASH_PERFORMED=YES
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\NO_OSPI_PROGRAMMING_PERFORMED=YES
+]3008;start=4b655513-59c5-498b-af8e-fdb58483e622;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_prebuild_source_audit_20261219_113039.log
+]3008;end=4b655513-59c5-498b-af8e-fdb58483e622;exit=success\]3008;start=f4c9f6a4-f9b8-422b-a269-f8e29f503c75;type=shell;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=928282;cwd=/home/user/sdk-alif\[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

@@ -1,0 +1,449 @@
+============================================================
+HEAT-STROKE ADD / SUB / MUL / TRANSPOSE READ-ONLY AUDIT
+============================================================
+Timestamp : 20261220_184121
+Build     : /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504
+Audit dir : /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121
+
+Compile database:
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/compile_commands.json
+
+Objdump: /usr/bin/arm-none-eabi-objdump
+GNU objdump (2.45.50.20251209-1ubuntu1+23build1) 2.45.50.20251209
+Copyright (C) 2025 Free Software Foundation, Inc.
+
+Readelf: /usr/bin/arm-none-eabi-readelf
+
+---------------- BUILD IDENTITY ----------------
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/zephyr/zephyr.elf
+24b514ed36e5559fd03e95f05d4781eb2e318cfe6aed73c7d6be6447be728585  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/zephyr/zephyr.elf
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/zephyr/zephyr.bin
+d4999ace7815495e342ce65a9ad751bfd8e0e838c2c3203cb19d20ff38a4b056  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/zephyr/zephyr.bin
+
+Configuration: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/zephyr/.config
+CONFIG_SOC_RESET_HOOK=y
+# CONFIG_SRAM_VECTOR_TABLE is not set
+CONFIG_CPU_HAS_ARM_MPU=y
+CONFIG_FPU=y
+CONFIG_CORTEX_M_SYSTICK=y
+CONFIG_CACHE_MANAGEMENT=y
+CONFIG_CPU_HAS_CUSTOM_FIXED_SOC_MPU_REGIONS=y
+CONFIG_CACHE=y
+CONFIG_CPU_HAS_DCACHE=y
+CONFIG_SRAM_OFFSET=0
+CONFIG_ETHOSU_VERBOSE_LEVEL=1
+CONFIG_ARM_ETHOS_U=y
+# CONFIG_ARM_ETHOS_U55_64 is not set
+# CONFIG_ARM_ETHOS_U55_128 is not set
+CONFIG_ARM_ETHOS_U55_256=y
+# CONFIG_ARM_ETHOS_U65_128 is not set
+# CONFIG_ARM_ETHOS_U65_256 is not set
+# CONFIG_ARM_ETHOS_U65_512 is not set
+# CONFIG_ARM_ETHOS_U85_128 is not set
+# CONFIG_ARM_ETHOS_U85_256 is not set
+# CONFIG_ARM_ETHOS_U85_512 is not set
+# CONFIG_ARM_ETHOS_U85_1024 is not set
+# CONFIG_ARM_ETHOS_U85_2048 is not set
+CONFIG_ARM_ETHOS_U_NPU_NAME="ethos-u55-256"
+# CONFIG_ARM_ETHOS_U_LOG_LEVEL_NONE is not set
+# CONFIG_ARM_ETHOS_U_LOG_LEVEL_ERR is not set
+CONFIG_ARM_ETHOS_U_LOG_LEVEL_WRN=y
+# CONFIG_ARM_ETHOS_U_LOG_LEVEL_INF is not set
+# CONFIG_ARM_ETHOS_U_LOG_LEVEL_DBG is not set
+# CONFIG_ARM_ETHOS_U_LOG_LEVEL_DEFAULT is not set
+CONFIG_ARM_ETHOS_U_LOG_LEVEL=2
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_SOC_SERIES="e8"
+CONFIG_SOC_FAMILY="ensemble"
+CONFIG_SOC_SERIES_E8=y
+CONFIG_SOC_AE822FA0E5597XX0=y
+CONFIG_SOC_AE822FA0E5597XX0_RTSS_HP=y
+CONFIG_SOC_FAMILY_ENSEMBLE=y
+CONFIG_SOC_SUPPORT_ARM_MHUV2=y
+# CONFIG_SOC_FAMILY_BALLETTO is not set
+# CONFIG_SOC_LOG_LEVEL_OFF is not set
+# CONFIG_SOC_LOG_LEVEL_ERR is not set
+# CONFIG_SOC_LOG_LEVEL_WRN is not set
+# CONFIG_SOC_LOG_LEVEL_INF is not set
+# CONFIG_SOC_LOG_LEVEL_DBG is not set
+CONFIG_SOC_LOG_LEVEL_DEFAULT=y
+CONFIG_SOC_LOG_LEVEL=3
+CONFIG_CPU_CORTEX=y
+CONFIG_ARM_MPU_REGION_MIN_ALIGN_AND_SIZE=32
+CONFIG_CPU_CORTEX_M=y
+# CONFIG_ARM_ZIMAGE_HEADER is not set
+CONFIG_ARM_STORE_EXC_RETURN=y
+CONFIG_CPU_CORTEX_M55=y
+CONFIG_CPU_CORTEX_M_HAS_SYSTICK=y
+CONFIG_CPU_CORTEX_M_HAS_BASEPRI=y
+CONFIG_CPU_CORTEX_M_HAS_VTOR=y
+CONFIG_CPU_CORTEX_M_HAS_SPLIM=y
+CONFIG_CPU_CORTEX_M_HAS_PROGRAMMABLE_FAULT_PRIOS=y
+CONFIG_CPU_CORTEX_M_HAS_CMSE=y
+CONFIG_ARMV7_M_ARMV8_M_MAINLINE=y
+CONFIG_ARMV8_M_MAINLINE=y
+CONFIG_ARMV8_1_M_MAINLINE=y
+CONFIG_ARMV8_M_SE=y
+CONFIG_ARMV7_M_ARMV8_M_FP=y
+CONFIG_ARMV8_M_DSP=y
+CONFIG_ARMV8_1_M_MVEI=y
+CONFIG_ARMV8_1_M_MVEF=y
+# CONFIG_CORTEX_M_DEBUG_MONITOR_HOOK is not set
+# CONFIG_ARM_TRUSTZONE_M is not set
+CONFIG_CPU_HAS_ARM_SAU=y
+CONFIG_ARM=y
+CONFIG_ARM_MPU=y
+CONFIG_SRAM_SIZE=1024
+CONFIG_SRAM_BASE_ADDRESS=0x20000000
+CONFIG_CPU_HAS_TEE=y
+CONFIG_CPU_HAS_FPU=y
+CONFIG_CPU_HAS_MPU=y
+CONFIG_CPU_HAS_ICACHE=y
+CONFIG_SRAM_REGION_PERMISSIONS=y
+CONFIG_FPU_SHARING=y
+# CONFIG_SOC_PREP_HOOK is not set
+# CONFIG_SOC_EARLY_INIT_HOOK is not set
+# CONFIG_SOC_LATE_INIT_HOOK is not set
+# CONFIG_SOC_PER_CORE_INIT_HOOK is not set
+# CONFIG_CACHE_LOG_LEVEL_OFF is not set
+# CONFIG_CACHE_LOG_LEVEL_ERR is not set
+# CONFIG_CACHE_LOG_LEVEL_WRN is not set
+# CONFIG_CACHE_LOG_LEVEL_INF is not set
+# CONFIG_CACHE_LOG_LEVEL_DBG is not set
+CONFIG_CACHE_LOG_LEVEL_DEFAULT=y
+CONFIG_CACHE_LOG_LEVEL=3
+# CONFIG_CACHE_NRF_PATCH_LINEADDR is not set
+# CONFIG_ARM_SCMI is not set
+CONFIG_ARM_MHUV2=y
+CONFIG_CORTEX_M_SYSTICK_INSTALL_ISR=y
+CONFIG_CORTEX_M_SYSTICK_64BIT_CYCLE_COUNTER=y
+CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_NONE=y
+
+CMake target/compiler settings:
+APPLICATION_SOURCE_DIR:PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+CMAKE_CXX_COMPILER:STRING=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++
+CMAKE_C_COMPILER:STRING=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+ETHOSU_INFERENCE_TIMEOUT:STRING=
+ETHOSU_LOG_ENABLE:BOOL=ON
+ETHOSU_LOG_SEVERITY:STRING=warning
+ETHOSU_TARGET_NPU_CONFIG:STRING=ethos-u55-256
+CLI_CONFIG_ARM_ETHOS_U55_256:INTERNAL=y
+//STRINGS property for variable: ETHOSU_LOG_SEVERITY
+ETHOSU_LOG_SEVERITY-STRINGS:INTERNAL=err;warning;info;debug
+
+---------------- SOURCE / OBJECT AUDIT ----------------
+Total compile database entries: 604
+Matching ADD/SUB/MUL/TRANSPOSE compile units: 5
+
+===== UNIT 1: TRANSPOSE =====
+Source: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc
+Source exists: True
+Source SHA256: 86a7cbf8d7f5e1dd262e0a1e21719dda287b73eaa79236579c356a501ccffd6b
+Object: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc.obj
+Object exists: True
+Relevant compiler flags: -O3 -Os -mcpu=cortex-m55 -mthumb -mfpu=auto -mfloat-abi=hard
+
+Source marker report: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_01_transpose.source_markers.txt
+Source marker matches: 2
+      67: for (int idx = 0; idx < dims; ++idx) {
+      82: for (int i = 0; i < size; ++i) {
+
+Disassembly: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_01_transpose.disasm.txt
+Objdump return code: 0
+MVE vector-register/predicate candidate lines: 0
+Vector-instruction mnemonic candidate lines: 0
+Disassembly vector instruction sample:
+  No obvious MVE vector instructions detected in this object.
+  This is not yet proof of scalar-only code; inspect the full disassembly.
+ELF attributes: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_01_transpose.elf_attributes.txt
+  Attribute Section: aeabi
+  File Attributes
+    Tag_CPU_name: "cortex-m55"
+    Tag_CPU_arch: v8.1-M.mainline
+    Tag_CPU_arch_profile: Microcontroller
+    Tag_THUMB_ISA_use: Yes
+    Tag_FP_arch: FPv5/FP-D16 for ARMv8
+    Tag_ABI_PCS_wchar_t: 4
+    Tag_ABI_FP_denormal: Needed
+    Tag_ABI_FP_exceptions: Needed
+    Tag_ABI_FP_number_model: IEEE 754
+    Tag_ABI_align_needed: 8-byte
+    Tag_ABI_align_preserved: 8-byte, except leaf SP
+    Tag_ABI_enum_size: small
+    Tag_ABI_VFP_args: VFP registers
+    Tag_ABI_optimization_goals: Aggressive Size
+    Tag_CPU_unaligned_access: v6
+    Tag_ABI_FP_16bit_format: IEEE 754
+    Tag_DSP_extension: Allowed
+    Tag_MVE_arch: MVE Integer and FP
+
+===== UNIT 2: TRANSPOSE =====
+Source: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.cc
+Source exists: True
+Source SHA256: 791119cae0a4344856fc7c206e5fe2ef3ac38b0312578bbb94769ed4d142911d
+Object: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.cc.obj
+Object exists: True
+Relevant compiler flags: -O3 -Os -mcpu=cortex-m55 -mthumb -mfpu=auto -mfloat-abi=hard
+
+Source marker report: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_02_transpose.source_markers.txt
+Source marker matches: 26
+      24: #include "tensorflow/lite/kernels/internal/quantization_util.h"
+      39: // A scratch buffer is required for quantized implementations.
+      95: // Note that quantized inference requires that all tensors have their
+      96: // parameters set. This is usually done during quantized training.
+     111: int output_channels = filter->dims->data[kTransposeConvQuantizedDimension];
+     113: TF_LITE_ENSURE_STATUS(tflite::PopulateConvolutionQuantizationParams(
+     116: &data->params.quantized_activation_min,
+     117: &data->params.quantized_activation_max,
+     184: // Dynamically allocate per-channel quantization parameters.
+     185: const int num_channels = filter->dims->data[kTransposeConvQuantizedDimension];
+     193: // Quantized kernels use an int32 scratch buffer.
+     202: // Quantized 16x8 kernels use an int64 scratch buffer.
+     211: // All per-channel quantized tensors need valid zero point and scale arrays.
+     213: TF_LITE_ENSURE_EQ(context, filter->quantization.type,
+     214: kTfLiteAffineQuantization);
+     216: const auto* affine_quantization =
+     217: static_cast<TfLiteAffineQuantization*>(filter->quantization.params);
+     218: TF_LITE_ENSURE(context, affine_quantization);
+     219: TF_LITE_ENSURE(context, affine_quantization->scale);
+     220: TF_LITE_ENSURE(context, affine_quantization->zero_point);
+     223: context, affine_quantization->scale->size == 1 ||
+     224: affine_quantization->scale->size ==
+     225: filter->dims->data[kTransposeConvQuantizedDimension]);
+     226: TF_LITE_ENSURE_EQ(context, affine_quantization->scale->size,
+     227: affine_quantization->zero_point->size);
+     356: for (int i = 0; i < tflite::micro::GetTensorShape(bias).FlatSize();
+
+Disassembly: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_02_transpose.disasm.txt
+Objdump return code: 0
+MVE vector-register/predicate candidate lines: 0
+Vector-instruction mnemonic candidate lines: 1
+Disassembly vector instruction sample:
+  2a2:	ee77 7a87 	vadd.f32	s15, s15, s14
+ELF attributes: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_02_transpose.elf_attributes.txt
+  Attribute Section: aeabi
+  File Attributes
+    Tag_CPU_name: "cortex-m55"
+    Tag_CPU_arch: v8.1-M.mainline
+    Tag_CPU_arch_profile: Microcontroller
+    Tag_THUMB_ISA_use: Yes
+    Tag_FP_arch: FPv5/FP-D16 for ARMv8
+    Tag_ABI_PCS_wchar_t: 4
+    Tag_ABI_FP_denormal: Needed
+    Tag_ABI_FP_exceptions: Needed
+    Tag_ABI_FP_number_model: IEEE 754
+    Tag_ABI_align_needed: 8-byte
+    Tag_ABI_align_preserved: 8-byte, except leaf SP
+    Tag_ABI_enum_size: small
+    Tag_ABI_VFP_args: VFP registers
+    Tag_ABI_optimization_goals: Aggressive Size
+    Tag_CPU_unaligned_access: v6
+    Tag_ABI_FP_16bit_format: IEEE 754
+    Tag_DSP_extension: Allowed
+    Tag_MVE_arch: MVE Integer and FP
+
+===== UNIT 3: MUL =====
+Source: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/mul.cc
+Source exists: True
+Source SHA256: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+Known V31 MUL source hash: MATCH
+Object: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/mul.cc.obj
+Object exists: True
+Relevant compiler flags: -O3 -Os -mcpu=cortex-m55 -mthumb -mfpu=auto -mfloat-abi=hard
+
+Source marker report: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_03_mul.source_markers.txt
+Source marker matches: 13
+      19: #include "tensorflow/lite/kernels/internal/quantization_util.h"
+      29: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+      30: #include <arm_mve.h>
+     113: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+     116: for (int i = 0; i < kElements; i += kMveLanes) {
+     118: const float32x4_t result = vmulq_f32(values, scale_vec);
+     124: for (int i = 0; i < kElements; ++i) {
+     133: for (int t = 0; t < kTimesteps; ++t) {
+     136: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+     139: for (int c = 0; c < channels; c += kMveLanes) {
+     142: const float32x4_t result = vmulq_f32(values, scale_vec);
+     148: for (int c = 0; c < channels; ++c) {
+     184: EvalMulQuantizedReference(context, node, data, input1, input2, output);
+
+Disassembly: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_03_mul.disasm.txt
+Objdump return code: 0
+MVE vector-register/predicate candidate lines: 8
+Vector-instruction mnemonic candidate lines: 8
+Disassembly vector instruction sample:
+  10e:	eea4 2b10 	vdup.32	q2, r2
+  12c:	ed91 7f00 	vldrw.u32	q3, [r1, #0]
+  130:	ff06 6d54 	vmul.f32	q3, q3, q2
+  13a:	ed81 7f00 	vstrw.32	q3, [r1, #0]
+  168:	eea4 2b10 	vdup.32	q2, r2
+  186:	ed90 7f00 	vldrw.u32	q3, [r0, #0]
+  18a:	ff06 6d54 	vmul.f32	q3, q3, q2
+  192:	ed80 7f00 	vstrw.32	q3, [r0, #0]
+ELF attributes: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_03_mul.elf_attributes.txt
+  Attribute Section: aeabi
+  File Attributes
+    Tag_CPU_name: "cortex-m55"
+    Tag_CPU_arch: v8.1-M.mainline
+    Tag_CPU_arch_profile: Microcontroller
+    Tag_THUMB_ISA_use: Yes
+    Tag_FP_arch: FPv5/FP-D16 for ARMv8
+    Tag_ABI_PCS_wchar_t: 4
+    Tag_ABI_FP_denormal: Needed
+    Tag_ABI_FP_exceptions: Needed
+    Tag_ABI_FP_number_model: IEEE 754
+    Tag_ABI_align_needed: 8-byte
+    Tag_ABI_align_preserved: 8-byte, except leaf SP
+    Tag_ABI_enum_size: small
+    Tag_ABI_VFP_args: VFP registers
+    Tag_ABI_optimization_goals: Aggressive Size
+    Tag_CPU_unaligned_access: v6
+    Tag_ABI_FP_16bit_format: IEEE 754
+    Tag_DSP_extension: Allowed
+    Tag_MVE_arch: MVE Integer and FP
+
+===== UNIT 4: ADD =====
+Source: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/add.cc
+Source exists: True
+Source SHA256: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f
+Object: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/add.cc.obj
+Object exists: True
+Relevant compiler flags: -O3 -Os -mcpu=cortex-m55 -mthumb -mfpu=auto -mfloat-abi=hard
+
+Source marker report: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_04_add.source_markers.txt
+Source marker matches: 9
+      22: #include "tensorflow/lite/kernels/internal/quantization_util.h"
+      79: for (int i = 0; i < 900 * 128; ++i) {
+      93: for (int i = 0; i < 900 * 128; ++i) {
+     106: for (int t = 0; t < 900; ++t) {
+     110: for (int c = 0; c < 128; ++c) {
+     124: for (int t = 0; t < 900; ++t) {
+     128: for (int c = 0; c < 128; ++c) {
+     192: TfLiteStatus EvalAddQuantized(TfLiteContext* context, TfLiteNode* node,
+     286: TF_LITE_ENSURE_OK(context, EvalAddQuantized(context, node, params, data,
+
+Disassembly: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_04_add.disasm.txt
+Objdump return code: 0
+MVE vector-register/predicate candidate lines: 0
+Vector-instruction mnemonic candidate lines: 7
+Disassembly vector instruction sample:
+  14:	ee77 7a87 	vadd.f32	s15, s15, s14
+  11e:	ee77 7a87 	vadd.f32	s15, s15, s14
+  20a:	ee77 7a87 	vadd.f32	s15, s15, s14
+  302:	ee77 7a87 	vadd.f32	s15, s15, s14
+  3a2:	ee77 7a87 	vadd.f32	s15, s15, s14
+  410:	ee77 7a87 	vadd.f32	s15, s15, s14
+  52c:	ee77 7a87 	vadd.f32	s15, s15, s14
+ELF attributes: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_04_add.elf_attributes.txt
+  Attribute Section: aeabi
+  File Attributes
+    Tag_CPU_name: "cortex-m55"
+    Tag_CPU_arch: v8.1-M.mainline
+    Tag_CPU_arch_profile: Microcontroller
+    Tag_THUMB_ISA_use: Yes
+    Tag_FP_arch: FPv5/FP-D16 for ARMv8
+    Tag_ABI_PCS_wchar_t: 4
+    Tag_ABI_FP_denormal: Needed
+    Tag_ABI_FP_exceptions: Needed
+    Tag_ABI_FP_number_model: IEEE 754
+    Tag_ABI_align_needed: 8-byte
+    Tag_ABI_align_preserved: 8-byte, except leaf SP
+    Tag_ABI_enum_size: small
+    Tag_ABI_VFP_args: VFP registers
+    Tag_ABI_optimization_goals: Aggressive Size
+    Tag_CPU_unaligned_access: v6
+    Tag_ABI_FP_16bit_format: IEEE 754
+    Tag_DSP_extension: Allowed
+    Tag_MVE_arch: MVE Integer and FP
+
+===== UNIT 5: SUB =====
+Source: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/sub.cc
+Source exists: True
+Source SHA256: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79
+Object: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/sub.cc.obj
+Object exists: True
+Relevant compiler flags: -O3 -Os -mcpu=cortex-m55 -mthumb -mfpu=auto -mfloat-abi=hard
+
+Source marker report: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_05_sub.source_markers.txt
+Source marker matches: 10
+      21: #include "tensorflow/lite/kernels/internal/quantization_util.h"
+      82: for (int i = 0; i < 900 * 128; ++i) {
+      96: for (int i = 0; i < 900 * 128; ++i) {
+     109: for (int t = 0; t < 900; ++t) {
+     113: for (int c = 0; c < 128; ++c) {
+     127: for (int t = 0; t < 900; ++t) {
+     131: for (int c = 0; c < 128; ++c) {
+     167: TfLiteStatus EvalSubQuantized(TfLiteContext* context, TfLiteNode* node,
+     231: MicroPrintf("Quantized type %s not currently supported.",
+     254: TF_LITE_ENSURE_OK(context, EvalSubQuantized(context, node, params, &data,
+
+Disassembly: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_05_sub.disasm.txt
+Objdump return code: 0
+MVE vector-register/predicate candidate lines: 0
+Vector-instruction mnemonic candidate lines: 8
+Disassembly vector instruction sample:
+  dc:	ee77 7ac6 	vsub.f32	s15, s15, s12
+  158:	ee77 7ac6 	vsub.f32	s15, s15, s12
+  18c:	ee77 7ac6 	vsub.f32	s15, s15, s12
+  220:	ee77 7a67 	vsub.f32	s15, s14, s15
+  344:	ee77 7ac7 	vsub.f32	s15, s15, s14
+  45c:	ee77 7ac7 	vsub.f32	s15, s15, s14
+  4ee:	ee77 7a67 	vsub.f32	s15, s14, s15
+  586:	ee77 7ac6 	vsub.f32	s15, s15, s12
+ELF attributes: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/unit_05_sub.elf_attributes.txt
+  Attribute Section: aeabi
+  File Attributes
+    Tag_CPU_name: "cortex-m55"
+    Tag_CPU_arch: v8.1-M.mainline
+    Tag_CPU_arch_profile: Microcontroller
+    Tag_THUMB_ISA_use: Yes
+    Tag_FP_arch: FPv5/FP-D16 for ARMv8
+    Tag_ABI_PCS_wchar_t: 4
+    Tag_ABI_FP_denormal: Needed
+    Tag_ABI_FP_exceptions: Needed
+    Tag_ABI_FP_number_model: IEEE 754
+    Tag_ABI_align_needed: 8-byte
+    Tag_ABI_align_preserved: 8-byte, except leaf SP
+    Tag_ABI_enum_size: small
+    Tag_ABI_VFP_args: VFP registers
+    Tag_ABI_optimization_goals: Aggressive Size
+    Tag_CPU_unaligned_access: v6
+    Tag_ABI_FP_16bit_format: IEEE 754
+    Tag_DSP_extension: Allowed
+    Tag_MVE_arch: MVE Integer and FP
+
+================ AUDIT SUMMARY ================
+ADD: 1 compile unit(s)
+  source: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/add.cc
+  SHA256: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f
+  object exists: True
+SUB: 1 compile unit(s)
+  source: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/sub.cc
+  SHA256: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79
+  object exists: True
+MUL: 1 compile unit(s)
+  source: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/mul.cc
+  SHA256: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+  object exists: True
+TRANSPOSE: 2 compile unit(s)
+  source: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc
+  SHA256: 86a7cbf8d7f5e1dd262e0a1e21719dda287b73eaa79236579c356a501ccffd6b
+  object exists: True
+  source: /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.cc
+  SHA256: 791119cae0a4344856fc7c206e5fe2ef3ac38b0312578bbb94769ed4d142911d
+  object exists: True
+
+Full compile commands are saved as unit_*.command.txt.
+Full disassembly is saved as unit_*.disasm.txt.
+Source markers are saved as unit_*.source_markers.txt.
+===============================================
+
+---------------- SOURCE TREE STATUS ----------------
+No source files were modified by this audit.
+
+============================================================
+AUDIT COMPLETE
+Log       : /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121/audit_20261220_184121.log
+Audit dir : /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_add_sub_mul_transpose_readonly_audit_20261220_184121
+============================================================

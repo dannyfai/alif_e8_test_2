@@ -1,0 +1,1437 @@
+
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.cc.obj:     file format elf32-littlearm
+
+
+Disassembly of section .text._ZN6tflite12_GLOBAL__N_117TransposeConvInitEP13TfLiteContextPKcj:
+
+00000000 <tflite::(anonymous namespace)::TransposeConvInit(TfLiteContext*, char const*, unsigned int)>:
+   0:	2148      	movs	r1, #72	@ 0x48
+   2:	6b83      	ldr	r3, [r0, #56]	@ 0x38
+   4:	4718      	bx	r3
+
+Disassembly of section .text._ZNK6tflite12RuntimeShape8FlatSizeEv:
+
+00000000 <tflite::RuntimeShape::FlatSize() const>:
+   0:	b510      	push	{r4, lr}
+   2:	4603      	mov	r3, r0
+   4:	6801      	ldr	r1, [r0, #0]
+   6:	2001      	movs	r0, #1
+   8:	2900      	cmp	r1, #0
+   a:	eb01 0200 	add.w	r2, r1, r0
+   e:	bfb8      	it	lt
+  10:	4602      	movlt	r2, r0
+  12:	3a01      	subs	r2, #1
+  14:	d100      	bne.n	18 <tflite::RuntimeShape::FlatSize() const+0x18>
+  16:	bd10      	pop	{r4, pc}
+  18:	f853 1f04 	ldr.w	r1, [r3, #4]!
+  1c:	4348      	muls	r0, r1
+  1e:	e7f8      	b.n	12 <tflite::RuntimeShape::FlatSize() const+0x12>
+
+Disassembly of section .text._ZN6tflite6OffsetERKNS_12RuntimeShapeEiiii:
+
+00000000 <tflite::Offset(tflite::RuntimeShape const&, int, int, int, int)>:
+   0:	b510      	push	{r4, lr}
+   2:	6884      	ldr	r4, [r0, #8]
+   4:	fb04 2201 	mla	r2, r4, r1, r2
+   8:	68c1      	ldr	r1, [r0, #12]
+   a:	6900      	ldr	r0, [r0, #16]
+   c:	fb01 3302 	mla	r3, r1, r2, r3
+  10:	9a02      	ldr	r2, [sp, #8]
+  12:	fb00 2003 	mla	r0, r0, r3, r2
+  16:	bd10      	pop	{r4, pc}
+
+Disassembly of section .text._ZN6tflite21reference_integer_ops13TransposeConvIxEEvRKNS_10ConvParamsEPKiS6_RKNS_12RuntimeShapeEPKsS9_PKaS9_PKT_S9_PsS9_PaPSE_.isra.0:
+
+00000000 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]>:
+   0:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+   4:	4699      	mov	r9, r3
+   6:	f9b0 300a 	ldrsh.w	r3, [r0, #10]
+   a:	b09d      	sub	sp, #116	@ 0x74
+   c:	930d      	str	r3, [sp, #52]	@ 0x34
+   e:	f9b0 300c 	ldrsh.w	r3, [r0, #12]
+  12:	f8dd a0a8 	ldr.w	sl, [sp, #168]	@ 0xa8
+  16:	930e      	str	r3, [sp, #56]	@ 0x38
+  18:	f9b0 3002 	ldrsh.w	r3, [r0, #2]
+  1c:	e9cd 121a 	strd	r1, r2, [sp, #104]	@ 0x68
+  20:	930f      	str	r3, [sp, #60]	@ 0x3c
+  22:	f9b0 3004 	ldrsh.w	r3, [r0, #4]
+  26:	f8d9 2004 	ldr.w	r2, [r9, #4]
+  2a:	9310      	str	r3, [sp, #64]	@ 0x40
+  2c:	f8da 3004 	ldr.w	r3, [sl, #4]
+  30:	f04f 0800 	mov.w	r8, #0
+  34:	429a      	cmp	r2, r3
+  36:	bfa8      	it	ge
+  38:	461a      	movge	r2, r3
+  3a:	9b27      	ldr	r3, [sp, #156]	@ 0x9c
+  3c:	920c      	str	r2, [sp, #48]	@ 0x30
+  3e:	691b      	ldr	r3, [r3, #16]
+  40:	f8d9 2010 	ldr.w	r2, [r9, #16]
+  44:	429a      	cmp	r2, r3
+  46:	bfa8      	it	ge
+  48:	461a      	movge	r2, r3
+  4a:	9b27      	ldr	r3, [sp, #156]	@ 0x9c
+  4c:	9219      	str	r2, [sp, #100]	@ 0x64
+  4e:	685a      	ldr	r2, [r3, #4]
+  50:	f8da 3010 	ldr.w	r3, [sl, #16]
+  54:	429a      	cmp	r2, r3
+  56:	bfa8      	it	ge
+  58:	461a      	movge	r2, r3
+  5a:	f8d9 3008 	ldr.w	r3, [r9, #8]
+  5e:	4693      	mov	fp, r2
+  60:	9311      	str	r3, [sp, #68]	@ 0x44
+  62:	f8d9 300c 	ldr.w	r3, [r9, #12]
+  66:	9312      	str	r3, [sp, #72]	@ 0x48
+  68:	9b27      	ldr	r3, [sp, #156]	@ 0x9c
+  6a:	689b      	ldr	r3, [r3, #8]
+  6c:	9313      	str	r3, [sp, #76]	@ 0x4c
+  6e:	9b27      	ldr	r3, [sp, #156]	@ 0x9c
+  70:	68db      	ldr	r3, [r3, #12]
+  72:	9314      	str	r3, [sp, #80]	@ 0x50
+  74:	f8da 3008 	ldr.w	r3, [sl, #8]
+  78:	930a      	str	r3, [sp, #40]	@ 0x28
+  7a:	f8da 300c 	ldr.w	r3, [sl, #12]
+  7e:	930b      	str	r3, [sp, #44]	@ 0x2c
+  80:	6a83      	ldr	r3, [r0, #40]	@ 0x28
+  82:	9315      	str	r3, [sp, #84]	@ 0x54
+  84:	6ac3      	ldr	r3, [r0, #44]	@ 0x2c
+  86:	4650      	mov	r0, sl
+  88:	9316      	str	r3, [sp, #88]	@ 0x58
+  8a:	f7ff fffe 	bl	0 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]>
+  8e:	2100      	movs	r1, #0
+  90:	00c2      	lsls	r2, r0, #3
+  92:	982c      	ldr	r0, [sp, #176]	@ 0xb0
+  94:	f7ff fffe 	bl	0 <memset>
+  98:	9b0c      	ldr	r3, [sp, #48]	@ 0x30
+  9a:	4598      	cmp	r8, r3
+  9c:	f280 80cc 	bge.w	238 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x238>
+  a0:	9b10      	ldr	r3, [sp, #64]	@ 0x40
+  a2:	425b      	negs	r3, r3
+  a4:	9308      	str	r3, [sp, #32]
+  a6:	2300      	movs	r3, #0
+  a8:	9304      	str	r3, [sp, #16]
+  aa:	e05e      	b.n	16a <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x16a>
+  ac:	3401      	adds	r4, #1
+  ae:	455c      	cmp	r4, fp
+  b0:	da35      	bge.n	11e <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x11e>
+  b2:	2f00      	cmp	r7, #0
+  b4:	dbfa      	blt.n	ac <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0xac>
+  b6:	9b0b      	ldr	r3, [sp, #44]	@ 0x2c
+  b8:	42bb      	cmp	r3, r7
+  ba:	ddf7      	ble.n	ac <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0xac>
+  bc:	1c63      	adds	r3, r4, #1
+  be:	2e00      	cmp	r6, #0
+  c0:	9309      	str	r3, [sp, #36]	@ 0x24
+  c2:	db29      	blt.n	118 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x118>
+  c4:	9b0a      	ldr	r3, [sp, #40]	@ 0x28
+  c6:	42b3      	cmp	r3, r6
+  c8:	dd26      	ble.n	118 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x118>
+  ca:	e9dd 3203 	ldrd	r3, r2, [sp, #12]
+  ce:	4641      	mov	r1, r8
+  d0:	4648      	mov	r0, r9
+  d2:	9500      	str	r5, [sp, #0]
+  d4:	f7ff fffe 	bl	0 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]>
+  d8:	9b26      	ldr	r3, [sp, #152]	@ 0x98
+  da:	4621      	mov	r1, r4
+  dc:	f933 3010 	ldrsh.w	r3, [r3, r0, lsl #1]
+  e0:	9827      	ldr	r0, [sp, #156]	@ 0x9c
+  e2:	9317      	str	r3, [sp, #92]	@ 0x5c
+  e4:	9500      	str	r5, [sp, #0]
+  e6:	e9dd 3205 	ldrd	r3, r2, [sp, #20]
+  ea:	f7ff fffe 	bl	0 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]>
+  ee:	9b28      	ldr	r3, [sp, #160]	@ 0xa0
+  f0:	4632      	mov	r2, r6
+  f2:	561b      	ldrsb	r3, [r3, r0]
+  f4:	4641      	mov	r1, r8
+  f6:	9318      	str	r3, [sp, #96]	@ 0x60
+  f8:	9400      	str	r4, [sp, #0]
+  fa:	463b      	mov	r3, r7
+  fc:	4650      	mov	r0, sl
+  fe:	f7ff fffe 	bl	0 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]>
+ 102:	e9dd 1417 	ldrd	r1, r4, [sp, #92]	@ 0x5c
+ 106:	9b2c      	ldr	r3, [sp, #176]	@ 0xb0
+ 108:	eb03 00c0 	add.w	r0, r3, r0, lsl #3
+ 10c:	e9d0 2300 	ldrd	r2, r3, [r0]
+ 110:	fbc1 2384 	smlalbb	r2, r3, r1, r4
+ 114:	e9c0 2300 	strd	r2, r3, [r0]
+ 118:	9c09      	ldr	r4, [sp, #36]	@ 0x24
+ 11a:	455c      	cmp	r4, fp
+ 11c:	dbcb      	blt.n	b6 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0xb6>
+ 11e:	9b05      	ldr	r3, [sp, #20]
+ 120:	3701      	adds	r7, #1
+ 122:	3301      	adds	r3, #1
+ 124:	9305      	str	r3, [sp, #20]
+ 126:	9b14      	ldr	r3, [sp, #80]	@ 0x50
+ 128:	9a05      	ldr	r2, [sp, #20]
+ 12a:	4293      	cmp	r3, r2
+ 12c:	dc27      	bgt.n	17e <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x17e>
+ 12e:	9b06      	ldr	r3, [sp, #24]
+ 130:	3601      	adds	r6, #1
+ 132:	3301      	adds	r3, #1
+ 134:	9306      	str	r3, [sp, #24]
+ 136:	9b13      	ldr	r3, [sp, #76]	@ 0x4c
+ 138:	9a06      	ldr	r2, [sp, #24]
+ 13a:	4293      	cmp	r3, r2
+ 13c:	dc21      	bgt.n	182 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x182>
+ 13e:	3501      	adds	r5, #1
+ 140:	9b19      	ldr	r3, [sp, #100]	@ 0x64
+ 142:	429d      	cmp	r5, r3
+ 144:	db21      	blt.n	18a <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x18a>
+ 146:	9b03      	ldr	r3, [sp, #12]
+ 148:	9a0d      	ldr	r2, [sp, #52]	@ 0x34
+ 14a:	3301      	adds	r3, #1
+ 14c:	9303      	str	r3, [sp, #12]
+ 14e:	9b07      	ldr	r3, [sp, #28]
+ 150:	4413      	add	r3, r2
+ 152:	9307      	str	r3, [sp, #28]
+ 154:	9b12      	ldr	r3, [sp, #72]	@ 0x48
+ 156:	9a03      	ldr	r2, [sp, #12]
+ 158:	4293      	cmp	r3, r2
+ 15a:	dc1a      	bgt.n	192 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x192>
+ 15c:	9b04      	ldr	r3, [sp, #16]
+ 15e:	9a0e      	ldr	r2, [sp, #56]	@ 0x38
+ 160:	3301      	adds	r3, #1
+ 162:	9304      	str	r3, [sp, #16]
+ 164:	9b08      	ldr	r3, [sp, #32]
+ 166:	4413      	add	r3, r2
+ 168:	9308      	str	r3, [sp, #32]
+ 16a:	9b11      	ldr	r3, [sp, #68]	@ 0x44
+ 16c:	9a04      	ldr	r2, [sp, #16]
+ 16e:	4293      	cmp	r3, r2
+ 170:	dd11      	ble.n	196 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x196>
+ 172:	9b0f      	ldr	r3, [sp, #60]	@ 0x3c
+ 174:	425b      	negs	r3, r3
+ 176:	9307      	str	r3, [sp, #28]
+ 178:	2300      	movs	r3, #0
+ 17a:	9303      	str	r3, [sp, #12]
+ 17c:	e7ea      	b.n	154 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x154>
+ 17e:	2400      	movs	r4, #0
+ 180:	e795      	b.n	ae <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0xae>
+ 182:	2300      	movs	r3, #0
+ 184:	9f07      	ldr	r7, [sp, #28]
+ 186:	9305      	str	r3, [sp, #20]
+ 188:	e7cd      	b.n	126 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x126>
+ 18a:	2300      	movs	r3, #0
+ 18c:	9e08      	ldr	r6, [sp, #32]
+ 18e:	9306      	str	r3, [sp, #24]
+ 190:	e7d1      	b.n	136 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x136>
+ 192:	2500      	movs	r5, #0
+ 194:	e7d4      	b.n	140 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x140>
+ 196:	f108 0801 	add.w	r8, r8, #1
+ 19a:	e77d      	b.n	98 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x98>
+ 19c:	4643      	mov	r3, r8
+ 19e:	463a      	mov	r2, r7
+ 1a0:	4631      	mov	r1, r6
+ 1a2:	4650      	mov	r0, sl
+ 1a4:	9400      	str	r4, [sp, #0]
+ 1a6:	f7ff fffe 	bl	0 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]>
+ 1aa:	9b2c      	ldr	r3, [sp, #176]	@ 0xb0
+ 1ac:	9a2c      	ldr	r2, [sp, #176]	@ 0xb0
+ 1ae:	eb03 03c0 	add.w	r3, r3, r0, lsl #3
+ 1b2:	6859      	ldr	r1, [r3, #4]
+ 1b4:	9b29      	ldr	r3, [sp, #164]	@ 0xa4
+ 1b6:	f852 0030 	ldr.w	r0, [r2, r0, lsl #3]
+ 1ba:	b143      	cbz	r3, 1ce <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x1ce>
+ 1bc:	eb03 02c4 	add.w	r2, r3, r4, lsl #3
+ 1c0:	f853 3034 	ldr.w	r3, [r3, r4, lsl #3]
+ 1c4:	6852      	ldr	r2, [r2, #4]
+ 1c6:	18c3      	adds	r3, r0, r3
+ 1c8:	4618      	mov	r0, r3
+ 1ca:	eb41 0102 	adc.w	r1, r1, r2
+ 1ce:	9b1b      	ldr	r3, [sp, #108]	@ 0x6c
+ 1d0:	9a1a      	ldr	r2, [sp, #104]	@ 0x68
+ 1d2:	f853 3024 	ldr.w	r3, [r3, r4, lsl #2]
+ 1d6:	f852 2024 	ldr.w	r2, [r2, r4, lsl #2]
+ 1da:	f7ff fffe 	bl	0 <tflite::MultiplyByQuantizedMultiplier(long long, int, int)>
+ 1de:	4605      	mov	r5, r0
+ 1e0:	4643      	mov	r3, r8
+ 1e2:	9400      	str	r4, [sp, #0]
+ 1e4:	463a      	mov	r2, r7
+ 1e6:	4631      	mov	r1, r6
+ 1e8:	4650      	mov	r0, sl
+ 1ea:	f7ff fffe 	bl	0 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]>
+ 1ee:	9b15      	ldr	r3, [sp, #84]	@ 0x54
+ 1f0:	3401      	adds	r4, #1
+ 1f2:	429d      	cmp	r5, r3
+ 1f4:	bfb8      	it	lt
+ 1f6:	461d      	movlt	r5, r3
+ 1f8:	9b16      	ldr	r3, [sp, #88]	@ 0x58
+ 1fa:	429d      	cmp	r5, r3
+ 1fc:	bfa8      	it	ge
+ 1fe:	461d      	movge	r5, r3
+ 200:	9b2b      	ldr	r3, [sp, #172]	@ 0xac
+ 202:	f823 5010 	strh.w	r5, [r3, r0, lsl #1]
+ 206:	455c      	cmp	r4, fp
+ 208:	dbc8      	blt.n	19c <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x19c>
+ 20a:	f108 0801 	add.w	r8, r8, #1
+ 20e:	9b0b      	ldr	r3, [sp, #44]	@ 0x2c
+ 210:	4543      	cmp	r3, r8
+ 212:	dc0a      	bgt.n	22a <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x22a>
+ 214:	3701      	adds	r7, #1
+ 216:	9b0a      	ldr	r3, [sp, #40]	@ 0x28
+ 218:	42bb      	cmp	r3, r7
+ 21a:	dc08      	bgt.n	22e <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x22e>
+ 21c:	3601      	adds	r6, #1
+ 21e:	9b0c      	ldr	r3, [sp, #48]	@ 0x30
+ 220:	429e      	cmp	r6, r3
+ 222:	db07      	blt.n	234 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x234>
+ 224:	b01d      	add	sp, #116	@ 0x74
+ 226:	e8bd 8ff0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
+ 22a:	2400      	movs	r4, #0
+ 22c:	e7eb      	b.n	206 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x206>
+ 22e:	f04f 0800 	mov.w	r8, #0
+ 232:	e7ec      	b.n	20e <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x20e>
+ 234:	2700      	movs	r7, #0
+ 236:	e7ee      	b.n	216 <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x216>
+ 238:	2600      	movs	r6, #0
+ 23a:	e7f0      	b.n	21e <void tflite::reference_integer_ops::TransposeConv<long long>(tflite::ConvParams const&, int const*, int const*, tflite::RuntimeShape const&, short const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, long long const*, tflite::RuntimeShape const&, short*, tflite::RuntimeShape const&, signed char*, long long*) [clone .isra.0]+0x21e>
+
+Disassembly of section .text._ZN6tflite12_GLOBAL__N_117TransposeConvEvalEP13TfLiteContextP10TfLiteNode:
+
+00000000 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>:
+   0:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+   4:	ed2d 8b04 	vpush	{d8-d9}
+   8:	2202      	movs	r2, #2
+   a:	b0cb      	sub	sp, #300	@ 0x12c
+   c:	460f      	mov	r7, r1
+   e:	4681      	mov	r9, r0
+  10:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+  14:	2201      	movs	r2, #1
+  16:	4680      	mov	r8, r0
+  18:	4639      	mov	r1, r7
+  1a:	4648      	mov	r0, r9
+  1c:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+  20:	f8d7 a000 	ldr.w	sl, [r7]
+  24:	4606      	mov	r6, r0
+  26:	f1ba 0f00 	cmp.w	sl, #0
+  2a:	d009      	beq.n	40 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x40>
+  2c:	f8da 3000 	ldr.w	r3, [sl]
+  30:	2b04      	cmp	r3, #4
+  32:	d121      	bne.n	78 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x78>
+  34:	2203      	movs	r2, #3
+  36:	4639      	mov	r1, r7
+  38:	4648      	mov	r0, r9
+  3a:	f7ff fffe 	bl	0 <tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)>
+  3e:	4682      	mov	sl, r0
+  40:	2200      	movs	r2, #0
+  42:	4639      	mov	r1, r7
+  44:	4648      	mov	r0, r9
+  46:	f7ff fffe 	bl	0 <tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)>
+  4a:	4605      	mov	r5, r0
+  4c:	f898 0008 	ldrb.w	r0, [r8, #8]
+  50:	7a2b      	ldrb	r3, [r5, #8]
+  52:	693c      	ldr	r4, [r7, #16]
+  54:	4298      	cmp	r0, r3
+  56:	d012      	beq.n	7e <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x7e>
+  58:	e9cd 0302 	strd	r0, r3, [sp, #8]
+  5c:	4ba8      	ldr	r3, [pc, #672]	@ (300 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x300>)
+  5e:	4648      	mov	r0, r9
+  60:	9301      	str	r3, [sp, #4]
+  62:	4ba8      	ldr	r3, [pc, #672]	@ (304 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x304>)
+  64:	4aa8      	ldr	r2, [pc, #672]	@ (308 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x308>)
+  66:	9300      	str	r3, [sp, #0]
+  68:	f8d9 4014 	ldr.w	r4, [r9, #20]
+  6c:	f240 131f 	movw	r3, #287	@ 0x11f
+  70:	49a6      	ldr	r1, [pc, #664]	@ (30c <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x30c>)
+  72:	47a0      	blx	r4
+  74:	2001      	movs	r0, #1
+  76:	e135      	b.n	2e4 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2e4>
+  78:	f04f 0a00 	mov.w	sl, #0
+  7c:	e7e0      	b.n	40 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x40>
+  7e:	2807      	cmp	r0, #7
+  80:	f000 827c 	beq.w	57c <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x57c>
+  84:	2809      	cmp	r0, #9
+  86:	f000 8149 	beq.w	31c <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x31c>
+  8a:	2801      	cmp	r0, #1
+  8c:	f040 8304 	bne.w	698 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x698>
+  90:	f9b4 3002 	ldrsh.w	r3, [r4, #2]
+  94:	931b      	str	r3, [sp, #108]	@ 0x6c
+  96:	f9b4 3004 	ldrsh.w	r3, [r4, #4]
+  9a:	931a      	str	r3, [sp, #104]	@ 0x68
+  9c:	f9b4 300a 	ldrsh.w	r3, [r4, #10]
+  a0:	9319      	str	r3, [sp, #100]	@ 0x64
+  a2:	f9b4 300c 	ldrsh.w	r3, [r4, #12]
+  a6:	9318      	str	r3, [sp, #96]	@ 0x60
+  a8:	697b      	ldr	r3, [r7, #20]
+  aa:	7b1b      	ldrb	r3, [r3, #12]
+  ac:	2b01      	cmp	r3, #1
+  ae:	d062      	beq.n	176 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x176>
+  b0:	2b03      	cmp	r3, #3
+  b2:	d065      	beq.n	180 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x180>
+  b4:	eef7 7a00 	vmov.f32	s15, #112	@ 0x3f800000  1.0
+  b8:	ed9f 8a95 	vldr	s16, [pc, #596]	@ 310 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x310>
+  bc:	2b02      	cmp	r3, #2
+  be:	eddf 8a95 	vldr	s17, [pc, #596]	@ 314 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x314>
+  c2:	fe07 8a88 	vseleq.f32	s16, s15, s16
+  c6:	eeff 7a00 	vmov.f32	s15, #240	@ 0xbf800000 -1.0
+  ca:	fe47 8aa8 	vseleq.f32	s17, s15, s17
+  ce:	4641      	mov	r1, r8
+  d0:	a827      	add	r0, sp, #156	@ 0x9c
+  d2:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+  d6:	f8d8 3000 	ldr.w	r3, [r8]
+  da:	4631      	mov	r1, r6
+  dc:	a82e      	add	r0, sp, #184	@ 0xb8
+  de:	9312      	str	r3, [sp, #72]	@ 0x48
+  e0:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+  e4:	6833      	ldr	r3, [r6, #0]
+  e6:	4651      	mov	r1, sl
+  e8:	a835      	add	r0, sp, #212	@ 0xd4
+  ea:	9313      	str	r3, [sp, #76]	@ 0x4c
+  ec:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+  f0:	f1ba 0f00 	cmp.w	sl, #0
+  f4:	d001      	beq.n	fa <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0xfa>
+  f6:	f8da a000 	ldr.w	sl, [sl]
+  fa:	4629      	mov	r1, r5
+  fc:	a83c      	add	r0, sp, #240	@ 0xf0
+  fe:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 102:	682b      	ldr	r3, [r5, #0]
+ 104:	2100      	movs	r1, #0
+ 106:	a843      	add	r0, sp, #268	@ 0x10c
+ 108:	930b      	str	r3, [sp, #44]	@ 0x2c
+ 10a:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 10e:	9a28      	ldr	r2, [sp, #160]	@ 0xa0
+ 110:	9b3d      	ldr	r3, [sp, #244]	@ 0xf4
+ 112:	a83c      	add	r0, sp, #240	@ 0xf0
+ 114:	429a      	cmp	r2, r3
+ 116:	bfa8      	it	ge
+ 118:	461a      	movge	r2, r3
+ 11a:	9b32      	ldr	r3, [sp, #200]	@ 0xc8
+ 11c:	9211      	str	r2, [sp, #68]	@ 0x44
+ 11e:	9a2b      	ldr	r2, [sp, #172]	@ 0xac
+ 120:	f04f 0900 	mov.w	r9, #0
+ 124:	429a      	cmp	r2, r3
+ 126:	bfa8      	it	ge
+ 128:	461a      	movge	r2, r3
+ 12a:	9b40      	ldr	r3, [sp, #256]	@ 0x100
+ 12c:	921c      	str	r2, [sp, #112]	@ 0x70
+ 12e:	9a2f      	ldr	r2, [sp, #188]	@ 0xbc
+ 130:	429a      	cmp	r2, r3
+ 132:	bfa8      	it	ge
+ 134:	461a      	movge	r2, r3
+ 136:	9b29      	ldr	r3, [sp, #164]	@ 0xa4
+ 138:	4690      	mov	r8, r2
+ 13a:	9314      	str	r3, [sp, #80]	@ 0x50
+ 13c:	9b2a      	ldr	r3, [sp, #168]	@ 0xa8
+ 13e:	9315      	str	r3, [sp, #84]	@ 0x54
+ 140:	9b30      	ldr	r3, [sp, #192]	@ 0xc0
+ 142:	9316      	str	r3, [sp, #88]	@ 0x58
+ 144:	9b31      	ldr	r3, [sp, #196]	@ 0xc4
+ 146:	9317      	str	r3, [sp, #92]	@ 0x5c
+ 148:	9b3e      	ldr	r3, [sp, #248]	@ 0xf8
+ 14a:	930f      	str	r3, [sp, #60]	@ 0x3c
+ 14c:	9b3f      	ldr	r3, [sp, #252]	@ 0xfc
+ 14e:	9310      	str	r3, [sp, #64]	@ 0x40
+ 150:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 154:	ea20 72e0 	bic.w	r2, r0, r0, asr #31
+ 158:	2100      	movs	r1, #0
+ 15a:	980b      	ldr	r0, [sp, #44]	@ 0x2c
+ 15c:	0092      	lsls	r2, r2, #2
+ 15e:	f7ff fffe 	bl	0 <memset>
+ 162:	9b11      	ldr	r3, [sp, #68]	@ 0x44
+ 164:	4599      	cmp	r9, r3
+ 166:	f280 80c8 	bge.w	2fa <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2fa>
+ 16a:	9b1a      	ldr	r3, [sp, #104]	@ 0x68
+ 16c:	425b      	negs	r3, r3
+ 16e:	930d      	str	r3, [sp, #52]	@ 0x34
+ 170:	2300      	movs	r3, #0
+ 172:	9308      	str	r3, [sp, #32]
+ 174:	e069      	b.n	24a <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x24a>
+ 176:	ed9f 8a66 	vldr	s16, [pc, #408]	@ 310 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x310>
+ 17a:	eddf 8a67 	vldr	s17, [pc, #412]	@ 318 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x318>
+ 17e:	e7a6      	b.n	ce <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0xce>
+ 180:	eeb1 8a08 	vmov.f32	s16, #24	@ 0x40c00000  6.0
+ 184:	e7f9      	b.n	17a <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x17a>
+ 186:	9c0e      	ldr	r4, [sp, #56]	@ 0x38
+ 188:	4544      	cmp	r4, r8
+ 18a:	db05      	blt.n	198 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x198>
+ 18c:	e039      	b.n	202 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x202>
+ 18e:	3401      	adds	r4, #1
+ 190:	4544      	cmp	r4, r8
+ 192:	da36      	bge.n	202 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x202>
+ 194:	2f00      	cmp	r7, #0
+ 196:	dbfa      	blt.n	18e <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x18e>
+ 198:	9b10      	ldr	r3, [sp, #64]	@ 0x40
+ 19a:	42bb      	cmp	r3, r7
+ 19c:	ddf7      	ble.n	18e <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x18e>
+ 19e:	1c63      	adds	r3, r4, #1
+ 1a0:	2e00      	cmp	r6, #0
+ 1a2:	930e      	str	r3, [sp, #56]	@ 0x38
+ 1a4:	db2a      	blt.n	1fc <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x1fc>
+ 1a6:	9b0f      	ldr	r3, [sp, #60]	@ 0x3c
+ 1a8:	42b3      	cmp	r3, r6
+ 1aa:	ddec      	ble.n	186 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x186>
+ 1ac:	465b      	mov	r3, fp
+ 1ae:	4649      	mov	r1, r9
+ 1b0:	9a08      	ldr	r2, [sp, #32]
+ 1b2:	9500      	str	r5, [sp, #0]
+ 1b4:	a827      	add	r0, sp, #156	@ 0x9c
+ 1b6:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 1ba:	9b12      	ldr	r3, [sp, #72]	@ 0x48
+ 1bc:	4621      	mov	r1, r4
+ 1be:	eb03 0080 	add.w	r0, r3, r0, lsl #2
+ 1c2:	edd0 9a00 	vldr	s19, [r0]
+ 1c6:	e9dd 3209 	ldrd	r3, r2, [sp, #36]	@ 0x24
+ 1ca:	9500      	str	r5, [sp, #0]
+ 1cc:	a82e      	add	r0, sp, #184	@ 0xb8
+ 1ce:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 1d2:	9b13      	ldr	r3, [sp, #76]	@ 0x4c
+ 1d4:	4632      	mov	r2, r6
+ 1d6:	eb03 0080 	add.w	r0, r3, r0, lsl #2
+ 1da:	ed90 9a00 	vldr	s18, [r0]
+ 1de:	463b      	mov	r3, r7
+ 1e0:	4649      	mov	r1, r9
+ 1e2:	9400      	str	r4, [sp, #0]
+ 1e4:	a83c      	add	r0, sp, #240	@ 0xf0
+ 1e6:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 1ea:	9b0b      	ldr	r3, [sp, #44]	@ 0x2c
+ 1ec:	eb03 0080 	add.w	r0, r3, r0, lsl #2
+ 1f0:	edd0 7a00 	vldr	s15, [r0]
+ 1f4:	eee9 7a89 	vfma.f32	s15, s19, s18
+ 1f8:	edc0 7a00 	vstr	s15, [r0]
+ 1fc:	9c0e      	ldr	r4, [sp, #56]	@ 0x38
+ 1fe:	45a0      	cmp	r8, r4
+ 200:	dcca      	bgt.n	198 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x198>
+ 202:	9b09      	ldr	r3, [sp, #36]	@ 0x24
+ 204:	3701      	adds	r7, #1
+ 206:	3301      	adds	r3, #1
+ 208:	9309      	str	r3, [sp, #36]	@ 0x24
+ 20a:	9b17      	ldr	r3, [sp, #92]	@ 0x5c
+ 20c:	9a09      	ldr	r2, [sp, #36]	@ 0x24
+ 20e:	4293      	cmp	r3, r2
+ 210:	dc25      	bgt.n	25e <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x25e>
+ 212:	9b0a      	ldr	r3, [sp, #40]	@ 0x28
+ 214:	3601      	adds	r6, #1
+ 216:	3301      	adds	r3, #1
+ 218:	930a      	str	r3, [sp, #40]	@ 0x28
+ 21a:	9b16      	ldr	r3, [sp, #88]	@ 0x58
+ 21c:	9a0a      	ldr	r2, [sp, #40]	@ 0x28
+ 21e:	4293      	cmp	r3, r2
+ 220:	dc1f      	bgt.n	262 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x262>
+ 222:	3501      	adds	r5, #1
+ 224:	9b1c      	ldr	r3, [sp, #112]	@ 0x70
+ 226:	429d      	cmp	r5, r3
+ 228:	db1f      	blt.n	26a <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x26a>
+ 22a:	9b0c      	ldr	r3, [sp, #48]	@ 0x30
+ 22c:	9a19      	ldr	r2, [sp, #100]	@ 0x64
+ 22e:	f10b 0b01 	add.w	fp, fp, #1
+ 232:	4413      	add	r3, r2
+ 234:	930c      	str	r3, [sp, #48]	@ 0x30
+ 236:	9b15      	ldr	r3, [sp, #84]	@ 0x54
+ 238:	455b      	cmp	r3, fp
+ 23a:	dc1a      	bgt.n	272 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x272>
+ 23c:	9b08      	ldr	r3, [sp, #32]
+ 23e:	9a18      	ldr	r2, [sp, #96]	@ 0x60
+ 240:	3301      	adds	r3, #1
+ 242:	9308      	str	r3, [sp, #32]
+ 244:	9b0d      	ldr	r3, [sp, #52]	@ 0x34
+ 246:	4413      	add	r3, r2
+ 248:	930d      	str	r3, [sp, #52]	@ 0x34
+ 24a:	9b14      	ldr	r3, [sp, #80]	@ 0x50
+ 24c:	9a08      	ldr	r2, [sp, #32]
+ 24e:	4293      	cmp	r3, r2
+ 250:	dd11      	ble.n	276 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x276>
+ 252:	9b1b      	ldr	r3, [sp, #108]	@ 0x6c
+ 254:	f04f 0b00 	mov.w	fp, #0
+ 258:	425b      	negs	r3, r3
+ 25a:	930c      	str	r3, [sp, #48]	@ 0x30
+ 25c:	e7eb      	b.n	236 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x236>
+ 25e:	2400      	movs	r4, #0
+ 260:	e796      	b.n	190 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x190>
+ 262:	2300      	movs	r3, #0
+ 264:	9f0c      	ldr	r7, [sp, #48]	@ 0x30
+ 266:	9309      	str	r3, [sp, #36]	@ 0x24
+ 268:	e7cf      	b.n	20a <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x20a>
+ 26a:	2300      	movs	r3, #0
+ 26c:	9e0d      	ldr	r6, [sp, #52]	@ 0x34
+ 26e:	930a      	str	r3, [sp, #40]	@ 0x28
+ 270:	e7d3      	b.n	21a <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x21a>
+ 272:	2500      	movs	r5, #0
+ 274:	e7d6      	b.n	224 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x224>
+ 276:	f109 0901 	add.w	r9, r9, #1
+ 27a:	e772      	b.n	162 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x162>
+ 27c:	4633      	mov	r3, r6
+ 27e:	462a      	mov	r2, r5
+ 280:	4639      	mov	r1, r7
+ 282:	9400      	str	r4, [sp, #0]
+ 284:	a83c      	add	r0, sp, #240	@ 0xf0
+ 286:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 28a:	9b0b      	ldr	r3, [sp, #44]	@ 0x2c
+ 28c:	eb03 0080 	add.w	r0, r3, r0, lsl #2
+ 290:	edd0 7a00 	vldr	s15, [r0]
+ 294:	f1ba 0f00 	cmp.w	sl, #0
+ 298:	d005      	beq.n	2a6 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2a6>
+ 29a:	eb0a 0384 	add.w	r3, sl, r4, lsl #2
+ 29e:	ed93 7a00 	vldr	s14, [r3]
+ 2a2:	ee77 7a87 	vadd.f32	s15, s15, s14
+ 2a6:	eef4 7a68 	vcmp.f32	s15, s17
+ 2aa:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 2ae:	bf48      	it	mi
+ 2b0:	eef0 7a68 	vmovmi.f32	s15, s17
+ 2b4:	eef4 7a48 	vcmp.f32	s15, s16
+ 2b8:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 2bc:	fe78 7a27 	vselgt.f32	s15, s16, s15
+ 2c0:	edc0 7a00 	vstr	s15, [r0]
+ 2c4:	3401      	adds	r4, #1
+ 2c6:	4544      	cmp	r4, r8
+ 2c8:	dbd8      	blt.n	27c <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x27c>
+ 2ca:	3601      	adds	r6, #1
+ 2cc:	9b10      	ldr	r3, [sp, #64]	@ 0x40
+ 2ce:	42b3      	cmp	r3, r6
+ 2d0:	dc0d      	bgt.n	2ee <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2ee>
+ 2d2:	3501      	adds	r5, #1
+ 2d4:	9b0f      	ldr	r3, [sp, #60]	@ 0x3c
+ 2d6:	42ab      	cmp	r3, r5
+ 2d8:	dc0b      	bgt.n	2f2 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2f2>
+ 2da:	3701      	adds	r7, #1
+ 2dc:	9b11      	ldr	r3, [sp, #68]	@ 0x44
+ 2de:	429f      	cmp	r7, r3
+ 2e0:	db09      	blt.n	2f6 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2f6>
+ 2e2:	2000      	movs	r0, #0
+ 2e4:	b04b      	add	sp, #300	@ 0x12c
+ 2e6:	ecbd 8b04 	vpop	{d8-d9}
+ 2ea:	e8bd 8ff0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
+ 2ee:	2400      	movs	r4, #0
+ 2f0:	e7e9      	b.n	2c6 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2c6>
+ 2f2:	2600      	movs	r6, #0
+ 2f4:	e7ea      	b.n	2cc <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2cc>
+ 2f6:	2500      	movs	r5, #0
+ 2f8:	e7ec      	b.n	2d4 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2d4>
+ 2fa:	2700      	movs	r7, #0
+ 2fc:	e7ee      	b.n	2dc <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2dc>
+ 2fe:	bf00      	nop
+ 300:	00000078 	.word	0x00000078
+ 304:	00000085 	.word	0x00000085
+ 308:	00000000 	.word	0x00000000
+ 30c:	0000005e 	.word	0x0000005e
+ 310:	7f7fffff 	.word	0x7f7fffff
+ 314:	ff7fffff 	.word	0xff7fffff
+ 318:	00000000 	.word	0x00000000
+ 31c:	f8d9 3044 	ldr.w	r3, [r9, #68]	@ 0x44
+ 320:	4648      	mov	r0, r9
+ 322:	6ba1      	ldr	r1, [r4, #56]	@ 0x38
+ 324:	4798      	blx	r3
+ 326:	6c23      	ldr	r3, [r4, #64]	@ 0x40
+ 328:	4641      	mov	r1, r8
+ 32a:	9312      	str	r3, [sp, #72]	@ 0x48
+ 32c:	6c63      	ldr	r3, [r4, #68]	@ 0x44
+ 32e:	4681      	mov	r9, r0
+ 330:	a827      	add	r0, sp, #156	@ 0x9c
+ 332:	9313      	str	r3, [sp, #76]	@ 0x4c
+ 334:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 338:	f8d8 3000 	ldr.w	r3, [r8]
+ 33c:	4631      	mov	r1, r6
+ 33e:	a82e      	add	r0, sp, #184	@ 0xb8
+ 340:	9314      	str	r3, [sp, #80]	@ 0x50
+ 342:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 346:	6833      	ldr	r3, [r6, #0]
+ 348:	4651      	mov	r1, sl
+ 34a:	a835      	add	r0, sp, #212	@ 0xd4
+ 34c:	9315      	str	r3, [sp, #84]	@ 0x54
+ 34e:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 352:	f1ba 0f00 	cmp.w	sl, #0
+ 356:	d001      	beq.n	35c <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x35c>
+ 358:	f8da a000 	ldr.w	sl, [sl]
+ 35c:	4629      	mov	r1, r5
+ 35e:	a83c      	add	r0, sp, #240	@ 0xf0
+ 360:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 364:	682b      	ldr	r3, [r5, #0]
+ 366:	2100      	movs	r1, #0
+ 368:	a843      	add	r0, sp, #268	@ 0x10c
+ 36a:	9316      	str	r3, [sp, #88]	@ 0x58
+ 36c:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 370:	f9b4 300a 	ldrsh.w	r3, [r4, #10]
+ 374:	9a28      	ldr	r2, [sp, #160]	@ 0xa0
+ 376:	9317      	str	r3, [sp, #92]	@ 0x5c
+ 378:	f9b4 300c 	ldrsh.w	r3, [r4, #12]
+ 37c:	a83c      	add	r0, sp, #240	@ 0xf0
+ 37e:	9318      	str	r3, [sp, #96]	@ 0x60
+ 380:	f9b4 3002 	ldrsh.w	r3, [r4, #2]
+ 384:	f04f 0800 	mov.w	r8, #0
+ 388:	9319      	str	r3, [sp, #100]	@ 0x64
+ 38a:	f9b4 3004 	ldrsh.w	r3, [r4, #4]
+ 38e:	931a      	str	r3, [sp, #104]	@ 0x68
+ 390:	9b3d      	ldr	r3, [sp, #244]	@ 0xf4
+ 392:	429a      	cmp	r2, r3
+ 394:	bfa8      	it	ge
+ 396:	461a      	movge	r2, r3
+ 398:	9b32      	ldr	r3, [sp, #200]	@ 0xc8
+ 39a:	9211      	str	r2, [sp, #68]	@ 0x44
+ 39c:	9a2b      	ldr	r2, [sp, #172]	@ 0xac
+ 39e:	429a      	cmp	r2, r3
+ 3a0:	bfa8      	it	ge
+ 3a2:	461a      	movge	r2, r3
+ 3a4:	9b40      	ldr	r3, [sp, #256]	@ 0x100
+ 3a6:	9225      	str	r2, [sp, #148]	@ 0x94
+ 3a8:	9a2f      	ldr	r2, [sp, #188]	@ 0xbc
+ 3aa:	429a      	cmp	r2, r3
+ 3ac:	bfa8      	it	ge
+ 3ae:	461a      	movge	r2, r3
+ 3b0:	9b29      	ldr	r3, [sp, #164]	@ 0xa4
+ 3b2:	4693      	mov	fp, r2
+ 3b4:	931b      	str	r3, [sp, #108]	@ 0x6c
+ 3b6:	9b2a      	ldr	r3, [sp, #168]	@ 0xa8
+ 3b8:	931c      	str	r3, [sp, #112]	@ 0x70
+ 3ba:	9b30      	ldr	r3, [sp, #192]	@ 0xc0
+ 3bc:	931d      	str	r3, [sp, #116]	@ 0x74
+ 3be:	9b31      	ldr	r3, [sp, #196]	@ 0xc4
+ 3c0:	931e      	str	r3, [sp, #120]	@ 0x78
+ 3c2:	9b3e      	ldr	r3, [sp, #248]	@ 0xf8
+ 3c4:	930f      	str	r3, [sp, #60]	@ 0x3c
+ 3c6:	9b3f      	ldr	r3, [sp, #252]	@ 0xfc
+ 3c8:	9310      	str	r3, [sp, #64]	@ 0x40
+ 3ca:	6963      	ldr	r3, [r4, #20]
+ 3cc:	931f      	str	r3, [sp, #124]	@ 0x7c
+ 3ce:	69e3      	ldr	r3, [r4, #28]
+ 3d0:	9320      	str	r3, [sp, #128]	@ 0x80
+ 3d2:	6aa3      	ldr	r3, [r4, #40]	@ 0x28
+ 3d4:	9321      	str	r3, [sp, #132]	@ 0x84
+ 3d6:	6ae3      	ldr	r3, [r4, #44]	@ 0x2c
+ 3d8:	9322      	str	r3, [sp, #136]	@ 0x88
+ 3da:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 3de:	2100      	movs	r1, #0
+ 3e0:	0082      	lsls	r2, r0, #2
+ 3e2:	4648      	mov	r0, r9
+ 3e4:	f7ff fffe 	bl	0 <memset>
+ 3e8:	9b11      	ldr	r3, [sp, #68]	@ 0x44
+ 3ea:	4598      	cmp	r8, r3
+ 3ec:	f280 80c4 	bge.w	578 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x578>
+ 3f0:	9b1a      	ldr	r3, [sp, #104]	@ 0x68
+ 3f2:	425b      	negs	r3, r3
+ 3f4:	930d      	str	r3, [sp, #52]	@ 0x34
+ 3f6:	2300      	movs	r3, #0
+ 3f8:	9309      	str	r3, [sp, #36]	@ 0x24
+ 3fa:	e061      	b.n	4c0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x4c0>
+ 3fc:	9b0f      	ldr	r3, [sp, #60]	@ 0x3c
+ 3fe:	42b3      	cmp	r3, r6
+ 400:	dc03      	bgt.n	40a <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x40a>
+ 402:	9c0e      	ldr	r4, [sp, #56]	@ 0x38
+ 404:	455c      	cmp	r4, fp
+ 406:	db2b      	blt.n	460 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x460>
+ 408:	e034      	b.n	474 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x474>
+ 40a:	e9dd 3208 	ldrd	r3, r2, [sp, #32]
+ 40e:	4641      	mov	r1, r8
+ 410:	9500      	str	r5, [sp, #0]
+ 412:	a827      	add	r0, sp, #156	@ 0x9c
+ 414:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 418:	9b14      	ldr	r3, [sp, #80]	@ 0x50
+ 41a:	4621      	mov	r1, r4
+ 41c:	561b      	ldrsb	r3, [r3, r0]
+ 41e:	9500      	str	r5, [sp, #0]
+ 420:	9323      	str	r3, [sp, #140]	@ 0x8c
+ 422:	a82e      	add	r0, sp, #184	@ 0xb8
+ 424:	e9dd 320a 	ldrd	r3, r2, [sp, #40]	@ 0x28
+ 428:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 42c:	9b15      	ldr	r3, [sp, #84]	@ 0x54
+ 42e:	4632      	mov	r2, r6
+ 430:	561b      	ldrsb	r3, [r3, r0]
+ 432:	4641      	mov	r1, r8
+ 434:	9324      	str	r3, [sp, #144]	@ 0x90
+ 436:	9400      	str	r4, [sp, #0]
+ 438:	463b      	mov	r3, r7
+ 43a:	a83c      	add	r0, sp, #240	@ 0xf0
+ 43c:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 440:	9a1f      	ldr	r2, [sp, #124]	@ 0x7c
+ 442:	9b23      	ldr	r3, [sp, #140]	@ 0x8c
+ 444:	9924      	ldr	r1, [sp, #144]	@ 0x90
+ 446:	4413      	add	r3, r2
+ 448:	f859 2020 	ldr.w	r2, [r9, r0, lsl #2]
+ 44c:	fb01 2303 	mla	r3, r1, r3, r2
+ 450:	f849 3020 	str.w	r3, [r9, r0, lsl #2]
+ 454:	e7d5      	b.n	402 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x402>
+ 456:	3401      	adds	r4, #1
+ 458:	455c      	cmp	r4, fp
+ 45a:	da0b      	bge.n	474 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x474>
+ 45c:	2f00      	cmp	r7, #0
+ 45e:	dbfa      	blt.n	456 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x456>
+ 460:	9b10      	ldr	r3, [sp, #64]	@ 0x40
+ 462:	429f      	cmp	r7, r3
+ 464:	daf7      	bge.n	456 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x456>
+ 466:	1c63      	adds	r3, r4, #1
+ 468:	2e00      	cmp	r6, #0
+ 46a:	930e      	str	r3, [sp, #56]	@ 0x38
+ 46c:	dac6      	bge.n	3fc <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x3fc>
+ 46e:	459b      	cmp	fp, r3
+ 470:	461c      	mov	r4, r3
+ 472:	dcf5      	bgt.n	460 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x460>
+ 474:	9b0a      	ldr	r3, [sp, #40]	@ 0x28
+ 476:	3701      	adds	r7, #1
+ 478:	3301      	adds	r3, #1
+ 47a:	930a      	str	r3, [sp, #40]	@ 0x28
+ 47c:	9b1e      	ldr	r3, [sp, #120]	@ 0x78
+ 47e:	9a0a      	ldr	r2, [sp, #40]	@ 0x28
+ 480:	4293      	cmp	r3, r2
+ 482:	dc27      	bgt.n	4d4 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x4d4>
+ 484:	9b0b      	ldr	r3, [sp, #44]	@ 0x2c
+ 486:	3601      	adds	r6, #1
+ 488:	3301      	adds	r3, #1
+ 48a:	930b      	str	r3, [sp, #44]	@ 0x2c
+ 48c:	9b1d      	ldr	r3, [sp, #116]	@ 0x74
+ 48e:	9a0b      	ldr	r2, [sp, #44]	@ 0x2c
+ 490:	4293      	cmp	r3, r2
+ 492:	dc21      	bgt.n	4d8 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x4d8>
+ 494:	3501      	adds	r5, #1
+ 496:	9b25      	ldr	r3, [sp, #148]	@ 0x94
+ 498:	429d      	cmp	r5, r3
+ 49a:	db21      	blt.n	4e0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x4e0>
+ 49c:	9b08      	ldr	r3, [sp, #32]
+ 49e:	9a17      	ldr	r2, [sp, #92]	@ 0x5c
+ 4a0:	3301      	adds	r3, #1
+ 4a2:	9308      	str	r3, [sp, #32]
+ 4a4:	9b0c      	ldr	r3, [sp, #48]	@ 0x30
+ 4a6:	4413      	add	r3, r2
+ 4a8:	930c      	str	r3, [sp, #48]	@ 0x30
+ 4aa:	9b1c      	ldr	r3, [sp, #112]	@ 0x70
+ 4ac:	9a08      	ldr	r2, [sp, #32]
+ 4ae:	4293      	cmp	r3, r2
+ 4b0:	dc1a      	bgt.n	4e8 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x4e8>
+ 4b2:	9b09      	ldr	r3, [sp, #36]	@ 0x24
+ 4b4:	9a18      	ldr	r2, [sp, #96]	@ 0x60
+ 4b6:	3301      	adds	r3, #1
+ 4b8:	9309      	str	r3, [sp, #36]	@ 0x24
+ 4ba:	9b0d      	ldr	r3, [sp, #52]	@ 0x34
+ 4bc:	4413      	add	r3, r2
+ 4be:	930d      	str	r3, [sp, #52]	@ 0x34
+ 4c0:	9b1b      	ldr	r3, [sp, #108]	@ 0x6c
+ 4c2:	9a09      	ldr	r2, [sp, #36]	@ 0x24
+ 4c4:	4293      	cmp	r3, r2
+ 4c6:	dd11      	ble.n	4ec <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x4ec>
+ 4c8:	9b19      	ldr	r3, [sp, #100]	@ 0x64
+ 4ca:	425b      	negs	r3, r3
+ 4cc:	930c      	str	r3, [sp, #48]	@ 0x30
+ 4ce:	2300      	movs	r3, #0
+ 4d0:	9308      	str	r3, [sp, #32]
+ 4d2:	e7ea      	b.n	4aa <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x4aa>
+ 4d4:	2400      	movs	r4, #0
+ 4d6:	e7bf      	b.n	458 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x458>
+ 4d8:	2300      	movs	r3, #0
+ 4da:	9f0c      	ldr	r7, [sp, #48]	@ 0x30
+ 4dc:	930a      	str	r3, [sp, #40]	@ 0x28
+ 4de:	e7cd      	b.n	47c <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x47c>
+ 4e0:	2300      	movs	r3, #0
+ 4e2:	9e0d      	ldr	r6, [sp, #52]	@ 0x34
+ 4e4:	930b      	str	r3, [sp, #44]	@ 0x2c
+ 4e6:	e7d1      	b.n	48c <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x48c>
+ 4e8:	2500      	movs	r5, #0
+ 4ea:	e7d4      	b.n	496 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x496>
+ 4ec:	f108 0801 	add.w	r8, r8, #1
+ 4f0:	e77a      	b.n	3e8 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x3e8>
+ 4f2:	4643      	mov	r3, r8
+ 4f4:	463a      	mov	r2, r7
+ 4f6:	4631      	mov	r1, r6
+ 4f8:	9500      	str	r5, [sp, #0]
+ 4fa:	a83c      	add	r0, sp, #240	@ 0xf0
+ 4fc:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 500:	f859 0020 	ldr.w	r0, [r9, r0, lsl #2]
+ 504:	f1ba 0f00 	cmp.w	sl, #0
+ 508:	d002      	beq.n	510 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x510>
+ 50a:	f85a 3025 	ldr.w	r3, [sl, r5, lsl #2]
+ 50e:	4418      	add	r0, r3
+ 510:	9b13      	ldr	r3, [sp, #76]	@ 0x4c
+ 512:	f853 2025 	ldr.w	r2, [r3, r5, lsl #2]
+ 516:	9b12      	ldr	r3, [sp, #72]	@ 0x48
+ 518:	f853 1025 	ldr.w	r1, [r3, r5, lsl #2]
+ 51c:	f7ff fffe 	bl	0 <tflite::MultiplyByQuantizedMultiplier(int, int, int)>
+ 520:	4604      	mov	r4, r0
+ 522:	4643      	mov	r3, r8
+ 524:	9500      	str	r5, [sp, #0]
+ 526:	463a      	mov	r2, r7
+ 528:	4631      	mov	r1, r6
+ 52a:	a83c      	add	r0, sp, #240	@ 0xf0
+ 52c:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 530:	9b20      	ldr	r3, [sp, #128]	@ 0x80
+ 532:	3501      	adds	r5, #1
+ 534:	441c      	add	r4, r3
+ 536:	9b21      	ldr	r3, [sp, #132]	@ 0x84
+ 538:	429c      	cmp	r4, r3
+ 53a:	bfb8      	it	lt
+ 53c:	461c      	movlt	r4, r3
+ 53e:	9b22      	ldr	r3, [sp, #136]	@ 0x88
+ 540:	429c      	cmp	r4, r3
+ 542:	bfa8      	it	ge
+ 544:	461c      	movge	r4, r3
+ 546:	9b16      	ldr	r3, [sp, #88]	@ 0x58
+ 548:	541c      	strb	r4, [r3, r0]
+ 54a:	455d      	cmp	r5, fp
+ 54c:	dbd1      	blt.n	4f2 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x4f2>
+ 54e:	f108 0801 	add.w	r8, r8, #1
+ 552:	9b10      	ldr	r3, [sp, #64]	@ 0x40
+ 554:	4543      	cmp	r3, r8
+ 556:	dc0a      	bgt.n	56e <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x56e>
+ 558:	3701      	adds	r7, #1
+ 55a:	9b0f      	ldr	r3, [sp, #60]	@ 0x3c
+ 55c:	42bb      	cmp	r3, r7
+ 55e:	dc08      	bgt.n	572 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x572>
+ 560:	3601      	adds	r6, #1
+ 562:	9b11      	ldr	r3, [sp, #68]	@ 0x44
+ 564:	429e      	cmp	r6, r3
+ 566:	f6bf aebc 	bge.w	2e2 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2e2>
+ 56a:	2700      	movs	r7, #0
+ 56c:	e7f5      	b.n	55a <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x55a>
+ 56e:	2500      	movs	r5, #0
+ 570:	e7eb      	b.n	54a <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x54a>
+ 572:	f04f 0800 	mov.w	r8, #0
+ 576:	e7ec      	b.n	552 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x552>
+ 578:	2600      	movs	r6, #0
+ 57a:	e7f2      	b.n	562 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x562>
+ 57c:	4648      	mov	r0, r9
+ 57e:	f8d9 3044 	ldr.w	r3, [r9, #68]	@ 0x44
+ 582:	6ba1      	ldr	r1, [r4, #56]	@ 0x38
+ 584:	4798      	blx	r3
+ 586:	4607      	mov	r7, r0
+ 588:	f1ba 0f00 	cmp.w	sl, #0
+ 58c:	d054      	beq.n	638 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x638>
+ 58e:	f89a 3008 	ldrb.w	r3, [sl, #8]
+ 592:	2b07      	cmp	r3, #7
+ 594:	d150      	bne.n	638 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x638>
+ 596:	f8d9 3044 	ldr.w	r3, [r9, #68]	@ 0x44
+ 59a:	4648      	mov	r0, r9
+ 59c:	6be1      	ldr	r1, [r4, #60]	@ 0x3c
+ 59e:	4798      	blx	r3
+ 5a0:	f8da 3000 	ldr.w	r3, [sl]
+ 5a4:	4681      	mov	r9, r0
+ 5a6:	9308      	str	r3, [sp, #32]
+ 5a8:	2300      	movs	r3, #0
+ 5aa:	f1a0 0b08 	sub.w	fp, r0, #8
+ 5ae:	4651      	mov	r1, sl
+ 5b0:	a843      	add	r0, sp, #268	@ 0x10c
+ 5b2:	9309      	str	r3, [sp, #36]	@ 0x24
+ 5b4:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 5b8:	a843      	add	r0, sp, #268	@ 0x10c
+ 5ba:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 5be:	9b09      	ldr	r3, [sp, #36]	@ 0x24
+ 5c0:	4298      	cmp	r0, r3
+ 5c2:	dc2f      	bgt.n	624 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x624>
+ 5c4:	6c23      	ldr	r3, [r4, #64]	@ 0x40
+ 5c6:	4641      	mov	r1, r8
+ 5c8:	a827      	add	r0, sp, #156	@ 0x9c
+ 5ca:	f8d4 b044 	ldr.w	fp, [r4, #68]	@ 0x44
+ 5ce:	9308      	str	r3, [sp, #32]
+ 5d0:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 5d4:	f8d8 3000 	ldr.w	r3, [r8]
+ 5d8:	f10d 08b8 	add.w	r8, sp, #184	@ 0xb8
+ 5dc:	4631      	mov	r1, r6
+ 5de:	4640      	mov	r0, r8
+ 5e0:	9309      	str	r3, [sp, #36]	@ 0x24
+ 5e2:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 5e6:	4651      	mov	r1, sl
+ 5e8:	a835      	add	r0, sp, #212	@ 0xd4
+ 5ea:	f10d 0af0 	add.w	sl, sp, #240	@ 0xf0
+ 5ee:	6836      	ldr	r6, [r6, #0]
+ 5f0:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 5f4:	4629      	mov	r1, r5
+ 5f6:	4650      	mov	r0, sl
+ 5f8:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 5fc:	2100      	movs	r1, #0
+ 5fe:	a843      	add	r0, sp, #268	@ 0x10c
+ 600:	682d      	ldr	r5, [r5, #0]
+ 602:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 606:	465a      	mov	r2, fp
+ 608:	9b09      	ldr	r3, [sp, #36]	@ 0x24
+ 60a:	e9cd 5705 	strd	r5, r7, [sp, #20]
+ 60e:	e9cd 9a03 	strd	r9, sl, [sp, #12]
+ 612:	e9cd 8601 	strd	r8, r6, [sp, #4]
+ 616:	9300      	str	r3, [sp, #0]
+ 618:	ab27      	add	r3, sp, #156	@ 0x9c
+ 61a:	4620      	mov	r0, r4
+ 61c:	9908      	ldr	r1, [sp, #32]
+ 61e:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)>
+ 622:	e65e      	b.n	2e2 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x2e2>
+ 624:	9a08      	ldr	r2, [sp, #32]
+ 626:	f932 2013 	ldrsh.w	r2, [r2, r3, lsl #1]
+ 62a:	3301      	adds	r3, #1
+ 62c:	17d1      	asrs	r1, r2, #31
+ 62e:	f84b 2f08 	str.w	r2, [fp, #8]!
+ 632:	f8cb 1004 	str.w	r1, [fp, #4]
+ 636:	e7ba      	b.n	5ae <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x5ae>
+ 638:	6c23      	ldr	r3, [r4, #64]	@ 0x40
+ 63a:	4641      	mov	r1, r8
+ 63c:	9308      	str	r3, [sp, #32]
+ 63e:	6c63      	ldr	r3, [r4, #68]	@ 0x44
+ 640:	a827      	add	r0, sp, #156	@ 0x9c
+ 642:	9309      	str	r3, [sp, #36]	@ 0x24
+ 644:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 648:	f8d8 b000 	ldr.w	fp, [r8]
+ 64c:	f10d 08b8 	add.w	r8, sp, #184	@ 0xb8
+ 650:	4631      	mov	r1, r6
+ 652:	4640      	mov	r0, r8
+ 654:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 658:	4651      	mov	r1, sl
+ 65a:	a835      	add	r0, sp, #212	@ 0xd4
+ 65c:	6836      	ldr	r6, [r6, #0]
+ 65e:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 662:	f1ba 0f00 	cmp.w	sl, #0
+ 666:	d001      	beq.n	66c <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x66c>
+ 668:	f8da a000 	ldr.w	sl, [sl]
+ 66c:	f10d 09f0 	add.w	r9, sp, #240	@ 0xf0
+ 670:	4629      	mov	r1, r5
+ 672:	4648      	mov	r0, r9
+ 674:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 678:	682d      	ldr	r5, [r5, #0]
+ 67a:	2100      	movs	r1, #0
+ 67c:	a843      	add	r0, sp, #268	@ 0x10c
+ 67e:	f7ff fffe 	bl	0 <tflite::micro::GetTensorShape(TfLiteEvalTensor const*)>
+ 682:	e9cd 5705 	strd	r5, r7, [sp, #20]
+ 686:	e9cd a903 	strd	sl, r9, [sp, #12]
+ 68a:	e9cd 8601 	strd	r8, r6, [sp, #4]
+ 68e:	9a09      	ldr	r2, [sp, #36]	@ 0x24
+ 690:	f8cd b000 	str.w	fp, [sp]
+ 694:	ab27      	add	r3, sp, #156	@ 0x9c
+ 696:	e7c0      	b.n	61a <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x61a>
+ 698:	f7ff fffe 	bl	0 <TfLiteTypeGetName>
+ 69c:	f898 2008 	ldrb.w	r2, [r8, #8]
+ 6a0:	4601      	mov	r1, r0
+ 6a2:	4802      	ldr	r0, [pc, #8]	@ (6ac <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x6ac>)
+ 6a4:	f7ff fffe 	bl	0 <MicroPrintf(char const*, ...)>
+ 6a8:	e4e4      	b.n	74 <tflite::(anonymous namespace)::TransposeConvEval(TfLiteContext*, TfLiteNode*)+0x74>
+ 6aa:	bf00      	nop
+ 6ac:	00000091 	.word	0x00000091
+
+Disassembly of section .text._ZN6tflite14ComputeOutSizeE13TfLitePaddingiiii:
+
+00000000 <tflite::ComputeOutSize(TfLitePadding, int, int, int, int)>:
+   0:	b510      	push	{r4, lr}
+   2:	4604      	mov	r4, r0
+   4:	4618      	mov	r0, r3
+   6:	b123      	cbz	r3, 12 <tflite::ComputeOutSize(TfLitePadding, int, int, int, int)+0x12>
+   8:	2c01      	cmp	r4, #1
+   a:	d003      	beq.n	14 <tflite::ComputeOutSize(TfLitePadding, int, int, int, int)+0x14>
+   c:	2c02      	cmp	r4, #2
+   e:	d006      	beq.n	1e <tflite::ComputeOutSize(TfLitePadding, int, int, int, int)+0x1e>
+  10:	2000      	movs	r0, #0
+  12:	bd10      	pop	{r4, pc}
+  14:	4419      	add	r1, r3
+  16:	3901      	subs	r1, #1
+  18:	fb91 f0f0 	sdiv	r0, r1, r0
+  1c:	e7f9      	b.n	12 <tflite::ComputeOutSize(TfLitePadding, int, int, int, int)+0x12>
+  1e:	4419      	add	r1, r3
+  20:	9b02      	ldr	r3, [sp, #8]
+  22:	3a01      	subs	r2, #1
+  24:	435a      	muls	r2, r3
+  26:	3201      	adds	r2, #1
+  28:	1a89      	subs	r1, r1, r2
+  2a:	e7f5      	b.n	18 <tflite::ComputeOutSize(TfLitePadding, int, int, int, int)+0x18>
+
+Disassembly of section .text._ZN6tflite12_GLOBAL__N_120TransposeConvPrepareEP13TfLiteContextP10TfLiteNode:
+
+00000000 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)>:
+   0:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+   4:	f8d0 b00c 	ldr.w	fp, [r0, #12]
+   8:	b09d      	sub	sp, #116	@ 0x74
+   a:	4604      	mov	r4, r0
+   c:	e9d1 5304 	ldrd	r5, r3, [r1, #16]
+  10:	2200      	movs	r2, #0
+  12:	4658      	mov	r0, fp
+  14:	468a      	mov	sl, r1
+  16:	930c      	str	r3, [sp, #48]	@ 0x30
+  18:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempOutputTensor(TfLiteNode const*, int)>
+  1c:	900b      	str	r0, [sp, #44]	@ 0x2c
+  1e:	b958      	cbnz	r0, 38 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x38>
+  20:	4b99      	ldr	r3, [pc, #612]	@ (288 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x288>)
+  22:	9300      	str	r3, [sp, #0]
+  24:	23a4      	movs	r3, #164	@ 0xa4
+  26:	6965      	ldr	r5, [r4, #20]
+  28:	4620      	mov	r0, r4
+  2a:	4a98      	ldr	r2, [pc, #608]	@ (28c <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28c>)
+  2c:	4998      	ldr	r1, [pc, #608]	@ (290 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x290>)
+  2e:	47a8      	blx	r5
+  30:	2001      	movs	r0, #1
+  32:	b01d      	add	sp, #116	@ 0x74
+  34:	e8bd 8ff0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
+  38:	2202      	movs	r2, #2
+  3a:	4651      	mov	r1, sl
+  3c:	4658      	mov	r0, fp
+  3e:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)>
+  42:	900a      	str	r0, [sp, #40]	@ 0x28
+  44:	b920      	cbnz	r0, 50 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x50>
+  46:	4b93      	ldr	r3, [pc, #588]	@ (294 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x294>)
+  48:	9300      	str	r3, [sp, #0]
+  4a:	6965      	ldr	r5, [r4, #20]
+  4c:	23a7      	movs	r3, #167	@ 0xa7
+  4e:	e7eb      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+  50:	2201      	movs	r2, #1
+  52:	4651      	mov	r1, sl
+  54:	4658      	mov	r0, fp
+  56:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)>
+  5a:	4681      	mov	r9, r0
+  5c:	b920      	cbnz	r0, 68 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x68>
+  5e:	4b8e      	ldr	r3, [pc, #568]	@ (298 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x298>)
+  60:	9300      	str	r3, [sp, #0]
+  62:	6965      	ldr	r5, [r4, #20]
+  64:	23aa      	movs	r3, #170	@ 0xaa
+  66:	e7df      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+  68:	9b0a      	ldr	r3, [sp, #40]	@ 0x28
+  6a:	781a      	ldrb	r2, [r3, #0]
+  6c:	7803      	ldrb	r3, [r0, #0]
+  6e:	429a      	cmp	r2, r3
+  70:	d008      	beq.n	84 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x84>
+  72:	2a07      	cmp	r2, #7
+  74:	d101      	bne.n	7a <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x7a>
+  76:	2b09      	cmp	r3, #9
+  78:	d004      	beq.n	84 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x84>
+  7a:	4620      	mov	r0, r4
+  7c:	6963      	ldr	r3, [r4, #20]
+  7e:	4987      	ldr	r1, [pc, #540]	@ (29c <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x29c>)
+  80:	4798      	blx	r3
+  82:	e7d5      	b.n	30 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x30>
+  84:	9b0b      	ldr	r3, [sp, #44]	@ 0x2c
+  86:	4620      	mov	r0, r4
+  88:	689b      	ldr	r3, [r3, #8]
+  8a:	68da      	ldr	r2, [r3, #12]
+  8c:	f8d3 8008 	ldr.w	r8, [r3, #8]
+  90:	f8d9 3008 	ldr.w	r3, [r9, #8]
+  94:	9210      	str	r2, [sp, #64]	@ 0x40
+  96:	685e      	ldr	r6, [r3, #4]
+  98:	68da      	ldr	r2, [r3, #12]
+  9a:	00b6      	lsls	r6, r6, #2
+  9c:	920e      	str	r2, [sp, #56]	@ 0x38
+  9e:	689a      	ldr	r2, [r3, #8]
+  a0:	4631      	mov	r1, r6
+  a2:	6ba3      	ldr	r3, [r4, #56]	@ 0x38
+  a4:	920f      	str	r2, [sp, #60]	@ 0x3c
+  a6:	4798      	blx	r3
+  a8:	6428      	str	r0, [r5, #64]	@ 0x40
+  aa:	6ba3      	ldr	r3, [r4, #56]	@ 0x38
+  ac:	4631      	mov	r1, r6
+  ae:	4620      	mov	r0, r4
+  b0:	4798      	blx	r3
+  b2:	9b0a      	ldr	r3, [sp, #40]	@ 0x28
+  b4:	6468      	str	r0, [r5, #68]	@ 0x44
+  b6:	781b      	ldrb	r3, [r3, #0]
+  b8:	2b09      	cmp	r3, #9
+  ba:	d10c      	bne.n	d6 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0xd6>
+  bc:	990b      	ldr	r1, [sp, #44]	@ 0x2c
+  be:	a815      	add	r0, sp, #84	@ 0x54
+  c0:	6c26      	ldr	r6, [r4, #64]	@ 0x40
+  c2:	f7ff fffe 	bl	0 <tflite::GetTensorShape(TfLiteTensor const*)>
+  c6:	a815      	add	r0, sp, #84	@ 0x54
+  c8:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)>
+  cc:	f105 0238 	add.w	r2, r5, #56	@ 0x38
+  d0:	0081      	lsls	r1, r0, #2
+  d2:	4620      	mov	r0, r4
+  d4:	47b0      	blx	r6
+  d6:	9b0a      	ldr	r3, [sp, #40]	@ 0x28
+  d8:	781b      	ldrb	r3, [r3, #0]
+  da:	2b07      	cmp	r3, #7
+  dc:	d10c      	bne.n	f8 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0xf8>
+  de:	990b      	ldr	r1, [sp, #44]	@ 0x2c
+  e0:	a815      	add	r0, sp, #84	@ 0x54
+  e2:	6c26      	ldr	r6, [r4, #64]	@ 0x40
+  e4:	f7ff fffe 	bl	0 <tflite::GetTensorShape(TfLiteTensor const*)>
+  e8:	a815      	add	r0, sp, #84	@ 0x54
+  ea:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)>
+  ee:	f105 0238 	add.w	r2, r5, #56	@ 0x38
+  f2:	00c1      	lsls	r1, r0, #3
+  f4:	4620      	mov	r0, r4
+  f6:	47b0      	blx	r6
+  f8:	9b0a      	ldr	r3, [sp, #40]	@ 0x28
+  fa:	781b      	ldrb	r3, [r3, #0]
+  fc:	2b09      	cmp	r3, #9
+  fe:	930d      	str	r3, [sp, #52]	@ 0x34
+ 100:	d001      	beq.n	106 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x106>
+ 102:	2b07      	cmp	r3, #7
+ 104:	d140      	bne.n	188 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x188>
+ 106:	f8d9 3030 	ldr.w	r3, [r9, #48]	@ 0x30
+ 10a:	2b01      	cmp	r3, #1
+ 10c:	d00d      	beq.n	12a <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x12a>
+ 10e:	2201      	movs	r2, #1
+ 110:	e9cd 3202 	strd	r3, r2, [sp, #8]
+ 114:	4b62      	ldr	r3, [pc, #392]	@ (2a0 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2a0>)
+ 116:	9301      	str	r3, [sp, #4]
+ 118:	4b62      	ldr	r3, [pc, #392]	@ (2a4 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2a4>)
+ 11a:	9300      	str	r3, [sp, #0]
+ 11c:	23d5      	movs	r3, #213	@ 0xd5
+ 11e:	6965      	ldr	r5, [r4, #20]
+ 120:	4620      	mov	r0, r4
+ 122:	4a5a      	ldr	r2, [pc, #360]	@ (28c <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28c>)
+ 124:	4960      	ldr	r1, [pc, #384]	@ (2a8 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2a8>)
+ 126:	47a8      	blx	r5
+ 128:	e782      	b.n	30 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x30>
+ 12a:	f8d9 3034 	ldr.w	r3, [r9, #52]	@ 0x34
+ 12e:	b923      	cbnz	r3, 13a <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x13a>
+ 130:	4b5e      	ldr	r3, [pc, #376]	@ (2ac <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2ac>)
+ 132:	9300      	str	r3, [sp, #0]
+ 134:	6965      	ldr	r5, [r4, #20]
+ 136:	23da      	movs	r3, #218	@ 0xda
+ 138:	e776      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+ 13a:	6819      	ldr	r1, [r3, #0]
+ 13c:	b921      	cbnz	r1, 148 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x148>
+ 13e:	4b5c      	ldr	r3, [pc, #368]	@ (2b0 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2b0>)
+ 140:	9300      	str	r3, [sp, #0]
+ 142:	6965      	ldr	r5, [r4, #20]
+ 144:	23db      	movs	r3, #219	@ 0xdb
+ 146:	e76f      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+ 148:	685a      	ldr	r2, [r3, #4]
+ 14a:	b922      	cbnz	r2, 156 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x156>
+ 14c:	4b59      	ldr	r3, [pc, #356]	@ (2b4 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2b4>)
+ 14e:	9300      	str	r3, [sp, #0]
+ 150:	6965      	ldr	r5, [r4, #20]
+ 152:	23dc      	movs	r3, #220	@ 0xdc
+ 154:	e768      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+ 156:	680b      	ldr	r3, [r1, #0]
+ 158:	2b01      	cmp	r3, #1
+ 15a:	d009      	beq.n	170 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x170>
+ 15c:	f8d9 1008 	ldr.w	r1, [r9, #8]
+ 160:	6849      	ldr	r1, [r1, #4]
+ 162:	428b      	cmp	r3, r1
+ 164:	d004      	beq.n	170 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x170>
+ 166:	4b54      	ldr	r3, [pc, #336]	@ (2b8 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2b8>)
+ 168:	9300      	str	r3, [sp, #0]
+ 16a:	6965      	ldr	r5, [r4, #20]
+ 16c:	23de      	movs	r3, #222	@ 0xde
+ 16e:	e75b      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+ 170:	6812      	ldr	r2, [r2, #0]
+ 172:	4293      	cmp	r3, r2
+ 174:	d008      	beq.n	188 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x188>
+ 176:	e9cd 3202 	strd	r3, r2, [sp, #8]
+ 17a:	4b50      	ldr	r3, [pc, #320]	@ (2bc <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2bc>)
+ 17c:	9301      	str	r3, [sp, #4]
+ 17e:	4b50      	ldr	r3, [pc, #320]	@ (2c0 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2c0>)
+ 180:	9300      	str	r3, [sp, #0]
+ 182:	6965      	ldr	r5, [r4, #20]
+ 184:	23e2      	movs	r3, #226	@ 0xe2
+ 186:	e7cb      	b.n	120 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x120>
+ 188:	f8da 3000 	ldr.w	r3, [sl]
+ 18c:	681b      	ldr	r3, [r3, #0]
+ 18e:	3b03      	subs	r3, #3
+ 190:	2b01      	cmp	r3, #1
+ 192:	d904      	bls.n	19e <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x19e>
+ 194:	4b4b      	ldr	r3, [pc, #300]	@ (2c4 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2c4>)
+ 196:	9300      	str	r3, [sp, #0]
+ 198:	6965      	ldr	r5, [r4, #20]
+ 19a:	234e      	movs	r3, #78	@ 0x4e
+ 19c:	e744      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+ 19e:	f8da 3004 	ldr.w	r3, [sl, #4]
+ 1a2:	681f      	ldr	r7, [r3, #0]
+ 1a4:	2f01      	cmp	r7, #1
+ 1a6:	d009      	beq.n	1bc <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x1bc>
+ 1a8:	2301      	movs	r3, #1
+ 1aa:	e9cd 7302 	strd	r7, r3, [sp, #8]
+ 1ae:	4b46      	ldr	r3, [pc, #280]	@ (2c8 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2c8>)
+ 1b0:	9301      	str	r3, [sp, #4]
+ 1b2:	4b46      	ldr	r3, [pc, #280]	@ (2cc <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2cc>)
+ 1b4:	9300      	str	r3, [sp, #0]
+ 1b6:	6965      	ldr	r5, [r4, #20]
+ 1b8:	234f      	movs	r3, #79	@ 0x4f
+ 1ba:	e7b1      	b.n	120 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x120>
+ 1bc:	9b0c      	ldr	r3, [sp, #48]	@ 0x30
+ 1be:	9a0e      	ldr	r2, [sp, #56]	@ 0x38
+ 1c0:	781e      	ldrb	r6, [r3, #0]
+ 1c2:	689b      	ldr	r3, [r3, #8]
+ 1c4:	4630      	mov	r0, r6
+ 1c6:	9311      	str	r3, [sp, #68]	@ 0x44
+ 1c8:	9b0c      	ldr	r3, [sp, #48]	@ 0x30
+ 1ca:	9910      	ldr	r1, [sp, #64]	@ 0x40
+ 1cc:	685b      	ldr	r3, [r3, #4]
+ 1ce:	9700      	str	r7, [sp, #0]
+ 1d0:	9312      	str	r3, [sp, #72]	@ 0x48
+ 1d2:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)>
+ 1d6:	4641      	mov	r1, r8
+ 1d8:	9b11      	ldr	r3, [sp, #68]	@ 0x44
+ 1da:	9a0f      	ldr	r2, [sp, #60]	@ 0x3c
+ 1dc:	9013      	str	r0, [sp, #76]	@ 0x4c
+ 1de:	9700      	str	r7, [sp, #0]
+ 1e0:	4630      	mov	r0, r6
+ 1e2:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)>
+ 1e6:	9a11      	ldr	r2, [sp, #68]	@ 0x44
+ 1e8:	9b0f      	ldr	r3, [sp, #60]	@ 0x3c
+ 1ea:	3801      	subs	r0, #1
+ 1ec:	fb02 3300 	mla	r3, r2, r0, r3
+ 1f0:	4630      	mov	r0, r6
+ 1f2:	9a13      	ldr	r2, [sp, #76]	@ 0x4c
+ 1f4:	9912      	ldr	r1, [sp, #72]	@ 0x48
+ 1f6:	eba3 0308 	sub.w	r3, r3, r8
+ 1fa:	f102 38ff 	add.w	r8, r2, #4294967295	@ 0xffffffff
+ 1fe:	9a0e      	ldr	r2, [sp, #56]	@ 0x38
+ 200:	1eb7      	subs	r7, r6, #2
+ 202:	fb01 2208 	mla	r2, r1, r8, r2
+ 206:	9910      	ldr	r1, [sp, #64]	@ 0x40
+ 208:	ea23 73e3 	bic.w	r3, r3, r3, asr #31
+ 20c:	1a52      	subs	r2, r2, r1
+ 20e:	4279      	negs	r1, r7
+ 210:	4179      	adcs	r1, r7
+ 212:	0049      	lsls	r1, r1, #1
+ 214:	2e01      	cmp	r6, #1
+ 216:	bf14      	ite	ne
+ 218:	460e      	movne	r6, r1
+ 21a:	4606      	moveq	r6, r0
+ 21c:	105b      	asrs	r3, r3, #1
+ 21e:	80ab      	strh	r3, [r5, #4]
+ 220:	9b0d      	ldr	r3, [sp, #52]	@ 0x34
+ 222:	ea22 72e2 	bic.w	r2, r2, r2, asr #31
+ 226:	1052      	asrs	r2, r2, #1
+ 228:	2b01      	cmp	r3, #1
+ 22a:	702e      	strb	r6, [r5, #0]
+ 22c:	806a      	strh	r2, [r5, #2]
+ 22e:	f000 809e 	beq.w	36e <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x36e>
+ 232:	68e6      	ldr	r6, [r4, #12]
+ 234:	2202      	movs	r2, #2
+ 236:	4651      	mov	r1, sl
+ 238:	4630      	mov	r0, r6
+ 23a:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)>
+ 23e:	900d      	str	r0, [sp, #52]	@ 0x34
+ 240:	b920      	cbnz	r0, 24c <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x24c>
+ 242:	4b14      	ldr	r3, [pc, #80]	@ (294 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x294>)
+ 244:	9300      	str	r3, [sp, #0]
+ 246:	6965      	ldr	r5, [r4, #20]
+ 248:	2366      	movs	r3, #102	@ 0x66
+ 24a:	e6ed      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+ 24c:	2201      	movs	r2, #1
+ 24e:	4651      	mov	r1, sl
+ 250:	4630      	mov	r0, r6
+ 252:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)>
+ 256:	4680      	mov	r8, r0
+ 258:	b920      	cbnz	r0, 264 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x264>
+ 25a:	4b0f      	ldr	r3, [pc, #60]	@ (298 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x298>)
+ 25c:	9300      	str	r3, [sp, #0]
+ 25e:	6965      	ldr	r5, [r4, #20]
+ 260:	2369      	movs	r3, #105	@ 0x69
+ 262:	e6e1      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+ 264:	4651      	mov	r1, sl
+ 266:	2203      	movs	r2, #3
+ 268:	4630      	mov	r0, r6
+ 26a:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempInputTensor(TfLiteNode const*, int)>
+ 26e:	4651      	mov	r1, sl
+ 270:	4607      	mov	r7, r0
+ 272:	2200      	movs	r2, #0
+ 274:	4630      	mov	r0, r6
+ 276:	f7ff fffe 	bl	0 <tflite::MicroContext::AllocateTempOutputTensor(TfLiteNode const*, int)>
+ 27a:	4682      	mov	sl, r0
+ 27c:	bb40      	cbnz	r0, 2d0 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x2d0>
+ 27e:	4b02      	ldr	r3, [pc, #8]	@ (288 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x288>)
+ 280:	9300      	str	r3, [sp, #0]
+ 282:	6965      	ldr	r5, [r4, #20]
+ 284:	236e      	movs	r3, #110	@ 0x6e
+ 286:	e6cf      	b.n	28 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x28>
+ 288:	00000017 	.word	0x00000017
+	...
+ 294:	00000029 	.word	0x00000029
+ 298:	0000003a 	.word	0x0000003a
+ 29c:	0000004c 	.word	0x0000004c
+ 2a0:	000000db 	.word	0x000000db
+ 2a4:	000000f5 	.word	0x000000f5
+ 2a8:	0000005e 	.word	0x0000005e
+ 2ac:	0000010f 	.word	0x0000010f
+ 2b0:	00000123 	.word	0x00000123
+ 2b4:	0000013e 	.word	0x0000013e
+ 2b8:	0000015e 	.word	0x0000015e
+ 2bc:	000001e0 	.word	0x000001e0
+ 2c0:	00000206 	.word	0x00000206
+ 2c4:	00000227 	.word	0x00000227
+ 2c8:	0000024b 	.word	0x0000024b
+ 2cc:	0000024d 	.word	0x0000024d
+ 2d0:	2200      	movs	r2, #0
+ 2d2:	f8d8 3008 	ldr.w	r3, [r8, #8]
+ 2d6:	990d      	ldr	r1, [sp, #52]	@ 0x34
+ 2d8:	685b      	ldr	r3, [r3, #4]
+ 2da:	f88d 2054 	strb.w	r2, [sp, #84]	@ 0x54
+ 2de:	9308      	str	r3, [sp, #32]
+ 2e0:	6c6b      	ldr	r3, [r5, #68]	@ 0x44
+ 2e2:	4642      	mov	r2, r8
+ 2e4:	9307      	str	r3, [sp, #28]
+ 2e6:	6c2b      	ldr	r3, [r5, #64]	@ 0x40
+ 2e8:	9306      	str	r3, [sp, #24]
+ 2ea:	f105 032c 	add.w	r3, r5, #44	@ 0x2c
+ 2ee:	9305      	str	r3, [sp, #20]
+ 2f0:	f105 0328 	add.w	r3, r5, #40	@ 0x28
+ 2f4:	9304      	str	r3, [sp, #16]
+ 2f6:	f105 0324 	add.w	r3, r5, #36	@ 0x24
+ 2fa:	9303      	str	r3, [sp, #12]
+ 2fc:	f105 0320 	add.w	r3, r5, #32
+ 300:	9302      	str	r3, [sp, #8]
+ 302:	ab15      	add	r3, sp, #84	@ 0x54
+ 304:	e9cd 0300 	strd	r0, r3, [sp]
+ 308:	463b      	mov	r3, r7
+ 30a:	4620      	mov	r0, r4
+ 30c:	f7ff fffe 	bl	0 <tflite::PopulateConvolutionQuantizationParams(TfLiteContext*, TfLiteTensor const*, TfLiteTensor const*, TfLiteTensor const*, TfLiteTensor*, TfLiteFusedActivation const&, int*, int*, int*, int*, int*, int*, int)>
+ 310:	2800      	cmp	r0, #0
+ 312:	f47f ae8e 	bne.w	32 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x32>
+ 316:	9b0d      	ldr	r3, [sp, #52]	@ 0x34
+ 318:	781b      	ldrb	r3, [r3, #0]
+ 31a:	2b07      	cmp	r3, #7
+ 31c:	d112      	bne.n	344 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x344>
+ 31e:	b18f      	cbz	r7, 344 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x344>
+ 320:	783b      	ldrb	r3, [r7, #0]
+ 322:	2b07      	cmp	r3, #7
+ 324:	d10e      	bne.n	344 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x344>
+ 326:	6c23      	ldr	r3, [r4, #64]	@ 0x40
+ 328:	4639      	mov	r1, r7
+ 32a:	a815      	add	r0, sp, #84	@ 0x54
+ 32c:	930e      	str	r3, [sp, #56]	@ 0x38
+ 32e:	f7ff fffe 	bl	0 <tflite::GetTensorShape(TfLiteTensor const*)>
+ 332:	a815      	add	r0, sp, #84	@ 0x54
+ 334:	f7ff fffe 	bl	0 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)>
+ 338:	9b0e      	ldr	r3, [sp, #56]	@ 0x38
+ 33a:	00c1      	lsls	r1, r0, #3
+ 33c:	f105 023c 	add.w	r2, r5, #60	@ 0x3c
+ 340:	4620      	mov	r0, r4
+ 342:	4798      	blx	r3
+ 344:	6833      	ldr	r3, [r6, #0]
+ 346:	4630      	mov	r0, r6
+ 348:	699b      	ldr	r3, [r3, #24]
+ 34a:	990d      	ldr	r1, [sp, #52]	@ 0x34
+ 34c:	4798      	blx	r3
+ 34e:	6833      	ldr	r3, [r6, #0]
+ 350:	4641      	mov	r1, r8
+ 352:	4630      	mov	r0, r6
+ 354:	699b      	ldr	r3, [r3, #24]
+ 356:	4798      	blx	r3
+ 358:	6833      	ldr	r3, [r6, #0]
+ 35a:	4651      	mov	r1, sl
+ 35c:	4630      	mov	r0, r6
+ 35e:	699b      	ldr	r3, [r3, #24]
+ 360:	4798      	blx	r3
+ 362:	b127      	cbz	r7, 36e <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x36e>
+ 364:	6833      	ldr	r3, [r6, #0]
+ 366:	4639      	mov	r1, r7
+ 368:	4630      	mov	r0, r6
+ 36a:	699b      	ldr	r3, [r3, #24]
+ 36c:	4798      	blx	r3
+ 36e:	9b0a      	ldr	r3, [sp, #40]	@ 0x28
+ 370:	4658      	mov	r0, fp
+ 372:	691b      	ldr	r3, [r3, #16]
+ 374:	990b      	ldr	r1, [sp, #44]	@ 0x2c
+ 376:	425b      	negs	r3, r3
+ 378:	616b      	str	r3, [r5, #20]
+ 37a:	f8d9 3010 	ldr.w	r3, [r9, #16]
+ 37e:	425b      	negs	r3, r3
+ 380:	61ab      	str	r3, [r5, #24]
+ 382:	9b0b      	ldr	r3, [sp, #44]	@ 0x2c
+ 384:	691b      	ldr	r3, [r3, #16]
+ 386:	61eb      	str	r3, [r5, #28]
+ 388:	9b0c      	ldr	r3, [sp, #48]	@ 0x30
+ 38a:	685b      	ldr	r3, [r3, #4]
+ 38c:	816b      	strh	r3, [r5, #10]
+ 38e:	9b0c      	ldr	r3, [sp, #48]	@ 0x30
+ 390:	689b      	ldr	r3, [r3, #8]
+ 392:	81ab      	strh	r3, [r5, #12]
+ 394:	f8db 3000 	ldr.w	r3, [fp]
+ 398:	699b      	ldr	r3, [r3, #24]
+ 39a:	4798      	blx	r3
+ 39c:	f8db 3000 	ldr.w	r3, [fp]
+ 3a0:	4658      	mov	r0, fp
+ 3a2:	699b      	ldr	r3, [r3, #24]
+ 3a4:	990a      	ldr	r1, [sp, #40]	@ 0x28
+ 3a6:	4798      	blx	r3
+ 3a8:	f8db 3000 	ldr.w	r3, [fp]
+ 3ac:	4658      	mov	r0, fp
+ 3ae:	4649      	mov	r1, r9
+ 3b0:	699b      	ldr	r3, [r3, #24]
+ 3b2:	4798      	blx	r3
+ 3b4:	2000      	movs	r0, #0
+ 3b6:	e63c      	b.n	32 <tflite::(anonymous namespace)::TransposeConvPrepare(TfLiteContext*, TfLiteNode*)+0x32>
+
+Disassembly of section .text._ZN6tflite23Register_TRANSPOSE_CONVEv:
+
+00000000 <tflite::Register_TRANSPOSE_CONV()>:
+   0:	2300      	movs	r3, #0
+   2:	b513      	push	{r0, r1, r4, lr}
+   4:	4604      	mov	r4, r0
+   6:	e9cd 3300 	strd	r3, r3, [sp]
+   a:	4a04      	ldr	r2, [pc, #16]	@ (1c <tflite::Register_TRANSPOSE_CONV()+0x1c>)
+   c:	4b04      	ldr	r3, [pc, #16]	@ (20 <tflite::Register_TRANSPOSE_CONV()+0x20>)
+   e:	4905      	ldr	r1, [pc, #20]	@ (24 <tflite::Register_TRANSPOSE_CONV()+0x24>)
+  10:	f7ff fffe 	bl	0 <tflite::micro::RegisterOp(void* (*)(TfLiteContext*, char const*, unsigned int), TfLiteStatus (*)(TfLiteContext*, TfLiteNode*), TfLiteStatus (*)(TfLiteContext*, TfLiteNode*), void (*)(TfLiteContext*, void*), void (*)(TfLiteContext*, void*))>
+  14:	4620      	mov	r0, r4
+  16:	b002      	add	sp, #8
+  18:	bd10      	pop	{r4, pc}
+  1a:	bf00      	nop
+	...

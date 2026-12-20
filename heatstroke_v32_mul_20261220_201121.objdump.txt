@@ -1,0 +1,258 @@
+
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v32_mul_20261220_201121.o:     file format elf32-littlearm
+
+
+Disassembly of section .text._ZN6tflite12_GLOBAL__N_123HeatstrokeV8MulHasShapeEPK16TfLiteEvalTensoriii.constprop.0:
+
+00000000 <_ZN6tflite12_GLOBAL__N_123HeatstrokeV8MulHasShapeEPK16TfLiteEvalTensoriii.constprop.0>:
+   0:	b188      	cbz	r0, 26 <_ZN6tflite12_GLOBAL__N_123HeatstrokeV8MulHasShapeEPK16TfLiteEvalTensoriii.constprop.0+0x26>
+   2:	6843      	ldr	r3, [r0, #4]
+   4:	4618      	mov	r0, r3
+   6:	b173      	cbz	r3, 26 <_ZN6tflite12_GLOBAL__N_123HeatstrokeV8MulHasShapeEPK16TfLiteEvalTensoriii.constprop.0+0x26>
+   8:	6818      	ldr	r0, [r3, #0]
+   a:	2803      	cmp	r0, #3
+   c:	d10a      	bne.n	24 <_ZN6tflite12_GLOBAL__N_123HeatstrokeV8MulHasShapeEPK16TfLiteEvalTensoriii.constprop.0+0x24>
+   e:	6858      	ldr	r0, [r3, #4]
+  10:	2801      	cmp	r0, #1
+  12:	d107      	bne.n	24 <_ZN6tflite12_GLOBAL__N_123HeatstrokeV8MulHasShapeEPK16TfLiteEvalTensoriii.constprop.0+0x24>
+  14:	6898      	ldr	r0, [r3, #8]
+  16:	4288      	cmp	r0, r1
+  18:	d104      	bne.n	24 <_ZN6tflite12_GLOBAL__N_123HeatstrokeV8MulHasShapeEPK16TfLiteEvalTensoriii.constprop.0+0x24>
+  1a:	68d8      	ldr	r0, [r3, #12]
+  1c:	1a83      	subs	r3, r0, r2
+  1e:	4258      	negs	r0, r3
+  20:	4158      	adcs	r0, r3
+  22:	4770      	bx	lr
+  24:	2000      	movs	r0, #0
+  26:	4770      	bx	lr
+
+Disassembly of section .text._ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode:
+
+00000000 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode>:
+   0:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+   4:	694b      	ldr	r3, [r1, #20]
+   6:	b08d      	sub	sp, #52	; 0x34
+   8:	9307      	str	r3, [sp, #28]
+   a:	690b      	ldr	r3, [r1, #16]
+   c:	460f      	mov	r7, r1
+   e:	9308      	str	r3, [sp, #32]
+  10:	4b91      	ldr	r3, [pc, #580]	; (258 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x258>)
+  12:	9006      	str	r0, [sp, #24]
+  14:	681a      	ldr	r2, [r3, #0]
+  16:	f7ff fffe 	bl	0 <_ZN6tflite5micro12GetEvalInputEPK13TfLiteContextPK10TfLiteNodei>
+  1a:	4b90      	ldr	r3, [pc, #576]	; (25c <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x25c>)
+  1c:	4606      	mov	r6, r0
+  1e:	681a      	ldr	r2, [r3, #0]
+  20:	4639      	mov	r1, r7
+  22:	9806      	ldr	r0, [sp, #24]
+  24:	f7ff fffe 	bl	0 <_ZN6tflite5micro12GetEvalInputEPK13TfLiteContextPK10TfLiteNodei>
+  28:	4b8d      	ldr	r3, [pc, #564]	; (260 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x260>)
+  2a:	4605      	mov	r5, r0
+  2c:	681a      	ldr	r2, [r3, #0]
+  2e:	4639      	mov	r1, r7
+  30:	9806      	ldr	r0, [sp, #24]
+  32:	f7ff fffe 	bl	0 <_ZN6tflite5micro13GetEvalOutputEPK13TfLiteContextPK10TfLiteNodei>
+  36:	4680      	mov	r8, r0
+  38:	7a30      	ldrb	r0, [r6, #8]
+  3a:	1e43      	subs	r3, r0, #1
+  3c:	2b08      	cmp	r3, #8
+  3e:	f200 8101 	bhi.w	244 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x244>
+  42:	e8df f013 	tbh	[pc, r3, lsl #1]
+  46:	0015      	.short	0x0015
+  48:	00ff0009 	.word	0x00ff0009
+  4c:	00ff00ff 	.word	0x00ff00ff
+  50:	000900ff 	.word	0x000900ff
+  54:	000900ff 	.word	0x000900ff
+  58:	4633      	mov	r3, r6
+  5a:	4639      	mov	r1, r7
+  5c:	e9cd 5800 	strd	r5, r8, [sp]
+  60:	9a08      	ldr	r2, [sp, #32]
+  62:	9806      	ldr	r0, [sp, #24]
+  64:	f7ff fffe 	bl	0 <_ZN6tflite25EvalMulQuantizedReferenceEP13TfLiteContextP10TfLiteNodePKNS_9OpDataMulEPK16TfLiteEvalTensorS9_PS7_>
+  68:	2000      	movs	r0, #0
+  6a:	b00d      	add	sp, #52	; 0x34
+  6c:	e8bd 8ff0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
+  70:	9b07      	ldr	r3, [sp, #28]
+  72:	2b00      	cmp	r3, #0
+  74:	f000 80dc 	beq.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  78:	781b      	ldrb	r3, [r3, #0]
+  7a:	2b00      	cmp	r3, #0
+  7c:	f040 80d8 	bne.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  80:	2d00      	cmp	r5, #0
+  82:	f000 80d5 	beq.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  86:	f1b8 0f00 	cmp.w	r8, #0
+  8a:	f000 80d1 	beq.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  8e:	7a2b      	ldrb	r3, [r5, #8]
+  90:	2b01      	cmp	r3, #1
+  92:	f040 80cd 	bne.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  96:	f898 3008 	ldrb.w	r3, [r8, #8]
+  9a:	2b01      	cmp	r3, #1
+  9c:	f040 80c8 	bne.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  a0:	6873      	ldr	r3, [r6, #4]
+  a2:	2b00      	cmp	r3, #0
+  a4:	f000 80c4 	beq.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  a8:	681a      	ldr	r2, [r3, #0]
+  aa:	2a03      	cmp	r2, #3
+  ac:	f040 80c0 	bne.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  b0:	f8d3 a00c 	ldr.w	sl, [r3, #12]
+  b4:	f1ba 0f20 	cmp.w	sl, #32
+  b8:	d003      	beq.n	c2 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0xc2>
+  ba:	f1ba 0f80 	cmp.w	sl, #128	; 0x80
+  be:	f040 80b7 	bne.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  c2:	4652      	mov	r2, sl
+  c4:	f44f 7161 	mov.w	r1, #900	; 0x384
+  c8:	4630      	mov	r0, r6
+  ca:	f7ff fffe 	bl	0 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode>
+  ce:	2800      	cmp	r0, #0
+  d0:	f000 80ae 	beq.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  d4:	4640      	mov	r0, r8
+  d6:	f7ff fffe 	bl	0 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode>
+  da:	2800      	cmp	r0, #0
+  dc:	f000 80a8 	beq.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  e0:	f01a 0403 	ands.w	r4, sl, #3
+  e4:	f040 80a4 	bne.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  e8:	f8d6 b000 	ldr.w	fp, [r6]
+  ec:	f1bb 0f00 	cmp.w	fp, #0
+  f0:	f000 809e 	beq.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+  f4:	f8d5 9000 	ldr.w	r9, [r5]
+  f8:	f1b9 0f00 	cmp.w	r9, #0
+  fc:	f000 8098 	beq.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+ 100:	f8d8 3000 	ldr.w	r3, [r8]
+ 104:	9305      	str	r3, [sp, #20]
+ 106:	2b00      	cmp	r3, #0
+ 108:	f000 8092 	beq.w	230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+ 10c:	fb01 f30a 	mul.w	r3, r1, sl
+ 110:	4628      	mov	r0, r5
+ 112:	930a      	str	r3, [sp, #40]	; 0x28
+ 114:	9109      	str	r1, [sp, #36]	; 0x24
+ 116:	f7ff fffe 	bl	0 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode>
+ 11a:	9b0a      	ldr	r3, [sp, #40]	; 0x28
+ 11c:	b3a8      	cbz	r0, 18a <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x18a>
+ 11e:	f46f 0200 	mvn.w	r2, #8388608	; 0x800000
+ 122:	eea4 2b10 	vdup.32	q2, r2
+ 126:	4a4f      	ldr	r2, [pc, #316]	; (264 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x264>)
+ 128:	1cd9      	adds	r1, r3, #3
+ 12a:	eea2 2b10 	vdup.32	q1, r2
+ 12e:	428c      	cmp	r4, r1
+ 130:	ea4f 0293 	mov.w	r2, r3, lsr #2
+ 134:	f102 0201 	add.w	r2, r2, #1
+ 138:	dc02      	bgt.n	140 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x140>
+ 13a:	f1b3 4f00 	cmp.w	r3, #2147483648	; 0x80000000
+ 13e:	d100      	bne.n	142 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x142>
+ 140:	2201      	movs	r2, #1
+ 142:	3a01      	subs	r2, #1
+ 144:	d090      	beq.n	68 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x68>
+ 146:	eb0b 0304 	add.w	r3, fp, r4
+ 14a:	ed93 7f00 	ldc	15, cr7, [r3]
+ 14e:	eb09 0304 	add.w	r3, r9, r4
+ 152:	ed93 1f00 	ldc	15, cr1, [r3]
+ 156:	ff06 6d50 	vmul.f32	q3, q3, q0
+ 15a:	ee37 1f84 	cdp	15, 3, cr1, cr7, cr4, {4}
+ 15e:	eefd 3a10 	vmrs	r3, <impl def 0xd>
+ 162:	b21b      	sxth	r3, r3
+ 164:	eeed 3a10 	vmsr	<impl def 0xd>, r3
+ 168:	fe35 6f07 	cdp2	15, 3, cr6, cr5, cr7, {0}
+ 16c:	ee37 1f03 	cdp	15, 3, cr1, cr7, cr3, {0}
+ 170:	eefd 3a10 	vmrs	r3, <impl def 0xd>
+ 174:	b21b      	sxth	r3, r3
+ 176:	eeed 3a10 	vmsr	<impl def 0xd>, r3
+ 17a:	fe33 6f07 	cdp2	15, 3, cr6, cr3, cr7, {0}
+ 17e:	9b05      	ldr	r3, [sp, #20]
+ 180:	4423      	add	r3, r4
+ 182:	ed83 7f00 	stc	15, cr7, [r3]
+ 186:	3410      	adds	r4, #16
+ 188:	e7db      	b.n	142 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x142>
+ 18a:	2201      	movs	r2, #1
+ 18c:	4628      	mov	r0, r5
+ 18e:	4611      	mov	r1, r2
+ 190:	930b      	str	r3, [sp, #44]	; 0x2c
+ 192:	f7ff fffe 	bl	0 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode>
+ 196:	9b0b      	ldr	r3, [sp, #44]	; 0x2c
+ 198:	900a      	str	r0, [sp, #40]	; 0x28
+ 19a:	b1f0      	cbz	r0, 1da <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x1da>
+ 19c:	f8d9 2000 	ldr.w	r2, [r9]
+ 1a0:	1cd9      	adds	r1, r3, #3
+ 1a2:	eea4 2b10 	vdup.32	q2, r2
+ 1a6:	428c      	cmp	r4, r1
+ 1a8:	ea4f 0293 	mov.w	r2, r3, lsr #2
+ 1ac:	f102 0201 	add.w	r2, r2, #1
+ 1b0:	dc02      	bgt.n	1b8 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x1b8>
+ 1b2:	f1b3 4f00 	cmp.w	r3, #2147483648	; 0x80000000
+ 1b6:	d100      	bne.n	1ba <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x1ba>
+ 1b8:	2201      	movs	r2, #1
+ 1ba:	3a01      	subs	r2, #1
+ 1bc:	f43f af54 	beq.w	68 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x68>
+ 1c0:	eb0b 0384 	add.w	r3, fp, r4, lsl #2
+ 1c4:	ed93 7f00 	ldc	15, cr7, [r3]
+ 1c8:	ff06 6d54 	vmul.f32	q3, q3, q2
+ 1cc:	9b05      	ldr	r3, [sp, #20]
+ 1ce:	eb03 0384 	add.w	r3, r3, r4, lsl #2
+ 1d2:	ed83 7f00 	stc	15, cr7, [r3]
+ 1d6:	3404      	adds	r4, #4
+ 1d8:	e7ef      	b.n	1ba <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x1ba>
+ 1da:	4628      	mov	r0, r5
+ 1dc:	9909      	ldr	r1, [sp, #36]	; 0x24
+ 1de:	f7ff fffe 	bl	0 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode>
+ 1e2:	b328      	cbz	r0, 230 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x230>
+ 1e4:	464b      	mov	r3, r9
+ 1e6:	f509 6561 	add.w	r5, r9, #3600	; 0xe10
+ 1ea:	f8dd 9028 	ldr.w	r9, [sp, #40]	; 0x28
+ 1ee:	f10a 0403 	add.w	r4, sl, #3
+ 1f2:	f853 2b04 	ldr.w	r2, [r3], #4
+ 1f6:	08a0      	lsrs	r0, r4, #2
+ 1f8:	2c00      	cmp	r4, #0
+ 1fa:	f100 0001 	add.w	r0, r0, #1
+ 1fe:	eea4 2b10 	vdup.32	q2, r2
+ 202:	bfac      	ite	ge
+ 204:	4602      	movge	r2, r0
+ 206:	2201      	movlt	r2, #1
+ 208:	ea4f 0189 	mov.w	r1, r9, lsl #2
+ 20c:	3a01      	subs	r2, #1
+ 20e:	d103      	bne.n	218 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x218>
+ 210:	429d      	cmp	r5, r3
+ 212:	44d1      	add	r9, sl
+ 214:	d1eb      	bne.n	1ee <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x1ee>
+ 216:	e727      	b.n	68 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x68>
+ 218:	eb0b 0001 	add.w	r0, fp, r1
+ 21c:	ed90 7f00 	ldc	15, cr7, [r0]
+ 220:	ff06 6d54 	vmul.f32	q3, q3, q2
+ 224:	9805      	ldr	r0, [sp, #20]
+ 226:	4408      	add	r0, r1
+ 228:	ed80 7f00 	stc	15, cr7, [r0]
+ 22c:	3110      	adds	r1, #16
+ 22e:	e7ed      	b.n	20c <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x20c>
+ 230:	4639      	mov	r1, r7
+ 232:	e9dd 2307 	ldrd	r2, r3, [sp, #28]
+ 236:	e9cd 5801 	strd	r5, r8, [sp, #4]
+ 23a:	9806      	ldr	r0, [sp, #24]
+ 23c:	9600      	str	r6, [sp, #0]
+ 23e:	f7ff fffe 	bl	0 <_ZN6tflite21EvalMulFloatReferenceEP13TfLiteContextP10TfLiteNodeP15TfLiteMulParamsPKNS_9OpDataMulEPK16TfLiteEvalTensorSB_PS9_>
+ 242:	e711      	b.n	68 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x68>
+ 244:	f7ff fffe 	bl	0 <TfLiteTypeGetName>
+ 248:	7a32      	ldrb	r2, [r6, #8]
+ 24a:	4601      	mov	r1, r0
+ 24c:	4806      	ldr	r0, [pc, #24]	; (268 <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x268>)
+ 24e:	f7ff fffe 	bl	0 <_Z11MicroPrintfPKcz>
+ 252:	2001      	movs	r0, #1
+ 254:	e709      	b.n	6a <_ZN6tflite7MulEvalEP13TfLiteContextP10TfLiteNode+0x6a>
+ 256:	bf00      	nop
+	...
+ 264:	7f7fffff 	.word	0x7f7fffff
+ 268:	00000000 	.word	0x00000000
+
+Disassembly of section .text._ZN6tflite12Register_MULEv:
+
+00000000 <_ZN6tflite12Register_MULEv>:
+   0:	2300      	movs	r3, #0
+   2:	b513      	push	{r0, r1, r4, lr}
+   4:	4604      	mov	r4, r0
+   6:	e9cd 3300 	strd	r3, r3, [sp]
+   a:	4a04      	ldr	r2, [pc, #16]	; (1c <_ZN6tflite12Register_MULEv+0x1c>)
+   c:	4b04      	ldr	r3, [pc, #16]	; (20 <_ZN6tflite12Register_MULEv+0x20>)
+   e:	4905      	ldr	r1, [pc, #20]	; (24 <_ZN6tflite12Register_MULEv+0x24>)
+  10:	f7ff fffe 	bl	0 <_ZN6tflite5micro10RegisterOpEPFPvP13TfLiteContextPKcjEPF12TfLiteStatusS3_P10TfLiteNodeESC_PFvS3_S1_ESE_>
+  14:	4620      	mov	r0, r4
+  16:	b002      	add	sp, #8
+  18:	bd10      	pop	{r4, pc}
+  1a:	bf00      	nop
+	...

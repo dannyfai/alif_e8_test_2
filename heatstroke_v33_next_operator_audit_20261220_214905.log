@@ -1,0 +1,399 @@
+============================================================
+HEAT-STROKE V33 NEXT OPERATOR SOURCE AUDIT
+READ_ONLY=YES
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+============================================================
+[PASS] FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/heatstroke_u55_256_vela_model.tflite
+[PASS] FILE=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/compile_commands.json
+[PASS] FILE=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/zephyr/zephyr.map
+[PASS] FILE=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/modules/tflite-micro/libmodules__tflite-micro.a
+[PASS] FILE=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/zephyr/zephyr.elf
+
+===== 1. V32 OPERATOR PROFILE =====
+grep: /home/user/sdk-alif/beeinventor/test_heatstroke/log/uart-20261220-2.log: No such file or directory
+
+===== 2. CURRENT KERNEL SOURCE HASHES =====
+9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/source_v31/comparisons.cc
+91287e65ba79983d9fede77a50852523088e8f439d0adedfba0414c162353ce3  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/source_v31/reduce_common.cc
+d451476250b618f51525deadeb2fce8c5b5f531c82b9f4117f6f37bd824f8a9b  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc
+5f9f063329c1581f7934f65edeb6efd80a843575cb539a41a7f4374034369f7f  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc
+8878f6cd7e7072db3d0b1a8479f2fa4fc87de00bea3e1298b6dbd975da320a33  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc
+
+===== 3. SOURCE IMPLEMENTATION CONTEXT =====
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/source_v31/comparisons.cc
+LINES=682
+MATCHES=2
+...
+  294:                 tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+  295:                 tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+  296:                 output_data);
+  297:       break;
+  298:     default:
+  299:       MicroPrintf("Type %s (%d) not supported.",
+  300:                   TfLiteTypeGetName(input1->type), input1->type);
+  301:       return kTfLiteError;
+  302:   }
+  303:   return kTfLiteOk;
+  304: }
+  305: 
+  306: TfLiteStatus GreaterEqualEval(TfLiteContext* context, TfLiteNode* node) {
+  307:   TFLITE_DCHECK(node->user_data != nullptr);
+  308:   const OpData* data = static_cast<const OpData*>(node->user_data);
+  309: 
+  310:   const TfLiteEvalTensor* input1 =
+  311:       tflite::micro::GetEvalInput(context, node, kInputTensor1);
+  312:   const TfLiteEvalTensor* input2 =
+  313:       tflite::micro::GetEvalInput(context, node, kInputTensor2);
+  314:   TfLiteEvalTensor* output =
+  315:       tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+  316: 
+  317:   
+  318: 
+  319:   // V8_GE_SCALAR_BROADCAST_FASTPATH: exact audited Heat-Stroke graph case only.
+  320:   // Float32 [1,900,128] >= float32 [1,1,1] -> bool [1,900,128].
+  321:   // All other shapes/types continue through the original reference implementation.
+  322:   if (input1->type == kTfLiteFloat32 && input2->type == kTfLiteFloat32 &&
+  323:       output->type == kTfLiteBool && input1->dims != nullptr &&
+  324:       input2->dims != nullptr && output->dims != nullptr &&
+  325:       input1->dims->size == 3 && input1->dims->data[0] == 1 &&
+  326:       input1->dims->data[1] == 900 && input1->dims->data[2] == 128 &&
+  327:       input2->dims->size == 3 && input2->dims->data[0] == 1 &&
+  328:       input2->dims->data[1] == 1 && input2->dims->data[2] == 1 &&
+  329:       output->dims->size == 3 && output->dims->data[0] == 1 &&
+  330:       output->dims->data[1] == 900 && output->dims->data[2] == 128 &&
+  331:       input1->data.raw != nullptr && input2->data.raw != nullptr &&
+  332:       output->data.raw != nullptr) {
+  333:     const float* values = tflite::micro::GetTensorData<float>(input1);
+  334:     const float threshold = tflite::micro::GetTensorData<float>(input2)[0];
+  335:     bool* flags = tflite::micro::GetTensorData<bool>(output);
+...
+  659:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, EqualEval);
+  660: }
+  661: 
+  662: TFLMRegistration Register_NOT_EQUAL() {
+  663:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, NotEqualEval);
+  664: }
+  665: 
+  666: TFLMRegistration Register_GREATER() {
+  667:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEval);
+  668: }
+  669: 
+  670: TFLMRegistration Register_GREATER_EQUAL() {
+  671:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEqualEval);
+  672: }
+  673: 
+  674: TFLMRegistration Register_LESS() {
+  675:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, LessEval);
+  676: }
+  677: 
+  678: TFLMRegistration Register_LESS_EQUAL() {
+  679:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, LessEqualEval);
+  680: }
+  681: 
+  682: }  // namespace tflite
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/source_v31/reduce_common.cc
+LINES=371
+MATCHES=1
+...
+  312:               std::numeric_limits<int8_t>::lowest(),
+  313:               [](const int8_t current, const int8_t in) -> int8_t {
+  314:                 return (in > current) ? in : current;
+  315:               }));
+  316:       break;
+  317:     default:
+  318:       MicroPrintf("Only float32 and int8 types are supported.");
+  319:       return kTfLiteError;
+  320:   }
+  321:   return kTfLiteOk;
+  322: }
+  323: 
+  324: TfLiteStatus EvalSumHelper(TfLiteContext* context, TfLiteNode* node,
+  325:                            OpDataReduce* op_data) {
+  326:   const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+  327:   const TfLiteEvalTensor* axis = tflite::micro::GetEvalInput(context, node, 1);
+  328:   TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
+  329:   TF_LITE_ENSURE_TYPES_EQ(context, input->type, output->type);
+  330:   TfLiteReducerParams* params =
+  331:       static_cast<TfLiteReducerParams*>(node->builtin_data);
+  332: 
+  333:   // Interpret an axis tensor with null dimensions as a scalar.
+  334:   int num_axis = static_cast<int>(ElementCount(*axis->dims));
+  335:   int temp_index[kMaxNumberOfAxis];
+  336:   int resolved_axis[kMaxNumberOfReducedAxis];
+  337: 
+  338:   switch (input->type) {
+  339:     case kTfLiteFloat32: {
+  340:       TF_LITE_ENSURE(
+  341:           context,
+  342:           reference_ops::ReduceGeneric<float>(
+  343:               tflite::micro::GetTensorData<float>(input), input->dims->data,
+  344:               input->dims->size, tflite::micro::GetTensorData<float>(output),
+  345:               output->dims->data, output->dims->size,
+  346:               tflite::micro::GetTensorData<int>(axis), num_axis,
+  347:               params->keep_dims, temp_index, resolved_axis, /*init_value=*/0.f,
+  348:               [](const float current, const float in) -> float {
+  349:                 return in + current;
+  350:               }));
+  351:     } break;
+  352:     case kTfLiteInt8: {
+  353:       int32_t* temp_sum = static_cast<int32_t*>(
+
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc
+LINES=606
+MATCHES=2
+...
+  285:                 tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+  286:                 tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+  287:                 output_data);
+  288:       break;
+  289:     default:
+  290:       MicroPrintf("Type %s (%d) not supported.",
+  291:                   TfLiteTypeGetName(input1->type), input1->type);
+  292:       return kTfLiteError;
+  293:   }
+  294:   return kTfLiteOk;
+  295: }
+  296: 
+  297: TfLiteStatus GreaterEqualEval(TfLiteContext* context, TfLiteNode* node) {
+  298:   TFLITE_DCHECK(node->user_data != nullptr);
+  299:   const OpData* data = static_cast<const OpData*>(node->user_data);
+  300: 
+  301:   const TfLiteEvalTensor* input1 =
+  302:       tflite::micro::GetEvalInput(context, node, kInputTensor1);
+  303:   const TfLiteEvalTensor* input2 =
+  304:       tflite::micro::GetEvalInput(context, node, kInputTensor2);
+  305:   TfLiteEvalTensor* output =
+  306:       tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+  307: 
+  308:   RuntimeShape input1_shape = tflite::micro::GetTensorShape(input1);
+  309:   RuntimeShape input2_shape = tflite::micro::GetTensorShape(input2);
+  310:   RuntimeShape output_shape = tflite::micro::GetTensorShape(output);
+  311:   bool* output_data = tflite::micro::GetTensorData<bool>(output);
+  312: 
+  313:   bool requires_broadcast = !tflite::micro::HaveSameShapes(input1, input2);
+  314:   switch (input1->type) {
+  315:     case kTfLiteFloat32:
+  316:       requires_broadcast
+  317:           ? reference_ops::Broadcast4DSlowGreaterEqualNoScaling(
+  318:                 data->params, input1_shape,
+  319:                 tflite::micro::GetTensorData<float>(input1), input2_shape,
+  320:                 tflite::micro::GetTensorData<float>(input2), output_shape,
+  321:                 output_data)
+  322:           : reference_ops::GreaterEqualNoScaling(
+  323:                 data->params, input1_shape,
+  324:                 tflite::micro::GetTensorData<float>(input1), input2_shape,
+  325:                 tflite::micro::GetTensorData<float>(input2), output_shape,
+  326:                 output_data);
+...
+  583:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, EqualEval);
+  584: }
+  585: 
+  586: TFLMRegistration Register_NOT_EQUAL() {
+  587:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, NotEqualEval);
+  588: }
+  589: 
+  590: TFLMRegistration Register_GREATER() {
+  591:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEval);
+  592: }
+  593: 
+  594: TFLMRegistration Register_GREATER_EQUAL() {
+  595:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, GreaterEqualEval);
+  596: }
+  597: 
+  598: TFLMRegistration Register_LESS() {
+  599:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, LessEval);
+  600: }
+  601: 
+  602: TFLMRegistration Register_LESS_EQUAL() {
+  603:   return tflite::micro::RegisterOp(Init, ComparisonsPrepare, LessEqualEval);
+  604: }
+  605: 
+  606: }  // namespace tflite
+
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc
+LINES=74
+MATCHES=4
+...
+   45: }
+   46: 
+   47: TfLiteStatus EvalMean(TfLiteContext* context, TfLiteNode* node) {
+   48:   return EvalMeanHelper(context, node,
+   49:                         static_cast<OpDataReduce*>(node->user_data));
+   50: }
+   51: 
+   52: TfLiteStatus EvalMax(TfLiteContext* context, TfLiteNode* node) {
+   53:   OpDataReduce* op_data = static_cast<OpDataReduce*>(node->user_data);
+   54:   return EvalMaxHelper(context, node, op_data);
+   55: }
+   56: 
+   57: TfLiteStatus EvalSum(TfLiteContext* context, TfLiteNode* node) {
+   58:   return EvalSumHelper(context, node,
+   59:                        static_cast<OpDataReduce*>(node->user_data));
+   60: }
+   61: 
+   62: TFLMRegistration Register_MEAN() {
+   63:   return tflite::micro::RegisterOp(InitReduce, PrepareMeanOrSum, EvalMean);
+   64: }
+   65: 
+   66: TFLMRegistration Register_REDUCE_MAX() {
+   67:   return tflite::micro::RegisterOp(InitReduce, PrepareMax, EvalMax);
+   68: }
+   69: 
+   70: TFLMRegistration Register_SUM() {
+   71:   return tflite::micro::RegisterOp(InitReduce, PrepareMeanOrSum, EvalSum);
+   72: }
+   73: 
+   74: }  // namespace tflite
+
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc
+LINES=340
+MATCHES=1
+...
+  281:               std::numeric_limits<int8_t>::lowest(),
+  282:               [](const int8_t current, const int8_t in) -> int8_t {
+  283:                 return (in > current) ? in : current;
+  284:               }));
+  285:       break;
+  286:     default:
+  287:       MicroPrintf("Only float32 and int8 types are supported.");
+  288:       return kTfLiteError;
+  289:   }
+  290:   return kTfLiteOk;
+  291: }
+  292: 
+  293: TfLiteStatus EvalSumHelper(TfLiteContext* context, TfLiteNode* node,
+  294:                            OpDataReduce* op_data) {
+  295:   const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+  296:   const TfLiteEvalTensor* axis = tflite::micro::GetEvalInput(context, node, 1);
+  297:   TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
+  298:   TF_LITE_ENSURE_TYPES_EQ(context, input->type, output->type);
+  299:   TfLiteReducerParams* params =
+  300:       static_cast<TfLiteReducerParams*>(node->builtin_data);
+  301: 
+  302:   // Interpret an axis tensor with null dimensions as a scalar.
+  303:   int num_axis = static_cast<int>(ElementCount(*axis->dims));
+  304:   int temp_index[kMaxNumberOfAxis];
+  305:   int resolved_axis[kMaxNumberOfReducedAxis];
+  306: 
+  307:   switch (input->type) {
+  308:     case kTfLiteFloat32: {
+  309:       TF_LITE_ENSURE(
+  310:           context,
+  311:           reference_ops::ReduceGeneric<float>(
+  312:               tflite::micro::GetTensorData<float>(input), input->dims->data,
+  313:               input->dims->size, tflite::micro::GetTensorData<float>(output),
+  314:               output->dims->data, output->dims->size,
+  315:               tflite::micro::GetTensorData<int>(axis), num_axis,
+  316:               params->keep_dims, temp_index, resolved_axis, /*init_value=*/0.f,
+  317:               [](const float current, const float in) -> float {
+  318:                 return in + current;
+  319:               }));
+  320:     } break;
+  321:     case kTfLiteInt8: {
+  322:       int32_t* temp_sum = static_cast<int32_t*>(
+
+===== 4. EXACT COMPILE DATABASE ROUTING =====
+
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.cc
+DIRECTORY=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443
+-mcpu=-mcpu=cortex-m55
+-mfloat-abi=-mfloat-abi=hard
+-mfpu=-mfpu=auto
+-O-O3 -Os
+COMPILE_COMMAND_FOUND=YES
+
+SOURCE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc
+DIRECTORY=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443
+-mcpu=-mcpu=cortex-m55
+-mfloat-abi=-mfloat-abi=hard
+-mfpu=-mfpu=auto
+-O-O3 -Os
+COMPILE_COMMAND_FOUND=YES
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/source_v31/reduce_common.cc
+DIRECTORY=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443
+-mcpu=-mcpu=cortex-m55
+-mfloat-abi=-mfloat-abi=hard
+-mfpu=-mfpu=auto
+-O-O3 -Os
+COMPILE_COMMAND_FOUND=YES
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443/source_v31/comparisons.cc
+DIRECTORY=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443
+-mcpu=-mcpu=cortex-m55
+-mfloat-abi=-mfloat-abi=hard
+-mfpu=-mfpu=auto
+-O-O3 -Os
+COMPILE_COMMAND_FOUND=YES
+
+===== 5. ARCHIVE MEMBERS =====
+comparisons.cc.obj
+reduce.cc.obj
+reduce_common.cc.obj
+comparisons.cc.obj
+
+===== 6. LINKER MAP REFERENCES =====
+273:modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+417:modules/tflite-micro/libmodules__tflite-micro.a(reduce.cc.obj)
+475:modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+481:modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+3851: .group         0x0000000000000000        0xc modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+3852: .group         0x0000000000000000        0x8 modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+3853: .text          0x0000000000000000        0x0 modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+3854: .data          0x0000000000000000        0x0 modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+3855: .bss           0x0000000000000000        0x0 modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+6111: .text          0x0000000000000000        0x0 modules/tflite-micro/libmodules__tflite-micro.a(reduce.cc.obj)
+6112: .data          0x0000000000000000        0x0 modules/tflite-micro/libmodules__tflite-micro.a(reduce.cc.obj)
+6113: .bss           0x0000000000000000        0x0 modules/tflite-micro/libmodules__tflite-micro.a(reduce.cc.obj)
+6115:                0x0000000000000000        0x6 modules/tflite-micro/libmodules__tflite-micro.a(reduce.cc.obj)
+6117:                0x0000000000000000        0x6 modules/tflite-micro/libmodules__tflite-micro.a(reduce.cc.obj)
+6119:                0x0000000000000000       0x28 modules/tflite-micro/libmodules__tflite-micro.a(reduce.cc.obj)
+6902: .group         0x0000000000000000        0x8 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6903: .group         0x0000000000000000        0xc modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6904: .group         0x0000000000000000        0x8 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6905: .group         0x0000000000000000        0x8 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6906: .group         0x0000000000000000        0xc modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6907: .group         0x0000000000000000        0x8 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6908: .text          0x0000000000000000        0x0 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6909: .data          0x0000000000000000        0x0 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6910: .bss           0x0000000000000000        0x0 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6912:                0x0000000000000000       0x10 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6914:                0x0000000000000000       0x38 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6916:                0x0000000000000000       0xc2 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6918:                0x0000000000000000      0x40c modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6920:                0x0000000000000000      0x24c modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6922:                0x0000000000000000        0x4 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6924:                0x0000000000000000        0x4 modules/tflite-micro/libmodules__tflite-micro.a(reduce_common.cc.obj)
+6931: .group         0x0000000000000000        0x8 modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+6932: .group         0x0000000000000000        0x8 modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+6933: .group         0x0000000000000000        0x8 modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+6934: .group         0x0000000000000000        0x8 modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+6935: .group         0x0000000000000000        0xc modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+6936: .group         0x0000000000000000        0xc modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+6937: .group         0x0000000000000000        0xc modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+6938: .group         0x0000000000000000        0xc modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+6939: .group         0x0000000000000000        0xc modules/tflite-micro/libmodules__tflite-micro.a(comparisons.cc.obj)
+
+===== 7. FINAL ELF SYMBOLS =====
+8020d8e0 t tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)
+8020c270 T tflite::Register_SUM()
+8020d2f0 T tflite::EvalSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)
+8021b35a T tflite::EvalSum(TfLiteContext*, TfLiteNode*)
+80220d40 r tflite::(anonymous namespace)::GreaterEqualEval(TfLiteContext*, TfLiteNode*)::kV27ByteOffsetsData
+8021be9a t tflite::EvalSumHelper(TfLiteContext*, TfLiteNode*, tflite::OpDataReduce*)::{lambda(float, float)#1}::_FUN(float, float)
+
+===== 8. MODEL GRAPH NODE / TENSOR SHAPES =====
+TFLITE_GRAPH_INSPECTION=UNAVAILABLE
+REASON= ModuleNotFoundError("No module named 'tflite'")
+
+===== 9. AUDIT COMPLETE =====
+NEXT_OPERATOR_AUDIT=COMPLETE
+SOURCE_MODIFICATION=NO
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v33_next_operator_audit_20261220_214905.log

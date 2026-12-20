@@ -1,0 +1,613 @@
+============================================================
+HEAT-STROKE GRAPH + U55-128 SOURCE COMPARISON AUDIT
+============================================================
+Timestamp: 20261220_185411
+HP build : /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504
+Output   : /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_graph_he128_source_audit_20261220_185411
+
+---------------- LOCATING U55-128 BUILDS ----------------
+No matching U55-128/RTSS-HE build directory found.
+
+---------------- GRAPH AND SOURCE ANALYSIS ----------------
+
+============================================================
+1. HP VS HE SOURCE HASH COMPARISON
+============================================================
+HP compile DB: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/compile_commands.json
+HP matching source compile units: 5
+HP V31 reference hashes:
+  add.cc: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f
+  sub.cc: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79
+  mul.cc: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+
+HP matching compilation entries:
+  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc
+    SHA256: 86a7cbf8d7f5e1dd262e0a1e21719dda287b73eaa79236579c356a501ccffd6b
+    FLAGS : -O3 -Os -mcpu=cortex-m55 -mfpu=auto -mfloat-abi=hard
+  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.cc
+    SHA256: 791119cae0a4344856fc7c206e5fe2ef3ac38b0312578bbb94769ed4d142911d
+    FLAGS : -O3 -Os -mcpu=cortex-m55 -mfpu=auto -mfloat-abi=hard
+  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/mul.cc
+    SHA256: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70
+    FLAGS : -O3 -Os -mcpu=cortex-m55 -mfpu=auto -mfloat-abi=hard
+  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/add.cc
+    SHA256: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f
+    FLAGS : -O3 -Os -mcpu=cortex-m55 -mfpu=auto -mfloat-abi=hard
+  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31/sub.cc
+    SHA256: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79
+    FLAGS : -O3 -Os -mcpu=cortex-m55 -mfpu=auto -mfloat-abi=hard
+
+Discovered HE compile databases: 0
+WARNING: No U55-128/RTSS-HE compile database was found.
+The separate workspace source snapshots will still be checked.
+
+------------------------------------------------------------
+V31 SOURCE WORKSPACE SNAPSHOTS
+------------------------------------------------------------
+Found source_v31 directories: 6
+
+Workspace: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036/source_v31
+  add.cc: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f [IDENTICAL TO HP]
+  sub.cc: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79 [IDENTICAL TO HP]
+  mul.cc: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70 [IDENTICAL TO HP]
+
+Workspace: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/source_v31
+  add.cc: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f [IDENTICAL TO HP]
+  sub.cc: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79 [IDENTICAL TO HP]
+  mul.cc: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70 [IDENTICAL TO HP]
+
+Workspace: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632/source_v31
+  add.cc: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f [IDENTICAL TO HP]
+  sub.cc: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79 [IDENTICAL TO HP]
+  mul.cc: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70 [IDENTICAL TO HP]
+
+Workspace: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_all449_20261219_212654/source_v31
+  add.cc: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f [IDENTICAL TO HP]
+  sub.cc: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79 [IDENTICAL TO HP]
+  mul.cc: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70 [IDENTICAL TO HP]
+
+Workspace: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_all449_20261219_212817/source_v31
+  Path suggests U55-128/RTSS-HE workspace.
+  add.cc: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f [IDENTICAL TO HP]
+  sub.cc: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79 [IDENTICAL TO HP]
+  mul.cc: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70 [IDENTICAL TO HP]
+
+Workspace: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_20261219_195255/source_v31
+  add.cc: eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f [IDENTICAL TO HP]
+  sub.cc: fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79 [IDENTICAL TO HP]
+  mul.cc: 36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70 [IDENTICAL TO HP]
+
+============================================================
+2. TFLITE MODEL DISCOVERY
+============================================================
+Known original model found: True
+Known HP Vela model found : True
+U55-128 Vela candidates   : 4
+  /home/user/sdk-alif/beeinventor/test_heatstroke/log/vela_heatstroke_rtss_he_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_vela.tflite
+  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_output_e8_u55_128_v5_2_0_control_20261117/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite
+  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_he_u55_128_performance_20261218_233032/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_128_performance_20261218_230723/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+
+Models selected for graph parsing: 6
+
+============================================================
+TFLITE MODEL: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+============================================================
+File size: 10,321,144 bytes
+SHA256: 086db182b88b36b99413aa13e7ff8739a93c5baa01b1c50bab37fc752a98c416
+Identifier: TFL3
+Schema version: 3
+Operator codes: 29
+Subgraphs: 1
+Buffers: 179
+Subgraph 0 tensors: 490
+Subgraph 0 operators: 303
+
+All matching target operators in the model:
+  ADD: []
+  SUB: [1, 26, 61, 82, 86, 91, 109, 130, 134, 139]
+  MUL: [16, 17, 44, 45, 47, 62, 69, 71, 73, 75, 76, 81, 83, 85, 87, 89, 90, 95, 110, 117, 119, 121, 123, 124, 129, 131, 133, 135, 137, 138, 143, 150]
+  TRANSPOSE: [58, 63, 106, 111]
+
+Profile index to actual graph operator mapping:
+
+  EXPECTED PROFILE CLASS: ADD
+    index 46: actual=BUILTIN_None [MISMATCH] inputs=[480, 481] outputs=[129]
+      INPUT 0 tensor[480]: name='select_43_true_part', shape=[1, 900, 6], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[481]: name='select_43_false_part', shape=[1, 900, 6], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[129]: name='/Where_3_output_0', shape=[1, 900, 6], shape_signature=[], type=FLOAT32
+        quant: none
+    index 62: actual=MUL [MISMATCH] inputs=[138, 138] outputs=[139]
+      INPUT 0 tensor[138]: name='/cvf/cvf.2/Sub_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[138]: name='/cvf/cvf.2/Sub_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[139]: name='/cvf/cvf.2/Mul_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 53: actual=BUILTIN_36 [MISMATCH] inputs=[133, 489] outputs=[134]
+      INPUT 0 tensor[133]: name='/cvf/cvf.0/Conv_output_0_DequantizeLinear_Output', shape=[1, 900, 16], shape_signature=[], type=INT8
+        quant: scale=[], zero_point=[], quantized_dimension=0
+      INPUT 1 tensor[489]: name='cvf1_reflect_indices_axis1_int32', shape=[904], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[134]: name='/cvf/cvf.1/Pad_output_0_DequantizeLinear_Output', shape=[1, 904, 16], shape_signature=[], type=INT8
+        quant: scale=[], zero_point=[], quantized_dimension=0
+    index 58: actual=TRANSPOSE [MISMATCH] inputs=[136, 317] outputs=[316]
+      INPUT 0 tensor[136]: name='/cvf/cvf.1/Conv_output_0_DequantizeLinear_Output', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[317]: name='perm', shape=[3], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[316]: name='/cvf/cvf.1/Conv_output_0_DequantizeLinear_Output_transposed_', shape=[1, 32, 900], shape_signature=[], type=FLOAT32
+        quant: none
+      TRANSPOSE permutation:
+        tensor=317
+        values=[0, 2, 1]
+    index 69: actual=MUL [MISMATCH] inputs=[143, 324] outputs=[144]
+      INPUT 0 tensor[143]: name='/cvf/cvf.2/Div_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[324]: name='model.cvf.2.weight0', shape=[1, 900, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[144]: name='/cvf/cvf.2/Mul_1_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 88: actual=BUILTIN_None [MISMATCH] inputs=[162, 336] outputs=[163]
+      INPUT 0 tensor[162]: name='/cvf/cvf.3/Mul_6_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[336]: name='/cvf/cvf.3/Constant_8_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[163]: name='/cvf/cvf.3/Add_2_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 104: actual=BUILTIN_22 [MISMATCH] inputs=[344] outputs=[175]
+
+MODEL PARSE ERROR: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/symmetric394_int8mask_cast_cvf1_gather.tflite
+  ValueError: FlatBuffer read outside file: pos=748337825, len=4, file=10321144
+
+============================================================
+TFLITE MODEL: /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+============================================================
+File size: 9,690,064 bytes
+SHA256: bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+Identifier: TFL3
+Schema version: 3
+Operator codes: 26
+Subgraphs: 1
+Buffers: 89
+Subgraph 0 tensors: 308
+Subgraph 0 operators: 199
+
+All matching target operators in the model:
+  ADD: []
+  SUB: [3, 8, 37, 56, 60, 65, 79, 98, 102, 107]
+  MUL: [4, 5, 10, 14, 38, 45, 47, 49, 52, 55, 57, 59, 61, 63, 64, 70, 71, 80, 87, 89, 91, 94, 97, 99, 101, 103, 105, 106, 112, 113, 118, 132]
+  TRANSPOSE: [34, 39, 76, 81]
+
+Profile index to actual graph operator mapping:
+
+  EXPECTED PROFILE CLASS: ADD
+    index 46: actual=BUILTIN_None [MISMATCH] inputs=[79, 80] outputs=[81]
+      INPUT 0 tensor[79]: name='/cvf/cvf.2/Mul_1_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[80]: name='model.cvf.2.bias0', shape=[1, 900, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[81]: name='/cvf/cvf.2/Add_1_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 62: actual=BUILTIN_None [MISMATCH] inputs=[104, 105] outputs=[106]
+      INPUT 0 tensor[104]: name='/cvf/cvf.3/Mul_6_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[105]: name='/cvf/cvf.3/Constant_8_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[106]: name='/cvf/cvf.3/Add_2_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 53: actual=BUILTIN_None [MISMATCH] inputs=[89, 90] outputs=[91]
+      INPUT 0 tensor[89]: name='/cvf/cvf.3/Mul_1_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[90]: name='/cvf/cvf.3/Constant_2_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[91]: name='/cvf/cvf.3/Add_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 58: actual=BUILTIN_None [MISMATCH] inputs=[98, 99] outputs=[100]
+      INPUT 0 tensor[98]: name='/cvf/cvf.3/Mul_4_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[99]: name='/cvf/cvf.3/Constant_6_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[100]: name='/cvf/cvf.3/Add_1_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 69: actual=BUILTIN_None [MISMATCH] inputs=[114, 115] outputs=[116]
+      INPUT 0 tensor[114]: name='/cvf/cvf.3/Where_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[115]: name='/cvf/cvf.3/Constant_12_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[116]: name='/cvf/cvf.3/Add_3_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 88: actual=BUILTIN_None [MISMATCH] inputs=[145, 146] outputs=[147]
+      INPUT 0 tensor[145]: name='/cvf/cvf.6/Mul_1_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[146]: name='model.cvf.6.bias0', shape=[1, 900, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[147]: name='/cvf/cvf.6/Add_1_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+    index 104: actual=BUILTIN_None [MISMATCH] inputs=[170, 171] outputs=[172]
+      INPUT 0 tensor[170]: name='/cvf/cvf.7/Mul_6_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[171]: name='/cvf/cvf.7/Constant_8_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[172]: name='/cvf/cvf.7/Add_2_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+
+  EXPECTED PROFILE CLASS: SUB
+    index 60: actual=SUB [MATCH] inputs=[101, 102] outputs=[103]
+      INPUT 0 tensor[101]: name='/cvf/cvf.3/Mul_5_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[102]: name='/cvf/cvf.3/Constant_7_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[103]: name='/cvf/cvf.3/Sub_1_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 56: actual=SUB [MATCH] inputs=[95, 96] outputs=[97]
+      INPUT 0 tensor[95]: name='/cvf/cvf.3/Mul_3_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[96]: name='/cvf/cvf.3/Constant_5_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[97]: name='/cvf/cvf.3/Sub_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 65: actual=SUB [MATCH] inputs=[109, 108] outputs=[110]
+      INPUT 0 tensor[109]: name='/cvf/cvf.3/Constant_9_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[108]: name='/cvf/cvf.3/Mul_9_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[110]: name='/cvf/cvf.3/Sub_2_output_0', shape=[1, 900, 32], shape_signature=[], type=FLOAT32
+        quant: none
+    index 79: actual=SUB [MATCH] inputs=[125, 131] outputs=[132]
+      INPUT 0 tensor[125]: name='/cvf/cvf.5/Conv_output_0_DequantizeLinear_Output', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[131]: name='/cvf/cvf.6/ReduceMean_output_0', shape=[1, 1, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[132]: name='/cvf/cvf.6/Sub_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+    index 107: actual=SUB [MATCH] inputs=[175, 174] outputs=[176]
+      INPUT 0 tensor[175]: name='/cvf/cvf.7/Constant_9_output_00', shape=[1, 1, 1], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[174]: name='/cvf/cvf.7/Mul_9_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[176]: name='/cvf/cvf.7/Sub_2_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+
+  EXPECTED PROFILE CLASS: MUL
+    index 99: actual=MUL [MATCH] inputs=[163, 159] outputs=[164]
+      INPUT 0 tensor[163]: name='/cvf/cvf.7/Sub_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[159]: name='/cvf/cvf.7/Mul_2_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[164]: name='/cvf/cvf.7/Mul_4_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+    index 113: actual=MUL [MATCH] inputs=[184, 182] outputs=[185]
+      INPUT 0 tensor[184]: name='/cvf/cvf.7/Mul_10_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[182]: name='/cvf/cvf.7/Add_3_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[185]: name='/cvf/cvf.7/Mul_11_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+    index 106: actual=MUL [MATCH] inputs=[173, 153] outputs=[174]
+      INPUT 0 tensor[173]: name='/cvf/cvf.7/Mul_7_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[153]: name='/cvf/cvf.7/Exp_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[174]: name='/cvf/cvf.7/Mul_9_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+    index 105: actual=MUL [MATCH] inputs=[172, 159] outputs=[173]
+      INPUT 0 tensor[172]: name='/cvf/cvf.7/Add_2_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[159]: name='/cvf/cvf.7/Mul_2_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[173]: name='/cvf/cvf.7/Mul_7_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+    index 101: actual=MUL [MATCH] inputs=[166, 159] outputs=[167]
+      INPUT 0 tensor[166]: name='/cvf/cvf.7/Add_1_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[159]: name='/cvf/cvf.7/Mul_2_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[167]: name='/cvf/cvf.7/Mul_5_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+    index 103: actual=MUL [MATCH] inputs=[169, 159] outputs=[170]
+      INPUT 0 tensor[169]: name='/cvf/cvf.7/Sub_1_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[159]: name='/cvf/cvf.7/Mul_2_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[170]: name='/cvf/cvf.7/Mul_6_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+    index 91: actual=MUL [MATCH] inputs=[150, 150] outputs=[151]
+      INPUT 0 tensor[150]: name='/cvf/cvf.7/Abs_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[150]: name='/cvf/cvf.7/Abs_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[151]: name='/cvf/cvf.7/Mul_8_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+    index 80: actual=MUL [MATCH] inputs=[132, 132] outputs=[133]
+      INPUT 0 tensor[132]: name='/cvf/cvf.6/Sub_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[132]: name='/cvf/cvf.6/Sub_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      OUTPUT 0 tensor[133]: name='/cvf/cvf.6/Mul_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+
+  EXPECTED PROFILE CLASS: TRANSPOSE
+    index 81: actual=TRANSPOSE [MATCH] inputs=[133, 134] outputs=[135]
+      INPUT 0 tensor[133]: name='/cvf/cvf.6/Mul_output_0', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[134]: name='perm5', shape=[3], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[135]: name='/cvf/cvf.6/Mul_output_0_transposed_', shape=[1, 128, 900], shape_signature=[], type=FLOAT32
+        quant: none
+      TRANSPOSE permutation:
+        tensor=134
+        values=[0, 2, 1]
+    index 76: actual=TRANSPOSE [MATCH] inputs=[125, 126] outputs=[127]
+      INPUT 0 tensor[125]: name='/cvf/cvf.5/Conv_output_0_DequantizeLinear_Output', shape=[1, 900, 128], shape_signature=[], type=FLOAT32
+        quant: none
+      INPUT 1 tensor[126]: name='perm3', shape=[3], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[127]: name='/cvf/cvf.5/Conv_output_0_DequantizeLinear_Output_transposed_', shape=[1, 128, 900], shape_signature=[], type=FLOAT32
+        quant: none
+      TRANSPOSE permutation:
+        tensor=126
+        values=[0, 2, 1]
+
+Operator-index mapping note:
+The profiler's operator index is being compared directly with the TFLite subgraph operator order. A mismatch must be resolved before interpreting model tensor metadata as the profiled call.
+
+============================================================
+TFLITE MODEL: /home/user/sdk-alif/beeinventor/test_heatstroke/log/vela_heatstroke_rtss_he_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_vela.tflite
+============================================================
+File size: 11,026,432 bytes
+SHA256: 60f5c826e709c5e86fe722acc8ec6d8e8e778a1229554223465e8cd016597278
+Identifier: TFL3
+Schema version: 3
+Operator codes: 32
+Subgraphs: 1
+Buffers: 189
+Subgraph 0 tensors: 527
+Subgraph 0 operators: 307
+
+All matching target operators in the model:
+  ADD: []
+  SUB: [38, 41, 53, 54, 86, 97, 177, 189, 201, 213, 225, 237, 251, 268, 280, 296]
+  MUL: [16, 26, 39, 61, 182, 183, 194, 195, 206, 207, 218, 219, 230, 231, 242, 243, 256, 257, 273, 274, 285, 286, 301, 302]
+  TRANSPOSE: []
+
+Profile index to actual graph operator mapping:
+
+  EXPECTED PROFILE CLASS: ADD
+    index 46: actual=BUILTIN_53 [MISMATCH] inputs=[63] outputs=[64]
+      INPUT 0 tensor[63]: name='node_Sign_65_output_int32', shape=[1, 1800, 6], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[64]: name='val_65', shape=[1, 1800, 6], shape_signature=[], type=INT64
+        quant: none
+    index 62: actual=BUILTIN_None [MISMATCH] inputs=[89, 88] outputs=[90]
+      INPUT 0 tensor[89]: name='expand', shape=[1, 900, 6], shape_signature=[], type=INT64
+        quant: none
+      INPUT 1 tensor[88]: name='mul', shape=[1, 900, 6], shape_signature=[], type=INT64
+        quant: none
+      OUTPUT 0 tensor[90]: name='add', shape=[1, 900, 6], shape_signature=[], type=INT64
+        quant: none
+    index 53: actual=SUB [MISMATCH] inputs=[70, 68] outputs=[71]
+      INPUT 0 tensor[70]: name='val_73', shape=[1, 1800, 6], shape_signature=[], type=INT64
+        quant: none
+      INPUT 1 tensor[68]: name='val_72', shape=[1, 1800, 6], shape_signature=[], type=INT64
+        quant: none
+      OUTPUT 0 tensor[71]: name='floor_divide_1', shape=[1, 1800, 6], shape_signature=[], type=INT64
+        quant: none
+    index 58: actual=BUILTIN_22 [MISMATCH] inputs=[77, 83] outputs=[84]
+      INPUT 0 tensor[77]: name='node_gather_1_index_ch0', shape=[1, 1800, 1], shape_signature=[], type=INT64
+        quant: none
+      INPUT 1 tensor[83]: name='new_shape', shape=[1], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[84]: name='node_gather_1_indices_1d_0', shape=[1800], shape_signature=[], type=INT64
+        quant: none
+    index 69: actual=BUILTIN_22 [MISMATCH] inputs=[81, 100] outputs=[101]
+      INPUT 0 tensor[81]: name='node_gather_1_index_ch4', shape=[1, 1800, 1], shape_signature=[], type=INT64
+        quant: none
+      INPUT 1 tensor[100]: name='new_shape', shape=[1], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[101]: name='node_gather_1_indices_1d_4', shape=[1800], shape_signature=[], type=INT64
+        quant: none
+    index 88: actual=ethos-u [MISMATCH] inputs=[143, 135, 136, 136, 142] outputs=[144]
+      INPUT 0 tensor[143]: name='ethos_u_command_stream', shape=[904], shape_signature=[], type=UINT8
+        quant: none
+      INPUT 1 tensor[135]: name='read_only', shape=[10068368], shape_signature=[], type=UINT8
+        quant: none
+      INPUT 2 tensor[136]: name='scratch', shape=[1857120], shape_signature=[], type=UINT8
+        quant: none
+      INPUT 3 tensor[136]: name='scratch', shape=[1857120], shape_signature=[], type=UINT8
+        quant: none
+
+MODEL PARSE ERROR: /home/user/sdk-alif/beeinventor/test_heatstroke/log/vela_heatstroke_rtss_he_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_vela.tflite
+  ValueError: FlatBuffer read outside file: pos=75105, len=402643972, file=11026432
+
+============================================================
+TFLITE MODEL: /home/user/sdk-alif/beeinventor/test_heatstroke/vela_output_e8_u55_128_v5_2_0_control_20261117/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite
+============================================================
+File size: 11,022,736 bytes
+SHA256: 439e0258724db043aaa6491a684490a75c604eb833935c76a5c5506f60386468
+Identifier: TFL3
+Schema version: 3
+Operator codes: 31
+Subgraphs: 1
+Buffers: 187
+Subgraph 0 tensors: 523
+Subgraph 0 operators: 305
+
+All matching target operators in the model:
+  ADD: []
+  SUB: [39, 42, 54, 55, 85, 96, 175, 187, 199, 211, 223, 235, 254, 266, 278, 294]
+  MUL: [17, 27, 40, 62, 180, 181, 192, 193, 204, 205, 216, 217, 228, 229, 240, 241, 259, 260, 271, 272, 283, 284, 299, 300]
+  TRANSPOSE: []
+
+Profile index to actual graph operator mapping:
+
+  EXPECTED PROFILE CLASS: ADD
+    index 46: actual=BUILTIN_158 [MISMATCH] inputs=[64] outputs=[65]
+      INPUT 0 tensor[64]: name='node_Div_73_input_0_int32', shape=[1, 1800, 6], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[65]: name='node_Sign_65_output_int32', shape=[1, 1800, 6], shape_signature=[], type=INT32
+        quant: none
+    index 62: actual=MUL [MISMATCH] inputs=[88, 89] outputs=[90]
+      INPUT 0 tensor[88]: name='_to_copy', shape=[1, 900, 6], shape_signature=[], type=INT64
+        quant: none
+      INPUT 1 tensor[89]: name='val_19', shape=[], shape_signature=[], type=INT64
+        quant: none
+      OUTPUT 0 tensor[90]: name='mul', shape=[1, 900, 6], shape_signature=[], type=INT64
+        quant: none
+    index 53: actual=BUILTIN_53 [MISMATCH] inputs=[71] outputs=[72]
+      INPUT 0 tensor[71]: name='node_Div_73_output_int32', shape=[1, 1800, 6], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[72]: name='val_73', shape=[1, 1800, 6], shape_signature=[], type=INT64
+        quant: none
+    index 58: actual=BUILTIN_102 [MISMATCH] inputs=[57, 77, 78] outputs=[79, 80, 81, 82, 83, 84]
+      INPUT 0 tensor[57]: name='floor_divide', shape=[1, 1800, 6], shape_signature=[], type=INT64
+        quant: none
+      INPUT 1 tensor[77]: name='node_gather_1_split_sizes', shape=[6], shape_signature=[], type=INT64
+        quant: none
+      INPUT 2 tensor[78]: name='split_dim_1', shape=[], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[79]: name='node_gather_1_index_ch0', shape=[1, 1800, 1], shape_signature=[], type=INT64
+        quant: none
+      OUTPUT 1 tensor[80]: name='node_gather_1_index_ch1', shape=[1, 1800, 1], shape_signature=[], type=INT64
+        quant: none
+      OUTPUT 2 tensor[81]: name='node_gather_1_index_ch2', shape=[1, 1800, 1], shape_signature=[], type=INT64
+        quant: none
+      OUTPUT 3 tensor[82]: name='node_gather_1_index_ch3', shape=[1, 1800, 1], shape_signature=[], type=INT64
+        quant: none
+      OUTPUT 4 tensor[83]: name='node_gather_1_index_ch4', shape=[1, 1800, 1], shape_signature=[], type=INT64
+        quant: none
+      OUTPUT 5 tensor[84]: name='node_gather_1_index_ch5', shape=[1, 1800, 1], shape_signature=[], type=INT64
+        quant: none
+    index 69: actual=BUILTIN_22 [MISMATCH] inputs=[81, 100] outputs=[101]
+      INPUT 0 tensor[81]: name='node_gather_1_index_ch2', shape=[1, 1800, 1], shape_signature=[], type=INT64
+        quant: none
+      INPUT 1 tensor[100]: name='new_shape', shape=[1], shape_signature=[], type=INT32
+        quant: none
+      OUTPUT 0 tensor[101]: name='node_gather_1_indices_1d_2', shape=[1800], shape_signature=[], type=INT64
+        quant: none
+    index 88: actual=BUILTIN_6 [MISMATCH] inputs=[142] outputs=[143]
+
+MODEL PARSE ERROR: /home/user/sdk-alif/beeinventor/test_heatstroke/vela_output_e8_u55_128_v5_2_0_control_20261117/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite
+  ValueError: FlatBuffer read outside file: pos=2036474467, len=4, file=11022736
+
+============================================================
+TFLITE MODEL: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_he_u55_128_performance_20261218_233032/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+============================================================
+File size: 18,634,560 bytes
+SHA256: 3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76
+Identifier: TFL3
+Schema version: 3
+Operator codes: 4
+Subgraphs: 1
+Buffers: 5
+Subgraph 0 tensors: 15
+Subgraph 0 operators: 7
+
+All matching target operators in the model:
+  ADD: []
+  SUB: []
+  MUL: []
+  TRANSPOSE: [0]
+
+Profile index to actual graph operator mapping:
+
+  EXPECTED PROFILE CLASS: ADD
+    index 46: OUT OF RANGE (model has 7 operators)
+    index 62: OUT OF RANGE (model has 7 operators)
+    index 53: OUT OF RANGE (model has 7 operators)
+    index 58: OUT OF RANGE (model has 7 operators)
+    index 69: OUT OF RANGE (model has 7 operators)
+    index 88: OUT OF RANGE (model has 7 operators)
+    index 104: OUT OF RANGE (model has 7 operators)
+
+  EXPECTED PROFILE CLASS: SUB
+    index 60: OUT OF RANGE (model has 7 operators)
+    index 56: OUT OF RANGE (model has 7 operators)
+    index 65: OUT OF RANGE (model has 7 operators)
+    index 79: OUT OF RANGE (model has 7 operators)
+    index 107: OUT OF RANGE (model has 7 operators)
+
+  EXPECTED PROFILE CLASS: MUL
+    index 99: OUT OF RANGE (model has 7 operators)
+    index 113: OUT OF RANGE (model has 7 operators)
+    index 106: OUT OF RANGE (model has 7 operators)
+    index 105: OUT OF RANGE (model has 7 operators)
+    index 101: OUT OF RANGE (model has 7 operators)
+    index 103: OUT OF RANGE (model has 7 operators)
+    index 91: OUT OF RANGE (model has 7 operators)
+    index 80: OUT OF RANGE (model has 7 operators)
+
+  EXPECTED PROFILE CLASS: TRANSPOSE
+    index 81: OUT OF RANGE (model has 7 operators)
+    index 76: OUT OF RANGE (model has 7 operators)
+
+Operator-index mapping note:
+The profiler's operator index is being compared directly with the TFLite subgraph operator order. A mismatch must be resolved before interpreting model tensor metadata as the profiled call.
+
+============================================================
+TFLITE MODEL: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_128_performance_20261218_230723/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+============================================================
+File size: 18,662,560 bytes
+SHA256: 41d1f2defb98eb4424375aa03d5cafddc46683edbbd3a9ef24f3b21e35bb30b5
+Identifier: TFL3
+Schema version: 3
+Operator codes: 4
+Subgraphs: 1
+Buffers: 5
+Subgraph 0 tensors: 15
+Subgraph 0 operators: 7
+
+All matching target operators in the model:
+  ADD: []
+  SUB: []
+  MUL: []
+  TRANSPOSE: [0]
+
+Profile index to actual graph operator mapping:
+
+  EXPECTED PROFILE CLASS: ADD
+    index 46: OUT OF RANGE (model has 7 operators)
+    index 62: OUT OF RANGE (model has 7 operators)
+    index 53: OUT OF RANGE (model has 7 operators)
+    index 58: OUT OF RANGE (model has 7 operators)
+    index 69: OUT OF RANGE (model has 7 operators)
+    index 88: OUT OF RANGE (model has 7 operators)
+    index 104: OUT OF RANGE (model has 7 operators)
+
+  EXPECTED PROFILE CLASS: SUB
+    index 60: OUT OF RANGE (model has 7 operators)
+    index 56: OUT OF RANGE (model has 7 operators)
+    index 65: OUT OF RANGE (model has 7 operators)
+    index 79: OUT OF RANGE (model has 7 operators)
+    index 107: OUT OF RANGE (model has 7 operators)
+
+  EXPECTED PROFILE CLASS: MUL
+    index 99: OUT OF RANGE (model has 7 operators)
+    index 113: OUT OF RANGE (model has 7 operators)
+    index 106: OUT OF RANGE (model has 7 operators)
+    index 105: OUT OF RANGE (model has 7 operators)
+    index 101: OUT OF RANGE (model has 7 operators)
+    index 103: OUT OF RANGE (model has 7 operators)
+    index 91: OUT OF RANGE (model has 7 operators)
+    index 80: OUT OF RANGE (model has 7 operators)
+
+  EXPECTED PROFILE CLASS: TRANSPOSE
+    index 81: OUT OF RANGE (model has 7 operators)
+    index 76: OUT OF RANGE (model has 7 operators)
+
+Operator-index mapping note:
+The profiler's operator index is being compared directly with the TFLite subgraph operator order. A mismatch must be resolved before interpreting model tensor metadata as the profiled call.
+
+============================================================
+GRAPH + SOURCE AUDIT COMPLETE
+============================================================
+
+---------------- AUDIT FILES ----------------
+Log: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_graph_he128_source_audit_20261220_185411/audit_20261220_185411.log
+Directory: /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_graph_he128_source_audit_20261220_185411
+
+No source files were modified.
+No firmware was built or flashed.
+============================================================

@@ -1,0 +1,54 @@
+HEATSTROKE V33 SUM GRAPH EXTRACTION
+READ_ONLY=YES BUILD=NO FLASH=NO OSPI1_WRITE=NO
+PYTHON=/home/user/onnx2tflite_env/bin/python
+Python 3.12.16
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797774749.592391  968050 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797774749.592586  968050 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+I0000 00:00:1797774749.622784  968050 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797774750.387779  968050 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797774750.387989  968050 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+SCHEMA=tensorflow.lite.python.schema_py_generated
+MODEL_BYTES=9690064
+SUBGRAPH_OPERATOR_COUNT=199
+
+========================================
+NODE_INDEX=7
+BUILTIN_CODE=74
+OPERATOR=SUM
+OP_VERSION=1
+INPUT_INDICES=[7, 16]
+OUTPUT_INDICES=[17]
+  INPUT_0: tensor=7 type=FLOAT32 shape=[1, 900, 6] buffer=0 constant_bytes=0
+  INPUT_1: tensor=16 type=INT32 shape=[1] buffer=7 constant_bytes=4
+  INPUT_1_INT32_VALUES=[1]
+  OUTPUT_0: tensor=17 type=FLOAT32 shape=[1, 1, 6] buffer=0 constant_bytes=0
+KEEP_DIMS=True
+========================================
+NODE_INDEX=11
+BUILTIN_CODE=74
+OPERATOR=SUM
+OP_VERSION=1
+INPUT_INDICES=[22, 23]
+OUTPUT_INDICES=[24]
+  INPUT_0: tensor=22 type=FLOAT32 shape=[1, 900, 6] buffer=0 constant_bytes=0
+  INPUT_1: tensor=23 type=INT32 shape=[1] buffer=10 constant_bytes=4
+  INPUT_1_INT32_VALUES=[1]
+  OUTPUT_0: tensor=24 type=FLOAT32 shape=[1, 1, 6] buffer=0 constant_bytes=0
+KEEP_DIMS=True
+========================================
+NODE_INDEX=67
+BUILTIN_CODE=62
+OPERATOR=GREATER_EQUAL
+OP_VERSION=1
+INPUT_INDICES=[81, 112]
+OUTPUT_INDICES=[113]
+  INPUT_0: tensor=81 type=FLOAT32 shape=[1, 900, 32] buffer=0 constant_bytes=0
+  INPUT_1: tensor=112 type=FLOAT32 shape=[1, 1, 1] buffer=41 constant_bytes=4
+  OUTPUT_0: tensor=113 type=BOOL shape=[1, 900, 32] buffer=0 constant_bytes=0
+KEEP_DIMS=False
+
+GRAPH_EXTRACTION=COMPLETE
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v33_sum_graph_extract_20261220_215224.log

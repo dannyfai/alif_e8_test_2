@@ -1,0 +1,926 @@
+============================================================
+HEAT-STROKE V33 QUANTIZE / DIV GRAPH AUDIT V2
+TARGET=E8_DK_REV_B / RTSS-HP / U55-256
+READ_ONLY=YES BUILD=NO FLASH=NO OSPI1_WRITE=NO
+============================================================
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797824168.627978  980806 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797824168.628177  980806 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+I0000 00:00:1797824168.659302  980806 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797824169.423990  980806 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797824169.424199  980806 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+
+=== FILE AND BASELINE CHECKS ===
+[PASS] FILE /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+[PASS] FILE /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/compile_commands.json
+[PASS] FILE /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/zephyr/zephyr.elf
+[PASS] FILE /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v31/quantize_common.cc
+[PASS] FILE /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v19/div.cc
+[PASS] FILE /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v31/reduce_common.cc
+[PASS] FILE /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v31/comparisons.cc
+SHA256_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+EXPECTED= bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+ACTUAL= bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+[PASS] HASH
+SHA256_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v31/reduce_common.cc
+EXPECTED= 5a7d4e1978318d5f39feecde1d2bf3062bf3f7debce641f77da48ac65d419458
+ACTUAL= 5a7d4e1978318d5f39feecde1d2bf3062bf3f7debce641f77da48ac65d419458
+[PASS] HASH
+SHA256_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v31/comparisons.cc
+EXPECTED= 9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639
+ACTUAL= 9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639
+[PASS] HASH
+
+=== MODEL IDENTITY ===
+MODEL_BYTES= 9690064
+MODEL_SHA256= bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+OPERATOR_COUNT= 199
+TENSOR_COUNT= 308
+
+=== QUANTIZE / DIV GRAPH NODES ===
+
+----------------------------------------
+NODE_INDEX=12 OPERATOR=DIV VERSION=1
+INPUT_INDICES= [24, 21]
+OUTPUT_INDICES= [25]
+  INPUT_0: tensor=24 name='/ReduceSum_1_output_0' type=FLOAT32 shape=[1, 1, 6] scale=[] zero_point=[] buffer=0
+  INPUT_1: tensor=21 name='/Clip_output_0' type=FLOAT32 shape=[1, 1, 6] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=25 name='/Div_output_0' type=FLOAT32 shape=[1, 1, 6] scale=[] zero_point=[] buffer=0
+
+----------------------------------------
+NODE_INDEX=17 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [30]
+OUTPUT_INDICES= [31]
+  INPUT_0: tensor=30 name='/cvf/cvf.0/Pad_output_0' type=FLOAT32 shape=[1, 902, 6] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=31 name='/cvf/cvf.0/Pad_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 902, 6] scale=[0.037776194512844086] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=19 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [34]
+OUTPUT_INDICES= [35]
+  INPUT_0: tensor=34 name='/Gather_5_output_0' type=FLOAT32 shape=[1, 1800] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=35 name='/Gather_5_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scale=[0.02881852351129055] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=21 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [37]
+OUTPUT_INDICES= [38]
+  INPUT_0: tensor=37 name='/Gather_4_output_0' type=FLOAT32 shape=[1, 1800] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=38 name='/Gather_4_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scale=[0.0263220202177763] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=23 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [40]
+OUTPUT_INDICES= [41]
+  INPUT_0: tensor=40 name='/Gather_3_output_0' type=FLOAT32 shape=[1, 1800] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=41 name='/Gather_3_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scale=[0.02819562889635563] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=25 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [43]
+OUTPUT_INDICES= [44]
+  INPUT_0: tensor=43 name='/Gather_2_output_0' type=FLOAT32 shape=[1, 1800] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=44 name='/Gather_2_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scale=[0.026440665125846863] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=27 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [46]
+OUTPUT_INDICES= [47]
+  INPUT_0: tensor=46 name='/Gather_1_output_0' type=FLOAT32 shape=[1, 1800] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=47 name='/Gather_1_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scale=[0.037776194512844086] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=29 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [49]
+OUTPUT_INDICES= [50]
+  INPUT_0: tensor=49 name='/Gather_output_0' type=FLOAT32 shape=[1, 1800] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=50 name='/Gather_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 1800] scale=[0.028659837320446968] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=44 OPERATOR=DIV VERSION=1
+INPUT_INDICES= [66, 76]
+OUTPUT_INDICES= [77]
+  INPUT_0: tensor=66 name='/cvf/cvf.2/Sub_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  INPUT_1: tensor=76 name='/cvf/cvf.2/Sqrt_output_0' type=FLOAT32 shape=[1, 1, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=77 name='/cvf/cvf.2/Div_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+
+----------------------------------------
+NODE_INDEX=54 OPERATOR=DIV VERSION=1
+INPUT_INDICES= [92, 91]
+OUTPUT_INDICES= [93]
+  INPUT_0: tensor=92 name='one' type=FLOAT32 shape=[1] scale=[] zero_point=[] buffer=34
+  INPUT_1: tensor=91 name='/cvf/cvf.3/Add_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=93 name='/cvf/cvf.3/Mul_2_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+
+----------------------------------------
+NODE_INDEX=73 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [121]
+OUTPUT_INDICES= [122]
+  INPUT_0: tensor=121 name='/cvf/cvf.4/Pad_output_0' type=FLOAT32 shape=[1, 906, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=122 name='/cvf/cvf.4/Pad_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 906, 32] scale=[0.055356524884700775] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=86 OPERATOR=DIV VERSION=1
+INPUT_INDICES= [132, 142]
+OUTPUT_INDICES= [143]
+  INPUT_0: tensor=132 name='/cvf/cvf.6/Sub_output_0' type=FLOAT32 shape=[1, 900, 128] scale=[] zero_point=[] buffer=0
+  INPUT_1: tensor=142 name='/cvf/cvf.6/Sqrt_output_0' type=FLOAT32 shape=[1, 1, 128] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=143 name='/cvf/cvf.6/Div_output_0' type=FLOAT32 shape=[1, 900, 128] scale=[] zero_point=[] buffer=0
+
+----------------------------------------
+NODE_INDEX=96 OPERATOR=DIV VERSION=1
+INPUT_INDICES= [158, 157]
+OUTPUT_INDICES= [159]
+  INPUT_0: tensor=158 name='one0' type=FLOAT32 shape=[1] scale=[] zero_point=[] buffer=58
+  INPUT_1: tensor=157 name='/cvf/cvf.7/Add_output_0' type=FLOAT32 shape=[1, 900, 128] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=159 name='/cvf/cvf.7/Mul_2_output_0' type=FLOAT32 shape=[1, 900, 128] scale=[] zero_point=[] buffer=0
+
+----------------------------------------
+NODE_INDEX=115 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [187]
+OUTPUT_INDICES= [188]
+  INPUT_0: tensor=187 name='/cvf/cvf.8/Pad_output_0' type=FLOAT32 shape=[1, 910, 128] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=188 name='/cvf/cvf.8/Pad_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 910, 128] scale=[0.04851965978741646] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=134 OPERATOR=DIV VERSION=1
+INPUT_INDICES= [219, 220]
+OUTPUT_INDICES= [221]
+  INPUT_0: tensor=219 name='/Add_output_0' type=FLOAT32 shape=[1, 900, 6] scale=[] zero_point=[] buffer=0
+  INPUT_1: tensor=220 name='/Constant_23_output_0' type=FLOAT32 shape=[] scale=[] zero_point=[] buffer=76
+  OUTPUT_0: tensor=221 name='/Div_1_output_0' type=FLOAT32 shape=[1, 900, 6] scale=[] zero_point=[] buffer=0
+
+----------------------------------------
+NODE_INDEX=136 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [223]
+OUTPUT_INDICES= [224]
+  INPUT_0: tensor=223 name='/Concat_1_output_0' type=FLOAT32 shape=[1, 900, 16] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=224 name='/Transpose_2_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 900, 16] scale=[0.5809819102287292] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=142 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [231]
+OUTPUT_INDICES= [232]
+  INPUT_0: tensor=231 name='/tcn_blocks.0/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=232 name='/tcn_blocks.0/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.2410353571176529] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=148 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [239]
+OUTPUT_INDICES= [240]
+  INPUT_0: tensor=239 name='/tcn_blocks.1/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=240 name='/tcn_blocks.1/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.26148852705955505] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=154 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [247]
+OUTPUT_INDICES= [248]
+  INPUT_0: tensor=247 name='/tcn_blocks.2/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=248 name='/tcn_blocks.2/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.3445577919483185] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=160 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [255]
+OUTPUT_INDICES= [256]
+  INPUT_0: tensor=255 name='/tcn_blocks.3/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=256 name='/tcn_blocks.3/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.44952285289764404] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=166 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [263]
+OUTPUT_INDICES= [264]
+  INPUT_0: tensor=263 name='/tcn_blocks.4/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=264 name='/tcn_blocks.4/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.5538598895072937] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=172 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [271]
+OUTPUT_INDICES= [272]
+  INPUT_0: tensor=271 name='/tcn_blocks.5/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=272 name='/tcn_blocks.5/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.686407744884491] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=178 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [279]
+OUTPUT_INDICES= [280]
+  INPUT_0: tensor=279 name='/tcn_blocks.6/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=280 name='/tcn_blocks.6/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.686407744884491] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=184 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [287]
+OUTPUT_INDICES= [288]
+  INPUT_0: tensor=287 name='/tcn_blocks.7/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=288 name='/tcn_blocks.7/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.737893283367157] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=190 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [295]
+OUTPUT_INDICES= [296]
+  INPUT_0: tensor=295 name='/tcn_blocks.8/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=296 name='/tcn_blocks.8/Relu_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.8709135055541992] zero_point=[0] buffer=0
+
+----------------------------------------
+NODE_INDEX=196 OPERATOR=QUANTIZE VERSION=1
+INPUT_INDICES= [303]
+OUTPUT_INDICES= [304]
+  INPUT_0: tensor=303 name='/tcn_blocks.9/Relu_output_0' type=FLOAT32 shape=[1, 900, 32] scale=[] zero_point=[] buffer=0
+  OUTPUT_0: tensor=304 name='/tcn_blocks.9/Relu_output_0_DequantizeLinear_Output' type=INT8 shape=[1, 900, 32] scale=[0.9981051087379456] zero_point=[0] buffer=0
+
+GRAPH_OPERATOR_COUNTS= {'QUANTIZE': 20, 'DIV': 6}
+
+=== LEGACY QUANTIZE TARGET TENSORS ===
+tensor=191 name='/svf.5/Gemm_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900] scale=[0.19671890139579773] zero_point=[0] buffer=0
+tensor=192 name='/svf.4/Gemm_output_0_QuantizeLinear_Output' type=INT8 shape=[1, 900] scale=[0.17539432644844055] zero_point=[0] buffer=0
+
+=== ACTIVE V33 QUANTIZE IMPLEMENTATION ===
+SOURCE= /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v31/quantize_common.cc
+SOURCE_SHA256= b14a57cb254aae584a7f1835f130d16364c53483f3965b6f3d98c9520240ce7d
+   87:   }
+   88: 
+   89:   data->quantization_params.zero_point = output->params.zero_point;
+   90:   data->quantization_params.scale = static_cast<double>(output->params.scale);
+   91: 
+
+   92:   data->input_zero_point = input->params.zero_point;
+   93: 
+   94:   micro_context->DeallocateTempTfLiteTensor(input);
+
+  104: //
+  105: // MVE now computes the rounded quotient, distance from the nearest integer,
+  106: // distance to the half-integer boundary, and fallback classification for
+  107: // four lanes together. The exact scalar division remains the fallback for
+  108: // lanes within the unchanged 5.0e-5 guard.
+
+  109: //
+
+  115: // either outer rounding boundary clamp to the same INT8 endpoint.
+  116: 
+  117: static bool HeatstrokeV26QuantizeMveFastpath(
+  118:     TfLiteNode* node,
+  119:     const TfLiteEvalTensor* input,
+
+  121:     const OpDataQuantizeReference* data) {
+  122: 
+  123:   constexpr int kInputTensorIndex = 191;
+  124:   constexpr int kOutputTensorIndex = 192;
+  125:   constexpr int kElementCount = 116480;
+
+  126:   constexpr float kExpectedScale = 0.04851965978741646f;
+
+  127:   constexpr float kBoundaryGuard = 5.0e-5f;
+
+  128: 
+
+  133:   }
+  134: 
+  135:   if (node->inputs->data[0] != kInputTensorIndex ||
+  136:       node->outputs->data[0] != kOutputTensorIndex) {
+  137:     return false;
+
+  138:   }
+
+  139: 
+  140:   if (input == nullptr || output == nullptr ||
+  141:       input->dims == nullptr || output->dims == nullptr ||
+  142:       input->type != kTfLiteFloat32 ||
+  143:       output->type != kTfLiteInt8) {
+
+  145:   }
+  146: 
+  147:   if (input->dims->size != 3 || output->dims->size != 3 ||
+  148:       input->dims->data[0] != 1 ||
+  149:       input->dims->data[1] != 910 ||
+
+  150:       input->dims->data[2] != 128 ||
+
+  151:       output->dims->data[0] != 1 ||
+
+  152:       output->dims->data[1] != 910 ||
+
+  153:       output->dims->data[2] != 128) {
+
+  154:     return false;
+
+  155:   }
+
+  156: 
+  157:   if (data->quantization_params.zero_point != 0 ||
+  158:       data->quantization_params.scale !=
+  159:           static_cast<double>(kExpectedScale)) {
+
+  160:     return false;
+  161:   }
+
+  191:       vdupq_n_f32(0x1.fffffep+127f);
+  192: 
+  193:   static_assert((kElementCount % 4) == 0,
+  194:                 "V25 scatter store requires complete four-lane groups");
+  195: 
+
+  203: 
+  204:   
+  205:   for (int i = 0; i < kElementCount; i += 4) {
+  206:     const float32x4_t values = vld1q_f32(input_data + i);
+  207:     const float32x4_t approximate =
+
+  247:         vsubq_f32(half, absolute_delta);
+  248: 
+  249:     const mve_pred16_t fallback_mask =
+  250:         vcmpleq_f32(distance_to_boundary, guard_vector);
+  251: 
+
+  252:     const int32x4_t fallback_flags_vector =
+  253:         vpselq_s32(one_i, zero_i, fallback_mask);
+  254: 
+
+  255:     int32_t fallback_flags[4];
+
+  256:     vst1q_s32(fallback_flags, fallback_flags_vector);
+  257: 
+
+  258:     // Select saturation endpoints before direct byte storage.
+
+  266:     // output[i+0], output[i+1], output[i+2], output[i+3].
+  267:     // No intermediate INT16/INT8 narrowing or lane repacking.
+  268:     vstrbq_scatter_offset_s32(
+  269:         output_data + i, byte_offsets, quantized);
+  270: 
+
+  271:     // Count saturated and fallback lanes using vector reductions.
+  272:     // Saturated lanes were replaced by zero in safe_q, so they cannot
+  273:     // be marked as half-integer fallback lanes.
+
+  274:     const mve_pred16_t saturated_mask =
+  275:         static_cast<mve_pred16_t>(lower_mask | upper_mask);
+
+  277:         vpselq_s32(one_i, zero_i, saturated_mask);
+  278: 
+  279:     const int32_t fallback_count =
+  280:         vaddvq_s32(fallback_flags_vector);
+  281: 
+
+  282: if (fallback_count < 0 || fallback_count > 4) {
+
+  283:       return false;
+  284:     }
+
+  285: 
+  286:     // Only enter the scalar lane loop when at least one of the four
+  287:     // values needs the exact divide-and-round fallback.
+  288:     if (fallback_count != 0) {
+  289:       int32_t fallback_flags[4];
+
+  290:       vst1q_s32(fallback_flags, fallback_flags_vector);
+
+  291: 
+
+  292:       int32_t processed_fallbacks = 0;
+
+  293: 
+  294:       for (int lane = 0; lane < 4; ++lane) {
+
+  295:         if (fallback_flags[lane] == 0) {
+  296:           continue;
+  297:         }
+
+  305: 
+  306:         int32_t exact_value =
+  307:             static_cast<int32_t>(TfLiteRound(exact_q)) +
+  308:             data->quantization_params.zero_point;
+  309: 
+
+  310:         if (exact_value < -128) exact_value = -128;
+
+  312: 
+  313:         output_data[index] = static_cast<int8_t>(exact_value);
+  314:         ++processed_fallbacks;
+  315:       }
+  316: 
+
+  317:       if (processed_fallbacks != fallback_count) {
+  318:         return false;
+  319:       }
+
+  321: 
+  322:     // Bookkeeping is now performed once per vector rather than once
+  323:     // per lane. The fallback statistic is committed after correction.
+  324: 
+  325:   }
+
+  330: #endif
+  331: 
+  332: TfLiteStatus EvalQuantizeReference(TfLiteContext* context, TfLiteNode* node) {
+  333:   TFLITE_DCHECK(node->user_data != nullptr);
+  334:   auto* data = static_cast<OpDataQuantizeReference*>(node->user_data);
+
+  341:       case kTfLiteInt8:
+  342: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+  343:         if (HeatstrokeV26QuantizeMveFastpath(
+  344:                 node, input, output, data)) {
+  345:           break;
+
+  367:     }
+  368:   } else if (input->type == kTfLiteInt32) {
+  369:     size_t size = ElementCount(*input->dims);
+  370:     switch (output->type) {
+  371:       case kTfLiteInt8:
+
+  373:             tflite::micro::GetTensorData<int32_t>(input), size,
+  374:             data->requantize_output_multiplier, data->requantize_output_shift,
+  375:             data->input_zero_point, data->quantization_params.zero_point,
+  376:             tflite::micro::GetTensorData<int8_t>(output));
+  377:         break;
+
+  380:             tflite::micro::GetTensorData<int32_t>(input), size,
+  381:             data->requantize_output_multiplier, data->requantize_output_shift,
+  382:             data->input_zero_point, data->quantization_params.zero_point,
+  383:             tflite::micro::GetTensorData<int16_t>(output));
+  384:         break;
+
+  390:     }
+  391:   } else if (input->type == kTfLiteInt16) {
+  392:     size_t size = ElementCount(*input->dims);
+  393:     switch (output->type) {
+  394:       case kTfLiteInt8:
+
+  396:             tflite::micro::GetTensorData<int16_t>(input), size,
+  397:             data->requantize_output_multiplier, data->requantize_output_shift,
+  398:             data->input_zero_point, data->quantization_params.zero_point,
+  399:             tflite::micro::GetTensorData<int8_t>(output));
+  400:         break;
+
+  403:             tflite::micro::GetTensorData<int16_t>(input), size,
+  404:             data->requantize_output_multiplier, data->requantize_output_shift,
+  405:             data->input_zero_point, data->quantization_params.zero_point,
+  406:             tflite::micro::GetTensorData<int16_t>(output));
+  407:         return kTfLiteOk;
+
+  410:             tflite::micro::GetTensorData<int16_t>(input), size,
+  411:             data->requantize_output_multiplier, data->requantize_output_shift,
+  412:             data->input_zero_point, data->quantization_params.zero_point,
+  413:             tflite::micro::GetTensorData<int32_t>(output));
+  414:         return kTfLiteOk;
+
+  422:     // Int8 to Int8 requantization, required if the input and output tensors
+  423:     // have different scales and/or zero points.
+  424:     size_t size = ElementCount(*input->dims);
+  425:     switch (output->type) {
+  426:       case kTfLiteInt8:
+
+  428:             tflite::micro::GetTensorData<int8_t>(input), size,
+  429:             data->requantize_output_multiplier, data->requantize_output_shift,
+  430:             data->input_zero_point, data->quantization_params.zero_point,
+  431:             tflite::micro::GetTensorData<int8_t>(output));
+  432:         break;
+
+  435:             tflite::micro::GetTensorData<int8_t>(input), size,
+  436:             data->requantize_output_multiplier, data->requantize_output_shift,
+  437:             data->input_zero_point, data->quantization_params.zero_point,
+  438:             tflite::micro::GetTensorData<uint8_t>(output));
+  439:         break;
+
+  442:             tflite::micro::GetTensorData<int8_t>(input), size,
+  443:             data->requantize_output_multiplier, data->requantize_output_shift,
+  444:             data->input_zero_point, data->quantization_params.zero_point,
+  445:             tflite::micro::GetTensorData<int16_t>(output));
+  446:         break;
+
+  449:             tflite::micro::GetTensorData<int8_t>(input), size,
+  450:             data->requantize_output_multiplier, data->requantize_output_shift,
+  451:             data->input_zero_point, data->quantization_params.zero_point,
+  452:             tflite::micro::GetTensorData<int32_t>(output));
+  453:         break;
+
+  459:     }
+  460:   } else if (input->type == kTfLiteUInt8) {
+  461:     size_t size = ElementCount(*input->dims);
+  462:     switch (output->type) {
+  463:       case kTfLiteInt8:
+
+  465:             tflite::micro::GetTensorData<uint8_t>(input), size,
+  466:             data->requantize_output_multiplier, data->requantize_output_shift,
+  467:             data->input_zero_point, data->quantization_params.zero_point,
+  468:             tflite::micro::GetTensorData<int8_t>(output));
+  469:         break;
+
+
+=== ACTIVE V33 DIV IMPLEMENTATION ===
+SOURCE= /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v19/div.cc
+SOURCE_SHA256= 0634a13df04dca43504348399d2dedd6a56e32a169390b3534ef9c1801ede316
+   21: 
+   22: 
+   23: // TCN_DIV_RECIPROCAL_DIAGNOSTIC_V2
+   24: namespace tcn_div_diag_v2 {
+   25: volatile uint32_t total_eval_calls = 0U;
+
+   26: volatile uint32_t float_eval_calls = 0U;
+
+   27: volatile uint32_t int32_eval_calls = 0U;
+   28: volatile uint32_t int8_eval_calls = 0U;
+   29: volatile uint32_t scalar_shape_hits = 0U;
+   30: volatile uint32_t finite_denominator_hits = 0U;
+   31: volatile uint32_t finite_reciprocal_hits = 0U;
+
+   32: volatile uint32_t fast_path_hits = 0U;
+
+   33: volatile uint32_t reference_fallback_hits = 0U;
+
+   34: volatile uint32_t float_reference_fallback_hits = 0U;
+
+   35: }  // namespace tcn_div_diag_v2
+
+   36: 
+
+   37: 
+
+   47: 
+   48: 
+   49: // TCN_DIV_RECIPROCAL_DIAGNOSTIC_V3
+   50: // Record shape eligibility, fallback reason, DIV cycles and graph operator cycles.
+   51: namespace {
+
+   52: constexpr unsigned int kTcnDivTraceV3Capacity = 32;
+
+   53: constexpr unsigned int kTcnDivTraceV3Words = 32;
+   54: 
+   55: unsigned int tcn_div_trace_v3[kTcnDivTraceV3Capacity]
+   56:                               [kTcnDivTraceV3Words] = {};
+   57: unsigned int tcn_div_trace_v3_total = 0;
+
+   58: unsigned int tcn_div_trace_v3_consumed = 0;
+   59: unsigned int tcn_div_operator_trace_start_v3 = 0;
+
+   60: int tcn_div_current_operator_v3 = -1;
+
+   61: }
+
+   62: 
+
+   63: extern "C" unsigned int TcnDivDiagBeginOperatorV3(int operator_index) {
+   64:   tcn_div_current_operator_v3 = operator_index;
+   65:   tcn_div_operator_trace_start_v3 = tcn_div_trace_v3_total;
+   66:   return k_cycle_get_32();
+
+   67: }
+
+   70:     int operator_index, unsigned int start_cycles) {
+   71:   const unsigned int elapsed = k_cycle_get_32() - start_cycles;
+   72:   const unsigned int trace_end = tcn_div_trace_v3_total;
+   73:   const unsigned int oldest =
+   74:       trace_end > kTcnDivTraceV3Capacity
+
+   77: 
+   78:   const unsigned int first =
+   79:       tcn_div_operator_trace_start_v3 < oldest
+   80:           ? oldest
+   81:           : tcn_div_operator_trace_start_v3;
+
+   82: 
+   83:   // Update only trace records emitted by this graph operator invocation.
+
+   85:   for (unsigned int seq = first; seq < trace_end; ++seq) {
+   86:     unsigned int* record =
+   87:         tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+   88: 
+   89:     if (record[0] == seq &&
+
+   93:   }
+   94: 
+   95:   tcn_div_current_operator_v3 = -1;
+   96: }
+   97: 
+
+  104:     int reason, int requires_broadcast,
+  105:     unsigned int div_cycles) {
+  106:   const unsigned int seq = tcn_div_trace_v3_total++;
+  107:   unsigned int* r = tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+  108: 
+
+  109:   for (unsigned int i = 0; i < kTcnDivTraceV3Words; ++i) {
+
+  112: 
+  113:   r[0] = seq;
+  114:   r[1] = static_cast<unsigned int>(tcn_div_current_operator_v3);
+  115:   r[2] = static_cast<unsigned int>(type);
+  116:   r[3] = static_cast<unsigned int>(input1_tensor);
+
+  148:   }
+  149: 
+  150:   unsigned int available = tcn_div_trace_v3_total - tcn_div_trace_v3_consumed;
+  151:   if (available > max_records) {
+  152:     available = max_records;
+
+  154: 
+  155:   for (unsigned int i = 0; i < available; ++i) {
+  156:     const unsigned int seq = tcn_div_trace_v3_consumed + i;
+  157:     const unsigned int* r =
+  158:         tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+
+  159: 
+  160:     for (unsigned int j = 0; j < kTcnDivTraceV3Words; ++j) {
+
+  163:   }
+  164: 
+  165:   tcn_div_trace_v3_consumed += available;
+  166:   return available;
+  167: }
+
+  251: 
+  252: template <typename T>
+  253: void EvalDiv(TfLiteContext* context, TfLiteNode* node, TfLiteDivParams* params,
+  254:              const OpDataDiv* data, const TfLiteEvalTensor* input1,
+  255:              const TfLiteEvalTensor* input2, TfLiteEvalTensor* output) {
+
+  256:   if constexpr (std::is_same<T, float>::value) {
+  257:     ++tcn_div_diag_v2::float_eval_calls;
+  258:   } else {
+  259:     ++tcn_div_diag_v2::int32_eval_calls;
+
+  260:   }
+  261:   tflite::ArithmeticParams op_params = {};
+
+  266:   const unsigned int v3_div_start_cycles = k_cycle_get_32();
+  267: 
+  268:   // Reason: 1=scalar-denominator fast path, 2=shape-ineligible,
+  269:   // 3=invalid denominator, 4=invalid reciprocal, 5=int32 reference path,
+  270:   // 6=channel-wise denominator broadcast reciprocal fast path,
+
+  271:   // 7=scalar-numerator contiguous broadcast direct loop.
+
+  272:   int v3_reason = std::is_same<T, float>::value ? 2 : 5;
+
+  273: 
+
+  319:                       &op_params);                                     \
+  320:   type::opname(op_params, tflite::micro::GetTensorShape(input1),       \
+  321:                tflite::micro::GetTensorData<data_type>(input1),        \
+  322:                tflite::micro::GetTensorShape(input2),                  \
+  323:                tflite::micro::GetTensorData<data_type>(input2),        \
+
+  324:                tflite::micro::GetTensorShape(output),                  \
+  325:                tflite::micro::GetTensorData<data_type>(output))
+
+  326: 
+  327:   // TCN_DIV_CHANNELWISE_DENOM_RECIPROCAL_FASTPATH_V1
+
+  328:   // Specialize the measured [1,900,C] / [1,1,C] float32 broadcast shapes.
+  329:   // Validate every denominator and reciprocal before writing any output.
+
+  330:   if constexpr (std::is_same<T, float>::value) {
+  331:     const auto channel_input1_shape =
+
+  355:       const int channel_count = channel_input1_shape.Dims(2);
+  356: 
+  357:       float channel_reciprocals[128] = {};
+  358: 
+  359:       const float* channel_denominators =
+
+  360:           tflite::micro::GetTensorData<float>(input2);
+  361: 
+
+  362:       bool channel_reciprocals_valid = true;
+
+  363: 
+  364:       v3_reason = 3;
+
+  365: 
+  366:       for (int channel = 0; channel < channel_count; ++channel) {
+  367:         const float denominator = channel_denominators[channel];
+  368: 
+  369:         if (!(denominator > -FLT_MAX && denominator < FLT_MAX) ||
+
+  370:             denominator == 0.0f) {
+  371:           channel_reciprocals_valid = false;
+
+  372:           break;
+
+  373:         }
+
+  374: 
+  375:         const float reciprocal = 1.0f / denominator;
+  376:         v3_reason = 4;
+  377: 
+
+  378:         if (!(reciprocal > -FLT_MAX && reciprocal < FLT_MAX) ||
+  379:             reciprocal == 0.0f) {
+  380:           channel_reciprocals_valid = false;
+
+  381:           break;
+
+  382:         }
+
+  383: 
+  384:         channel_reciprocals[channel] = reciprocal;
+  385:       }
+  386: 
+
+  387:       if (channel_reciprocals_valid) {
+  388:         float output_activation_min;
+  389:         float output_activation_max;
+
+  394: 
+  395:         const float* channel_input_data =
+  396:             tflite::micro::GetTensorData<float>(input1);
+  397: 
+  398:         float* channel_output_data =
+
+  399:             tflite::micro::GetTensorData<float>(output);
+  400: 
+  401:         for (int row = 0; row < channel_rows; ++row) {
+
+  406: 
+  407:             channel_output_data[index] = ActivationFunctionWithMinMax(
+  408:                 channel_input_data[index] * channel_reciprocals[channel],
+  409:                 output_activation_min,
+  410:                 output_activation_max);
+
+  412:         }
+  413: 
+  414:         ++tcn_div_diag_v2::fast_path_hits;
+  415: 
+  416:         v3_record(6, 1);
+
+  420:   }
+  421: 
+  422:   // TCN_DIV_SCALAR_NUMERATOR_DIRECT_BROADCAST_FASTPATH_V1
+  423:   // Specialize the measured scalar-numerator / contiguous-denominator
+  424:   // float32 broadcast shapes used by DIV ops 54 and 98.
+
+  425:   // Preserve ordinary float division and activation-clamping semantics,
+
+  439: 
+  440:       const float numerator =
+  441:           tflite::micro::GetTensorData<float>(input1)[0];
+  442: 
+  443:       const float* denominator_data =
+
+  444:           tflite::micro::GetTensorData<float>(input2);
+  445: 
+
+  446:       float* output_data =
+
+  447:           tflite::micro::GetTensorData<float>(output);
+  448: 
+  449:       float output_activation_min;
+
+  457: 
+  458:       for (int i = 0; i < flat_size; ++i) {
+  459:         const float quotient = numerator / denominator_data[i];
+  460: 
+  461:         output_data[i] = ActivationFunctionWithMinMax(
+
+  465:       }
+  466: 
+  467:       ++tcn_div_diag_v2::fast_path_hits;
+  468: 
+  469:       v3_record(7, 1);
+
+  472:   }
+  473: 
+  474:   // TCN_DIV_SCALAR_DENOM_RECIPROCAL_FASTPATH_V1
+  475:   // Specialize float32 DIV when input2 is a single finite nonzero value.
+  476:   // All other types and shapes retain the original reference implementation.
+
+  483:         input1_shape.FlatSize() == output_shape.FlatSize()) {
+  484:       v3_reason = 3;
+  485:       ++tcn_div_diag_v2::scalar_shape_hits;
+  486:       const float denominator =
+  487:           tflite::micro::GetTensorData<float>(input2)[0];
+
+  488: 
+
+  489:       // Reject zero, NaN, and infinity. Fall back to the reference path.
+
+  490:       if (denominator > -FLT_MAX && denominator < FLT_MAX &&
+  491:           denominator != 0.0f) {
+  492:         v3_reason = 4;
+
+  493:         ++tcn_div_diag_v2::finite_denominator_hits;
+
+  494:         const float reciprocal = 1.0f / denominator;
+  495: 
+
+  496:         // Reject reciprocal overflow, underflow-to-zero, NaN, and infinity.
+
+  497:         if (reciprocal > -FLT_MAX && reciprocal < FLT_MAX &&
+  498:             reciprocal != 0.0f) {
+
+  499:           v3_reason = 1;
+
+  500:           ++tcn_div_diag_v2::finite_reciprocal_hits;
+
+  501:           ++tcn_div_diag_v2::fast_path_hits;
+  502:           float output_activation_min;
+
+  503:           float output_activation_max;
+
+  507: 
+  508:           const float* input1_data =
+  509:               tflite::micro::GetTensorData<float>(input1);
+  510:           float* output_data =
+  511:               tflite::micro::GetTensorData<float>(output);
+
+  512: 
+  513:           const int flat_size = output_shape.FlatSize();
+
+  515:           for (int i = 0; i < flat_size; ++i) {
+  516:             output_data[i] = ActivationFunctionWithMinMax(
+  517:                 input1_data[i] * reciprocal,
+  518:                 output_activation_min,
+  519:                 output_activation_max);
+
+  526:   }
+  527: 
+  528:   ++tcn_div_diag_v2::reference_fallback_hits;
+  529:   if constexpr (std::is_same<T, float>::value) {
+  530:     ++tcn_div_diag_v2::float_reference_fallback_hits;
+
+  531:   }
+  532: 
+
+  553: #define TF_LITE_DIV(type, opname, dtype)                         \
+  554:   type::opname(op_params, tflite::micro::GetTensorShape(input1), \
+  555:                tflite::micro::GetTensorData<dtype>(input1),      \
+  556:                tflite::micro::GetTensorShape(input2),            \
+  557:                tflite::micro::GetTensorData<dtype>(input2),      \
+
+  558:                tflite::micro::GetTensorShape(output),            \
+  559:                tflite::micro::GetTensorData<dtype>(output))
+
+  560: 
+  561:   if (input1->type == kTfLiteInt8 && input2->type == kTfLiteInt8 &&
+
+  588: 
+  589: TfLiteStatus DivEval(TfLiteContext* context, TfLiteNode* node) {
+  590:   ++tcn_div_diag_v2::total_eval_calls;
+  591:   TFLITE_DCHECK(node->builtin_data != nullptr);
+  592:   auto* params = static_cast<TfLiteDivParams*>(node->builtin_data);
+
+  602: 
+  603:   if (output->type == kTfLiteFloat32) {
+  604:     EvalDiv<float>(context, node, params, data, input1, input2, output);
+  605:   } else if (output->type == kTfLiteInt32) {
+  606:     EvalDiv<int32_t>(context, node, params, data, input1, input2, output);
+
+  607:   } else if (output->type == kTfLiteInt8) {
+  608:     ++tcn_div_diag_v2::int8_eval_calls;
+
+  609:     TF_LITE_ENSURE_OK(context, EvalQuantized(context, node, params, data,
+  610:                                              input1, input2, output));
+
+  630: // Diagnostic snapshot API. Counter deltas are printed by MainLoop only
+  631: // after each inference; no UART output occurs inside the DIV kernel.
+  632: extern "C" void TcnDivReciprocalGetStatsV2(uint32_t* out) {
+  633:   if (out == nullptr) {
+  634:     return;
+
+  635:   }
+  636:   out[0] = tcn_div_diag_v2::total_eval_calls;
+  637:   out[1] = tcn_div_diag_v2::float_eval_calls;
+  638:   out[2] = tcn_div_diag_v2::int32_eval_calls;
+
+  639:   out[3] = tcn_div_diag_v2::int8_eval_calls;
+
+  640:   out[4] = tcn_div_diag_v2::scalar_shape_hits;
+
+  641:   out[5] = tcn_div_diag_v2::finite_denominator_hits;
+
+  642:   out[6] = tcn_div_diag_v2::finite_reciprocal_hits;
+
+  643:   out[7] = tcn_div_diag_v2::fast_path_hits;
+
+  644:   out[8] = tcn_div_diag_v2::reference_fallback_hits;
+
+  645:   out[9] = tcn_div_diag_v2::float_reference_fallback_hits;
+
+  646: }
+
+
+
+=== EXACT COMPILE DATABASE ROUTING ===
+
+QUANTIZE_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v31/quantize_common.cc
+QUANTIZE_DIRECTORY=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449
+QUANTIZE_-mcpu==['-mcpu=cortex-m55']
+QUANTIZE_-mfpu==['-mfpu=auto']
+QUANTIZE_-mfloat-abi==['-mfloat-abi=hard']
+QUANTIZE_-Os=['-Os']
+QUANTIZE_-O3=['-O3']
+
+DIV_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449/source_v19/div.cc
+DIV_DIRECTORY=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449
+DIV_-mcpu==['-mcpu=cortex-m55']
+DIV_-mfpu==['-mfpu=auto']
+DIV_-mfloat-abi==['-mfloat-abi=hard']
+DIV_-Os=['-Os']
+DIV_-O3=['-O3']
+
+COMPILE_ENTRY_COUNTS= {'QUANTIZE': 1, 'DIV': 1}
+
+GRAPH_AND_SOURCE_AUDIT=COMPLETE
+SOURCE_MODIFICATION=NO BUILD=NO FLASH=NO OSPI1_WRITE=NO
+PYTHON_AUDIT_RESULT=PASS
+============================================================

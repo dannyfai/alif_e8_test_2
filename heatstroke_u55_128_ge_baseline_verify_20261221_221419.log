@@ -1,0 +1,205 @@
+============================================================
+U55-128 GE PORT — BASELINE IDENTITY VERIFICATION
+============================================================
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. V31 FIRMWARE =====
+BYTES=159956 FILE=/home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135/zephyr/zephyr.bin
+ab8c3f4b738de5133c6637ca86566bf08b91aecf9ea4ae6a52e9952577b08fc0  /home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135/zephyr/zephyr.bin
+
+===== 2. V31 COMPARISONS SOURCE =====
+9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/source/comparisons.cc
+
+===== 3. MODEL FILES =====
+
+MODEL=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+BYTES=9690576
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+
+MODEL=/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+BYTES=9690064
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+
+===== 4. V31 MODEL AND PACK EXPECTATIONS =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc:34:constexpr size_t kExpectedModelBytes = 9690576U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc:364:    printk("MULTISAMPLE_MODEL: address=%p bytes=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc:373:        model_length != kExpectedModelBytes) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc:404:            multisample_layout::kModelSha256,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc.before_multisample_20261210_121238:756:    printk("TCN_V6_MODEL: pointer=%p bytes=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/include/MultisampleOspiLayout.hpp:18:constexpr char kModelSha256Hex[] =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/include/MultisampleOspiLayout.hpp:19:    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681";
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/include/MultisampleOspiLayout.hpp:21:constexpr uint8_t kModelSha256[32] = {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/CMakeLists.txt:331:    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/all449_source_adaptation_manifest.json:40:  "vela_model_sha256": "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/all449_source_adaptation.diff:4: constexpr size_t kExpectedModelBytes = 9690576U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/all449_source_adaptation.diff:196: constexpr char kModelSha256Hex[] =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/all449_source_adaptation.diff:197:     "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681";
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/all449_source_adaptation.diff:199: constexpr uint8_t kModelSha256[32] = {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/CMakeLists.txt.bak_pre_graphfix_20261214_214056:205:    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/tools/pack_reader_host_test.cpp:46:            multisample_layout::kModelSha256,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc:34:constexpr size_t kExpectedModelBytes = 9690576U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc:364:    printk("MULTISAMPLE_MODEL: address=%p bytes=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc:373:        model_length != kExpectedModelBytes) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc:404:            multisample_layout::kModelSha256,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc.before_multisample_20261210_121238:756:    printk("TCN_V6_MODEL: pointer=%p bytes=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/include/MultisampleOspiLayout.hpp:18:constexpr char kModelSha256Hex[] =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/include/MultisampleOspiLayout.hpp:19:    "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681";
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/include/MultisampleOspiLayout.hpp:21:constexpr uint8_t kModelSha256[32] = {
+
+===== 5. U55-128 BUILD CONFIGURATION =====
+BOARD_DIR:PATH=/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk
+ETHOSU_TARGET_NPU_CONFIG:STRING=ethos-u55-128
+BOARD_DIRECTORIES:INTERNAL=/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application
+CONFIG_ARM_ETHOS_U55_128=y
+# CONFIG_ARM_ETHOS_U55_256 is not set
+
+===== 6. EXACT CUSTOM COMPARISONS COMPILER ENTRY =====
+CUSTOM_COMPARISONS_MATCHES= 1
+SOURCE= /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/source/comparisons.cc
+DIRECTORY= /home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135
+OUTPUT= modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/source/comparisons.cc.obj
+COMMAND= /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/source/comparisons.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/source/comparisons.cc
+
+===== 7. LOCAL MODEL FILES WITH CURRENT MODEL SIZE =====
+9690064 /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_retry_20261219_111342/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+9690064 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair3_artifacts_20261219_201326/heatstroke_u55_256_vela_model.tflite
+9690064 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_artifacts_20261219_212817/heatstroke_u55_256_vela_model.tflite
+9690064 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/heatstroke_u55_256_vela_model.tflite
+9690064 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632_artifacts/heatstroke_u55_256_vela_model.tflite
+9690064 /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+9690064 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036_artifacts/heatstroke_u55_256_vela_model.tflite
+9690064 /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504_artifacts/heatstroke_u55_256_vela_model.tflite
+
+===== 8. HISTORICAL MODEL HASH REFERENCES =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_quant_dequant_v12_source_audit_20261215_203459.log:19:MODEL_BACKUP_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_soak2000_direct_resume2_20261209_160525.log:31:[PASS] Protected OSPI1 image: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_input_cpu_reference_v2_20261210_142112.log:21:SIZE=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_all449_input_cpu_reference_v2_20261210_142112.log:22:SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_v6fastkernels_retry6_20261213_150139.log:36:EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_v6fastkernels_retry6_20261213_150139.log:37:ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_v6fastkernels_retry6_20261213_150139.log:42:EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_v6fastkernels_retry6_20261213_150139.log:43:ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_multisample_header_diagnostic_20261210_120234.log:44:MODEL_SHA_IN_HEADER = 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_multisample_header_diagnostic_20261210_120234.log:45:MODEL_SHA_EXPECTED = 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511.log:24:MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511.log:182:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511.log:878:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/mean_mirror_v6_contiguous_kernels_20261215_142953_retry2_build.log:179:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/mean_mirror_v6_contiguous_kernels_20261215_142953_retry2_build.log:857:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_cmsis_mve_exp_fastpath_v11_retry_20261207_100208.log:14:OSPI1 SHA:    0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat50_validation_resume_v10_20261209_141759.log:50:[PASS] Original OSPI1 image: /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/ospi1.bin (9690576 bytes)
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat50_validation_resume_v10_20261209_141759.log:51:[PASS] SHA256 Original OSPI1 image: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat50_validation_resume_v10_20261209_141759.log:95:OSPI1_SIZE=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat50_validation_resume_v10_20261209_141759.log:96:OSPI1_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v33_quantize_div_graph_audit_20261221_113442.log:10:EXPECTED_SHA256=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v33_quantize_div_graph_audit_20261221_113442.log:11:ACTUAL_SHA256=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v33_quantize_div_graph_audit_20261221_113442.log:31:MODEL_BYTES= 9690064
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v33_quantize_div_graph_audit_20261221_113442.log:32:MODEL_SHA256= bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v31_mul_source_diagnostic_20261219_200457.log:134:-- TCN V6 model SHA256: bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_hybrid_linked_code_audit_20261207_170713.log:14:Hybrid OSPI1 SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_provenance_archive_audit_20261211_100756.log:178:2026-12-04 22:19 | 9690576 bytes | /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_soak2000_recovery_validation_20261209_164600.log:21:[PASS] Protected OSPI1 image: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_cmsis_mve_exp_fastpath_v11_retry2_20261207_100842.log:13:V10 OSPI1 SHA:    0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v14_reconstructed_full_build_20261207_154025.log:22:]3008;start=313529dd-05c0-4f52-99e7-10b988c40f86;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=580955;cwd=/home/user/sdk-alif\0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_tcn_v6_scalar_ge_fastpath_quiet_uart_v7e_20261206_171518/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:20:SIZE=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:22:SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:133:SIZE=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:135:SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:537:SIZE=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:539:SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:965:SIZE=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:967:SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:974:SIZE=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:976:SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:1107:SIZE=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_int8mask_model_artifact_forensics_20261210_104548.log:1108:SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836_build.log:168:-- TCN V6 model SHA256: bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836_build.log:894:           OSPI1:     9690064 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_outlier_detail_build_v2_20261210_180900.log:25:ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_outlier_detail_build_v2_20261210_180900.log:26:EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/multisample_firmware_integration_audit_20261210_111228.log:82:SIZE_BYTES=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/multisample_firmware_integration_audit_20261210_111228.log:83:SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_deployment_trace_20261217_225410.log:43:/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | 9690576 bytes | 2026-12-04 22:19:05.247276473 +0800
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_deployment_trace_20261217_225410.log:44:0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_multisample_ospi_pack_create_20261210_115500.log:9:BASE_OSPI_SIZE_BYTES=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_multisample_ospi_pack_create_20261210_115500.log:10:BASE_OSPI_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_multisample_ospi_pack_create_20261210_115500.log:225:OSPI1_BASE_BYTES=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_multisample_ospi_pack_create_20261210_115500.log:226:OSPI1_BASE_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ospi_cache_isolation_retry_20261211_114852.log:20:MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ospi_cache_isolation_retry_20261211_114852.log:171:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ospi_cache_isolation_retry_20261211_114852.log:846:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ospi_cache_isolation_retry_20261211_114852.log:858:BUILT_OSPI1_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ospi_cache_isolation_retry_20261211_114852.log:868:MODEL_ONLY_OSPI1_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_cmake_rebased_20261216_083401.log:22:MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_cmake_rebased_20261216_083401.log:208:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_cmake_rebased_20261216_083401.log:904:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat50_targeted_build_20261209_093822.log:19:0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_resume_corrected_20261215_115733.log:19:SHA256 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_resume_corrected_20261215_115733.log:168:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_resume_corrected_20261215_115733.log:842:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_resume_corrected_20261215_115733.log:854:SHA256 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_div_reciprocal_diag_v4_channel_reciprocal_20261215_103757/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v4_channel_resume_corrected_20261215_115733.log:869:OSPI1_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v33_sum_fastpath_all449_20261220_220449_preflash_20261220_221112_report.txt:10:MODEL_SHA256=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_original_elf_mul_provenance_audit_v5_20261212_141222.log:24:CURRENT_OSPI_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_original_elf_mul_provenance_audit_v5_20261212_141222.log:25:CURRENT_OSPI_EXPECTED=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_original_elf_mul_provenance_audit_v5_20261212_141222.log:403:FINAL_CURRENT_OSPI_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7e_original_elf_mul_provenance_audit_v5_20261212_141222.log:404:FINAL_CURRENT_OSPI_EXPECTED=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v31_profile3_build_20261219_212654.log:18:EXPECTED=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v31_profile3_build_20261219_212654.log:19:ACTUAL=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v3_deferred_trace_build_20261214_223531.log:29:Previous OSPI1 image SHA-256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v3_deferred_trace_build_20261214_223531.log:443:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v18_repeat50_build_application_dir_20261216_083109.log:26:MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_model_mean_mirror_graph_20261215_135943.log:10:0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v5_model_mean_mirror_graph_20261215_135943.log:13:OSPI_BYTES: 9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat500_candidate_from_stageelf_20261209_152354.log:42:]3008;start=84696452-2ba2-4e6f-b472-db18232ebcb8;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=620184;cwd=/home/user/sdk-alif\[PASS] Protected OSPI1 image: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat500_candidate_from_stageelf_20261209_152354.log:50:]3008;start=84696452-2ba2-4e6f-b472-db18232ebcb8;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=620184;cwd=/home/user/sdk-alif\]3008;start=84696452-2ba2-4e6f-b472-db18232ebcb8;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=620184;cwd=/home/user/sdk-alif\]3008;start=84696452-2ba2-4e6f-b472-db18232ebcb8;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=620184;cwd=/home/user/sdk-alif\]3008;start=84696452-2ba2-4e6f-b472-db18232ebcb8;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=620184;cwd=/home/user/sdk-alif\]3008;start=84696452-2ba2-4e6f-b472-db18232ebcb8;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=620184;cwd=/home/user/sdk-alif\]3008;start=84696452-2ba2-4e6f-b472-db18232ebcb8;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=620184;cwd=/home/user/sdk-alif\Extracted repeat-500 ELF OSPI1 size: 9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat500_candidate_from_stageelf_20261209_152354.log:51:]3008;start=84696452-2ba2-4e6f-b472-db18232ebcb8;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=620184;cwd=/home/user/sdk-alif\Extracted repeat-500 ELF OSPI1 SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat500_candidate_from_stageelf_20261209_152354.log:77:]3008;start=84696452-2ba2-4e6f-b472-db18232ebcb8;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=620184;cwd=/home/user/sdk-alif\[PASS] Protected OSPI1 image: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v26_quiet_quantize_20261217_125308_build.log:22:HASH_CHECK file=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite sha256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v26_quiet_quantize_20261217_125308_build.log:192:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_reciprocal_v2_objectaudit_20261214_160016.log:791:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_uartdiag_verified_relink_20261207_230002.log:36:]3008;start=6cf18067-5029-456d-a787-00f82af1a0c9;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=597504;cwd=/home/user/sdk-alif\]3008;start=6cf18067-5029-456d-a787-00f82af1a0c9;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=597504;cwd=/home/user/sdk-alif\]3008;start=6cf18067-5029-456d-a787-00f82af1a0c9;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=597504;cwd=/home/user/sdk-alif\OSPI1_BEFORE_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry1_20261212_145957.log:34:EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry1_20261212_145957.log:35:ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_scalar_reciprocal_v1_20261214_133404.log:74:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry4_20261213_134038.log:34:EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry4_20261213_134038.log:35:ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry4_20261213_134038.log:250:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry4_20261213_134038.log:919:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry4_20261213_134038.log:946:SIZE_BYTES=9690576 MTIME=2026-12-13 13:42:41.225206090 +0800
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry4_20261213_134038.log:947:0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry4_20261213_134038.log:949:EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v7d_v7e_exact_all449_retry4_20261213_134038.log:950:ACTUAL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_div_mul_stageA_runner_20261213_180949.log:116:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_dequantize_v14_corrected_lane_diagnostic_20261215_215047.log:191:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_dequantize_v14_corrected_lane_diagnostic_20261215_215047.log:891:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_mean_mirrorpad_readonly_audit_20261205_173938.log:58:MODEL_BYTES = 9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_mean_mirrorpad_readonly_audit_20261205_173938.log:588:0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_mean_mirrorpad_readonly_audit_20261205_173938.log:591:0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_tcn_v6_cvf1_gather_repeat15_regor_ignore_mirrorpad_cpu_boundary_capture_20261205_153109/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_artifact_recovery_audit_20261213_154425.log:21:0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_artifact_recovery_audit_20261213_154425.log:22:SIZE=9690576 MTIME=2026-12-13 15:35:11.953133327 +0800 FILE=/home/user/sdk-alif/build_heatstroke_tcn_v6_all449_v7d_v7e_exact_retry4_20261213/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_artifact_recovery_audit_20261213_154425.log:86:zephyr/ospi1.bin | size=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_artifact_recovery_audit_20261213_154425.log:99:zephyr/ospi1.bin | size=9690576
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_outlier_compact_uart_build_20261210_224305.log:25:SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_outlier_compact_uart_build_20261210_224305.log:183:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_outlier_compact_uart_build_20261210_224305.log:852:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat500_direct_build_20261209_150953.log:27:[PASS] SHA256 /home/user/sdk-alif/build_heatstroke_tcn_v6_v22_uartdiag_control_20261207_230853/zephyr/ospi1.bin = 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_repeat500_direct_build_20261209_150953.log:129:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_mirrorpad_rowcopy_stageA_ninja_20261205_182056.log:15:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v22_quantize_cycle_profile_nameparse_build_20261216_152448.log:224:-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v22_quantize_cycle_profile_nameparse_build_20261216_152448.log:922:           OSPI1:     9690576 B        64 MB     14.44%
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v31_profile3_build_20261219_212817.log:18:EXPECTED=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v31_profile3_build_20261219_212817.log:19:ACTUAL=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v31_profile3_build_20261219_212817.log:182:-- TCN V6 model SHA256: bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+
+===== AUDIT COMPLETE =====
+READ_ONLY=YES
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_ge_baseline_verify_20261221_221419.log
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

@@ -1,0 +1,326 @@
+============================================================
+HEAT-STROKE V36 GREATER_EQUAL NODE 67 — READ-ONLY AUDIT
+============================================================
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836
+MODEL=/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+OUT=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ge67_v36_audit_artifacts_20261221_150157
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ge67_v36_readonly_20261221_150157.log
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. VERIFY V36 FILES =====
+9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/source_v31/comparisons.cc
+3bdec963ae4db98b99a84957b125b60713fac402060b38c85022bb50b389719f  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/source_v19/div.cc
+f28f11e5bc46bba213462000224e6aea5b01fc849825497e09a7b538692e7797  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/compile_commands.json
+c43c511a1df2abbf32822ea39afe8bdf15b4767298820e675464f2a4453e3301  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/zephyr/zephyr.elf
+a4dd198aebd7555b5a0aa839705fd13adc5e0ebdf707336fc6e1444aeb0c878b  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/zephyr/zephyr.map
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+
+===== 2. CHECK ACTIVE COMPARISONS SOURCE =====
+V36_COMPARISONS_SHA256=9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639
+EXPECTED_V33_BASELINE_SHA256=9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639
+[PASS] V36_COMPARISONS_UNCHANGED_FROM_V33
+
+--- Existing scalar-broadcast fast path ---
+311-      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+312-  const TfLiteEvalTensor* input2 =
+313-      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+314-  TfLiteEvalTensor* output =
+315-      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+316-
+317-  
+318-
+319:  // V8_GE_SCALAR_BROADCAST_FASTPATH: exact audited Heat-Stroke graph case only.
+320-  // Float32 [1,900,128] >= float32 [1,1,1] -> bool [1,900,128].
+321-  // All other shapes/types continue through the original reference implementation.
+322-  if (input1->type == kTfLiteFloat32 && input2->type == kTfLiteFloat32 &&
+323-      output->type == kTfLiteBool && input1->dims != nullptr &&
+324-      input2->dims != nullptr && output->dims != nullptr &&
+325-      input1->dims->size == 3 && input1->dims->data[0] == 1 &&
+326-      input1->dims->data[1] == 900 && input1->dims->data[2] == 128 &&
+327-      input2->dims->size == 3 && input2->dims->data[0] == 1 &&
+328-      input2->dims->data[1] == 1 && input2->dims->data[2] == 1 &&
+329-      output->dims->size == 3 && output->dims->data[0] == 1 &&
+330-      output->dims->data[1] == 900 && output->dims->data[2] == 128 &&
+331-      input1->data.raw != nullptr && input2->data.raw != nullptr &&
+332-      output->data.raw != nullptr) {
+333-    const float* values = tflite::micro::GetTensorData<float>(input1);
+334-    const float threshold = tflite::micro::GetTensorData<float>(input2)[0];
+335-    bool* flags = tflite::micro::GetTensorData<bool>(output);
+336-    constexpr int kV8GreaterEqualElements = 900 * 128;
+337-
+338-#if HEATSTROKE_V27_GE_HAS_MVE_F32
+339-
+340-    // V27: four float comparisons per iteration.
+341-    // The vector predicate is converted to exact bool byte values 0 or 1.
+342-    static_assert((kV8GreaterEqualElements % 4) == 0,
+343-                  "V27 MVE loop requires complete four-lane groups");
+344-    static_assert(sizeof(bool) == 1,
+345-                  "V27 byte scatter requires one-byte bool objects");
+346-
+347-    alignas(16) static const uint32_t kV27ByteOffsetsData[4] = {
+348-        0U, 1U, 2U, 3U
+349-    };
+350-
+351-    const uint32x4_t byte_offsets =
+352-        vld1q_u32(kV27ByteOffsetsData);
+353-
+354-    const int32x4_t one_i = vdupq_n_s32(1);
+355-    const int32x4_t zero_i = vdupq_n_s32(0);
+356-
+357-    for (int i = 0; i < kV8GreaterEqualElements; i += 4) {
+358-      const float32x4_t values4 = vld1q_f32(values + i);
+359-
+360-      // IEEE float >= semantics: unordered comparisons evaluate false.
+361-      const mve_pred16_t ge_mask =
+
+--- GreaterEqualEval source ---
+    case kTfLiteInt8:
+      requires_broadcast
+          ? reference_ops::Broadcast4DSlowGreaterWithScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+                output_data)
+          : reference_ops::GreaterWithScaling(
+                data->params, input1_shape,
+                tflite::micro::GetTensorData<int8_t>(input1), input2_shape,
+                tflite::micro::GetTensorData<int8_t>(input2), output_shape,
+                output_data);
+      break;
+    default:
+      MicroPrintf("Type %s (%d) not supported.",
+                  TfLiteTypeGetName(input1->type), input1->type);
+      return kTfLiteError;
+  }
+  return kTfLiteOk;
+}
+
+TfLiteStatus GreaterEqualEval(TfLiteContext* context, TfLiteNode* node) {
+  TFLITE_DCHECK(node->user_data != nullptr);
+  const OpData* data = static_cast<const OpData*>(node->user_data);
+
+  const TfLiteEvalTensor* input1 =
+      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+  const TfLiteEvalTensor* input2 =
+      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+  TfLiteEvalTensor* output =
+      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+
+  
+
+  // V8_GE_SCALAR_BROADCAST_FASTPATH: exact audited Heat-Stroke graph case only.
+  // Float32 [1,900,128] >= float32 [1,1,1] -> bool [1,900,128].
+  // All other shapes/types continue through the original reference implementation.
+  if (input1->type == kTfLiteFloat32 && input2->type == kTfLiteFloat32 &&
+      output->type == kTfLiteBool && input1->dims != nullptr &&
+      input2->dims != nullptr && output->dims != nullptr &&
+      input1->dims->size == 3 && input1->dims->data[0] == 1 &&
+      input1->dims->data[1] == 900 && input1->dims->data[2] == 128 &&
+      input2->dims->size == 3 && input2->dims->data[0] == 1 &&
+      input2->dims->data[1] == 1 && input2->dims->data[2] == 1 &&
+      output->dims->size == 3 && output->dims->data[0] == 1 &&
+      output->dims->data[1] == 900 && output->dims->data[2] == 128 &&
+      input1->data.raw != nullptr && input2->data.raw != nullptr &&
+      output->data.raw != nullptr) {
+    const float* values = tflite::micro::GetTensorData<float>(input1);
+    const float threshold = tflite::micro::GetTensorData<float>(input2)[0];
+    bool* flags = tflite::micro::GetTensorData<bool>(output);
+    constexpr int kV8GreaterEqualElements = 900 * 128;
+
+#if HEATSTROKE_V27_GE_HAS_MVE_F32
+
+    // V27: four float comparisons per iteration.
+    // The vector predicate is converted to exact bool byte values 0 or 1.
+    static_assert((kV8GreaterEqualElements % 4) == 0,
+                  "V27 MVE loop requires complete four-lane groups");
+    static_assert(sizeof(bool) == 1,
+                  "V27 byte scatter requires one-byte bool objects");
+
+    alignas(16) static const uint32_t kV27ByteOffsetsData[4] = {
+        0U, 1U, 2U, 3U
+    };
+
+    const uint32x4_t byte_offsets =
+        vld1q_u32(kV27ByteOffsetsData);
+
+    const int32x4_t one_i = vdupq_n_s32(1);
+    const int32x4_t zero_i = vdupq_n_s32(0);
+
+    for (int i = 0; i < kV8GreaterEqualElements; i += 4) {
+      const float32x4_t values4 = vld1q_f32(values + i);
+
+      // IEEE float >= semantics: unordered comparisons evaluate false.
+      const mve_pred16_t ge_mask =
+          vcmpgeq_n_f32(values4, threshold);
+
+      const int32x4_t bool_lanes =
+          vpselq_s32(one_i, zero_i, ge_mask);
+
+      // Store the low byte of each lane as bool values 0 or 1.
+      vstrbq_scatter_offset_s32(
+          reinterpret_cast<int8_t*>(flags + i),
+          byte_offsets,
+          bool_lanes);
+    }
+
+#else
+
+    // Portable fallback for targets without MVE floating-point support.
+    for (int i = 0; i < kV8GreaterEqualElements; ++i) {
+      flags[i] = (values[i] >= threshold);
+    }
+
+#endif
+    return kTfLiteOk;
+  }
+RuntimeShape input1_shape = tflite::micro::GetTensorShape(input1);
+  RuntimeShape input2_shape = tflite::micro::GetTensorShape(input2);
+  RuntimeShape output_shape = tflite::micro::GetTensorShape(output);
+  bool* output_data = tflite::micro::GetTensorData<bool>(output);
+
+  bool requires_broadcast = !tflite::micro::HaveSameShapes(input1, input2);
+  switch (input1->type) {
+
+===== 3. VERIFY COMPILE DATABASE ROUTE =====
+COMPARISONS_COMPILE_MATCHES= 1
+COMPILE_DIRECTORY= /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836
+COMPILE_FILE= /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/source_v31/comparisons.cc
+COMPILE_OUTPUT= modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/source_v31/comparisons.cc.obj
+COMPILE_COMMAND= /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=256 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/source_v31/comparisons.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/source_v31/comparisons.cc
+
+===== 4. FIND AND DISASSEMBLE V36 COMPARISONS OBJECT =====
+COMPARISONS_OBJECT_COUNT=2
+V36_COMPARISONS_OBJECT=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.cc.obj
+76fb4b9e4c5ca047591726c6716044d466fc696106c048d240bb84fe07c3b702  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.cc.obj
+[PASS] V36_OBJDUMP_GENERATED=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ge67_v36_audit_artifacts_20261221_150157/comparisons_v36_objdump.txt
+
+--- GreaterEqualEval symbol references ---
+
+--- MVE instructions in V36 comparison translation unit ---
+
+MVE_VECTOR_LOAD_LINES=0
+MVE_PREDICATE_SELECT_LINES=0
+MVE_BYTE_STORE_LINES=0
+MVE_VECTOR_COMPARE_LINES=0
+
+===== 5. PARSE THE EXACT V36 MODEL'S GREATER_EQUAL NODES =====
+[FAIL] TFLITE_SCHEMA_PARSE_ERROR= ModuleNotFoundError("No module named 'tensorflow'")
+
+===== 6. INSPECT THE PREVIOUS 900x32 MVE CANDIDATE =====
+OLD_GE_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v34_ge_mve_900x32_all449_20261220_222731/source_v31/comparisons.cc
+8f265667579b2cecacdc1c53a2169fa9b41796467a02ab9aafc0cf2cb60ee00b  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v34_ge_mve_900x32_all449_20261220_222731/source_v31/comparisons.cc
+311-      tflite::micro::GetEvalInput(context, node, kInputTensor1);
+312-  const TfLiteEvalTensor* input2 =
+313-      tflite::micro::GetEvalInput(context, node, kInputTensor2);
+314-  TfLiteEvalTensor* output =
+315-      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+316-
+317-  
+318-
+319:  // V34_GE_MVE_FASTPATH_900X32: exact audited Heat-Stroke graph case only.
+320-  // Float32 [1,900,32] >= float32 [1,1,1] -> bool [1,900,32].
+321-  // All other shapes/types continue through the original reference implementation.
+322-  if (input1->type == kTfLiteFloat32 && input2->type == kTfLiteFloat32 &&
+323-      output->type == kTfLiteBool && input1->dims != nullptr &&
+324-      input2->dims != nullptr && output->dims != nullptr &&
+325-      input1->dims->size == 3 && input1->dims->data[0] == 1 &&
+326-      input1->dims->data[1] == 900 && input1->dims->data[2] == 32 &&
+327-      input2->dims->size == 3 && input2->dims->data[0] == 1 &&
+328-      input2->dims->data[1] == 1 && input2->dims->data[2] == 1 &&
+329-      output->dims->size == 3 && output->dims->data[0] == 1 &&
+330-      output->dims->data[1] == 900 && output->dims->data[2] == 32 &&
+331-      input1->data.raw != nullptr && input2->data.raw != nullptr &&
+332-      output->data.raw != nullptr) {
+333-    const float* values = tflite::micro::GetTensorData<float>(input1);
+334-    const float threshold = tflite::micro::GetTensorData<float>(input2)[0];
+335-    bool* flags = tflite::micro::GetTensorData<bool>(output);
+336-    constexpr int kV34GreaterEqualElements = 900 * 32;
+337-
+338-#if HEATSTROKE_V27_GE_HAS_MVE_F32
+339-
+340-    // V27: four float comparisons per iteration.
+341-    // The vector predicate is converted to exact bool byte values 0 or 1.
+342-    static_assert((kV34GreaterEqualElements % 4) == 0,
+343-                  "V27 MVE loop requires complete four-lane groups");
+344-    static_assert(sizeof(bool) == 1,
+345-                  "V27 byte scatter requires one-byte bool objects");
+346-
+347-    alignas(16) static const uint32_t kV27ByteOffsetsData[4] = {
+348-        0U, 1U, 2U, 3U
+349-    };
+350-
+351-    const uint32x4_t byte_offsets =
+352-        vld1q_u32(kV27ByteOffsetsData);
+353-
+354-    const int32x4_t one_i = vdupq_n_s32(1);
+355-    const int32x4_t zero_i = vdupq_n_s32(0);
+356-
+357-    for (int i = 0; i < kV34GreaterEqualElements; i += 4) {
+358-      const float32x4_t values4 = vld1q_f32(values + i);
+359-
+360-      // IEEE float >= semantics: unordered comparisons evaluate false.
+361-      const mve_pred16_t ge_mask =
+362-          vcmpgeq_n_f32(values4, threshold);
+363-
+364-      const int32x4_t bool_lanes =
+365-          vpselq_s32(one_i, zero_i, ge_mask);
+366-
+367-      // Store the low byte of each lane as bool values 0 or 1.
+368-      vstrbq_scatter_offset_s32(
+369-          reinterpret_cast<int8_t*>(flags + i),
+370-          byte_offsets,
+371-          bool_lanes);
+372-    }
+373-
+374-#else
+375-
+376-    // Portable fallback for targets without MVE floating-point support.
+377-    for (int i = 0; i < kV34GreaterEqualElements; ++i) {
+378-      flags[i] = (values[i] >= threshold);
+379-    }
+380-
+381-#endif
+382-    return kTfLiteOk;
+383-  }
+384-RuntimeShape input1_shape = tflite::micro::GetTensorShape(input1);
+385-  RuntimeShape input2_shape = tflite::micro::GetTensorShape(input2);
+386-  RuntimeShape output_shape = tflite::micro::GetTensorShape(output);
+387-  bool* output_data = tflite::micro::GetTensorData<bool>(output);
+388-
+389-  bool requires_broadcast = !tflite::micro::HaveSameShapes(input1, input2);
+390-  switch (input1->type) {
+391-    case kTfLiteFloat32:
+392-      requires_broadcast
+393-          ? reference_ops::Broadcast4DSlowGreaterEqualNoScaling(
+394-                data->params, input1_shape,
+OLD_GE_COMPILER_ASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v34_ge_mve_900x32_all449_20261220_222731_artifacts/comparisons_v34_compiler_assembly.s
+7106:	vldrw.32	q3, [r3]
+7161:	vldrw.32	q2, [r2]
+7199:	vpsel q2, q1, q0
+7214:	vstrb.32	q2, [r2, q3]
+78549:	.ascii	"_Z31__arm_vstrbq_scatter_offset_s32Pa18__simd128_ui"
+79210:	.ascii	"__arm_vstrbq_scatter_offset_s32\000"
+79654:	.ascii	"__arm_vpselq_s32\000"
+80132:	.ascii	"_Z16__arm_vpselq_s3217__simd128_int32_tS_t\000"
+
+===== 7. PROTECTED BASELINE AND FINAL STATUS =====
+V36_FIRMWARE_SHA256:
+984e5c373d1ef16a216505f3751c4d970489bf046f2b0794264fb193ae9d5258  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/zephyr/zephyr.bin
+V36_COMPARISONS_SOURCE_SHA256:
+9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/source_v31/comparisons.cc
+V36_DIV_SOURCE_SHA256:
+3bdec963ae4db98b99a84957b125b60713fac402060b38c85022bb50b389719f  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/source_v19/div.cc
+
+READ_ONLY_AUDIT_COMPLETE
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+SOURCE_MODIFICATION=NO
+AUDIT_LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ge67_v36_readonly_20261221_150157.log
+AUDIT_ARTIFACTS=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_ge67_v36_audit_artifacts_20261221_150157
+
+Open the audit log for review.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

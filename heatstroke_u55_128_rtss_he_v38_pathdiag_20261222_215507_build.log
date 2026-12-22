@@ -1,0 +1,40 @@
+============================================================
+HEAT-STROKE V38 — U55-128 FASTPATH PATH DIAGNOSTICS
+============================================================
+TAG=heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507
+BASE_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_profile32paced_fix_20261222_205125
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507
+OUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507_artifacts
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507_build.log
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+NPU_CONFIG=ethos-u55-128
+FLASH=NO
+OSPI1_WRITE=NO
+MODEL_CHANGE=NO
+PACK_CHANGE=NO
+
+/home/user/zephyrproject/.py3.12_venv/bin/west
+West version: v1.5.0
+
+===== 1. SOURCE IDENTITY PREFLIGHT =====
+SHA256=e968fb0ac9e47218bf1a69f6fecfaf324f6a45d62cb44cbd26b1361d62910dfd FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_profile32paced_fix_20261222_205125/source/micro_interpreter_graph.cc
+SHA256=eb59072a79e48f3525330fae5ea2248b9f6dff662d0c75f2c7232f8b3d1b341f FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_profile32paced_fix_20261222_205125/source/add.cc
+SHA256=fd1c54d1ad2c838862f64826ab1371ab27a4dbd7de87d12b701f3a9f77175a79 FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_profile32paced_fix_20261222_205125/source/sub.cc
+SHA256=36a5c2e2816127dede85f8b417e489f72b89e85487839c46922990b8c23d3b70 FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_profile32paced_fix_20261222_205125/source/mul.cc
+SHA256=86a7cbf8d7f5e1dd262e0a1e21719dda287b73eaa79236579c356a501ccffd6b FILE=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc
+[PASS] All five source identities verified
+
+===== 2. CREATE INDEPENDENT V37 PROFILE CLONE =====
+[PASS] V37 profile32-paced project cloned
+
+===== 3. PATCH DIAGNOSTIC COUNTER SOURCE =====
+[PASS] Diagnostic counter header created
+[PASS] ADD: four shape paths and fallback reasons instrumented
+[PASS] SUB: four shape paths and fallback reasons instrumented
+[PASS] MUL: MVE success paths and eight helper fallback reasons instrumented
+[PASS] MUL: quantized and unsupported-type fallbacks instrumented
+[FAIL] path diagnostic summary emission: expected exactly one match, found 0
+
+[ERROR] Failed at line 109 (exit=1)
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507_build.log

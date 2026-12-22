@@ -1,0 +1,93 @@
+============================================================
+HEAT-STROKE U55-128 — V31 / V37 TIMING PREFLIGHT
+============================================================
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+NPU=ethos-u55-128
+SESSION_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/ab_v31_v37_ge_timing_20261222_145104
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_v31_v37_timing_preflight_20261222_145104.log
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. VERIFY V31 BASELINE IMAGE =====
+V31_ZEPHYR_BIN
+  FILE=/home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135/zephyr/zephyr.bin
+  EXPECTED=ab8c3f4b738de5133c6637ca86566bf08b91aecf9ea4ae6a52e9952577b08fc0
+  ACTUAL=ab8c3f4b738de5133c6637ca86566bf08b91aecf9ea4ae6a52e9952577b08fc0
+[PASS] V31_ZEPHYR_BIN
+V31_BIN_BYTES=159956
+
+===== 2. VERIFY V37 CANDIDATE IMAGE =====
+V37_BUILD_ZEPHYR_BIN
+  FILE=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/zephyr/zephyr.bin
+  EXPECTED=efd23cc44e72885af8e4e750c0026b57c988c6f254bda0b16f5d2dbbd9a3a2fa
+  ACTUAL=efd23cc44e72885af8e4e750c0026b57c988c6f254bda0b16f5d2dbbd9a3a2fa
+[PASS] V37_BUILD_ZEPHYR_BIN
+V37_PACKAGE_ZEPHYR_BIN
+  FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_package_recovery_v3_20261222_135746/zephyr.bin
+  EXPECTED=efd23cc44e72885af8e4e750c0026b57c988c6f254bda0b16f5d2dbbd9a3a2fa
+  ACTUAL=efd23cc44e72885af8e4e750c0026b57c988c6f254bda0b16f5d2dbbd9a3a2fa
+[PASS] V37_PACKAGE_ZEPHYR_BIN
+V37_BIN_BYTES=160328
+[PASS] V37 package is byte-identical to build output
+
+===== 3. VERIFY COMMON U55-128 MODEL =====
+COMMON_MODEL
+  FILE=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+  EXPECTED=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+  ACTUAL=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+[PASS] COMMON_MODEL
+MODEL_BYTES=9690576
+
+===== 4. VERIFY SOURCE IDENTITIES =====
+V31_COMPARISONS_SOURCE
+  FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/source/comparisons.cc
+  EXPECTED=9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639
+  ACTUAL=9ecc398b2a70d1dfa06adf676bcace8f13eb919d4c6a5af6974ddf8d52d05639
+[PASS] V31_COMPARISONS_SOURCE
+V37_COMPARISONS_SOURCE
+  FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/source/comparisons.cc
+  EXPECTED=54e953b0a4ac7a0b27dc23b7932f9f871bb8e63295a89a28093403fc9f9ffd75
+  ACTUAL=54e953b0a4ac7a0b27dc23b7932f9f871bb8e63295a89a28093403fc9f9ffd75
+[PASS] V37_COMPARISONS_SOURCE
+
+===== 5. VERIFY V37 PACKAGE MANIFEST =====
+[PASS] V37 manifest and MVE audit references
+
+===== 6. CREATE TEST MATRIX =====
+[PASS] Test matrix created
+
+===== 7. CREATE UART ANALYZER =====
+[PASS] UART analyzer created
+
+===== 8. HISTORICAL V31 REFERENCE =====
+Historical UART:
+https://github.com/dannyfai/alif_e8_test_2/blob/main/uart-20261217-6.log
+Historical average: 1,055,712 us
+Historical coverage: 449/449 PASS
+
+===== 9. EXACT FIRMWARE PATHS =====
+V31 firmware:
+/home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135/zephyr/zephyr.bin
+V31 SHA256:
+ab8c3f4b738de5133c6637ca86566bf08b91aecf9ea4ae6a52e9952577b08fc0  /home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135/zephyr/zephyr.bin
+
+V37 firmware:
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_package_recovery_v3_20261222_135746/zephyr.bin
+V37 SHA256:
+efd23cc44e72885af8e4e750c0026b57c988c6f254bda0b16f5d2dbbd9a3a2fa  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_package_recovery_v3_20261222_135746/zephyr.bin
+
+===== 10. SESSION FILES =====
+analyze_v31_v37_uart.py 9020 bytes
+TEST_MATRIX.txt 3440 bytes
+
+============================================================
+<PASS> V31 / V37 TIMING PREFLIGHT COMPLETE
+SESSION_DIR=/home/user/sdk-alif/beeinventor/test_heatstroke/ab_v31_v37_ge_timing_20261222_145104
+TEST_MATRIX=/home/user/sdk-alif/beeinventor/test_heatstroke/ab_v31_v37_ge_timing_20261222_145104/TEST_MATRIX.txt
+ANALYZER=/home/user/sdk-alif/beeinventor/test_heatstroke/ab_v31_v37_ge_timing_20261222_145104/analyze_v31_v37_uart.py
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_v31_v37_timing_preflight_20261222_145104.log
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+============================================================

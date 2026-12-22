@@ -1,0 +1,486 @@
+============================================================
+U55-128 V37 — MVE DISASSEMBLER PROBE
+============================================================
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+EXISTING_OBJECT_MODIFIED=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_v37_mve_disassembler_probe_20261222_100535.log
+
+===== 1. TOOL VERSIONS =====
+GNU objdump (Zephyr SDK 0.17.0) 2.38
+Copyright (C) 2022 Free Software Foundation, Inc.
+GNU assembler (Zephyr SDK 0.17.0) 2.38
+Copyright (C) 2022 Free Software Foundation, Inc.
+GNU readelf (Zephyr SDK 0.17.0) 2.38
+Copyright (C) 2022 Free Software Foundation, Inc.
+
+===== 2. AVAILABLE ARM TARGETS =====
+     arm ------
+  arm
+     arm elf32-littlearm elf32-littlearm-fdpic elf32-bigarm elf32-bigarm-fdpic
+     arm elf32-little elf32-big srec symbolsrec verilog tekhex binary ihex
+elf32-bigarm
+elf32-bigarm-fdpic
+elf32-littlearm
+         elf32-littlearm elf32-littlearm-fdpic elf32-bigarm elf32-bigarm-fdpic 
+elf32-littlearm-fdpic
+
+===== 3. CHECK AVAILABLE ALTERNATIVE DISASSEMBLERS =====
+LLVM_OBJDUMP=NOT_FOUND
+FROMELF=NOT_FOUND
+
+===== 4. ORIGINAL GENERATED ASSEMBLY CONTEXT =====
+--- First V37 vector sequence ---
+	.loc 9 18871 35 is_stmt 0 discriminator 3 view .LVU2034
+	add	r2, r0, r3, lsl #2
+.LVL754:
+	.loc 9 18871 35 discriminator 3 view .LVU2035
+	vldrw.32	q2, [r2]
+.LVL755:
+	.loc 9 18871 35 discriminator 3 view .LVU2036
+.LBE3050:
+.LBE3049:
+	.loc 1 360 7 is_stmt 1 discriminator 3 view .LVU2037
+.LBB3051:
+.LBI3051:
+	.loc 9 17475 1 discriminator 3 view .LVU2038
+.LBB3052:
+	.loc 9 17477 3 discriminator 3 view .LVU2039
+	.loc 9 17477 40 is_stmt 0 discriminator 3 view .LVU2040
+	vcmp.f32	ge, q2, r4
+.LVL756:
+	.loc 9 17477 40 discriminator 3 view .LVU2041
+.LBE3052:
+.LBE3051:
+	.loc 1 363 7 is_stmt 1 discriminator 3 view .LVU2042
+.LBB3054:
+.LBI3054:
+	.loc 9 8117 1 discriminator 3 view .LVU2043
+.LBB3055:
+	.loc 9 8119 3 discriminator 3 view .LVU2044
+.LBE3055:
+.LBE3054:
+.LBB3057:
+.LBB3053:
+	.loc 9 17477 40 is_stmt 0 discriminator 3 view .LVU2045
+	vmrs	r2, P0	@ movhi
+.LBE3053:
+.LBE3057:
+.LBB3058:
+.LBB3056:
+	.loc 9 8119 37 discriminator 3 view .LVU2046
+	sxth	r2, r2
+	vmsr	 P0, r2	@ movhi
+.LVL757:
+	.loc 9 8119 37 discriminator 3 view .LVU2047
+	vpsel q2, q1, q0
+.LVL758:
+	.loc 9 8119 37 discriminator 3 view .LVU2048
+.LBE3056:
+.LBE3058:
+	.loc 1 366 7 is_stmt 1 discriminator 3 view .LVU2049
+.LBB3059:
+.LBI3059:
+	.loc 9 12289 1 discriminator 3 view .LVU2050
+.LBB3060:
+	.loc 9 12291 3 discriminator 3 view .LVU2051
+	.loc 9 12291 45 is_stmt 0 discriminator 3 view .LVU2052
+	adds	r2, r1, r3
+.LVL759:
+	.loc 9 12291 45 discriminator 3 view .LVU2053
+	vstrb.32	q2, [r2, q3]
+.LVL760:
+	.loc 9 12291 45 discriminator 3 view .LVU2054
+.LBE3060:
+.LBE3059:
+.LBE3048:
+	.loc 1 356 5 is_stmt 1 discriminator 3 view .LVU2055
+	.loc 1 356 53 is_stmt 0 discriminator 3 view .LVU2056
+	adds	r3, r3, #4
+
+--- Second V37 vector sequence ---
+	add	r2, r0, r3, lsl #2
+.LVL768:
+	.loc 9 18871 35 discriminator 3 view .LVU2117
+	vldrw.32	q2, [r2]
+.LVL769:
+	.loc 9 18871 35 discriminator 3 view .LVU2118
+.LBE3084:
+.LBE3083:
+	.loc 1 424 7 is_stmt 1 discriminator 3 view .LVU2119
+.LBB3085:
+.LBI3085:
+	.loc 9 17475 1 discriminator 3 view .LVU2120
+.LBB3086:
+	.loc 9 17477 3 discriminator 3 view .LVU2121
+	.loc 9 17477 40 is_stmt 0 discriminator 3 view .LVU2122
+	vcmp.f32	ge, q2, r4
+.LVL770:
+	.loc 9 17477 40 discriminator 3 view .LVU2123
+.LBE3086:
+.LBE3085:
+	.loc 1 427 7 is_stmt 1 discriminator 3 view .LVU2124
+.LBB3088:
+.LBI3088:
+	.loc 9 8117 1 discriminator 3 view .LVU2125
+.LBB3089:
+	.loc 9 8119 3 discriminator 3 view .LVU2126
+.LBE3089:
+.LBE3088:
+.LBB3091:
+.LBB3087:
+	.loc 9 17477 40 is_stmt 0 discriminator 3 view .LVU2127
+	vmrs	r2, P0	@ movhi
+.LBE3087:
+.LBE3091:
+.LBB3092:
+.LBB3090:
+	.loc 9 8119 37 discriminator 3 view .LVU2128
+	sxth	r2, r2
+	vmsr	 P0, r2	@ movhi
+.LVL771:
+	.loc 9 8119 37 discriminator 3 view .LVU2129
+	vpsel q2, q1, q0
+.LVL772:
+	.loc 9 8119 37 discriminator 3 view .LVU2130
+.LBE3090:
+.LBE3092:
+	.loc 1 431 7 is_stmt 1 discriminator 3 view .LVU2131
+.LBB3093:
+.LBI3093:
+	.loc 9 12289 1 discriminator 3 view .LVU2132
+.LBB3094:
+	.loc 9 12291 3 discriminator 3 view .LVU2133
+	.loc 9 12291 45 is_stmt 0 discriminator 3 view .LVU2134
+	adds	r2, r1, r3
+.LVL773:
+	.loc 9 12291 45 discriminator 3 view .LVU2135
+	vstrb.32	q2, [r2, q3]
+.LVL774:
+	.loc 9 12291 45 discriminator 3 view .LVU2136
+.LBE3094:
+.LBE3093:
+.LBE3082:
+	.loc 1 420 5 is_stmt 1 discriminator 3 view .LVU2137
+	.loc 1 420 52 is_stmt 0 discriminator 3 view .LVU2138
+	adds	r3, r3, #4
+.LVL775:
+
+===== 5. CREATE INDEPENDENT THREE-INSTRUCTION PROBE =====
+PROBE_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/disassembler_probe_20261222_100535/mve_probe.s
+ASSEMBLER_EXIT=1
+Assembler messages:
+Error: unknown cpu `cortex-m55'
+Error: unrecognized option -mcpu=cortex-m55
+[FAIL] Standalone MVE instruction assembly failed
+
+============================================================
+OBJECT IDENTITY: EXISTING_U55_128_OBJECT
+============================================================
+1e8bf8f657e92fd7aec8380abcf667e9c0c8e509cc47d1b3a8174d0c9bb8000e  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/source/comparisons.cc.obj
+  Tag_CPU_name: "cortex-m55"
+  Tag_CPU_arch: v8.1-M.mainline
+  Tag_FP_arch: FPv5/FP-D16 for ARMv8
+  Tag_MVE_arch: MVE Integer and FP
+
+===== DISASSEMBLY: EXISTING_U55_128_OBJECT_default_d =====
+OBJECT=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/source/comparisons.cc.obj
+OPTIONS=-d -C
+OBJDUMP_EXIT=0
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/disassembler_probe_20261222_100535/EXISTING_U55_128_OBJECT_default_d.txt
+88:  b0:	00000099 	.word	0x00000099
+89:  b4:	00000000 	.word	0x00000000
+90:  b8:	00000082 	.word	0x00000082
+91:  bc:	000000ab 	.word	0x000000ab
+165:  68:	c0000001 	.word	0xc0000001
+423:  6c:	020400dd 	.word	0x020400dd
+424:  70:	02040142 	.word	0x02040142
+425:  74:	02040009 	.word	0x02040009
+426:  78:	01ba0204 	.word	0x01ba0204
+535: 1a2:	eef4 7a48 	vcmp.f32	s15, s16
+574: 20c:	eeb4 7a67 	vcmp.f32	s14, s15
+809: 484:	00000000 	.word	0x00000000
+951:  6c:	01fb00d5 	.word	0x01fb00d5
+952:  70:	01fb0139 	.word	0x01fb0139
+953:  74:	01fb0009 	.word	0x01fb0009
+954:  78:	01b101fb 	.word	0x01b101fb
+1059: 192:	eef4 7a48 	vcmp.f32	s15, s16
+1098: 1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1334: 474:	00000000 	.word	0x00000000
+1477:  6c:	019f0079 	.word	0x019f0079
+1478:  70:	019f00de 	.word	0x019f00de
+1479:  74:	019f019f 	.word	0x019f019f
+1480:  78:	0154019f 	.word	0x0154019f
+1514:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1555: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+1791: 3bc:	00000000 	.word	0x00000000
+2087: 1f0:	00750009 	.word	0x00750009
+2088: 1f4:	00e001a1 	.word	0x00e001a1
+2089: 1f8:	01a101a1 	.word	0x01a101a1
+2090: 1fc:	01a101a1 	.word	0x01a101a1
+2123: 258:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2162: 2c2:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2400: 548:	00000000 	.word	0x00000000
+2543:  6c:	019f0079 	.word	0x019f0079
+2544:  70:	019f00de 	.word	0x019f00de
+2545:  74:	019f019f 	.word	0x019f019f
+2546:  78:	0154019f 	.word	0x0154019f
+2580:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2621: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2857: 3bc:	00000000 	.word	0x00000000
+3000:  6c:	019f0079 	.word	0x019f0079
+3001:  70:	019f00de 	.word	0x019f00de
+3002:  74:	019f019f 	.word	0x019f019f
+3003:  78:	0154019f 	.word	0x0154019f
+3037:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3078: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+3314: 3bc:	00000000 	.word	0x00000000
+VECTOR_VCMP=0
+VECTOR_VPSEL=0
+VECTOR_VSTRB=0
+
+===== DISASSEMBLY: EXISTING_U55_128_OBJECT_all_D =====
+OBJECT=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/source/comparisons.cc.obj
+OPTIONS=-D -C
+OBJDUMP_EXIT=0
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/disassembler_probe_20261222_100535/EXISTING_U55_128_OBJECT_all_D.txt
+663: 1a2:	eef4 7a48 	vcmp.f32	s15, s16
+702: 20c:	eeb4 7a67 	vcmp.f32	s14, s15
+1186: 192:	eef4 7a48 	vcmp.f32	s15, s16
+1225: 1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1641:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1682: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2250: 258:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2289: 2c2:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2707:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2748: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+3164:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3205: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+VECTOR_VCMP=0
+VECTOR_VPSEL=0
+VECTOR_VSTRB=0
+
+===== DISASSEMBLY: EXISTING_U55_128_OBJECT_explicit_arch_thumb =====
+OBJECT=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/source/comparisons.cc.obj
+OPTIONS=-d -C -marmv8.1-m.main -Mforce-thumb
+OBJDUMP_EXIT=0
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/disassembler_probe_20261222_100535/EXISTING_U55_128_OBJECT_explicit_arch_thumb.txt
+88:  b0:	00000099 	.word	0x00000099
+89:  b4:	00000000 	.word	0x00000000
+90:  b8:	00000082 	.word	0x00000082
+91:  bc:	000000ab 	.word	0x000000ab
+165:  68:	c0000001 	.word	0xc0000001
+423:  6c:	020400dd 	.word	0x020400dd
+424:  70:	02040142 	.word	0x02040142
+425:  74:	02040009 	.word	0x02040009
+426:  78:	01ba0204 	.word	0x01ba0204
+535: 1a2:	eef4 7a48 	vcmp.f32	s15, s16
+574: 20c:	eeb4 7a67 	vcmp.f32	s14, s15
+809: 484:	00000000 	.word	0x00000000
+951:  6c:	01fb00d5 	.word	0x01fb00d5
+952:  70:	01fb0139 	.word	0x01fb0139
+953:  74:	01fb0009 	.word	0x01fb0009
+954:  78:	01b101fb 	.word	0x01b101fb
+1059: 192:	eef4 7a48 	vcmp.f32	s15, s16
+1098: 1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1334: 474:	00000000 	.word	0x00000000
+1477:  6c:	019f0079 	.word	0x019f0079
+1478:  70:	019f00de 	.word	0x019f00de
+1479:  74:	019f019f 	.word	0x019f019f
+1480:  78:	0154019f 	.word	0x0154019f
+1514:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1555: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+1791: 3bc:	00000000 	.word	0x00000000
+1983:  de:	ee35 1f44 	vcmp.f32	ge, q2, r4
+1987:  ec:	fe33 4f01 	vpsel	q2, q1, q0
+1989:  f2:	ec82 4f06 	vstrb.32	q2, [r2, q3]
+2056: 194:	ee35 1f44 	vcmp.f32	ge, q2, r4
+2060: 1a2:	fe33 4f01 	vpsel	q2, q1, q0
+2062: 1a8:	ec82 4f06 	vstrb.32	q2, [r2, q3]
+2087: 1f0:	00750009 	.word	0x00750009
+2088: 1f4:	00e001a1 	.word	0x00e001a1
+2089: 1f8:	01a101a1 	.word	0x01a101a1
+2090: 1fc:	01a101a1 	.word	0x01a101a1
+2123: 258:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2162: 2c2:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2400: 548:	00000000 	.word	0x00000000
+2543:  6c:	019f0079 	.word	0x019f0079
+2544:  70:	019f00de 	.word	0x019f00de
+2545:  74:	019f019f 	.word	0x019f019f
+2546:  78:	0154019f 	.word	0x0154019f
+2580:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2621: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2857: 3bc:	00000000 	.word	0x00000000
+3000:  6c:	019f0079 	.word	0x019f0079
+3001:  70:	019f00de 	.word	0x019f00de
+3002:  74:	019f019f 	.word	0x019f019f
+3003:  78:	0154019f 	.word	0x0154019f
+3037:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3078: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+3314: 3bc:	00000000 	.word	0x00000000
+VECTOR_VCMP=2
+VECTOR_VPSEL=2
+VECTOR_VSTRB=2
+
+============================================================
+OBJECT IDENTITY: TEMPORARY_CXX_OBJECT
+============================================================
+a4a3af94712ce860486c417d8149aa307405b400bcc3bafbb934b2d8ab12da69  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/object_verify_20261222_095137/comparisons_v37_temp.obj
+  Tag_CPU_name: "cortex-m55"
+  Tag_CPU_arch: v8.1-M.mainline
+  Tag_FP_arch: FPv5/FP-D16 for ARMv8
+  Tag_MVE_arch: MVE Integer and FP
+
+===== DISASSEMBLY: TEMPORARY_CXX_OBJECT_default_d =====
+OBJECT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/object_verify_20261222_095137/comparisons_v37_temp.obj
+OPTIONS=-d -C
+OBJDUMP_EXIT=0
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/disassembler_probe_20261222_100535/TEMPORARY_CXX_OBJECT_default_d.txt
+88:  b0:	00000099 	.word	0x00000099
+89:  b4:	00000000 	.word	0x00000000
+90:  b8:	00000082 	.word	0x00000082
+91:  bc:	000000ab 	.word	0x000000ab
+165:  68:	c0000001 	.word	0xc0000001
+423:  6c:	020400dd 	.word	0x020400dd
+424:  70:	02040142 	.word	0x02040142
+425:  74:	02040009 	.word	0x02040009
+426:  78:	01ba0204 	.word	0x01ba0204
+535: 1a2:	eef4 7a48 	vcmp.f32	s15, s16
+574: 20c:	eeb4 7a67 	vcmp.f32	s14, s15
+809: 484:	00000000 	.word	0x00000000
+951:  6c:	01fb00d5 	.word	0x01fb00d5
+952:  70:	01fb0139 	.word	0x01fb0139
+953:  74:	01fb0009 	.word	0x01fb0009
+954:  78:	01b101fb 	.word	0x01b101fb
+1059: 192:	eef4 7a48 	vcmp.f32	s15, s16
+1098: 1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1334: 474:	00000000 	.word	0x00000000
+1477:  6c:	019f0079 	.word	0x019f0079
+1478:  70:	019f00de 	.word	0x019f00de
+1479:  74:	019f019f 	.word	0x019f019f
+1480:  78:	0154019f 	.word	0x0154019f
+1514:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1555: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+1791: 3bc:	00000000 	.word	0x00000000
+2087: 1f0:	00750009 	.word	0x00750009
+2088: 1f4:	00e001a1 	.word	0x00e001a1
+2089: 1f8:	01a101a1 	.word	0x01a101a1
+2090: 1fc:	01a101a1 	.word	0x01a101a1
+2123: 258:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2162: 2c2:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2400: 548:	00000000 	.word	0x00000000
+2543:  6c:	019f0079 	.word	0x019f0079
+2544:  70:	019f00de 	.word	0x019f00de
+2545:  74:	019f019f 	.word	0x019f019f
+2546:  78:	0154019f 	.word	0x0154019f
+2580:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2621: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2857: 3bc:	00000000 	.word	0x00000000
+3000:  6c:	019f0079 	.word	0x019f0079
+3001:  70:	019f00de 	.word	0x019f00de
+3002:  74:	019f019f 	.word	0x019f019f
+3003:  78:	0154019f 	.word	0x0154019f
+3037:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3078: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+3314: 3bc:	00000000 	.word	0x00000000
+VECTOR_VCMP=0
+VECTOR_VPSEL=0
+VECTOR_VSTRB=0
+
+===== DISASSEMBLY: TEMPORARY_CXX_OBJECT_all_D =====
+OBJECT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/object_verify_20261222_095137/comparisons_v37_temp.obj
+OPTIONS=-D -C
+OBJDUMP_EXIT=0
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/disassembler_probe_20261222_100535/TEMPORARY_CXX_OBJECT_all_D.txt
+663: 1a2:	eef4 7a48 	vcmp.f32	s15, s16
+702: 20c:	eeb4 7a67 	vcmp.f32	s14, s15
+1186: 192:	eef4 7a48 	vcmp.f32	s15, s16
+1225: 1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1641:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1682: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2250: 258:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2289: 2c2:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2707:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2748: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+3164:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3205: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+VECTOR_VCMP=0
+VECTOR_VPSEL=0
+VECTOR_VSTRB=0
+
+===== DISASSEMBLY: TEMPORARY_CXX_OBJECT_explicit_arch_thumb =====
+OBJECT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/object_verify_20261222_095137/comparisons_v37_temp.obj
+OPTIONS=-d -C -marmv8.1-m.main -Mforce-thumb
+OBJDUMP_EXIT=0
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/disassembler_probe_20261222_100535/TEMPORARY_CXX_OBJECT_explicit_arch_thumb.txt
+88:  b0:	00000099 	.word	0x00000099
+89:  b4:	00000000 	.word	0x00000000
+90:  b8:	00000082 	.word	0x00000082
+91:  bc:	000000ab 	.word	0x000000ab
+165:  68:	c0000001 	.word	0xc0000001
+423:  6c:	020400dd 	.word	0x020400dd
+424:  70:	02040142 	.word	0x02040142
+425:  74:	02040009 	.word	0x02040009
+426:  78:	01ba0204 	.word	0x01ba0204
+535: 1a2:	eef4 7a48 	vcmp.f32	s15, s16
+574: 20c:	eeb4 7a67 	vcmp.f32	s14, s15
+809: 484:	00000000 	.word	0x00000000
+951:  6c:	01fb00d5 	.word	0x01fb00d5
+952:  70:	01fb0139 	.word	0x01fb0139
+953:  74:	01fb0009 	.word	0x01fb0009
+954:  78:	01b101fb 	.word	0x01b101fb
+1059: 192:	eef4 7a48 	vcmp.f32	s15, s16
+1098: 1fc:	eeb4 7a67 	vcmp.f32	s14, s15
+1334: 474:	00000000 	.word	0x00000000
+1477:  6c:	019f0079 	.word	0x019f0079
+1478:  70:	019f00de 	.word	0x019f00de
+1479:  74:	019f019f 	.word	0x019f019f
+1480:  78:	0154019f 	.word	0x0154019f
+1514:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1555: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+1791: 3bc:	00000000 	.word	0x00000000
+1983:  de:	ee35 1f44 	vcmp.f32	ge, q2, r4
+1987:  ec:	fe33 4f01 	vpsel	q2, q1, q0
+1989:  f2:	ec82 4f06 	vstrb.32	q2, [r2, q3]
+2056: 194:	ee35 1f44 	vcmp.f32	ge, q2, r4
+2060: 1a2:	fe33 4f01 	vpsel	q2, q1, q0
+2062: 1a8:	ec82 4f06 	vstrb.32	q2, [r2, q3]
+2087: 1f0:	00750009 	.word	0x00750009
+2088: 1f4:	00e001a1 	.word	0x00e001a1
+2089: 1f8:	01a101a1 	.word	0x01a101a1
+2090: 1fc:	01a101a1 	.word	0x01a101a1
+2123: 258:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2162: 2c2:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2400: 548:	00000000 	.word	0x00000000
+2543:  6c:	019f0079 	.word	0x019f0079
+2544:  70:	019f00de 	.word	0x019f00de
+2545:  74:	019f019f 	.word	0x019f019f
+2546:  78:	0154019f 	.word	0x0154019f
+2580:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+2621: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+2857: 3bc:	00000000 	.word	0x00000000
+3000:  6c:	019f0079 	.word	0x019f0079
+3001:  70:	019f00de 	.word	0x019f00de
+3002:  74:	019f019f 	.word	0x019f019f
+3003:  78:	0154019f 	.word	0x0154019f
+3037:  d8:	eeb4 8ae7 	vcmpe.f32	s16, s15
+3078: 144:	eeb4 7ae7 	vcmpe.f32	s14, s15
+3314: 3bc:	00000000 	.word	0x00000000
+VECTOR_VCMP=2
+VECTOR_VPSEL=2
+VECTOR_VSTRB=2
+
+============================================================
+PROBE COMPLETE
+============================================================
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+EXISTING_OBJECT_MODIFIED=NO
+ARTIFACTS=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/disassembler_probe_20261222_100535
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_v37_mve_disassembler_probe_20261222_100535.log
+
+Please share:
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_v37_mve_disassembler_probe_20261222_100535.log
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

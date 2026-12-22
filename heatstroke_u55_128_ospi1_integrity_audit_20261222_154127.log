@@ -1,0 +1,1200 @@
+============================================================
+HEAT-STROKE U55-128 — OSPI1 INTEGRITY AUDIT
+============================================================
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+NPU=ethos-u55-128
+EXPECTED_MODEL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+MODEL_BYTES=9690576
+PACK_OFFSET=0x93e000
+PACK_BYTES=46135712
+MODEL_TO_PACK_GAP_BYTES=560
+COMBINED_IMAGE_MIN_BYTES=55826848
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_ospi1_integrity_audit_20261222_154127.log
+FLASH=NO
+ERASE=NO
+OSPI1_WRITE=NO
+
+===== 1. LOCAL MODEL VALIDATION =====
+MODEL=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+MODEL_EXPECTED_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+MODEL_ACTUAL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+MODEL_EXPECTED_BYTES=9690576
+MODEL_ACTUAL_BYTES=9690576
+[PASS] Local U55-128 model identity
+
+===== 2. MODEL / PACK ADDRESS GEOMETRY =====
+MODEL_START_OFFSET=0x00000000
+MODEL_END_OFFSET=0x93ddd0
+PACK_START_OFFSET=0x93e000
+GAP_BYTES=560
+PACK_END_OFFSET=0x353d9a0
+[WARNING] Unexpected model-to-pack gap
+
+===== 3. SEARCH FOR LOCAL OSPI1 IMAGE FILES =====
+[PASS] Candidate image files found:
+/home/user/sdk-alif/beeinventor/test_heatstroke/checkpoints/heatstroke_tcn_v6_op75_verified_before_mirrorpad_stageA_20261205_175028/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/deployment/heatstroke_tcn_v6_e8_u55_128_20261121_220242/program/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/generated_multisample_ospi_pack_20261210_115500_645480/ospi1_multisample_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_artifacts_20261219_113931/heatstroke_all449_data_pack_u55_256.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_artifacts_20261219_113931/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/heatstroke_all449_data_pack_u55_256.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/heatstroke_u55_256_rtss_hp_ospi1_model.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair3_artifacts_20261219_201326/heatstroke_all449_data_pack_u55_256.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair3_artifacts_20261219_201326/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504_artifacts/heatstroke_all449_data_pack_u55_256.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632_artifacts/heatstroke_all449_data_pack_u55_256.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036_artifacts/heatstroke_all449_data_pack_u55_256.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_artifacts_20261219_212817/heatstroke_all449_data_pack_u55_256.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_artifacts_20261219_212817/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/heatstroke_all449_data_pack_u55_256.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_backup_20261212_133842/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_backup_20261212_134037/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry6_pre_isr_pipeline_backup_20261213_152544/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_broadcast_to_build_backup_20261123_161034/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_ethosu_u55_backup_20261123_164834/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162002/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162251/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_build_backup_fcfix_20261123_153726/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_pre_fc_rebuild_20261123_153945/ospi1.bin
+
+===== 4. INSPECT COMBINED IMAGE MODEL AND PACK REGIONS =====
+EXPECTED_MODEL_LOCAL_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+EXPECTED_MODEL_LOCAL_BYTES=9690576
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/checkpoints/heatstroke_tcn_v6_op75_verified_before_mirrorpad_stageA_20261205_175028/ospi1.bin
+IMAGE_BYTES=9690576
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a8 01 00 00 9c 01 00 00 84 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 04 02 00 00 5b 00 00 00 7c dd 93 00 40 e0 92 00 0c d2 92 00 e8 d1 92 00
+FIRST_96_BYTES_ASCII=(...TFL3....................................................................[...|...@...........
+IMAGE_MODEL_REGION_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+IMAGE_MODEL_REGION_BYTES=9690576
+[PASS] Image model region exactly matches local model
+[WARNING] Image is too small to reach pack offset
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/deployment/heatstroke_tcn_v6_e8_u55_128_20261121_220242/program/ospi1.bin
+IMAGE_BYTES=9789936
+FIRST_96_BYTES_HEX=1c 00 00 00 54 46 4c 33 00 00 12 00 1c 00 18 00 14 00 10 00 0c 00 08 00 00 00 04 00 12 00 00 00 18 00 00 00 70 00 00 00 a4 5f 95 00 30 9f 94 00 b8 5f 95 00 03 00 00 00 02 00 00 00 38 00 00 00 04 00 00 00 d8 ff ff ff 92 00 00 00 04 00 00 00 17 00 00 00 4f 66 66 6c 69 6e 65 4d 65 6d 6f 72
+FIRST_96_BYTES_ASCII=....TFL3............................p...._..0...._..........8.......................OfflineMemor
+IMAGE_MODEL_REGION_SHA=1c2ee370a3c584f74c4766aeb04e1e06f86b138c874e00fc3752856f09bc2ec3
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=4731f162c51ed9c48e630aff6acb2136484e70656aae8fc8f439050c0adad870
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/heatstroke_all449_data_pack.bin
+IMAGE_BYTES=46135712
+FIRST_96_BYTES_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 06 81 cb 13 54 4c 45 6d c8 ab ab bf 8b 7b 3b 6a ee ab 95 b9 39 a5 2a f7 bd 53 09 09 65 06 d6 81 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02
+FIRST_96_BYTES_ASCII=HSMS11..........@...@....p..........TLEm.....{;j....9.*..S..e.......Z)5.............l.h.s.v.h.|.
+IMAGE_MODEL_REGION_SHA=950a6090c776b8dc773ee038fde255edf61ecce750d76c50694a4176e785d640
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=74 b3 bc be 78 dc ff bf 00 3c 1c c6 20 34 c2 3e de f0 b4 be 00 34 1c c6 f1 84 b8 be 16 b9 fc bf 00 3c 1c c6 b4 9a c2 3e 89 e9 b4 be 00 34 1c c6 0b 28 a0 be 1e 87 f8 bf 00 3c 1c c6 06 f7 c2 3e 9f f0 b4 be 00 34 1c c6 79 dc 61 be 4d 3e f9 bf 00 3c 1c c6 17 49 c3 3e 20 06 b5 be 00 34 1c c6 b3 c5 22 be f8 5d f6 bf 00 3c 1c c6 e5 90 c3 3e 0b 2a b5 be 00 34 1c c6 af ba e7 bd ca e0 f2 bf 00 3c 1c c6 71 ce c3 3e 60 5c b5 be 00 34 1c c6 e9 74 e2 bd b4 89 ee bf 00 3c 1c c6 bb 01 c4 3e 21 9d b5 be 00 34 1c c6 1c f4 33 be a5 91 ec bf 00 3c 1c c6 c3 2a c4 3e 4b ec b5 be 00 34 1c c6 9e 39 5b be 54 ca e3 bf 00 3c 1c c6 89 49 c4 3e e0 49 b6 be 00 34 1c c6 5d e2 8e be 46 f1 db bf 00 3c 1c c6 0d 5e c4 3e e0 b5 b6 be 00 34 1c c6 7c f9 a1 be b0 d7 d9 bf 00 3c 1c c6 4f 68 c4 3e 4a 30 b7 be 00 34 1c c6 0a 85 ac be 5b 71 d1 bf 00 3c 1c c6 4f 68 c4 3e 1f b9 b7 be 00 34 1c c6 fa ed 91 be b4 c5 ce bf 00 3c 1c c6 4f 68 c4 3e f4 41 b8 be 00 34 1c c6 bb 90 a5 be e4 9b c9 bf 00 3c 1c c6 4f 68 c4 3e c9 ca b8 be 00 34 1c c6 37 a8 8a be 3d 1a c2 bf 00 3c 1c c6 4f 68 c4 3e 9e 53 b9 be 00 34 1c c6 66 7f 5f be 97 b3 bd bf 00 3c 1c c6 4f 68 c4 3e 73 dc b9 be 00 34 1c c6 c7 ad 74 be 23 fe b9 bf 00 3c 1c c6 4f 68 c4 3e 47 65 ba be 00 34 1c c6 46 7f 6f be 3c 19 b8 bf 00 3c 1c c6 4f 68 c4 3e 1c ee ba be 00 34 1c c6 1e 28 97 be 51 1f b3 bf 00 3c 1c c6 4f 68 c4 3e f1 76 bb be 00 34 1c c6 3c 28 88 be a4 ee a9 bf 00 3c 1c c6 4f 68 c4 3e c6 ff bb be 00 34 1c c6 49 05 8d be fa 76 99 bf 00 3c 1c c6 4f 68 c4 3e 9b 88 bc be 00 34 1c c6 f5 6d 94 be 37 9f 8c bf 00 3c 1c c6 4f 68 c4 3e 70 11 bd be 00 34 1c c6 7a 9c 97 be 3c 08 86 bf 00 3c 1c c6 4f 68 c4 3e 44 9a bd be 00 34 1c c6 34 d6 d0 be 30 e6 79 bf
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+IMAGE_BYTES=55828480
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a8 01 00 00 9c 01 00 00 84 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 04 02 00 00 5b 00 00 00 7c dd 93 00 40 e0 92 00 0c d2 92 00 e8 d1 92 00
+FIRST_96_BYTES_ASCII=(...TFL3....................................................................[...|...@...........
+IMAGE_MODEL_REGION_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+IMAGE_MODEL_REGION_BYTES=9690576
+[PASS] Image model region exactly matches local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 06 81 cb 13 54 4c 45 6d c8 ab ab bf 8b 7b 3b 6a ee ab 95 b9 39 a5 2a f7 bd 53 09 09 65 06 d6 81 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00 01 00 00 00 5b 29 35 01 0e 01 0e 01 0e 01 0b 01 0e 01 0e 01 76 02 76 02 76 02 79 02 76 02 76 02 a0 01 02 00 00 56 02 00 20 6b 02 00 50 95 02 00 a0 95 02 00 60 3e 03 00 83 ac fa 43 20 91 01 00 02 00 00 00 5c 29 35 01 0e 01 0e 01 0e 01 28 01 0e 01 0e 01 76 02 76 02 76 02 5c 02 76 02 76 02 c0 92 03 00 20 e7 03 00 40 fc 03 00 70 26 04 00 c0 26 04 00 80 cf 04 00 15 f0 fb d6 20 91 01 00 03 00 00 00 5d 29 35 01 0e 01 0e 01 0e 01 22 01 ff 00 17 01 76 02 76 02 76 02 62 02 85 02 6d 02 e0 23 05 00 40 78 05 00 60 8d 05 00 90 b7 05 00 e0 b7 05 00 a0 60 06 00 f7 ed d9 57 20 91 01 00 04 00 00 00 5e 29 35 01 2a 01 13 01 29 01 0e 01 05 01 0d 01 5a 02 71 02 5b 02 76 02 7f 02 77 02 00 b5 06 00 60 09 07 00 80 1e 07 00 b0 48 07 00 00 49 07 00 c0 f1 07 00 cb 5c 87 d8 20 91 01 00 05 00 00 00 5f 29 35 01 2c 01 2c 01 2c 01 63 00 63 00 63 00 58 02 58 02 58 02 21 03 21 03 21 03 20 46 08 00 80 9a 08 00 a0 af 08 00 d0 d9 08 00 20 da 08 00 e0 82 09 00 a7 69 c6 e5 20 91 01 00 06 00 00 00 60 29 35 01 0d 01 0e 01 01 01 22 01 22 01 22 01 77 02 76 02 83 02 62 02 62 02 62 02 40 d7 09 00 a0 2b 0a 00 c0 40 0a 00 f0 6a 0a 00 40 6b 0a 00 00 14 0b 00 07 60 e3 1e 20 91 01 00 07 00 00 00 61 29 35 01 04 01 0e 01 02 01 13 01 16 01 02 01 80 02 76 02 82 02 71 02 6e 02 82 02 60 68 0b 00 c0 bc 0b 00 e0 d1 0b 00 10 fc 0b 00
+MODEL_PACK_GAP_BYTES=560
+PACK_PREFIX_128_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 06 81 cb 13 54 4c 45 6d c8 ab ab bf 8b 7b 3b 6a ee ab 95 b9 39 a5 2a f7 bd 53 09 09 65 06 d6 81 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00
+PACK_PREFIX_128_ASCII=HSMS11..........@...@....p..........TLEm.....{;j....9.*..S..e.......Z)5.............l.h.s.v.h.|..p..........0.......@.....#A ...
+PACK_REGION_BYTES=46135712
+PACK_REGION_SHA=cf511401a106cfdd96e8db32d18505933ab9d3634f7884dddb0616ffdec070e4
+[PASS] Image is large enough for expected model and pack regions
+WHOLE_IMAGE_SHA=5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/generated_multisample_ospi_pack_20261210_115500_645480/ospi1_multisample_combined.bin
+IMAGE_BYTES=10821632
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a8 01 00 00 9c 01 00 00 84 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 04 02 00 00 5b 00 00 00 7c dd 93 00 40 e0 92 00 0c d2 92 00 e8 d1 92 00
+FIRST_96_BYTES_ASCII=(...TFL3....................................................................[...|...@...........
+IMAGE_MODEL_REGION_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+IMAGE_MODEL_REGION_BYTES=9690576
+[PASS] Image model region exactly matches local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 0b 00 00 00 40 00 00 00 40 00 00 00 00 03 00 00 60 3f 11 00 06 81 cb 13 54 4c 45 6d c8 ab ab bf 8b 7b 3b 6a ee ab 95 b9 39 a5 2a f7 bd 53 09 09 65 06 d6 81 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 00 03 00 00 60 57 00 00 80 6c 00 00 b0 96 00 00 00 97 00 00 c0 3f 01 00 84 1a 23 41 20 91 01 00 32 00 00 00 8c 29 35 01 32 01 0f 01 0e 01 23 01 0e 01 19 01 52 02 75 02 76 02 61 02 76 02 6b 02 20 94 01 00 80 e8 01 00 a0 fd 01 00 d0 27 02 00 20 28 02 00 e0 d0 02 00 fa f2 13 9b 20 91 01 00 64 00 00 00 be 29 35 01 84 03 13 01 12 01 14 01 0e 01 19 01 00 00 71 02 72 02 70 02 76 02 6b 02 40 25 03 00 a0 79 03 00 c0 8e 03 00 f0 b8 03 00 40 b9 03 00 00 62 04 00 85 08 8a 96 20 91 01 00 96 00 00 00 f0 29 35 01 0e 01 18 01 13 01 84 03 84 03 84 03 76 02 6c 02 71 02 00 00 00 00 00 00 60 b6 04 00 c0 0a 05 00 e0 1f 05 00 10 4a 05 00 60 4a 05 00 20 f3 05 00 b9 13 b9 72 20 91 01 00 c8 00 00 00 22 2a 35 01 22 01 0e 01 0e 01 84 03 84 03 84 03 62 02 76 02 76 02 00 00 00 00 00 00 80 47 06 00 e0 9b 06 00 00 b1 06 00 30 db 06 00 80 db 06 00 40 84 07 00 4a b9 34 b6 20 91 01 00 fa 00 00 00 54 2a 35 01 0e 01 0e 01 ff 00 0e 01 13 01 0e 01 76 02 76 02 85 02 76 02 71 02 76 02 a0 d8 07 00 00 2d 08 00 20 42 08 00 50 6c 08 00 a0 6c 08 00 60 15 09 00 54 4d 3e 43 20 91 01 00 2c 01 00 00 86 2a 35 01 84 03 08 01 1d 01 07 01 0e 01 0e 01 00 00 7c 02 67 02 7d 02 76 02 76 02 c0 69 09 00 20 be 09 00 40 d3 09 00 70 fd 09 00 c0 fd 09 00 80 a6 0a 00 90 9c 50 e6 20 91 01 00 3d 01 00 00 97 2a 35 01 0e 01 0e 01 f3 00 84 03 84 03 84 03 76 02 76 02 91 02 00 00 00 00 00 00 e0 fa 0a 00 40 4f 0b 00 60 64 0b 00 90 8e 0b 00
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=897cb02d0de89a85df455cb341c61b90158b12c09b19e5ad68cf885c06f8bf79
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_artifacts_20261219_113931/heatstroke_all449_data_pack_u55_256.bin
+IMAGE_BYTES=46135712
+FIRST_96_BYTES_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02
+FIRST_96_BYTES_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|.
+IMAGE_MODEL_REGION_SHA=40a85a29676d71545625869b196a4c41e5801124cc4b7a28b41d6634224a4269
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=74 b3 bc be 78 dc ff bf 00 3c 1c c6 20 34 c2 3e de f0 b4 be 00 34 1c c6 f1 84 b8 be 16 b9 fc bf 00 3c 1c c6 b4 9a c2 3e 89 e9 b4 be 00 34 1c c6 0b 28 a0 be 1e 87 f8 bf 00 3c 1c c6 06 f7 c2 3e 9f f0 b4 be 00 34 1c c6 79 dc 61 be 4d 3e f9 bf 00 3c 1c c6 17 49 c3 3e 20 06 b5 be 00 34 1c c6 b3 c5 22 be f8 5d f6 bf 00 3c 1c c6 e5 90 c3 3e 0b 2a b5 be 00 34 1c c6 af ba e7 bd ca e0 f2 bf 00 3c 1c c6 71 ce c3 3e 60 5c b5 be 00 34 1c c6 e9 74 e2 bd b4 89 ee bf 00 3c 1c c6 bb 01 c4 3e 21 9d b5 be 00 34 1c c6 1c f4 33 be a5 91 ec bf 00 3c 1c c6 c3 2a c4 3e 4b ec b5 be 00 34 1c c6 9e 39 5b be 54 ca e3 bf 00 3c 1c c6 89 49 c4 3e e0 49 b6 be 00 34 1c c6 5d e2 8e be 46 f1 db bf 00 3c 1c c6 0d 5e c4 3e e0 b5 b6 be 00 34 1c c6 7c f9 a1 be b0 d7 d9 bf 00 3c 1c c6 4f 68 c4 3e 4a 30 b7 be 00 34 1c c6 0a 85 ac be 5b 71 d1 bf 00 3c 1c c6 4f 68 c4 3e 1f b9 b7 be 00 34 1c c6 fa ed 91 be b4 c5 ce bf 00 3c 1c c6 4f 68 c4 3e f4 41 b8 be 00 34 1c c6 bb 90 a5 be e4 9b c9 bf 00 3c 1c c6 4f 68 c4 3e c9 ca b8 be 00 34 1c c6 37 a8 8a be 3d 1a c2 bf 00 3c 1c c6 4f 68 c4 3e 9e 53 b9 be 00 34 1c c6 66 7f 5f be 97 b3 bd bf 00 3c 1c c6 4f 68 c4 3e 73 dc b9 be 00 34 1c c6 c7 ad 74 be 23 fe b9 bf 00 3c 1c c6 4f 68 c4 3e 47 65 ba be 00 34 1c c6 46 7f 6f be 3c 19 b8 bf 00 3c 1c c6 4f 68 c4 3e 1c ee ba be 00 34 1c c6 1e 28 97 be 51 1f b3 bf 00 3c 1c c6 4f 68 c4 3e f1 76 bb be 00 34 1c c6 3c 28 88 be a4 ee a9 bf 00 3c 1c c6 4f 68 c4 3e c6 ff bb be 00 34 1c c6 49 05 8d be fa 76 99 bf 00 3c 1c c6 4f 68 c4 3e 9b 88 bc be 00 34 1c c6 f5 6d 94 be 37 9f 8c bf 00 3c 1c c6 4f 68 c4 3e 70 11 bd be 00 34 1c c6 7a 9c 97 be 3c 08 86 bf 00 3c 1c c6 4f 68 c4 3e 44 9a bd be 00 34 1c c6 34 d6 d0 be 30 e6 79 bf
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_artifacts_20261219_113931/ospi1_heatstroke_u55_256_all449_combined.bin
+IMAGE_BYTES=55828480
+FIRST_96_BYTES_HEX=20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a0 01 00 00 94 01 00 00 7c 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 fc 01 00 00 59 00 00 00 84 db 93 00 48 de 92 00 14 d0 92 00 f0 cf 92 00 7c 7b 92 00 48 7b 92 00
+FIRST_96_BYTES_ASCII= ...TFL3........................................|...................Y.......H...........|{..H{..
+IMAGE_MODEL_REGION_SHA=a2581d4acbf939b094d0d36762cc64a40943a379c75d66fe3e04f47b7e1e39d4
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00 01 00 00 00 5b 29 35 01 0e 01 0e 01 0e 01 0b 01 0e 01 0e 01 76 02 76 02 76 02 79 02 76 02 76 02 a0 01 02 00 00 56 02 00 20 6b 02 00 50 95 02 00 a0 95 02 00 60 3e 03 00 83 ac fa 43 20 91 01 00 02 00 00 00 5c 29 35 01 0e 01 0e 01 0e 01 28 01 0e 01 0e 01 76 02 76 02 76 02 5c 02 76 02 76 02 c0 92 03 00 20 e7 03 00 40 fc 03 00 70 26 04 00 c0 26 04 00 80 cf 04 00 15 f0 fb d6 20 91 01 00 03 00 00 00 5d 29 35 01 0e 01 0e 01 0e 01 22 01 ff 00 17 01 76 02 76 02 76 02 62 02 85 02 6d 02 e0 23 05 00 40 78 05 00 60 8d 05 00 90 b7 05 00 e0 b7 05 00 a0 60 06 00 f7 ed d9 57 20 91 01 00 04 00 00 00 5e 29 35 01 2a 01 13 01 29 01 0e 01 05 01 0d 01 5a 02 71 02 5b 02 76 02 7f 02 77 02 00 b5 06 00 60 09 07 00 80 1e 07 00 b0 48 07 00 00 49 07 00 c0 f1 07 00 cb 5c 87 d8 20 91 01 00 05 00 00 00 5f 29 35 01 2c 01 2c 01 2c 01 63 00 63 00 63 00 58 02 58 02 58 02 21 03 21 03 21 03 20 46 08 00 80 9a 08 00 a0 af 08 00 d0 d9 08 00 20 da 08 00 e0 82 09 00 a7 69 c6 e5 20 91 01 00 06 00 00 00 60 29 35 01 0d 01 0e 01 01 01 22 01 22 01 22 01 77 02 76 02 83 02 62 02 62 02 62 02 40 d7 09 00 a0 2b 0a 00 c0 40 0a 00 f0 6a 0a 00 40 6b 0a 00 00 14 0b 00 07 60 e3 1e 20 91 01 00 07 00 00 00 61 29 35 01 04 01 0e 01 02 01 13 01 16 01 02 01 80 02 76 02 82 02 71 02 6e 02 82 02 60 68 0b 00 c0 bc 0b 00 e0 d1 0b 00 10 fc 0b 00
+MODEL_PACK_GAP_BYTES=560
+PACK_PREFIX_128_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00
+PACK_PREFIX_128_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|..p..........0.......@.....#A ...
+PACK_REGION_BYTES=46135712
+PACK_REGION_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+[PASS] Image is large enough for expected model and pack regions
+WHOLE_IMAGE_SHA=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/heatstroke_all449_data_pack_u55_256.bin
+IMAGE_BYTES=46135712
+FIRST_96_BYTES_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02
+FIRST_96_BYTES_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|.
+IMAGE_MODEL_REGION_SHA=40a85a29676d71545625869b196a4c41e5801124cc4b7a28b41d6634224a4269
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=74 b3 bc be 78 dc ff bf 00 3c 1c c6 20 34 c2 3e de f0 b4 be 00 34 1c c6 f1 84 b8 be 16 b9 fc bf 00 3c 1c c6 b4 9a c2 3e 89 e9 b4 be 00 34 1c c6 0b 28 a0 be 1e 87 f8 bf 00 3c 1c c6 06 f7 c2 3e 9f f0 b4 be 00 34 1c c6 79 dc 61 be 4d 3e f9 bf 00 3c 1c c6 17 49 c3 3e 20 06 b5 be 00 34 1c c6 b3 c5 22 be f8 5d f6 bf 00 3c 1c c6 e5 90 c3 3e 0b 2a b5 be 00 34 1c c6 af ba e7 bd ca e0 f2 bf 00 3c 1c c6 71 ce c3 3e 60 5c b5 be 00 34 1c c6 e9 74 e2 bd b4 89 ee bf 00 3c 1c c6 bb 01 c4 3e 21 9d b5 be 00 34 1c c6 1c f4 33 be a5 91 ec bf 00 3c 1c c6 c3 2a c4 3e 4b ec b5 be 00 34 1c c6 9e 39 5b be 54 ca e3 bf 00 3c 1c c6 89 49 c4 3e e0 49 b6 be 00 34 1c c6 5d e2 8e be 46 f1 db bf 00 3c 1c c6 0d 5e c4 3e e0 b5 b6 be 00 34 1c c6 7c f9 a1 be b0 d7 d9 bf 00 3c 1c c6 4f 68 c4 3e 4a 30 b7 be 00 34 1c c6 0a 85 ac be 5b 71 d1 bf 00 3c 1c c6 4f 68 c4 3e 1f b9 b7 be 00 34 1c c6 fa ed 91 be b4 c5 ce bf 00 3c 1c c6 4f 68 c4 3e f4 41 b8 be 00 34 1c c6 bb 90 a5 be e4 9b c9 bf 00 3c 1c c6 4f 68 c4 3e c9 ca b8 be 00 34 1c c6 37 a8 8a be 3d 1a c2 bf 00 3c 1c c6 4f 68 c4 3e 9e 53 b9 be 00 34 1c c6 66 7f 5f be 97 b3 bd bf 00 3c 1c c6 4f 68 c4 3e 73 dc b9 be 00 34 1c c6 c7 ad 74 be 23 fe b9 bf 00 3c 1c c6 4f 68 c4 3e 47 65 ba be 00 34 1c c6 46 7f 6f be 3c 19 b8 bf 00 3c 1c c6 4f 68 c4 3e 1c ee ba be 00 34 1c c6 1e 28 97 be 51 1f b3 bf 00 3c 1c c6 4f 68 c4 3e f1 76 bb be 00 34 1c c6 3c 28 88 be a4 ee a9 bf 00 3c 1c c6 4f 68 c4 3e c6 ff bb be 00 34 1c c6 49 05 8d be fa 76 99 bf 00 3c 1c c6 4f 68 c4 3e 9b 88 bc be 00 34 1c c6 f5 6d 94 be 37 9f 8c bf 00 3c 1c c6 4f 68 c4 3e 70 11 bd be 00 34 1c c6 7a 9c 97 be 3c 08 86 bf 00 3c 1c c6 4f 68 c4 3e 44 9a bd be 00 34 1c c6 34 d6 d0 be 30 e6 79 bf
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/heatstroke_u55_256_rtss_hp_ospi1_model.bin
+IMAGE_BYTES=9690064
+FIRST_96_BYTES_HEX=20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a0 01 00 00 94 01 00 00 7c 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 fc 01 00 00 59 00 00 00 84 db 93 00 48 de 92 00 14 d0 92 00 f0 cf 92 00 7c 7b 92 00 48 7b 92 00
+FIRST_96_BYTES_ASCII= ...TFL3........................................|...................Y.......H...........|{..H{..
+[WARNING] Image is smaller than model region
+[WARNING] Image is too small to reach pack offset
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/ospi1_heatstroke_u55_256_all449_combined.bin
+IMAGE_BYTES=55828480
+FIRST_96_BYTES_HEX=20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a0 01 00 00 94 01 00 00 7c 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 fc 01 00 00 59 00 00 00 84 db 93 00 48 de 92 00 14 d0 92 00 f0 cf 92 00 7c 7b 92 00 48 7b 92 00
+FIRST_96_BYTES_ASCII= ...TFL3........................................|...................Y.......H...........|{..H{..
+IMAGE_MODEL_REGION_SHA=a2581d4acbf939b094d0d36762cc64a40943a379c75d66fe3e04f47b7e1e39d4
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00 01 00 00 00 5b 29 35 01 0e 01 0e 01 0e 01 0b 01 0e 01 0e 01 76 02 76 02 76 02 79 02 76 02 76 02 a0 01 02 00 00 56 02 00 20 6b 02 00 50 95 02 00 a0 95 02 00 60 3e 03 00 83 ac fa 43 20 91 01 00 02 00 00 00 5c 29 35 01 0e 01 0e 01 0e 01 28 01 0e 01 0e 01 76 02 76 02 76 02 5c 02 76 02 76 02 c0 92 03 00 20 e7 03 00 40 fc 03 00 70 26 04 00 c0 26 04 00 80 cf 04 00 15 f0 fb d6 20 91 01 00 03 00 00 00 5d 29 35 01 0e 01 0e 01 0e 01 22 01 ff 00 17 01 76 02 76 02 76 02 62 02 85 02 6d 02 e0 23 05 00 40 78 05 00 60 8d 05 00 90 b7 05 00 e0 b7 05 00 a0 60 06 00 f7 ed d9 57 20 91 01 00 04 00 00 00 5e 29 35 01 2a 01 13 01 29 01 0e 01 05 01 0d 01 5a 02 71 02 5b 02 76 02 7f 02 77 02 00 b5 06 00 60 09 07 00 80 1e 07 00 b0 48 07 00 00 49 07 00 c0 f1 07 00 cb 5c 87 d8 20 91 01 00 05 00 00 00 5f 29 35 01 2c 01 2c 01 2c 01 63 00 63 00 63 00 58 02 58 02 58 02 21 03 21 03 21 03 20 46 08 00 80 9a 08 00 a0 af 08 00 d0 d9 08 00 20 da 08 00 e0 82 09 00 a7 69 c6 e5 20 91 01 00 06 00 00 00 60 29 35 01 0d 01 0e 01 01 01 22 01 22 01 22 01 77 02 76 02 83 02 62 02 62 02 62 02 40 d7 09 00 a0 2b 0a 00 c0 40 0a 00 f0 6a 0a 00 40 6b 0a 00 00 14 0b 00 07 60 e3 1e 20 91 01 00 07 00 00 00 61 29 35 01 04 01 0e 01 02 01 13 01 16 01 02 01 80 02 76 02 82 02 71 02 6e 02 82 02 60 68 0b 00 c0 bc 0b 00 e0 d1 0b 00 10 fc 0b 00
+MODEL_PACK_GAP_BYTES=560
+PACK_PREFIX_128_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00
+PACK_PREFIX_128_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|..p..........0.......@.....#A ...
+PACK_REGION_BYTES=46135712
+PACK_REGION_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+[PASS] Image is large enough for expected model and pack regions
+WHOLE_IMAGE_SHA=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair3_artifacts_20261219_201326/heatstroke_all449_data_pack_u55_256.bin
+IMAGE_BYTES=46135712
+FIRST_96_BYTES_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02
+FIRST_96_BYTES_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|.
+IMAGE_MODEL_REGION_SHA=40a85a29676d71545625869b196a4c41e5801124cc4b7a28b41d6634224a4269
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=74 b3 bc be 78 dc ff bf 00 3c 1c c6 20 34 c2 3e de f0 b4 be 00 34 1c c6 f1 84 b8 be 16 b9 fc bf 00 3c 1c c6 b4 9a c2 3e 89 e9 b4 be 00 34 1c c6 0b 28 a0 be 1e 87 f8 bf 00 3c 1c c6 06 f7 c2 3e 9f f0 b4 be 00 34 1c c6 79 dc 61 be 4d 3e f9 bf 00 3c 1c c6 17 49 c3 3e 20 06 b5 be 00 34 1c c6 b3 c5 22 be f8 5d f6 bf 00 3c 1c c6 e5 90 c3 3e 0b 2a b5 be 00 34 1c c6 af ba e7 bd ca e0 f2 bf 00 3c 1c c6 71 ce c3 3e 60 5c b5 be 00 34 1c c6 e9 74 e2 bd b4 89 ee bf 00 3c 1c c6 bb 01 c4 3e 21 9d b5 be 00 34 1c c6 1c f4 33 be a5 91 ec bf 00 3c 1c c6 c3 2a c4 3e 4b ec b5 be 00 34 1c c6 9e 39 5b be 54 ca e3 bf 00 3c 1c c6 89 49 c4 3e e0 49 b6 be 00 34 1c c6 5d e2 8e be 46 f1 db bf 00 3c 1c c6 0d 5e c4 3e e0 b5 b6 be 00 34 1c c6 7c f9 a1 be b0 d7 d9 bf 00 3c 1c c6 4f 68 c4 3e 4a 30 b7 be 00 34 1c c6 0a 85 ac be 5b 71 d1 bf 00 3c 1c c6 4f 68 c4 3e 1f b9 b7 be 00 34 1c c6 fa ed 91 be b4 c5 ce bf 00 3c 1c c6 4f 68 c4 3e f4 41 b8 be 00 34 1c c6 bb 90 a5 be e4 9b c9 bf 00 3c 1c c6 4f 68 c4 3e c9 ca b8 be 00 34 1c c6 37 a8 8a be 3d 1a c2 bf 00 3c 1c c6 4f 68 c4 3e 9e 53 b9 be 00 34 1c c6 66 7f 5f be 97 b3 bd bf 00 3c 1c c6 4f 68 c4 3e 73 dc b9 be 00 34 1c c6 c7 ad 74 be 23 fe b9 bf 00 3c 1c c6 4f 68 c4 3e 47 65 ba be 00 34 1c c6 46 7f 6f be 3c 19 b8 bf 00 3c 1c c6 4f 68 c4 3e 1c ee ba be 00 34 1c c6 1e 28 97 be 51 1f b3 bf 00 3c 1c c6 4f 68 c4 3e f1 76 bb be 00 34 1c c6 3c 28 88 be a4 ee a9 bf 00 3c 1c c6 4f 68 c4 3e c6 ff bb be 00 34 1c c6 49 05 8d be fa 76 99 bf 00 3c 1c c6 4f 68 c4 3e 9b 88 bc be 00 34 1c c6 f5 6d 94 be 37 9f 8c bf 00 3c 1c c6 4f 68 c4 3e 70 11 bd be 00 34 1c c6 7a 9c 97 be 3c 08 86 bf 00 3c 1c c6 4f 68 c4 3e 44 9a bd be 00 34 1c c6 34 d6 d0 be 30 e6 79 bf
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair3_artifacts_20261219_201326/ospi1_heatstroke_u55_256_all449_combined.bin
+IMAGE_BYTES=55828480
+FIRST_96_BYTES_HEX=20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a0 01 00 00 94 01 00 00 7c 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 fc 01 00 00 59 00 00 00 84 db 93 00 48 de 92 00 14 d0 92 00 f0 cf 92 00 7c 7b 92 00 48 7b 92 00
+FIRST_96_BYTES_ASCII= ...TFL3........................................|...................Y.......H...........|{..H{..
+IMAGE_MODEL_REGION_SHA=a2581d4acbf939b094d0d36762cc64a40943a379c75d66fe3e04f47b7e1e39d4
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00 01 00 00 00 5b 29 35 01 0e 01 0e 01 0e 01 0b 01 0e 01 0e 01 76 02 76 02 76 02 79 02 76 02 76 02 a0 01 02 00 00 56 02 00 20 6b 02 00 50 95 02 00 a0 95 02 00 60 3e 03 00 83 ac fa 43 20 91 01 00 02 00 00 00 5c 29 35 01 0e 01 0e 01 0e 01 28 01 0e 01 0e 01 76 02 76 02 76 02 5c 02 76 02 76 02 c0 92 03 00 20 e7 03 00 40 fc 03 00 70 26 04 00 c0 26 04 00 80 cf 04 00 15 f0 fb d6 20 91 01 00 03 00 00 00 5d 29 35 01 0e 01 0e 01 0e 01 22 01 ff 00 17 01 76 02 76 02 76 02 62 02 85 02 6d 02 e0 23 05 00 40 78 05 00 60 8d 05 00 90 b7 05 00 e0 b7 05 00 a0 60 06 00 f7 ed d9 57 20 91 01 00 04 00 00 00 5e 29 35 01 2a 01 13 01 29 01 0e 01 05 01 0d 01 5a 02 71 02 5b 02 76 02 7f 02 77 02 00 b5 06 00 60 09 07 00 80 1e 07 00 b0 48 07 00 00 49 07 00 c0 f1 07 00 cb 5c 87 d8 20 91 01 00 05 00 00 00 5f 29 35 01 2c 01 2c 01 2c 01 63 00 63 00 63 00 58 02 58 02 58 02 21 03 21 03 21 03 20 46 08 00 80 9a 08 00 a0 af 08 00 d0 d9 08 00 20 da 08 00 e0 82 09 00 a7 69 c6 e5 20 91 01 00 06 00 00 00 60 29 35 01 0d 01 0e 01 01 01 22 01 22 01 22 01 77 02 76 02 83 02 62 02 62 02 62 02 40 d7 09 00 a0 2b 0a 00 c0 40 0a 00 f0 6a 0a 00 40 6b 0a 00 00 14 0b 00 07 60 e3 1e 20 91 01 00 07 00 00 00 61 29 35 01 04 01 0e 01 02 01 13 01 16 01 02 01 80 02 76 02 82 02 71 02 6e 02 82 02 60 68 0b 00 c0 bc 0b 00 e0 d1 0b 00 10 fc 0b 00
+MODEL_PACK_GAP_BYTES=560
+PACK_PREFIX_128_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00
+PACK_PREFIX_128_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|..p..........0.......@.....#A ...
+PACK_REGION_BYTES=46135712
+PACK_REGION_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+[PASS] Image is large enough for expected model and pack regions
+WHOLE_IMAGE_SHA=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504_artifacts/heatstroke_all449_data_pack_u55_256.bin
+IMAGE_BYTES=46135712
+FIRST_96_BYTES_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02
+FIRST_96_BYTES_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|.
+IMAGE_MODEL_REGION_SHA=40a85a29676d71545625869b196a4c41e5801124cc4b7a28b41d6634224a4269
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=74 b3 bc be 78 dc ff bf 00 3c 1c c6 20 34 c2 3e de f0 b4 be 00 34 1c c6 f1 84 b8 be 16 b9 fc bf 00 3c 1c c6 b4 9a c2 3e 89 e9 b4 be 00 34 1c c6 0b 28 a0 be 1e 87 f8 bf 00 3c 1c c6 06 f7 c2 3e 9f f0 b4 be 00 34 1c c6 79 dc 61 be 4d 3e f9 bf 00 3c 1c c6 17 49 c3 3e 20 06 b5 be 00 34 1c c6 b3 c5 22 be f8 5d f6 bf 00 3c 1c c6 e5 90 c3 3e 0b 2a b5 be 00 34 1c c6 af ba e7 bd ca e0 f2 bf 00 3c 1c c6 71 ce c3 3e 60 5c b5 be 00 34 1c c6 e9 74 e2 bd b4 89 ee bf 00 3c 1c c6 bb 01 c4 3e 21 9d b5 be 00 34 1c c6 1c f4 33 be a5 91 ec bf 00 3c 1c c6 c3 2a c4 3e 4b ec b5 be 00 34 1c c6 9e 39 5b be 54 ca e3 bf 00 3c 1c c6 89 49 c4 3e e0 49 b6 be 00 34 1c c6 5d e2 8e be 46 f1 db bf 00 3c 1c c6 0d 5e c4 3e e0 b5 b6 be 00 34 1c c6 7c f9 a1 be b0 d7 d9 bf 00 3c 1c c6 4f 68 c4 3e 4a 30 b7 be 00 34 1c c6 0a 85 ac be 5b 71 d1 bf 00 3c 1c c6 4f 68 c4 3e 1f b9 b7 be 00 34 1c c6 fa ed 91 be b4 c5 ce bf 00 3c 1c c6 4f 68 c4 3e f4 41 b8 be 00 34 1c c6 bb 90 a5 be e4 9b c9 bf 00 3c 1c c6 4f 68 c4 3e c9 ca b8 be 00 34 1c c6 37 a8 8a be 3d 1a c2 bf 00 3c 1c c6 4f 68 c4 3e 9e 53 b9 be 00 34 1c c6 66 7f 5f be 97 b3 bd bf 00 3c 1c c6 4f 68 c4 3e 73 dc b9 be 00 34 1c c6 c7 ad 74 be 23 fe b9 bf 00 3c 1c c6 4f 68 c4 3e 47 65 ba be 00 34 1c c6 46 7f 6f be 3c 19 b8 bf 00 3c 1c c6 4f 68 c4 3e 1c ee ba be 00 34 1c c6 1e 28 97 be 51 1f b3 bf 00 3c 1c c6 4f 68 c4 3e f1 76 bb be 00 34 1c c6 3c 28 88 be a4 ee a9 bf 00 3c 1c c6 4f 68 c4 3e c6 ff bb be 00 34 1c c6 49 05 8d be fa 76 99 bf 00 3c 1c c6 4f 68 c4 3e 9b 88 bc be 00 34 1c c6 f5 6d 94 be 37 9f 8c bf 00 3c 1c c6 4f 68 c4 3e 70 11 bd be 00 34 1c c6 7a 9c 97 be 3c 08 86 bf 00 3c 1c c6 4f 68 c4 3e 44 9a bd be 00 34 1c c6 34 d6 d0 be 30 e6 79 bf
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+IMAGE_BYTES=55828480
+FIRST_96_BYTES_HEX=20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a0 01 00 00 94 01 00 00 7c 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 fc 01 00 00 59 00 00 00 84 db 93 00 48 de 92 00 14 d0 92 00 f0 cf 92 00 7c 7b 92 00 48 7b 92 00
+FIRST_96_BYTES_ASCII= ...TFL3........................................|...................Y.......H...........|{..H{..
+IMAGE_MODEL_REGION_SHA=a2581d4acbf939b094d0d36762cc64a40943a379c75d66fe3e04f47b7e1e39d4
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00 01 00 00 00 5b 29 35 01 0e 01 0e 01 0e 01 0b 01 0e 01 0e 01 76 02 76 02 76 02 79 02 76 02 76 02 a0 01 02 00 00 56 02 00 20 6b 02 00 50 95 02 00 a0 95 02 00 60 3e 03 00 83 ac fa 43 20 91 01 00 02 00 00 00 5c 29 35 01 0e 01 0e 01 0e 01 28 01 0e 01 0e 01 76 02 76 02 76 02 5c 02 76 02 76 02 c0 92 03 00 20 e7 03 00 40 fc 03 00 70 26 04 00 c0 26 04 00 80 cf 04 00 15 f0 fb d6 20 91 01 00 03 00 00 00 5d 29 35 01 0e 01 0e 01 0e 01 22 01 ff 00 17 01 76 02 76 02 76 02 62 02 85 02 6d 02 e0 23 05 00 40 78 05 00 60 8d 05 00 90 b7 05 00 e0 b7 05 00 a0 60 06 00 f7 ed d9 57 20 91 01 00 04 00 00 00 5e 29 35 01 2a 01 13 01 29 01 0e 01 05 01 0d 01 5a 02 71 02 5b 02 76 02 7f 02 77 02 00 b5 06 00 60 09 07 00 80 1e 07 00 b0 48 07 00 00 49 07 00 c0 f1 07 00 cb 5c 87 d8 20 91 01 00 05 00 00 00 5f 29 35 01 2c 01 2c 01 2c 01 63 00 63 00 63 00 58 02 58 02 58 02 21 03 21 03 21 03 20 46 08 00 80 9a 08 00 a0 af 08 00 d0 d9 08 00 20 da 08 00 e0 82 09 00 a7 69 c6 e5 20 91 01 00 06 00 00 00 60 29 35 01 0d 01 0e 01 01 01 22 01 22 01 22 01 77 02 76 02 83 02 62 02 62 02 62 02 40 d7 09 00 a0 2b 0a 00 c0 40 0a 00 f0 6a 0a 00 40 6b 0a 00 00 14 0b 00 07 60 e3 1e 20 91 01 00 07 00 00 00 61 29 35 01 04 01 0e 01 02 01 13 01 16 01 02 01 80 02 76 02 82 02 71 02 6e 02 82 02 60 68 0b 00 c0 bc 0b 00 e0 d1 0b 00 10 fc 0b 00
+MODEL_PACK_GAP_BYTES=560
+PACK_PREFIX_128_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00
+PACK_PREFIX_128_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|..p..........0.......@.....#A ...
+PACK_REGION_BYTES=46135712
+PACK_REGION_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+[PASS] Image is large enough for expected model and pack regions
+WHOLE_IMAGE_SHA=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632_artifacts/heatstroke_all449_data_pack_u55_256.bin
+IMAGE_BYTES=46135712
+FIRST_96_BYTES_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02
+FIRST_96_BYTES_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|.
+IMAGE_MODEL_REGION_SHA=40a85a29676d71545625869b196a4c41e5801124cc4b7a28b41d6634224a4269
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=74 b3 bc be 78 dc ff bf 00 3c 1c c6 20 34 c2 3e de f0 b4 be 00 34 1c c6 f1 84 b8 be 16 b9 fc bf 00 3c 1c c6 b4 9a c2 3e 89 e9 b4 be 00 34 1c c6 0b 28 a0 be 1e 87 f8 bf 00 3c 1c c6 06 f7 c2 3e 9f f0 b4 be 00 34 1c c6 79 dc 61 be 4d 3e f9 bf 00 3c 1c c6 17 49 c3 3e 20 06 b5 be 00 34 1c c6 b3 c5 22 be f8 5d f6 bf 00 3c 1c c6 e5 90 c3 3e 0b 2a b5 be 00 34 1c c6 af ba e7 bd ca e0 f2 bf 00 3c 1c c6 71 ce c3 3e 60 5c b5 be 00 34 1c c6 e9 74 e2 bd b4 89 ee bf 00 3c 1c c6 bb 01 c4 3e 21 9d b5 be 00 34 1c c6 1c f4 33 be a5 91 ec bf 00 3c 1c c6 c3 2a c4 3e 4b ec b5 be 00 34 1c c6 9e 39 5b be 54 ca e3 bf 00 3c 1c c6 89 49 c4 3e e0 49 b6 be 00 34 1c c6 5d e2 8e be 46 f1 db bf 00 3c 1c c6 0d 5e c4 3e e0 b5 b6 be 00 34 1c c6 7c f9 a1 be b0 d7 d9 bf 00 3c 1c c6 4f 68 c4 3e 4a 30 b7 be 00 34 1c c6 0a 85 ac be 5b 71 d1 bf 00 3c 1c c6 4f 68 c4 3e 1f b9 b7 be 00 34 1c c6 fa ed 91 be b4 c5 ce bf 00 3c 1c c6 4f 68 c4 3e f4 41 b8 be 00 34 1c c6 bb 90 a5 be e4 9b c9 bf 00 3c 1c c6 4f 68 c4 3e c9 ca b8 be 00 34 1c c6 37 a8 8a be 3d 1a c2 bf 00 3c 1c c6 4f 68 c4 3e 9e 53 b9 be 00 34 1c c6 66 7f 5f be 97 b3 bd bf 00 3c 1c c6 4f 68 c4 3e 73 dc b9 be 00 34 1c c6 c7 ad 74 be 23 fe b9 bf 00 3c 1c c6 4f 68 c4 3e 47 65 ba be 00 34 1c c6 46 7f 6f be 3c 19 b8 bf 00 3c 1c c6 4f 68 c4 3e 1c ee ba be 00 34 1c c6 1e 28 97 be 51 1f b3 bf 00 3c 1c c6 4f 68 c4 3e f1 76 bb be 00 34 1c c6 3c 28 88 be a4 ee a9 bf 00 3c 1c c6 4f 68 c4 3e c6 ff bb be 00 34 1c c6 49 05 8d be fa 76 99 bf 00 3c 1c c6 4f 68 c4 3e 9b 88 bc be 00 34 1c c6 f5 6d 94 be 37 9f 8c bf 00 3c 1c c6 4f 68 c4 3e 70 11 bd be 00 34 1c c6 7a 9c 97 be 3c 08 86 bf 00 3c 1c c6 4f 68 c4 3e 44 9a bd be 00 34 1c c6 34 d6 d0 be 30 e6 79 bf
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+IMAGE_BYTES=55828480
+FIRST_96_BYTES_HEX=20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a0 01 00 00 94 01 00 00 7c 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 fc 01 00 00 59 00 00 00 84 db 93 00 48 de 92 00 14 d0 92 00 f0 cf 92 00 7c 7b 92 00 48 7b 92 00
+FIRST_96_BYTES_ASCII= ...TFL3........................................|...................Y.......H...........|{..H{..
+IMAGE_MODEL_REGION_SHA=a2581d4acbf939b094d0d36762cc64a40943a379c75d66fe3e04f47b7e1e39d4
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00 01 00 00 00 5b 29 35 01 0e 01 0e 01 0e 01 0b 01 0e 01 0e 01 76 02 76 02 76 02 79 02 76 02 76 02 a0 01 02 00 00 56 02 00 20 6b 02 00 50 95 02 00 a0 95 02 00 60 3e 03 00 83 ac fa 43 20 91 01 00 02 00 00 00 5c 29 35 01 0e 01 0e 01 0e 01 28 01 0e 01 0e 01 76 02 76 02 76 02 5c 02 76 02 76 02 c0 92 03 00 20 e7 03 00 40 fc 03 00 70 26 04 00 c0 26 04 00 80 cf 04 00 15 f0 fb d6 20 91 01 00 03 00 00 00 5d 29 35 01 0e 01 0e 01 0e 01 22 01 ff 00 17 01 76 02 76 02 76 02 62 02 85 02 6d 02 e0 23 05 00 40 78 05 00 60 8d 05 00 90 b7 05 00 e0 b7 05 00 a0 60 06 00 f7 ed d9 57 20 91 01 00 04 00 00 00 5e 29 35 01 2a 01 13 01 29 01 0e 01 05 01 0d 01 5a 02 71 02 5b 02 76 02 7f 02 77 02 00 b5 06 00 60 09 07 00 80 1e 07 00 b0 48 07 00 00 49 07 00 c0 f1 07 00 cb 5c 87 d8 20 91 01 00 05 00 00 00 5f 29 35 01 2c 01 2c 01 2c 01 63 00 63 00 63 00 58 02 58 02 58 02 21 03 21 03 21 03 20 46 08 00 80 9a 08 00 a0 af 08 00 d0 d9 08 00 20 da 08 00 e0 82 09 00 a7 69 c6 e5 20 91 01 00 06 00 00 00 60 29 35 01 0d 01 0e 01 01 01 22 01 22 01 22 01 77 02 76 02 83 02 62 02 62 02 62 02 40 d7 09 00 a0 2b 0a 00 c0 40 0a 00 f0 6a 0a 00 40 6b 0a 00 00 14 0b 00 07 60 e3 1e 20 91 01 00 07 00 00 00 61 29 35 01 04 01 0e 01 02 01 13 01 16 01 02 01 80 02 76 02 82 02 71 02 6e 02 82 02 60 68 0b 00 c0 bc 0b 00 e0 d1 0b 00 10 fc 0b 00
+MODEL_PACK_GAP_BYTES=560
+PACK_PREFIX_128_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00
+PACK_PREFIX_128_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|..p..........0.......@.....#A ...
+PACK_REGION_BYTES=46135712
+PACK_REGION_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+[PASS] Image is large enough for expected model and pack regions
+WHOLE_IMAGE_SHA=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036_artifacts/heatstroke_all449_data_pack_u55_256.bin
+IMAGE_BYTES=46135712
+FIRST_96_BYTES_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02
+FIRST_96_BYTES_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|.
+IMAGE_MODEL_REGION_SHA=40a85a29676d71545625869b196a4c41e5801124cc4b7a28b41d6634224a4269
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=74 b3 bc be 78 dc ff bf 00 3c 1c c6 20 34 c2 3e de f0 b4 be 00 34 1c c6 f1 84 b8 be 16 b9 fc bf 00 3c 1c c6 b4 9a c2 3e 89 e9 b4 be 00 34 1c c6 0b 28 a0 be 1e 87 f8 bf 00 3c 1c c6 06 f7 c2 3e 9f f0 b4 be 00 34 1c c6 79 dc 61 be 4d 3e f9 bf 00 3c 1c c6 17 49 c3 3e 20 06 b5 be 00 34 1c c6 b3 c5 22 be f8 5d f6 bf 00 3c 1c c6 e5 90 c3 3e 0b 2a b5 be 00 34 1c c6 af ba e7 bd ca e0 f2 bf 00 3c 1c c6 71 ce c3 3e 60 5c b5 be 00 34 1c c6 e9 74 e2 bd b4 89 ee bf 00 3c 1c c6 bb 01 c4 3e 21 9d b5 be 00 34 1c c6 1c f4 33 be a5 91 ec bf 00 3c 1c c6 c3 2a c4 3e 4b ec b5 be 00 34 1c c6 9e 39 5b be 54 ca e3 bf 00 3c 1c c6 89 49 c4 3e e0 49 b6 be 00 34 1c c6 5d e2 8e be 46 f1 db bf 00 3c 1c c6 0d 5e c4 3e e0 b5 b6 be 00 34 1c c6 7c f9 a1 be b0 d7 d9 bf 00 3c 1c c6 4f 68 c4 3e 4a 30 b7 be 00 34 1c c6 0a 85 ac be 5b 71 d1 bf 00 3c 1c c6 4f 68 c4 3e 1f b9 b7 be 00 34 1c c6 fa ed 91 be b4 c5 ce bf 00 3c 1c c6 4f 68 c4 3e f4 41 b8 be 00 34 1c c6 bb 90 a5 be e4 9b c9 bf 00 3c 1c c6 4f 68 c4 3e c9 ca b8 be 00 34 1c c6 37 a8 8a be 3d 1a c2 bf 00 3c 1c c6 4f 68 c4 3e 9e 53 b9 be 00 34 1c c6 66 7f 5f be 97 b3 bd bf 00 3c 1c c6 4f 68 c4 3e 73 dc b9 be 00 34 1c c6 c7 ad 74 be 23 fe b9 bf 00 3c 1c c6 4f 68 c4 3e 47 65 ba be 00 34 1c c6 46 7f 6f be 3c 19 b8 bf 00 3c 1c c6 4f 68 c4 3e 1c ee ba be 00 34 1c c6 1e 28 97 be 51 1f b3 bf 00 3c 1c c6 4f 68 c4 3e f1 76 bb be 00 34 1c c6 3c 28 88 be a4 ee a9 bf 00 3c 1c c6 4f 68 c4 3e c6 ff bb be 00 34 1c c6 49 05 8d be fa 76 99 bf 00 3c 1c c6 4f 68 c4 3e 9b 88 bc be 00 34 1c c6 f5 6d 94 be 37 9f 8c bf 00 3c 1c c6 4f 68 c4 3e 70 11 bd be 00 34 1c c6 7a 9c 97 be 3c 08 86 bf 00 3c 1c c6 4f 68 c4 3e 44 9a bd be 00 34 1c c6 34 d6 d0 be 30 e6 79 bf
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+IMAGE_BYTES=55828480
+FIRST_96_BYTES_HEX=20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a0 01 00 00 94 01 00 00 7c 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 fc 01 00 00 59 00 00 00 84 db 93 00 48 de 92 00 14 d0 92 00 f0 cf 92 00 7c 7b 92 00 48 7b 92 00
+FIRST_96_BYTES_ASCII= ...TFL3........................................|...................Y.......H...........|{..H{..
+IMAGE_MODEL_REGION_SHA=a2581d4acbf939b094d0d36762cc64a40943a379c75d66fe3e04f47b7e1e39d4
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00 01 00 00 00 5b 29 35 01 0e 01 0e 01 0e 01 0b 01 0e 01 0e 01 76 02 76 02 76 02 79 02 76 02 76 02 a0 01 02 00 00 56 02 00 20 6b 02 00 50 95 02 00 a0 95 02 00 60 3e 03 00 83 ac fa 43 20 91 01 00 02 00 00 00 5c 29 35 01 0e 01 0e 01 0e 01 28 01 0e 01 0e 01 76 02 76 02 76 02 5c 02 76 02 76 02 c0 92 03 00 20 e7 03 00 40 fc 03 00 70 26 04 00 c0 26 04 00 80 cf 04 00 15 f0 fb d6 20 91 01 00 03 00 00 00 5d 29 35 01 0e 01 0e 01 0e 01 22 01 ff 00 17 01 76 02 76 02 76 02 62 02 85 02 6d 02 e0 23 05 00 40 78 05 00 60 8d 05 00 90 b7 05 00 e0 b7 05 00 a0 60 06 00 f7 ed d9 57 20 91 01 00 04 00 00 00 5e 29 35 01 2a 01 13 01 29 01 0e 01 05 01 0d 01 5a 02 71 02 5b 02 76 02 7f 02 77 02 00 b5 06 00 60 09 07 00 80 1e 07 00 b0 48 07 00 00 49 07 00 c0 f1 07 00 cb 5c 87 d8 20 91 01 00 05 00 00 00 5f 29 35 01 2c 01 2c 01 2c 01 63 00 63 00 63 00 58 02 58 02 58 02 21 03 21 03 21 03 20 46 08 00 80 9a 08 00 a0 af 08 00 d0 d9 08 00 20 da 08 00 e0 82 09 00 a7 69 c6 e5 20 91 01 00 06 00 00 00 60 29 35 01 0d 01 0e 01 01 01 22 01 22 01 22 01 77 02 76 02 83 02 62 02 62 02 62 02 40 d7 09 00 a0 2b 0a 00 c0 40 0a 00 f0 6a 0a 00 40 6b 0a 00 00 14 0b 00 07 60 e3 1e 20 91 01 00 07 00 00 00 61 29 35 01 04 01 0e 01 02 01 13 01 16 01 02 01 80 02 76 02 82 02 71 02 6e 02 82 02 60 68 0b 00 c0 bc 0b 00 e0 d1 0b 00 10 fc 0b 00
+MODEL_PACK_GAP_BYTES=560
+PACK_PREFIX_128_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00
+PACK_PREFIX_128_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|..p..........0.......@.....#A ...
+PACK_REGION_BYTES=46135712
+PACK_REGION_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+[PASS] Image is large enough for expected model and pack regions
+WHOLE_IMAGE_SHA=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_artifacts_20261219_212817/heatstroke_all449_data_pack_u55_256.bin
+IMAGE_BYTES=46135712
+FIRST_96_BYTES_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02
+FIRST_96_BYTES_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|.
+IMAGE_MODEL_REGION_SHA=40a85a29676d71545625869b196a4c41e5801124cc4b7a28b41d6634224a4269
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=74 b3 bc be 78 dc ff bf 00 3c 1c c6 20 34 c2 3e de f0 b4 be 00 34 1c c6 f1 84 b8 be 16 b9 fc bf 00 3c 1c c6 b4 9a c2 3e 89 e9 b4 be 00 34 1c c6 0b 28 a0 be 1e 87 f8 bf 00 3c 1c c6 06 f7 c2 3e 9f f0 b4 be 00 34 1c c6 79 dc 61 be 4d 3e f9 bf 00 3c 1c c6 17 49 c3 3e 20 06 b5 be 00 34 1c c6 b3 c5 22 be f8 5d f6 bf 00 3c 1c c6 e5 90 c3 3e 0b 2a b5 be 00 34 1c c6 af ba e7 bd ca e0 f2 bf 00 3c 1c c6 71 ce c3 3e 60 5c b5 be 00 34 1c c6 e9 74 e2 bd b4 89 ee bf 00 3c 1c c6 bb 01 c4 3e 21 9d b5 be 00 34 1c c6 1c f4 33 be a5 91 ec bf 00 3c 1c c6 c3 2a c4 3e 4b ec b5 be 00 34 1c c6 9e 39 5b be 54 ca e3 bf 00 3c 1c c6 89 49 c4 3e e0 49 b6 be 00 34 1c c6 5d e2 8e be 46 f1 db bf 00 3c 1c c6 0d 5e c4 3e e0 b5 b6 be 00 34 1c c6 7c f9 a1 be b0 d7 d9 bf 00 3c 1c c6 4f 68 c4 3e 4a 30 b7 be 00 34 1c c6 0a 85 ac be 5b 71 d1 bf 00 3c 1c c6 4f 68 c4 3e 1f b9 b7 be 00 34 1c c6 fa ed 91 be b4 c5 ce bf 00 3c 1c c6 4f 68 c4 3e f4 41 b8 be 00 34 1c c6 bb 90 a5 be e4 9b c9 bf 00 3c 1c c6 4f 68 c4 3e c9 ca b8 be 00 34 1c c6 37 a8 8a be 3d 1a c2 bf 00 3c 1c c6 4f 68 c4 3e 9e 53 b9 be 00 34 1c c6 66 7f 5f be 97 b3 bd bf 00 3c 1c c6 4f 68 c4 3e 73 dc b9 be 00 34 1c c6 c7 ad 74 be 23 fe b9 bf 00 3c 1c c6 4f 68 c4 3e 47 65 ba be 00 34 1c c6 46 7f 6f be 3c 19 b8 bf 00 3c 1c c6 4f 68 c4 3e 1c ee ba be 00 34 1c c6 1e 28 97 be 51 1f b3 bf 00 3c 1c c6 4f 68 c4 3e f1 76 bb be 00 34 1c c6 3c 28 88 be a4 ee a9 bf 00 3c 1c c6 4f 68 c4 3e c6 ff bb be 00 34 1c c6 49 05 8d be fa 76 99 bf 00 3c 1c c6 4f 68 c4 3e 9b 88 bc be 00 34 1c c6 f5 6d 94 be 37 9f 8c bf 00 3c 1c c6 4f 68 c4 3e 70 11 bd be 00 34 1c c6 7a 9c 97 be 3c 08 86 bf 00 3c 1c c6 4f 68 c4 3e 44 9a bd be 00 34 1c c6 34 d6 d0 be 30 e6 79 bf
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_artifacts_20261219_212817/ospi1_heatstroke_u55_256_all449_combined.bin
+IMAGE_BYTES=55828480
+FIRST_96_BYTES_HEX=20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a0 01 00 00 94 01 00 00 7c 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 fc 01 00 00 59 00 00 00 84 db 93 00 48 de 92 00 14 d0 92 00 f0 cf 92 00 7c 7b 92 00 48 7b 92 00
+FIRST_96_BYTES_ASCII= ...TFL3........................................|...................Y.......H...........|{..H{..
+IMAGE_MODEL_REGION_SHA=a2581d4acbf939b094d0d36762cc64a40943a379c75d66fe3e04f47b7e1e39d4
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00 01 00 00 00 5b 29 35 01 0e 01 0e 01 0e 01 0b 01 0e 01 0e 01 76 02 76 02 76 02 79 02 76 02 76 02 a0 01 02 00 00 56 02 00 20 6b 02 00 50 95 02 00 a0 95 02 00 60 3e 03 00 83 ac fa 43 20 91 01 00 02 00 00 00 5c 29 35 01 0e 01 0e 01 0e 01 28 01 0e 01 0e 01 76 02 76 02 76 02 5c 02 76 02 76 02 c0 92 03 00 20 e7 03 00 40 fc 03 00 70 26 04 00 c0 26 04 00 80 cf 04 00 15 f0 fb d6 20 91 01 00 03 00 00 00 5d 29 35 01 0e 01 0e 01 0e 01 22 01 ff 00 17 01 76 02 76 02 76 02 62 02 85 02 6d 02 e0 23 05 00 40 78 05 00 60 8d 05 00 90 b7 05 00 e0 b7 05 00 a0 60 06 00 f7 ed d9 57 20 91 01 00 04 00 00 00 5e 29 35 01 2a 01 13 01 29 01 0e 01 05 01 0d 01 5a 02 71 02 5b 02 76 02 7f 02 77 02 00 b5 06 00 60 09 07 00 80 1e 07 00 b0 48 07 00 00 49 07 00 c0 f1 07 00 cb 5c 87 d8 20 91 01 00 05 00 00 00 5f 29 35 01 2c 01 2c 01 2c 01 63 00 63 00 63 00 58 02 58 02 58 02 21 03 21 03 21 03 20 46 08 00 80 9a 08 00 a0 af 08 00 d0 d9 08 00 20 da 08 00 e0 82 09 00 a7 69 c6 e5 20 91 01 00 06 00 00 00 60 29 35 01 0d 01 0e 01 01 01 22 01 22 01 22 01 77 02 76 02 83 02 62 02 62 02 62 02 40 d7 09 00 a0 2b 0a 00 c0 40 0a 00 f0 6a 0a 00 40 6b 0a 00 00 14 0b 00 07 60 e3 1e 20 91 01 00 07 00 00 00 61 29 35 01 04 01 0e 01 02 01 13 01 16 01 02 01 80 02 76 02 82 02 71 02 6e 02 82 02 60 68 0b 00 c0 bc 0b 00 e0 d1 0b 00 10 fc 0b 00
+MODEL_PACK_GAP_BYTES=560
+PACK_PREFIX_128_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00
+PACK_PREFIX_128_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|..p..........0.......@.....#A ...
+PACK_REGION_BYTES=46135712
+PACK_REGION_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+[PASS] Image is large enough for expected model and pack regions
+WHOLE_IMAGE_SHA=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/heatstroke_all449_data_pack_u55_256.bin
+IMAGE_BYTES=46135712
+FIRST_96_BYTES_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02
+FIRST_96_BYTES_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|.
+IMAGE_MODEL_REGION_SHA=40a85a29676d71545625869b196a4c41e5801124cc4b7a28b41d6634224a4269
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=74 b3 bc be 78 dc ff bf 00 3c 1c c6 20 34 c2 3e de f0 b4 be 00 34 1c c6 f1 84 b8 be 16 b9 fc bf 00 3c 1c c6 b4 9a c2 3e 89 e9 b4 be 00 34 1c c6 0b 28 a0 be 1e 87 f8 bf 00 3c 1c c6 06 f7 c2 3e 9f f0 b4 be 00 34 1c c6 79 dc 61 be 4d 3e f9 bf 00 3c 1c c6 17 49 c3 3e 20 06 b5 be 00 34 1c c6 b3 c5 22 be f8 5d f6 bf 00 3c 1c c6 e5 90 c3 3e 0b 2a b5 be 00 34 1c c6 af ba e7 bd ca e0 f2 bf 00 3c 1c c6 71 ce c3 3e 60 5c b5 be 00 34 1c c6 e9 74 e2 bd b4 89 ee bf 00 3c 1c c6 bb 01 c4 3e 21 9d b5 be 00 34 1c c6 1c f4 33 be a5 91 ec bf 00 3c 1c c6 c3 2a c4 3e 4b ec b5 be 00 34 1c c6 9e 39 5b be 54 ca e3 bf 00 3c 1c c6 89 49 c4 3e e0 49 b6 be 00 34 1c c6 5d e2 8e be 46 f1 db bf 00 3c 1c c6 0d 5e c4 3e e0 b5 b6 be 00 34 1c c6 7c f9 a1 be b0 d7 d9 bf 00 3c 1c c6 4f 68 c4 3e 4a 30 b7 be 00 34 1c c6 0a 85 ac be 5b 71 d1 bf 00 3c 1c c6 4f 68 c4 3e 1f b9 b7 be 00 34 1c c6 fa ed 91 be b4 c5 ce bf 00 3c 1c c6 4f 68 c4 3e f4 41 b8 be 00 34 1c c6 bb 90 a5 be e4 9b c9 bf 00 3c 1c c6 4f 68 c4 3e c9 ca b8 be 00 34 1c c6 37 a8 8a be 3d 1a c2 bf 00 3c 1c c6 4f 68 c4 3e 9e 53 b9 be 00 34 1c c6 66 7f 5f be 97 b3 bd bf 00 3c 1c c6 4f 68 c4 3e 73 dc b9 be 00 34 1c c6 c7 ad 74 be 23 fe b9 bf 00 3c 1c c6 4f 68 c4 3e 47 65 ba be 00 34 1c c6 46 7f 6f be 3c 19 b8 bf 00 3c 1c c6 4f 68 c4 3e 1c ee ba be 00 34 1c c6 1e 28 97 be 51 1f b3 bf 00 3c 1c c6 4f 68 c4 3e f1 76 bb be 00 34 1c c6 3c 28 88 be a4 ee a9 bf 00 3c 1c c6 4f 68 c4 3e c6 ff bb be 00 34 1c c6 49 05 8d be fa 76 99 bf 00 3c 1c c6 4f 68 c4 3e 9b 88 bc be 00 34 1c c6 f5 6d 94 be 37 9f 8c bf 00 3c 1c c6 4f 68 c4 3e 70 11 bd be 00 34 1c c6 7a 9c 97 be 3c 08 86 bf 00 3c 1c c6 4f 68 c4 3e 44 9a bd be 00 34 1c c6 34 d6 d0 be 30 e6 79 bf
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+IMAGE_BYTES=55828480
+FIRST_96_BYTES_HEX=20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a0 01 00 00 94 01 00 00 7c 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 fc 01 00 00 59 00 00 00 84 db 93 00 48 de 92 00 14 d0 92 00 f0 cf 92 00 7c 7b 92 00 48 7b 92 00
+FIRST_96_BYTES_ASCII= ...TFL3........................................|...................Y.......H...........|{..H{..
+IMAGE_MODEL_REGION_SHA=a2581d4acbf939b094d0d36762cc64a40943a379c75d66fe3e04f47b7e1e39d4
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00 01 00 00 00 5b 29 35 01 0e 01 0e 01 0e 01 0b 01 0e 01 0e 01 76 02 76 02 76 02 79 02 76 02 76 02 a0 01 02 00 00 56 02 00 20 6b 02 00 50 95 02 00 a0 95 02 00 60 3e 03 00 83 ac fa 43 20 91 01 00 02 00 00 00 5c 29 35 01 0e 01 0e 01 0e 01 28 01 0e 01 0e 01 76 02 76 02 76 02 5c 02 76 02 76 02 c0 92 03 00 20 e7 03 00 40 fc 03 00 70 26 04 00 c0 26 04 00 80 cf 04 00 15 f0 fb d6 20 91 01 00 03 00 00 00 5d 29 35 01 0e 01 0e 01 0e 01 22 01 ff 00 17 01 76 02 76 02 76 02 62 02 85 02 6d 02 e0 23 05 00 40 78 05 00 60 8d 05 00 90 b7 05 00 e0 b7 05 00 a0 60 06 00 f7 ed d9 57 20 91 01 00 04 00 00 00 5e 29 35 01 2a 01 13 01 29 01 0e 01 05 01 0d 01 5a 02 71 02 5b 02 76 02 7f 02 77 02 00 b5 06 00 60 09 07 00 80 1e 07 00 b0 48 07 00 00 49 07 00 c0 f1 07 00 cb 5c 87 d8 20 91 01 00 05 00 00 00 5f 29 35 01 2c 01 2c 01 2c 01 63 00 63 00 63 00 58 02 58 02 58 02 21 03 21 03 21 03 20 46 08 00 80 9a 08 00 a0 af 08 00 d0 d9 08 00 20 da 08 00 e0 82 09 00 a7 69 c6 e5 20 91 01 00 06 00 00 00 60 29 35 01 0d 01 0e 01 01 01 22 01 22 01 22 01 77 02 76 02 83 02 62 02 62 02 62 02 40 d7 09 00 a0 2b 0a 00 c0 40 0a 00 f0 6a 0a 00 40 6b 0a 00 00 14 0b 00 07 60 e3 1e 20 91 01 00 07 00 00 00 61 29 35 01 04 01 0e 01 02 01 13 01 16 01 02 01 80 02 76 02 82 02 71 02 6e 02 82 02 60 68 0b 00 c0 bc 0b 00 e0 d1 0b 00 10 fc 0b 00
+MODEL_PACK_GAP_BYTES=560
+PACK_PREFIX_128_HEX=48 53 4d 53 31 31 00 00 01 00 00 00 c1 01 00 00 40 00 00 00 40 00 00 00 80 70 00 00 a0 f9 bf 02 bc 57 f6 78 e5 ab 39 57 26 88 2c df 3b a9 36 2c 0a f1 74 fc 57 d0 01 2a b3 96 8b 71 b7 32 a6 ad 00 00 00 00 5a 29 35 01 18 01 1c 01 11 01 0e 01 1c 01 08 01 6c 02 68 02 73 02 76 02 68 02 7c 02 80 70 00 00 e0 c4 00 00 00 da 00 00 30 04 01 00 80 04 01 00 40 ad 01 00 84 1a 23 41 20 91 01 00
+PACK_PREFIX_128_ASCII=HSMS11..........@...@....p.......W.x..9W&.,.;.6,..t.W..*...q.2......Z)5.............l.h.s.v.h.|..p..........0.......@.....#A ...
+PACK_REGION_BYTES=46135712
+PACK_REGION_SHA=e98fba8848a2d6dd7707124d4394f927126a4601e33e39a420f3fad53d41471d
+[PASS] Image is large enough for expected model and pack regions
+WHOLE_IMAGE_SHA=5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+IMAGE_BYTES=9690576
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a8 01 00 00 9c 01 00 00 84 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 04 02 00 00 5b 00 00 00 7c dd 93 00 40 e0 92 00 0c d2 92 00 e8 d1 92 00
+FIRST_96_BYTES_ASCII=(...TFL3....................................................................[...|...@...........
+IMAGE_MODEL_REGION_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+IMAGE_MODEL_REGION_BYTES=9690576
+[PASS] Image model region exactly matches local model
+[WARNING] Image is too small to reach pack offset
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_backup_20261212_133842/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/ospi1.bin
+IMAGE_BYTES=9690576
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a8 01 00 00 9c 01 00 00 84 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 04 02 00 00 5b 00 00 00 7c dd 93 00 40 e0 92 00 0c d2 92 00 e8 d1 92 00
+FIRST_96_BYTES_ASCII=(...TFL3....................................................................[...|...@...........
+IMAGE_MODEL_REGION_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+IMAGE_MODEL_REGION_BYTES=9690576
+[PASS] Image model region exactly matches local model
+[WARNING] Image is too small to reach pack offset
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_backup_20261212_134037/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/ospi1.bin
+IMAGE_BYTES=9690576
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a8 01 00 00 9c 01 00 00 84 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 04 02 00 00 5b 00 00 00 7c dd 93 00 40 e0 92 00 0c d2 92 00 e8 d1 92 00
+FIRST_96_BYTES_ASCII=(...TFL3....................................................................[...|...@...........
+IMAGE_MODEL_REGION_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+IMAGE_MODEL_REGION_BYTES=9690576
+[PASS] Image model region exactly matches local model
+[WARNING] Image is too small to reach pack offset
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509/zephyr/ospi1.bin
+IMAGE_BYTES=9690576
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a8 01 00 00 9c 01 00 00 84 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 04 02 00 00 5b 00 00 00 7c dd 93 00 40 e0 92 00 0c d2 92 00 e8 d1 92 00
+FIRST_96_BYTES_ASCII=(...TFL3....................................................................[...|...@...........
+IMAGE_MODEL_REGION_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+IMAGE_MODEL_REGION_BYTES=9690576
+[PASS] Image model region exactly matches local model
+[WARNING] Image is too small to reach pack offset
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry6_pre_isr_pipeline_backup_20261213_152544/zephyr/ospi1.bin
+IMAGE_BYTES=9690576
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 a8 01 00 00 9c 01 00 00 84 01 00 00 10 00 00 00 04 00 00 00 01 00 00 00 04 02 00 00 5b 00 00 00 7c dd 93 00 40 e0 92 00 0c d2 92 00 e8 d1 92 00
+FIRST_96_BYTES_ASCII=(...TFL3....................................................................[...|...@...........
+IMAGE_MODEL_REGION_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+IMAGE_MODEL_REGION_BYTES=9690576
+[PASS] Image model region exactly matches local model
+[WARNING] Image is too small to reach pack offset
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_broadcast_to_build_backup_20261123_161034/ospi1.bin
+IMAGE_BYTES=39586336
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 18 00 14 00 10 00 0c 00 08 00 00 00 04 00 12 00 00 00 18 00 00 00 70 00 00 00 c8 07 5c 02 44 7e 5b 02 dc 07 5c 02 03 00 00 00 02 00 00 00 38 00 00 00 04 00 00 00 d8 ff ff ff 63 00 00 00 04 00 00 00 17 00 00 00
+FIRST_96_BYTES_ASCII=(...TFL3........................................p.....\.D~[...\.........8...........c...........
+IMAGE_MODEL_REGION_SHA=028e107b1f9bc316cd437b96da0d8435313a1234fe2e24f509dabc8aac558e12
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=8f 28 62 bb d3 05 07 bb b0 1d 42 3b a4 dd 6d ba 98 4a a0 ba 30 e4 7d bb ca 18 a5 ba 8a db 44 3b 5c 79 c6 3a b0 a2 9a bb fc 69 a3 bb f0 e6 55 bb a7 0b a3 bb 71 53 b3 3a e2 41 ac bb ae af 74 bb d0 0b 97 bb d2 5b 35 ba cf f1 f4 3a 28 77 4a bb 0f 41 81 bb e9 d3 c0 bb 60 08 9e bb 8f c0 d3 bb 36 30 a2 ba fd 79 14 bb a4 4d f2 bb a7 1a f5 bb 62 f2 f6 bb 00 f9 09 ba e6 a9 39 bb 13 1e 9f bb 2f 72 8b bb 09 28 10 bc b1 7e 2d bb f1 6b d7 bb 1c 3f 19 bb 1f 77 0d bb 4a 9a 07 bc f9 3c 46 ba d8 2c f3 39 f5 21 e3 bb 58 d6 c9 ba 14 4c b3 bb d5 bd 9d ba 96 08 c2 bb 72 18 9c ba ce f2 53 ba dd bc 73 bb 82 5b 8e bb ee c4 3b bb 66 19 83 bb 07 b8 a4 bb ae 7a 76 bb 94 93 88 bb 7e 16 8a bb 69 44 22 3a ef 19 d4 ba da 00 53 39 04 e4 c4 bb 14 d0 f5 bb 1c 0f d7 bb 37 a0 ea bb 3a 6c c1 bb 4a 9a bf bb 52 bb 55 bb b8 aa fa 39 62 eb 86 bb 9b fc 14 bb e0 bf 98 bb 84 cd 0a bb f7 95 e8 bb 41 46 8e b9 23 b5 90 ba 4d 20 38 ba 72 b5 c1 bb 80 93 92 3a f5 ff f0 3a f4 bd 94 bb 94 8c a5 bb 24 21 46 bb 2c 00 9c b9 18 e7 2b bb 54 59 79 3b 9e 05 1a ba 8f 92 2e 3a 71 c9 e4 3a d4 a0 0a bb 9b 26 05 ba 7b 61 98 ba d5 0d 22 3a ae f1 b2 39 08 cb 04 3b 16 89 42 3b 4c e9 99 3a 53 2a a0 ba 43 9f 0d bb 9d af 3f 3b a7 16 8b 3b 25 59 6c 3b 44 97 4f 3b fd 76 37 3a 3c a6 e9 ba 8b af 5e ba 50 80 02 bb 10 92 8b 39 89 e5 5b bb 29 04 2a 3a 37 89 a4 bb f0 e8 4a bb 87 ce 90 bb 30 b6 a5 bb a6 86 2e 38 4c f3 a9 ba 3a 96 71 ba d1 aa 15 3a 9a 6e 2b bb 6e c4 59 bb 42 4f 05 3a b7 bc 10 bb c9 af 48 39 f2 c5 66 bb b3 0e 2a 3a 64 3f d9 3a 3f 2b 83 bb 80 2e 01 ba 7e 28 24 bb eb d1 a2 bb ac 0f 90 3a 50 6c 82 ba ad 42 f1 ba a2 d2 15 39 cb 04 ae bb ef d6 c0 bb 43 f7 2d bb f4 a3 87 bb 7d 70 73 bb 61 68 d2 ba a3 41 cb bb aa 42 07 bc
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_ethosu_u55_backup_20261123_164834/zephyr/ospi1.bin
+IMAGE_BYTES=39586336
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 18 00 14 00 10 00 0c 00 08 00 00 00 04 00 12 00 00 00 18 00 00 00 70 00 00 00 c8 07 5c 02 44 7e 5b 02 dc 07 5c 02 03 00 00 00 02 00 00 00 38 00 00 00 04 00 00 00 d8 ff ff ff 63 00 00 00 04 00 00 00 17 00 00 00
+FIRST_96_BYTES_ASCII=(...TFL3........................................p.....\.D~[...\.........8...........c...........
+IMAGE_MODEL_REGION_SHA=028e107b1f9bc316cd437b96da0d8435313a1234fe2e24f509dabc8aac558e12
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=8f 28 62 bb d3 05 07 bb b0 1d 42 3b a4 dd 6d ba 98 4a a0 ba 30 e4 7d bb ca 18 a5 ba 8a db 44 3b 5c 79 c6 3a b0 a2 9a bb fc 69 a3 bb f0 e6 55 bb a7 0b a3 bb 71 53 b3 3a e2 41 ac bb ae af 74 bb d0 0b 97 bb d2 5b 35 ba cf f1 f4 3a 28 77 4a bb 0f 41 81 bb e9 d3 c0 bb 60 08 9e bb 8f c0 d3 bb 36 30 a2 ba fd 79 14 bb a4 4d f2 bb a7 1a f5 bb 62 f2 f6 bb 00 f9 09 ba e6 a9 39 bb 13 1e 9f bb 2f 72 8b bb 09 28 10 bc b1 7e 2d bb f1 6b d7 bb 1c 3f 19 bb 1f 77 0d bb 4a 9a 07 bc f9 3c 46 ba d8 2c f3 39 f5 21 e3 bb 58 d6 c9 ba 14 4c b3 bb d5 bd 9d ba 96 08 c2 bb 72 18 9c ba ce f2 53 ba dd bc 73 bb 82 5b 8e bb ee c4 3b bb 66 19 83 bb 07 b8 a4 bb ae 7a 76 bb 94 93 88 bb 7e 16 8a bb 69 44 22 3a ef 19 d4 ba da 00 53 39 04 e4 c4 bb 14 d0 f5 bb 1c 0f d7 bb 37 a0 ea bb 3a 6c c1 bb 4a 9a bf bb 52 bb 55 bb b8 aa fa 39 62 eb 86 bb 9b fc 14 bb e0 bf 98 bb 84 cd 0a bb f7 95 e8 bb 41 46 8e b9 23 b5 90 ba 4d 20 38 ba 72 b5 c1 bb 80 93 92 3a f5 ff f0 3a f4 bd 94 bb 94 8c a5 bb 24 21 46 bb 2c 00 9c b9 18 e7 2b bb 54 59 79 3b 9e 05 1a ba 8f 92 2e 3a 71 c9 e4 3a d4 a0 0a bb 9b 26 05 ba 7b 61 98 ba d5 0d 22 3a ae f1 b2 39 08 cb 04 3b 16 89 42 3b 4c e9 99 3a 53 2a a0 ba 43 9f 0d bb 9d af 3f 3b a7 16 8b 3b 25 59 6c 3b 44 97 4f 3b fd 76 37 3a 3c a6 e9 ba 8b af 5e ba 50 80 02 bb 10 92 8b 39 89 e5 5b bb 29 04 2a 3a 37 89 a4 bb f0 e8 4a bb 87 ce 90 bb 30 b6 a5 bb a6 86 2e 38 4c f3 a9 ba 3a 96 71 ba d1 aa 15 3a 9a 6e 2b bb 6e c4 59 bb 42 4f 05 3a b7 bc 10 bb c9 af 48 39 f2 c5 66 bb b3 0e 2a 3a 64 3f d9 3a 3f 2b 83 bb 80 2e 01 ba 7e 28 24 bb eb d1 a2 bb ac 0f 90 3a 50 6c 82 ba ad 42 f1 ba a2 d2 15 39 cb 04 ae bb ef d6 c0 bb 43 f7 2d bb f4 a3 87 bb 7d 70 73 bb 61 68 d2 ba a3 41 cb bb aa 42 07 bc
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162002/zephyr/ospi1.bin
+IMAGE_BYTES=39586336
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 18 00 14 00 10 00 0c 00 08 00 00 00 04 00 12 00 00 00 18 00 00 00 70 00 00 00 c8 07 5c 02 44 7e 5b 02 dc 07 5c 02 03 00 00 00 02 00 00 00 38 00 00 00 04 00 00 00 d8 ff ff ff 63 00 00 00 04 00 00 00 17 00 00 00
+FIRST_96_BYTES_ASCII=(...TFL3........................................p.....\.D~[...\.........8...........c...........
+IMAGE_MODEL_REGION_SHA=028e107b1f9bc316cd437b96da0d8435313a1234fe2e24f509dabc8aac558e12
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=8f 28 62 bb d3 05 07 bb b0 1d 42 3b a4 dd 6d ba 98 4a a0 ba 30 e4 7d bb ca 18 a5 ba 8a db 44 3b 5c 79 c6 3a b0 a2 9a bb fc 69 a3 bb f0 e6 55 bb a7 0b a3 bb 71 53 b3 3a e2 41 ac bb ae af 74 bb d0 0b 97 bb d2 5b 35 ba cf f1 f4 3a 28 77 4a bb 0f 41 81 bb e9 d3 c0 bb 60 08 9e bb 8f c0 d3 bb 36 30 a2 ba fd 79 14 bb a4 4d f2 bb a7 1a f5 bb 62 f2 f6 bb 00 f9 09 ba e6 a9 39 bb 13 1e 9f bb 2f 72 8b bb 09 28 10 bc b1 7e 2d bb f1 6b d7 bb 1c 3f 19 bb 1f 77 0d bb 4a 9a 07 bc f9 3c 46 ba d8 2c f3 39 f5 21 e3 bb 58 d6 c9 ba 14 4c b3 bb d5 bd 9d ba 96 08 c2 bb 72 18 9c ba ce f2 53 ba dd bc 73 bb 82 5b 8e bb ee c4 3b bb 66 19 83 bb 07 b8 a4 bb ae 7a 76 bb 94 93 88 bb 7e 16 8a bb 69 44 22 3a ef 19 d4 ba da 00 53 39 04 e4 c4 bb 14 d0 f5 bb 1c 0f d7 bb 37 a0 ea bb 3a 6c c1 bb 4a 9a bf bb 52 bb 55 bb b8 aa fa 39 62 eb 86 bb 9b fc 14 bb e0 bf 98 bb 84 cd 0a bb f7 95 e8 bb 41 46 8e b9 23 b5 90 ba 4d 20 38 ba 72 b5 c1 bb 80 93 92 3a f5 ff f0 3a f4 bd 94 bb 94 8c a5 bb 24 21 46 bb 2c 00 9c b9 18 e7 2b bb 54 59 79 3b 9e 05 1a ba 8f 92 2e 3a 71 c9 e4 3a d4 a0 0a bb 9b 26 05 ba 7b 61 98 ba d5 0d 22 3a ae f1 b2 39 08 cb 04 3b 16 89 42 3b 4c e9 99 3a 53 2a a0 ba 43 9f 0d bb 9d af 3f 3b a7 16 8b 3b 25 59 6c 3b 44 97 4f 3b fd 76 37 3a 3c a6 e9 ba 8b af 5e ba 50 80 02 bb 10 92 8b 39 89 e5 5b bb 29 04 2a 3a 37 89 a4 bb f0 e8 4a bb 87 ce 90 bb 30 b6 a5 bb a6 86 2e 38 4c f3 a9 ba 3a 96 71 ba d1 aa 15 3a 9a 6e 2b bb 6e c4 59 bb 42 4f 05 3a b7 bc 10 bb c9 af 48 39 f2 c5 66 bb b3 0e 2a 3a 64 3f d9 3a 3f 2b 83 bb 80 2e 01 ba 7e 28 24 bb eb d1 a2 bb ac 0f 90 3a 50 6c 82 ba ad 42 f1 ba a2 d2 15 39 cb 04 ae bb ef d6 c0 bb 43 f7 2d bb f4 a3 87 bb 7d 70 73 bb 61 68 d2 ba a3 41 cb bb aa 42 07 bc
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162251/zephyr/ospi1.bin
+IMAGE_BYTES=39586336
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 18 00 14 00 10 00 0c 00 08 00 00 00 04 00 12 00 00 00 18 00 00 00 70 00 00 00 c8 07 5c 02 44 7e 5b 02 dc 07 5c 02 03 00 00 00 02 00 00 00 38 00 00 00 04 00 00 00 d8 ff ff ff 63 00 00 00 04 00 00 00 17 00 00 00
+FIRST_96_BYTES_ASCII=(...TFL3........................................p.....\.D~[...\.........8...........c...........
+IMAGE_MODEL_REGION_SHA=028e107b1f9bc316cd437b96da0d8435313a1234fe2e24f509dabc8aac558e12
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=8f 28 62 bb d3 05 07 bb b0 1d 42 3b a4 dd 6d ba 98 4a a0 ba 30 e4 7d bb ca 18 a5 ba 8a db 44 3b 5c 79 c6 3a b0 a2 9a bb fc 69 a3 bb f0 e6 55 bb a7 0b a3 bb 71 53 b3 3a e2 41 ac bb ae af 74 bb d0 0b 97 bb d2 5b 35 ba cf f1 f4 3a 28 77 4a bb 0f 41 81 bb e9 d3 c0 bb 60 08 9e bb 8f c0 d3 bb 36 30 a2 ba fd 79 14 bb a4 4d f2 bb a7 1a f5 bb 62 f2 f6 bb 00 f9 09 ba e6 a9 39 bb 13 1e 9f bb 2f 72 8b bb 09 28 10 bc b1 7e 2d bb f1 6b d7 bb 1c 3f 19 bb 1f 77 0d bb 4a 9a 07 bc f9 3c 46 ba d8 2c f3 39 f5 21 e3 bb 58 d6 c9 ba 14 4c b3 bb d5 bd 9d ba 96 08 c2 bb 72 18 9c ba ce f2 53 ba dd bc 73 bb 82 5b 8e bb ee c4 3b bb 66 19 83 bb 07 b8 a4 bb ae 7a 76 bb 94 93 88 bb 7e 16 8a bb 69 44 22 3a ef 19 d4 ba da 00 53 39 04 e4 c4 bb 14 d0 f5 bb 1c 0f d7 bb 37 a0 ea bb 3a 6c c1 bb 4a 9a bf bb 52 bb 55 bb b8 aa fa 39 62 eb 86 bb 9b fc 14 bb e0 bf 98 bb 84 cd 0a bb f7 95 e8 bb 41 46 8e b9 23 b5 90 ba 4d 20 38 ba 72 b5 c1 bb 80 93 92 3a f5 ff f0 3a f4 bd 94 bb 94 8c a5 bb 24 21 46 bb 2c 00 9c b9 18 e7 2b bb 54 59 79 3b 9e 05 1a ba 8f 92 2e 3a 71 c9 e4 3a d4 a0 0a bb 9b 26 05 ba 7b 61 98 ba d5 0d 22 3a ae f1 b2 39 08 cb 04 3b 16 89 42 3b 4c e9 99 3a 53 2a a0 ba 43 9f 0d bb 9d af 3f 3b a7 16 8b 3b 25 59 6c 3b 44 97 4f 3b fd 76 37 3a 3c a6 e9 ba 8b af 5e ba 50 80 02 bb 10 92 8b 39 89 e5 5b bb 29 04 2a 3a 37 89 a4 bb f0 e8 4a bb 87 ce 90 bb 30 b6 a5 bb a6 86 2e 38 4c f3 a9 ba 3a 96 71 ba d1 aa 15 3a 9a 6e 2b bb 6e c4 59 bb 42 4f 05 3a b7 bc 10 bb c9 af 48 39 f2 c5 66 bb b3 0e 2a 3a 64 3f d9 3a 3f 2b 83 bb 80 2e 01 ba 7e 28 24 bb eb d1 a2 bb ac 0f 90 3a 50 6c 82 ba ad 42 f1 ba a2 d2 15 39 cb 04 ae bb ef d6 c0 bb 43 f7 2d bb f4 a3 87 bb 7d 70 73 bb 61 68 d2 ba a3 41 cb bb aa 42 07 bc
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_build_backup_fcfix_20261123_153726/ospi1.bin
+IMAGE_BYTES=39586336
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 18 00 14 00 10 00 0c 00 08 00 00 00 04 00 12 00 00 00 18 00 00 00 70 00 00 00 c8 07 5c 02 44 7e 5b 02 dc 07 5c 02 03 00 00 00 02 00 00 00 38 00 00 00 04 00 00 00 d8 ff ff ff 63 00 00 00 04 00 00 00 17 00 00 00
+FIRST_96_BYTES_ASCII=(...TFL3........................................p.....\.D~[...\.........8...........c...........
+IMAGE_MODEL_REGION_SHA=028e107b1f9bc316cd437b96da0d8435313a1234fe2e24f509dabc8aac558e12
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=8f 28 62 bb d3 05 07 bb b0 1d 42 3b a4 dd 6d ba 98 4a a0 ba 30 e4 7d bb ca 18 a5 ba 8a db 44 3b 5c 79 c6 3a b0 a2 9a bb fc 69 a3 bb f0 e6 55 bb a7 0b a3 bb 71 53 b3 3a e2 41 ac bb ae af 74 bb d0 0b 97 bb d2 5b 35 ba cf f1 f4 3a 28 77 4a bb 0f 41 81 bb e9 d3 c0 bb 60 08 9e bb 8f c0 d3 bb 36 30 a2 ba fd 79 14 bb a4 4d f2 bb a7 1a f5 bb 62 f2 f6 bb 00 f9 09 ba e6 a9 39 bb 13 1e 9f bb 2f 72 8b bb 09 28 10 bc b1 7e 2d bb f1 6b d7 bb 1c 3f 19 bb 1f 77 0d bb 4a 9a 07 bc f9 3c 46 ba d8 2c f3 39 f5 21 e3 bb 58 d6 c9 ba 14 4c b3 bb d5 bd 9d ba 96 08 c2 bb 72 18 9c ba ce f2 53 ba dd bc 73 bb 82 5b 8e bb ee c4 3b bb 66 19 83 bb 07 b8 a4 bb ae 7a 76 bb 94 93 88 bb 7e 16 8a bb 69 44 22 3a ef 19 d4 ba da 00 53 39 04 e4 c4 bb 14 d0 f5 bb 1c 0f d7 bb 37 a0 ea bb 3a 6c c1 bb 4a 9a bf bb 52 bb 55 bb b8 aa fa 39 62 eb 86 bb 9b fc 14 bb e0 bf 98 bb 84 cd 0a bb f7 95 e8 bb 41 46 8e b9 23 b5 90 ba 4d 20 38 ba 72 b5 c1 bb 80 93 92 3a f5 ff f0 3a f4 bd 94 bb 94 8c a5 bb 24 21 46 bb 2c 00 9c b9 18 e7 2b bb 54 59 79 3b 9e 05 1a ba 8f 92 2e 3a 71 c9 e4 3a d4 a0 0a bb 9b 26 05 ba 7b 61 98 ba d5 0d 22 3a ae f1 b2 39 08 cb 04 3b 16 89 42 3b 4c e9 99 3a 53 2a a0 ba 43 9f 0d bb 9d af 3f 3b a7 16 8b 3b 25 59 6c 3b 44 97 4f 3b fd 76 37 3a 3c a6 e9 ba 8b af 5e ba 50 80 02 bb 10 92 8b 39 89 e5 5b bb 29 04 2a 3a 37 89 a4 bb f0 e8 4a bb 87 ce 90 bb 30 b6 a5 bb a6 86 2e 38 4c f3 a9 ba 3a 96 71 ba d1 aa 15 3a 9a 6e 2b bb 6e c4 59 bb 42 4f 05 3a b7 bc 10 bb c9 af 48 39 f2 c5 66 bb b3 0e 2a 3a 64 3f d9 3a 3f 2b 83 bb 80 2e 01 ba 7e 28 24 bb eb d1 a2 bb ac 0f 90 3a 50 6c 82 ba ad 42 f1 ba a2 d2 15 39 cb 04 ae bb ef d6 c0 bb 43 f7 2d bb f4 a3 87 bb 7d 70 73 bb 61 68 d2 ba a3 41 cb bb aa 42 07 bc
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a
+
+----------------------------------------------------------------
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_pre_fc_rebuild_20261123_153945/ospi1.bin
+IMAGE_BYTES=39586336
+FIRST_96_BYTES_HEX=28 00 00 00 54 46 4c 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 1c 00 18 00 14 00 10 00 0c 00 08 00 00 00 04 00 12 00 00 00 18 00 00 00 70 00 00 00 c8 07 5c 02 44 7e 5b 02 dc 07 5c 02 03 00 00 00 02 00 00 00 38 00 00 00 04 00 00 00 d8 ff ff ff 63 00 00 00 04 00 00 00 17 00 00 00
+FIRST_96_BYTES_ASCII=(...TFL3........................................p.....\.D~[...\.........8...........c...........
+IMAGE_MODEL_REGION_SHA=028e107b1f9bc316cd437b96da0d8435313a1234fe2e24f509dabc8aac558e12
+IMAGE_MODEL_REGION_BYTES=9690576
+[FAIL] Image model region DOES NOT match local model
+MODEL_PACK_GAP_HEX=8f 28 62 bb d3 05 07 bb b0 1d 42 3b a4 dd 6d ba 98 4a a0 ba 30 e4 7d bb ca 18 a5 ba 8a db 44 3b 5c 79 c6 3a b0 a2 9a bb fc 69 a3 bb f0 e6 55 bb a7 0b a3 bb 71 53 b3 3a e2 41 ac bb ae af 74 bb d0 0b 97 bb d2 5b 35 ba cf f1 f4 3a 28 77 4a bb 0f 41 81 bb e9 d3 c0 bb 60 08 9e bb 8f c0 d3 bb 36 30 a2 ba fd 79 14 bb a4 4d f2 bb a7 1a f5 bb 62 f2 f6 bb 00 f9 09 ba e6 a9 39 bb 13 1e 9f bb 2f 72 8b bb 09 28 10 bc b1 7e 2d bb f1 6b d7 bb 1c 3f 19 bb 1f 77 0d bb 4a 9a 07 bc f9 3c 46 ba d8 2c f3 39 f5 21 e3 bb 58 d6 c9 ba 14 4c b3 bb d5 bd 9d ba 96 08 c2 bb 72 18 9c ba ce f2 53 ba dd bc 73 bb 82 5b 8e bb ee c4 3b bb 66 19 83 bb 07 b8 a4 bb ae 7a 76 bb 94 93 88 bb 7e 16 8a bb 69 44 22 3a ef 19 d4 ba da 00 53 39 04 e4 c4 bb 14 d0 f5 bb 1c 0f d7 bb 37 a0 ea bb 3a 6c c1 bb 4a 9a bf bb 52 bb 55 bb b8 aa fa 39 62 eb 86 bb 9b fc 14 bb e0 bf 98 bb 84 cd 0a bb f7 95 e8 bb 41 46 8e b9 23 b5 90 ba 4d 20 38 ba 72 b5 c1 bb 80 93 92 3a f5 ff f0 3a f4 bd 94 bb 94 8c a5 bb 24 21 46 bb 2c 00 9c b9 18 e7 2b bb 54 59 79 3b 9e 05 1a ba 8f 92 2e 3a 71 c9 e4 3a d4 a0 0a bb 9b 26 05 ba 7b 61 98 ba d5 0d 22 3a ae f1 b2 39 08 cb 04 3b 16 89 42 3b 4c e9 99 3a 53 2a a0 ba 43 9f 0d bb 9d af 3f 3b a7 16 8b 3b 25 59 6c 3b 44 97 4f 3b fd 76 37 3a 3c a6 e9 ba 8b af 5e ba 50 80 02 bb 10 92 8b 39 89 e5 5b bb 29 04 2a 3a 37 89 a4 bb f0 e8 4a bb 87 ce 90 bb 30 b6 a5 bb a6 86 2e 38 4c f3 a9 ba 3a 96 71 ba d1 aa 15 3a 9a 6e 2b bb 6e c4 59 bb 42 4f 05 3a b7 bc 10 bb c9 af 48 39 f2 c5 66 bb b3 0e 2a 3a 64 3f d9 3a 3f 2b 83 bb 80 2e 01 ba 7e 28 24 bb eb d1 a2 bb ac 0f 90 3a 50 6c 82 ba ad 42 f1 ba a2 d2 15 39 cb 04 ae bb ef d6 c0 bb 43 f7 2d bb f4 a3 87 bb 7d 70 73 bb 61 68 d2 ba a3 41 cb bb aa 42 07 bc
+MODEL_PACK_GAP_BYTES=560
+[WARNING] Image does not contain the complete expected pack region
+WHOLE_IMAGE_SHA=f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a
+
+===== 5. INSPECT BAD_MODEL_SHA VALIDATION SOURCE =====
+
+================================================================
+APP_ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135
+================================================================
+
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/CMakeLists.txt
+   320: 
+   321: setup_source_generator()
+   322: 
+   323: set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+   324: set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+   325: file(MAKE_DIRECTORY "${SRC_GEN_DIR}" "${INC_GEN_DIR}")
+   326: 
+   327: set(POLYU_MODEL_PATH
+   328:     "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+   329: 
+   330: set(POLYU_MODEL_SHA256_EXPECTED
+   331:     "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681")
+   332: 
+   333: if(NOT EXISTS "${POLYU_MODEL_PATH}")
+   334:     message(FATAL_ERROR "V6 Vela model not found: ${POLYU_MODEL_PATH}")
+   335: endif()
+   336: 
+   337: file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+   338: if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+   339:     message(FATAL_ERROR
+   340:         "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+   341: endif()
+   342: 
+   343: message(STATUS "TCN V6 model: ${POLYU_MODEL_PATH}")
+   344: message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+   345: message(STATUS "Ethos-U config: ${ETHOS_U_NPU_CONFIG_ID}")
+   346: message(STATUS "Ethos-U memory mode: ${ETHOS_U_NPU_MEMORY_MODE}")
+   347: 
+   348: generate_model_code(
+   349:     MODEL_PATH "${POLYU_MODEL_PATH}"
+   350:     DESTINATION "${SRC_GEN_DIR}"
+   351:     NAMESPACE "arm" "app" "polyu_heatstroke"
+   352: )
+   353: 
+   354: get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+   355: set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+   356: # ------------------------------------------------------------
+
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/quiet_backups/quiet_firmware_strings_20261214_220408.txt
+  1500: UUTUeQ
+  1501: TQQTUU
+  1502: HEATSTROKE TCN V6 E8 RTSS-HE / ETHOS-U55-128
+  1503: TCN_V6_BOOT: main entered
+  1504: TCN_V6_BOOT: MainLoop returned
+  1505: MULTISAMPLE_ERROR: output tensor metadata mismatch
+  1506: ============================================================
+  1507: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+  1508: MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u
+  1509: MULTISAMPLE_ERROR: model pointer or length invalid
+  1510: MULTISAMPLE_MODEL: address=%p bytes=%u
+  1511: MULTISAMPLE_PACK: address=0x%08lx bytes=%u
+  1512: MULTISAMPLE_ERROR: model address/length does not match audited XIP layout
+  1513: MULTISAMPLE_ERROR: pack open failed: %s
+  1514: MULTISAMPLE_PACK_OPEN: PASS records=%u
+  1515: MULTISAMPLE_ERROR: resolver preparation failed
+  1516: MULTISAMPLE_MODEL_INIT: begin
+  1517: MULTISAMPLE_ERROR: TFLM initialization/AllocateTensors failed
+  1518: MULTISAMPLE_ERROR: model interface count mismatch inputs=%u outputs=%u
+  1519: MULTISAMPLE_MODEL_READY: inputs=%u outputs=%u ethosu=%u
+  1520: MULTISAMPLE_ARENA: used=%u capacity=%u bytes
+  1521: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+  1522: MULTISAMPLE_PASS_BEGIN: pass=%u total_passes=%u samples=%u
+  1523: MULTISAMPLE_ERROR: interpreter/output validation failed
+  1524: MULTISAMPLE_ABORT: sample=%u pack_error=%s
+  1525: MULTISAMPLE_ABORT: sample=%u record_id=%u seed=%u expected_seed=%u reason=record_identity
+  1526: MULTISAMPLE_ERROR: sample=%u input=%u null pointer
+  1527: MULTISAMPLE_ERROR: sample=%u input=%u type=%d expected=%d
+  1528: MULTISAMPLE_ERROR: sample=%u input=%u rank=%d expected=%d
+  1529: MULTISAMPLE_ERROR: sample=%u input=%u dim=%d actual=%d expected=%d
+  1530: MULTISAMPLE_ERROR: sample=%u input=%u bytes=%u expected=%u
+  1531: TCN_DIV_RECIPROCAL_STATS_V2: total=%u float=%u int32=%u int8=%u scalar_shape=%u denominator_ok=%u reciprocal_ok=%u fast=%u reference_fallback=%u float_fallback=%u
+  1547: MULTISAMPLE_XIP_READ_TEST: PASS
+  1548: TLEm
+  1549: S		e
+  1550: UNKNOWN
+  1551: NULL_ARGUMENT
+  1552: BAD_PACK_SIZE
+  1553: BAD_MAGIC
+  1554: BAD_VERSION
+  1555: BAD_HEADER
+  1556: BAD_RECORD_TABLE
+  1557: BAD_MODEL_SHA
+  1558: DUPLICATE_SAMPLE_ID
+  1559: READER_NOT_OPEN
+  1560: SAMPLE_NOT_FOUND
+  1561: BAD_RECORD
+  1562: BAD_CHANNEL_COUNTS
+  1563: BAD_FIELD_OFFSETS
+  1564: BAD_PAYLOAD_CRC
+  1565: HSMS11
+  1566: Couldn't register custom op '%s', resolver size is toosmall (%d)
+  1567: Calling AddCustom for the same op more than once 
+  1568: is not supported (Op: %s).
+  1569: Invalid parameter BuiltinOperator_CUSTOM to the 
+
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/tools/pack_reader_host_test.cpp
+    30:     input.seekg(0, std::ios::beg);
+    31: 
+    32:     std::vector<uint8_t> bytes(static_cast<size_t>(length));
+    33:     if (!input.read(
+    34:             reinterpret_cast<char*>(bytes.data()),
+    35:             length)) {
+    36:         std::fprintf(stderr, "READ_FILE_FAILED\n");
+    37:         return 5;
+    38:     }
+    39: 
+    40:     multisample_pack::PackReader reader;
+    41:     multisample_pack::Error error = multisample_pack::Error::kOk;
+    42: 
+    43:     if (!reader.Open(
+    44:             bytes.data(),
+    45:             static_cast<uint32_t>(bytes.size()),
+    46:             multisample_layout::kModelSha256,
+    47:             &error)) {
+    48:         std::fprintf(stderr, "PACK_OPEN_FAILED=%s\n",
+    49:                      multisample_pack::ErrorName(error));
+    50:         return 6;
+    51:     }
+    52: 
+    53:     constexpr uint32_t ids[11] = {
+    54:         0U, 50U, 100U, 150U, 200U, 250U,
+    55:         300U, 317U, 350U, 400U, 448U
+    56:     };
+    57: 
+    58:     std::printf("PACK_OPEN=PASS\n");
+    59:     std::printf("PACK_SAMPLE_COUNT=%u\n",
+    60:                 multisample_pack::kExpectedSampleCount);
+    61: 
+    62:     for (uint32_t i = 0U; i < 11U; ++i) {
+    63:         multisample_pack::SampleView sample = {};
+    64: 
+    65:         if (!reader.GetSample(ids[i], &sample, &error)) {
+    66:             std::fprintf(stderr,
+    67:                          "SAMPLE_READ_FAILED id=%u error=%s\n",
+    68:                          ids[i],
+    69:                          multisample_pack::ErrorName(error));
+    70:             return 7;
+    71:         }
+    72: 
+    73:         if (sample.x_values == nullptr ||
+    74:             sample.missing_mask == nullptr ||
+    75:             sample.x_mark == nullptr ||
+    76:             sample.worker_features_18 == nullptr ||
+    77:             sample.compact_values == nullptr ||
+    78:             sample.reference_output == nullptr) {
+    79:             std::fprintf(stderr, "NULL_FIELD_POINTER id=%u\n", ids[i]);
+    80:             return 8;
+    81:         }
+
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/src/MainLoop.cc
+    67:             const uint32_t mask = 0U - (crc & 1U);
+    68:             crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+    69:         }
+    70:     }
+    71: 
+    72:     return ~crc;
+    73: }
+    74: 
+    75: bool ValidateAndPopulateInputs(
+    76:     tflite::MicroInterpreter* interpreter,
+    77:     const multisample_pack::SampleView& sample)
+    78: {
+    79:     if (interpreter == nullptr) {
+    80:         printk("MULTISAMPLE_ERROR: null interpreter\n");
+    81:         return false;
+    82:     }
+    83: 
+    84:     const void* source_data[kInputCount] = {
+    85:         sample.x_values,
+    86:         sample.missing_mask,
+    87:         sample.x_mark,
+    88:         sample.worker_features_18,
+    89:         sample.compact_values
+   177:         output->bytes != kOutputElements * sizeof(float)) {
+   178:         printk("MULTISAMPLE_ERROR: output tensor metadata mismatch\n");
+   179:         return false;
+   180:     }
+   181: 
+   182:     return true;
+   183: }
+   184: 
+   185: bool ReportSampleOutput(
+   186:     tflite::MicroInterpreter* interpreter,
+   187:     const multisample_pack::SampleView& sample,
+   188:     uint32_t run_number)
+   189: {
+[TRUNCATED] Source context limit reached
+MATCHED_SOURCE_FILES=4
+SOURCE_CONTEXT_LINES=180
+
+================================================================
+APP_ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948
+================================================================
+
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/application/CMakeLists.txt
+   320: 
+   321: setup_source_generator()
+   322: 
+   323: set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+   324: set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+   325: file(MAKE_DIRECTORY "${SRC_GEN_DIR}" "${INC_GEN_DIR}")
+   326: 
+   327: set(POLYU_MODEL_PATH
+   328:     "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+   329: 
+   330: set(POLYU_MODEL_SHA256_EXPECTED
+   331:     "0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681")
+   332: 
+   333: if(NOT EXISTS "${POLYU_MODEL_PATH}")
+   334:     message(FATAL_ERROR "V6 Vela model not found: ${POLYU_MODEL_PATH}")
+   335: endif()
+   336: 
+   337: file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+   338: if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+   339:     message(FATAL_ERROR
+   340:         "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+   341: endif()
+   342: 
+   343: message(STATUS "TCN V6 model: ${POLYU_MODEL_PATH}")
+   344: message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+   345: message(STATUS "Ethos-U config: ${ETHOS_U_NPU_CONFIG_ID}")
+   346: message(STATUS "Ethos-U memory mode: ${ETHOS_U_NPU_MEMORY_MODE}")
+   347: 
+   348: generate_model_code(
+   349:     MODEL_PATH "${POLYU_MODEL_PATH}"
+   350:     DESTINATION "${SRC_GEN_DIR}"
+   351:     NAMESPACE "arm" "app" "polyu_heatstroke"
+   352: )
+   353: 
+   354: get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+   355: set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+   356: # ------------------------------------------------------------
+
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/quiet_backups/quiet_firmware_strings_20261214_220408.txt
+  1500: UUTUeQ
+  1501: TQQTUU
+  1502: HEATSTROKE TCN V6 E8 RTSS-HE / ETHOS-U55-128
+  1503: TCN_V6_BOOT: main entered
+  1504: TCN_V6_BOOT: MainLoop returned
+  1505: MULTISAMPLE_ERROR: output tensor metadata mismatch
+  1506: ============================================================
+  1507: HEAT-STROKE TCN V6 - THREE-SAMPLE DIV RECIPROCAL TEST
+  1508: MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u
+  1509: MULTISAMPLE_ERROR: model pointer or length invalid
+  1510: MULTISAMPLE_MODEL: address=%p bytes=%u
+  1511: MULTISAMPLE_PACK: address=0x%08lx bytes=%u
+  1512: MULTISAMPLE_ERROR: model address/length does not match audited XIP layout
+  1513: MULTISAMPLE_ERROR: pack open failed: %s
+  1514: MULTISAMPLE_PACK_OPEN: PASS records=%u
+  1515: MULTISAMPLE_ERROR: resolver preparation failed
+  1516: MULTISAMPLE_MODEL_INIT: begin
+  1517: MULTISAMPLE_ERROR: TFLM initialization/AllocateTensors failed
+  1518: MULTISAMPLE_ERROR: model interface count mismatch inputs=%u outputs=%u
+  1519: MULTISAMPLE_MODEL_READY: inputs=%u outputs=%u ethosu=%u
+  1520: MULTISAMPLE_ARENA: used=%u capacity=%u bytes
+  1521: MULTISAMPLE_RUN_MODE: selected_samples=%u ids=%u,%u,%u
+  1522: MULTISAMPLE_PASS_BEGIN: pass=%u total_passes=%u samples=%u
+  1523: MULTISAMPLE_ERROR: interpreter/output validation failed
+  1524: MULTISAMPLE_ABORT: sample=%u pack_error=%s
+  1525: MULTISAMPLE_ABORT: sample=%u record_id=%u seed=%u expected_seed=%u reason=record_identity
+  1526: MULTISAMPLE_ERROR: sample=%u input=%u null pointer
+  1527: MULTISAMPLE_ERROR: sample=%u input=%u type=%d expected=%d
+  1528: MULTISAMPLE_ERROR: sample=%u input=%u rank=%d expected=%d
+  1529: MULTISAMPLE_ERROR: sample=%u input=%u dim=%d actual=%d expected=%d
+  1530: MULTISAMPLE_ERROR: sample=%u input=%u bytes=%u expected=%u
+  1531: TCN_DIV_RECIPROCAL_STATS_V2: total=%u float=%u int32=%u int8=%u scalar_shape=%u denominator_ok=%u reciprocal_ok=%u fast=%u reference_fallback=%u float_fallback=%u
+  1547: MULTISAMPLE_XIP_READ_TEST: PASS
+  1548: TLEm
+  1549: S		e
+  1550: UNKNOWN
+  1551: NULL_ARGUMENT
+  1552: BAD_PACK_SIZE
+  1553: BAD_MAGIC
+  1554: BAD_VERSION
+  1555: BAD_HEADER
+  1556: BAD_RECORD_TABLE
+  1557: BAD_MODEL_SHA
+  1558: DUPLICATE_SAMPLE_ID
+  1559: READER_NOT_OPEN
+  1560: SAMPLE_NOT_FOUND
+  1561: BAD_RECORD
+  1562: BAD_CHANNEL_COUNTS
+  1563: BAD_FIELD_OFFSETS
+  1564: BAD_PAYLOAD_CRC
+  1565: HSMS11
+  1566: Couldn't register custom op '%s', resolver size is toosmall (%d)
+  1567: Calling AddCustom for the same op more than once 
+  1568: is not supported (Op: %s).
+  1569: Invalid parameter BuiltinOperator_CUSTOM to the 
+
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/application/tools/pack_reader_host_test.cpp
+    30:     input.seekg(0, std::ios::beg);
+    31: 
+    32:     std::vector<uint8_t> bytes(static_cast<size_t>(length));
+    33:     if (!input.read(
+    34:             reinterpret_cast<char*>(bytes.data()),
+    35:             length)) {
+    36:         std::fprintf(stderr, "READ_FILE_FAILED\n");
+    37:         return 5;
+    38:     }
+    39: 
+    40:     multisample_pack::PackReader reader;
+    41:     multisample_pack::Error error = multisample_pack::Error::kOk;
+    42: 
+    43:     if (!reader.Open(
+    44:             bytes.data(),
+    45:             static_cast<uint32_t>(bytes.size()),
+    46:             multisample_layout::kModelSha256,
+    47:             &error)) {
+    48:         std::fprintf(stderr, "PACK_OPEN_FAILED=%s\n",
+    49:                      multisample_pack::ErrorName(error));
+    50:         return 6;
+    51:     }
+    52: 
+    53:     constexpr uint32_t ids[11] = {
+    54:         0U, 50U, 100U, 150U, 200U, 250U,
+    55:         300U, 317U, 350U, 400U, 448U
+    56:     };
+    57: 
+    58:     std::printf("PACK_OPEN=PASS\n");
+    59:     std::printf("PACK_SAMPLE_COUNT=%u\n",
+    60:                 multisample_pack::kExpectedSampleCount);
+    61: 
+    62:     for (uint32_t i = 0U; i < 11U; ++i) {
+    63:         multisample_pack::SampleView sample = {};
+    64: 
+    65:         if (!reader.GetSample(ids[i], &sample, &error)) {
+    66:             std::fprintf(stderr,
+    67:                          "SAMPLE_READ_FAILED id=%u error=%s\n",
+    68:                          ids[i],
+    69:                          multisample_pack::ErrorName(error));
+    70:             return 7;
+    71:         }
+    72: 
+    73:         if (sample.x_values == nullptr ||
+    74:             sample.missing_mask == nullptr ||
+    75:             sample.x_mark == nullptr ||
+    76:             sample.worker_features_18 == nullptr ||
+    77:             sample.compact_values == nullptr ||
+    78:             sample.reference_output == nullptr) {
+    79:             std::fprintf(stderr, "NULL_FIELD_POINTER id=%u\n", ids[i]);
+    80:             return 8;
+    81:         }
+
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/application/src/MainLoop.cc
+    67:             const uint32_t mask = 0U - (crc & 1U);
+    68:             crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+    69:         }
+    70:     }
+    71: 
+    72:     return ~crc;
+    73: }
+    74: 
+    75: bool ValidateAndPopulateInputs(
+    76:     tflite::MicroInterpreter* interpreter,
+    77:     const multisample_pack::SampleView& sample)
+    78: {
+    79:     if (interpreter == nullptr) {
+    80:         printk("MULTISAMPLE_ERROR: null interpreter\n");
+    81:         return false;
+    82:     }
+    83: 
+    84:     const void* source_data[kInputCount] = {
+    85:         sample.x_values,
+    86:         sample.missing_mask,
+    87:         sample.x_mark,
+    88:         sample.worker_features_18,
+    89:         sample.compact_values
+   177:         output->bytes != kOutputElements * sizeof(float)) {
+   178:         printk("MULTISAMPLE_ERROR: output tensor metadata mismatch\n");
+   179:         return false;
+   180:     }
+   181: 
+   182:     return true;
+   183: }
+   184: 
+   185: bool ReportSampleOutput(
+   186:     tflite::MicroInterpreter* interpreter,
+   187:     const multisample_pack::SampleView& sample,
+   188:     uint32_t run_number)
+   189: {
+[TRUNCATED] Source context limit reached
+MATCHED_SOURCE_FILES=4
+SOURCE_CONTEXT_LINES=180
+
+===== 6. OSPI1 DEVICE TREE / BUILD CONFIGURATION =====
+
+BUILD=/home/user/sdk-alif/build_heatstroke_v31_all449_20261217_202135
+540-					slew-rate = < 0x1 >;
+541-				};
+542-			};
+543:			pinctrl_ospi1: pinctrl_ospi1 {
+544-				group0 {
+545-					pinmux = < 0x169 >, < 0x241 >, < 0x179 >, < 0x269 >, < 0x271 >, < 0x279 >, < 0x281 >, < 0x289 >, < 0x291 >, < 0x299 >, < 0x2a1 >;
+546-					read-enable = < 0x1 >;
+--
+2713-			csi-vact = < 0x230 >;
+2714-			status = "disabled";
+2715-		};
+2716:		ospi1: ospi1@83002000 {
+2717-			compatible = "snps,designware-ospi";
+2718-			#address-cells = < 0x1 >;
+2719-			#size-cells = < 0x0 >;
+--
+2730-			rx-ds-delay = < 0xb >;
+2731-			tx-fifo-threshold = < 0x40 >;
+2732-			xip-wait-cycles = < 0x10 >;
+2733:			xip-base-address = < 0xc0000000 0x20000000 >;
+2734-			status = "okay";
+2735-			ospi_flash: ospi_flash@0 {
+2736-				compatible = "issi,xspi-flash-controller";
+--
+3374-	};
+3375-	ext_flash_xip: memory@c0000000 {
+3376-		compatible = "zephyr,memory-region";
+3377:		reg = < 0xc0000000 0x4000000 >;
+3378:		zephyr,memory-region = "OSPI1";
+3379-	};
+3380-	wakeup_pins: wakeup_pins {
+3381-		compatible = "lpgpio-wakeup-pin";
+CACHED_SNIPPET:STRING=ospi-flash;ethos-u55-enable
+//E8 OSPI and external model flash overlay
+ETHOSU_TARGET_NPU_CONFIG:STRING=ethos-u55-128
+SNIPPET:STRING=ospi-flash;ethos-u55-enable
+CMAKE_BUILD_TYPE:INTERNAL=Release
+
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948
+539-					slew-rate = < 0x1 >;
+540-				};
+541-			};
+542:			pinctrl_ospi1: pinctrl_ospi1 {
+543-				group0 {
+544-					pinmux = < 0x169 >, < 0x241 >, < 0x179 >, < 0x269 >, < 0x271 >, < 0x279 >, < 0x281 >, < 0x289 >, < 0x291 >, < 0x299 >, < 0x2a1 >;
+545-					read-enable = < 0x1 >;
+--
+2712-			csi-vact = < 0x230 >;
+2713-			status = "disabled";
+2714-		};
+2715:		ospi1: ospi1@83002000 {
+2716-			compatible = "snps,designware-ospi";
+2717-			#address-cells = < 0x1 >;
+2718-			#size-cells = < 0x0 >;
+--
+2729-			rx-ds-delay = < 0xb >;
+2730-			tx-fifo-threshold = < 0x40 >;
+2731-			xip-wait-cycles = < 0x10 >;
+2732:			xip-base-address = < 0xc0000000 0x20000000 >;
+2733-			status = "okay";
+2734-			ospi_flash: ospi_flash@0 {
+2735-				compatible = "issi,xspi-flash-controller";
+--
+3373-	};
+3374-	ext_flash_xip: memory@c0000000 {
+3375-		compatible = "zephyr,memory-region";
+3376:		reg = < 0xc0000000 0x4000000 >;
+3377:		zephyr,memory-region = "OSPI1";
+3378-	};
+3379-	wakeup_pins: wakeup_pins {
+3380-		compatible = "lpgpio-wakeup-pin";
+CACHED_SNIPPET:STRING=ospi-flash;ethos-u55-enable
+//E8 OSPI and external model flash overlay
+ETHOSU_TARGET_NPU_CONFIG:STRING=ethos-u55-128
+SNIPPET:STRING=ospi-flash;ethos-u55-enable
+CMAKE_BUILD_TYPE:INTERNAL=Release
+
+===== 7. CHECK FOR READBACK / DEBUG UTILITIES =====
+NOT_FOUND JLinkExe
+NOT_FOUND JLinkGDBServer
+NOT_FOUND JFlashExe
+NOT_FOUND JFlash
+NOT_FOUND STM32_Programmer_CLI
+NOT_FOUND openocd
+NOT_FOUND pyocd
+NOT_FOUND arm-zephyr-eabi-gdb
+AVAILABLE gdb-multiarch=/usr/bin/gdb-multiarch
+NOT_FOUND flashrom
+
+===== 8. EXISTING OSPI1 / COMBINED IMAGE REFERENCES =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v24_quantize_scatter_bytestore_20261216_195854/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v24_quantize_scatter_bytestore_20261216_195854/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v24_quantize_scatter_bytestore_20261216_195854/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v24_quantize_scatter_bytestore_20261216_195854/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v24_quantize_scatter_bytestore_20261216_195854/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v24_quantize_scatter_bytestore_20261216_195854/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/CMakeLists.txt:204:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/CMakeLists.txt:211:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/CMakeLists.txt:212:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/CMakeLists.txt:214:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v2_20261214_201715/application/CMakeLists.txt:218:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/CMakeLists.txt:167:    set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/CMakeLists.txt:170:    set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/CMakeLists.txt:174:    set(POLYU_MODEL_SHA256_EXPECTED "06455fa9d1b41e2b920485b9bfd4a1a48d68ae0474d1aa7d9558c0a0afd02125")
+/home/user/sdk-alif/beeinventor/test_heatstroke/CMakeLists.txt:178:    set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/CMakeLists.txt:184:    set(POLYU_MODEL_SHA256_EXPECTED "4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d")
+/home/user/sdk-alif/beeinventor/test_heatstroke/CMakeLists.txt:187:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/CMakeLists.txt:188:if (NOT "${POLYU_MODEL_SHA256_ACTUAL}" STREQUAL "${POLYU_MODEL_SHA256_EXPECTED}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/CMakeLists.txt:191:        "Expected ${POLYU_MODEL_SHA256_EXPECTED}, got ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/CMakeLists.txt:195:message(STATUS "Combined model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_20261214_213303/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v21_vector_guard_20261216_124544/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_124257/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_124257/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_124257/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_124257/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_124257/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_124257/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v16_guard_diagnostic_20261215_225555_808485_10427/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v16_guard_diagnostic_20261215_225555_808485_10427/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v16_guard_diagnostic_20261215_225555_808485_10427/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v16_guard_diagnostic_20261215_225555_808485_10427/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v16_guard_diagnostic_20261215_225555_808485_10427/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v16_guard_diagnostic_20261215_225555_808485_10427/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v35_ge_scalar_900x32_all449_20261221_103818/CMakeLists.txt:94:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v35_ge_scalar_900x32_all449_20261221_103818/CMakeLists.txt:101:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v35_ge_scalar_900x32_all449_20261221_103818/CMakeLists.txt:102:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v35_ge_scalar_900x32_all449_20261221_103818/CMakeLists.txt:104:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v35_ge_scalar_900x32_all449_20261221_103818/CMakeLists.txt:108:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v26_quiet_quantize_20261217_125308/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/baseline_application/CMakeLists.txt:58:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/baseline_application/CMakeLists.txt:65:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/baseline_application/CMakeLists.txt:66:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/baseline_application/CMakeLists.txt:68:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/baseline_application/CMakeLists.txt:72:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/candidate_application/CMakeLists.txt:204:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/candidate_application/CMakeLists.txt:211:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/candidate_application/CMakeLists.txt:212:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/candidate_application/CMakeLists.txt:214:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/three_sample_div_v2_20261214_164639/candidate_application/CMakeLists.txt:218:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/CMakeLists.txt:94:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/CMakeLists.txt:101:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/CMakeLists.txt:102:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/CMakeLists.txt:104:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v36_div96_unroll4_all449_20261221_142836/CMakeLists.txt:108:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v5_scalar_numerator_directloop_20261215_124831/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v12_operator77_mve_trial_20261215_205725/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_port_fixed_20261218_084611_881715/export_and_test.py:32:EXPECTED_MODEL_SHA256 = (
+/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_rf_port_fixed_20261218_084611_881715/export_and_test.py:76:assert actual_sha == EXPECTED_MODEL_SHA256, (
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v14_corrected_lane_diagnostic_20261215_215047/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v14_corrected_lane_diagnostic_20261215_215047/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v14_corrected_lane_diagnostic_20261215_215047/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v14_corrected_lane_diagnostic_20261215_215047/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v14_corrected_lane_diagnostic_20261215_215047/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_dequantize_v14_corrected_lane_diagnostic_20261215_215047/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v34_quantize_guard_fix_all449_20261221_135446/CMakeLists.txt:94:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v34_quantize_guard_fix_all449_20261221_135446/CMakeLists.txt:101:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v34_quantize_guard_fix_all449_20261221_135446/CMakeLists.txt:102:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v34_quantize_guard_fix_all449_20261221_135446/CMakeLists.txt:104:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v34_quantize_guard_fix_all449_20261221_135446/CMakeLists.txt:108:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v17_dequantize_mve_fastpath_20261215_231500_811511/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_20261219_104339/CMakeLists.txt:58:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_20261219_104339/CMakeLists.txt:65:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_20261219_104339/CMakeLists.txt:66:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_20261219_104339/CMakeLists.txt:68:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_20261219_104339/CMakeLists.txt:72:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036/CMakeLists.txt:94:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036/CMakeLists.txt:101:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036/CMakeLists.txt:102:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036/CMakeLists.txt:104:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036/CMakeLists.txt:108:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v30_mul_mve32_128_20261217_175823/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v31_all449_20261217_202135/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v25_vector_clamp_scatter_20261216_213327/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v25_vector_clamp_scatter_20261216_213327/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v25_vector_clamp_scatter_20261216_213327/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v25_vector_clamp_scatter_20261216_213327/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v25_vector_clamp_scatter_20261216_213327/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v25_vector_clamp_scatter_20261216_213327/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261214_224649/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261214_224649/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261214_224649/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261214_224649/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261214_224649/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261214_224649/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_all449_20261219_212817/CMakeLists.txt:94:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_all449_20261219_212817/CMakeLists.txt:101:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_all449_20261219_212817/CMakeLists.txt:102:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_all449_20261219_212817/CMakeLists.txt:104:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_all449_20261219_212817/CMakeLists.txt:108:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/div_reciprocal_diag_v3_quiet_deferred_trace_static_20261215_095046/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_20261219_113931/CMakeLists.txt:58:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_20261219_113931/CMakeLists.txt:65:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_20261219_113931/CMakeLists.txt:66:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_20261219_113931/CMakeLists.txt:68:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_20261219_113931/CMakeLists.txt:72:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application/CMakeLists.txt:330:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application/CMakeLists.txt:337:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application/CMakeLists.txt:338:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application/CMakeLists.txt:340:        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/application/CMakeLists.txt:344:message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/quiet_backups/quiet_firmware_strings_20261214_220408.txt:1557:BAD_MODEL_SHA
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/CMakeLists.txt:94:set(POLYU_MODEL_SHA256_EXPECTED
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/CMakeLists.txt:101:file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504/CMakeLists.txt:102:if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+
+===== 9. AUDIT INTERPRETATION =====
+Expected local model SHA:
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+Expected model bytes: 9690576
+Pack address offset: 0x93e000
+Pack bytes: 46135712
+Model-to-pack gap: 560 bytes
+
+IMPORTANT:
+This audit only reads local files and source.
+It does NOT read physical OSPI1 flash contents.
+A local combined image matching the model does not prove
+that the image currently programmed on the board matches it.
+
+FLASH=NO
+ERASE=NO
+OSPI1_WRITE=NO
+
+============================================================
+OSPI1 INTEGRITY AUDIT EXIT CODE=0
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_ospi1_integrity_audit_20261222_154127.log
+CANDIDATES=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_ospi1_candidates_20261222_154127.txt
+FLASH=NO
+ERASE=NO
+OSPI1_WRITE=NO
+============================================================

@@ -1,0 +1,29 @@
+============================================================
+V38 PATHDIAG — REPAIR AND BUILD
+============================================================
+BASE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_profile32paced_fix_20261222_205125
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507
+OUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507_artifacts
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507_repair_build.log
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. VERIFY PARTIAL PATCH STATE =====
+[PASS] add diagnostic instrumentation exists
+[PASS] sub diagnostic instrumentation exists
+[PASS] mul diagnostic instrumentation exists
+[PASS] Graph source is still untouched V37 profiler source
+[PASS] CMake still has original V37 paths
+
+===== 2. REPAIR GRAPH PROFILER =====
+[PASS] Graph counter implementation added
+[PASS] Counter reset added
+[PASS] Transpose reference-path tracking added
+[PASS] Report call inserted before existing profiler summary
+
+===== 3. REDIRECT CMAKE SOURCE PATHS =====
+BASE_PATH_REFERENCE_COUNT=1
+[FAIL] Unexpected CMake path reference count
+[ERROR] Failed at line 302 (exit=1)
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v38_pathdiag_20261222_215507_repair_build.log

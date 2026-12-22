@@ -1,0 +1,78 @@
+============================================================
+HEAT-STROKE U55-128 V37 — PACKAGING-ONLY RECOVERY
+============================================================
+TAG=heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948
+ELF=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/zephyr/zephyr.elf
+BIN=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/zephyr/zephyr.bin
+PACKAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_package_recovery_20261222_105712
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_package_recovery_20261222_105712.log
+
+===== 1. REQUIRED INPUT FILES =====
+[PASS] Required file exists: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/zephyr/zephyr.elf
+[PASS] Required file exists: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/zephyr/zephyr.bin
+[PASS] Required file exists: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/source/comparisons.cc
+[PASS] Required file exists: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/source/comparisons.cc.obj
+[PASS] Required file exists: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+[PASS] Required file exists: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/CMakeCache.txt
+[PASS] Required file exists: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/zephyr/.config
+[PASS] Tool available: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objdump
+[PASS] Tool available: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-readelf
+[PASS] Tool available: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm
+
+===== 2. U55-128 CONFIGURATION =====
+[PASS] Ethos-U55-128 target configuration
+[PASS] CONFIG_ARM_ETHOS_U55_128 enabled
+[PASS] U55-256 configuration not enabled
+
+===== 3. SOURCE, OBJECT AND MODEL IDENTITIES =====
+V37_COMPARISONS_SOURCE_EXPECTED=54e953b0a4ac7a0b27dc23b7932f9f871bb8e63295a89a28093403fc9f9ffd75
+V37_COMPARISONS_SOURCE_ACTUAL=54e953b0a4ac7a0b27dc23b7932f9f871bb8e63295a89a28093403fc9f9ffd75
+[PASS] V37_COMPARISONS_SOURCE SHA256 verified
+V37_COMPARISONS_OBJECT_EXPECTED=1e8bf8f657e92fd7aec8380abcf667e9c0c8e509cc47d1b3a8174d0c9bb8000e
+V37_COMPARISONS_OBJECT_ACTUAL=1e8bf8f657e92fd7aec8380abcf667e9c0c8e509cc47d1b3a8174d0c9bb8000e
+[PASS] V37_COMPARISONS_OBJECT SHA256 verified
+U55_128_MODEL_EXPECTED=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+U55_128_MODEL_ACTUAL=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+[PASS] U55_128_MODEL SHA256 verified
+MODEL_BYTES=9690576
+[PASS] U55-128 model size verified
+
+===== 4. FINAL ELF IDENTITY =====
+ELF_BYTES=28997024
+ELF_SHA256=52d8ae69a294548df8db8fc5ca265cd7195c4ff322e425639d461d6efc40053d
+[PASS] GREATER_EQUAL registration retained in final ELF
+[PASS] GreaterEqualEval retained in final ELF
+
+===== 5. FINAL ELF MVE INSTRUCTION AUDIT =====
+[FAIL] Could not extract GreaterEqualEval from final ELF
+FINAL_ELF_VECTOR_VCMP=0
+FINAL_ELF_VPSEL=0
+FINAL_ELF_VSTRB=0
+[FAIL] Final ELF MVE instruction sequence incomplete
+
+===== 6. VERIFY GENERATED FIRMWARE BINARY =====
+BUILD_ZEPHYR_BIN=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948/zephyr/zephyr.bin
+FIRMWARE_BYTES=160328
+FIRMWARE_SHA256=efd23cc44e72885af8e4e750c0026b57c988c6f254bda0b16f5d2dbbd9a3a2fa
+[PASS] Generated zephyr.bin is non-empty
+
+===== 7. PACKAGE EXISTING FIRMWARE =====
+[SKIP] Packaging blocked by previous verification failure
+
+===== 8. WRITE PACKAGE MANIFEST =====
+MANIFEST=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_artifacts/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_package_recovery_20261222_105712/PACKAGE_MANIFEST.txt
+
+============================================================
+<FAIL> U55-128 V37 PACKAGE RECOVERY
+FAILURES=2
+Do not flash this candidate.
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v37_ge_mve_900x32_all449_20261221_222948_package_recovery_20261222_105712.log
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

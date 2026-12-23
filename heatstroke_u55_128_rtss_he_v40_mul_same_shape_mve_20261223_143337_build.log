@@ -1,0 +1,60 @@
+
+============================================================
+HEAT-STROKE V40 — SAME-SHAPE MUL MVE FAST PATH
+============================================================
+TAG=heatstroke_u55_128_rtss_he_v40_mul_same_shape_mve_20261223_143337
+BASE_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v39_shapediag_20261223_120230
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v40_mul_same_shape_mve_20261223_143337
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v40_mul_same_shape_mve_20261223_143337
+OUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v40_mul_same_shape_mve_20261223_143337_artifacts
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v40_mul_same_shape_mve_20261223_143337_build.log
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+NPU_CONFIG=ethos-u55-128
+FLASH=NO
+OSPI1_WRITE=NO
+MODEL_CHANGE=NO
+PACK_CHANGE=NO
+DATA_QUALITY_STATUS_CHANGE=NO
+/home/user/zephyrproject/.py3.12_venv/bin/west
+West version: v1.5.0
+Python 3.12.16
+
+============================================================
+1. CLONE PASSING V39 WORKSPACE
+============================================================
+[PASS] Independent V40 workspace cloned from V39
+
+============================================================
+2. PATCH SAME-SHAPE MUL PATH
+============================================================
+[PASS] C6 channel enabled
+[PASS] same-shape input2 shape check
+[PASS] MVE vector multiply
+[PASS] flat-loop lane guard
+[PASS] per-timestep C%4 guard
+[PASS] V40 patch marker
+[PASS] CMake workspace redirected
+BASE_FILES=57
+V40_FILES=57
+MISSING=[]
+EXTRA=[]
+CHANGED=['application/CMakeLists.txt', 'source/mul.cc']
+[PASS] Only source/mul.cc and application/CMakeLists.txt differ
+[PASS] Model, pack, graph, ADD, SUB, TRANSPOSE and other sources unchanged
+V40_MUL_PATCH_RESULT=PASS
+MUL_SHA256=8fbb914c0659d44355f12d0d5c216e5ad050cfb0244b77d09ee8ab7c563ad737
+
+============================================================
+3. BUILD U55-128 / RTSS-HE
+============================================================
+usage: west build [-h] [-b BOARD[@REV]]] [-d BUILD_DIR]
+           [-S SNIPPET] [--shield SHIELD]
+           [-t TARGET] [-p {auto, always, never}] [-c] [--cmake-only]
+           [-n] [-o BUILD_OPT] [-f]
+           [--sysbuild | --no-sysbuild] [--domain DOMAIN]
+           [--extra-conf FILE.conf]
+           [--extra-dtc-overlay FILE.overlay]
+           [source_dir] -- [cmake_opt [cmake_opt ...]]
+west build: error: argument -p/--pristine: invalid choice: '/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v40_mul_same_shape_mve_20261223_143337/application' (choose from auto, always, never)
+
+SCRIPT_EXIT=2

@@ -1,0 +1,470 @@
+============================================================
+HEAT-STROKE V44 — TRANSPOSE READ-ONLY AUDIT
+============================================================
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v44_transpose_source_audit_20261223_231006.log
+MODE=READ_ONLY
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. BASELINE SOURCE HASHES =====
+bc9deb3f9ab3cf3b026bdcf2d41570580be871816ca1679ff3deb19f6af3df91  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc
+1107dede9d724e84dba1b395be86193432964052b542e9906cfc51a0e9285dd0  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc
+6ec996fa34b21731278266f962a4135a7b0d3d243e28b5f237d175134d93f999  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/add.cc
+8fbb914c0659d44355f12d0d5c216e5ad050cfb0244b77d09ee8ab7c563ad737  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc
+1fe9b82c9539eebbfc00a04d478e0d4f4395c70a70c323e1a8e500d473384c7e  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/micro_interpreter_graph.cc
+268a0b727ab9236f865303a02adb3d5cb3da1bc37ebe828bfe4fa821bc17a191  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/application/CMakeLists.txt
+
+===== 2. COMPLETE TRANSPOSE SOURCE =====
+     1	/* Copyright 2020 The TensorFlow Authors. All Rights Reserved.
+     2	
+     3	Licensed under the Apache License, Version 2.0 (the "License");
+     4	you may not use this file except in compliance with the License.
+     5	You may obtain a copy of the License at
+     6	
+     7	    http://www.apache.org/licenses/LICENSE-2.0
+     8	
+     9	Unless required by applicable law or agreed to in writing, software
+    10	distributed under the License is distributed on an "AS IS" BASIS,
+    11	WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    12	See the License for the specific language governing permissions and
+    13	limitations under the License.
+    14	==============================================================================*/
+    15	#include "tensorflow/lite/kernels/internal/reference/transpose.h"
+    16	
+    17	#include "tensorflow/lite/c/common.h"
+    18	#include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+    19	#include "tensorflow/lite/kernels/internal/types.h"
+    20	#include "tensorflow/lite/kernels/kernel_util.h"
+    21	#include "tensorflow/lite/micro/kernels/kernel_util.h"
+    22	#include "tcn_v6_fastpath_diag.h"
+    23	#include "tensorflow/lite/micro/micro_log.h"
+    24	
+    25	namespace tflite {
+    26	namespace {
+    27	
+    28	constexpr int kInputTensor = 0;
+    29	constexpr int kPermTensor = 1;
+    30	constexpr int kOutputTensor = 0;
+    31	
+    32	struct TransposeContext {
+    33	  TransposeContext(TfLiteContext* context, TfLiteNode* node) {
+    34	    micro_context = GetMicroContext(context);
+    35	    input = micro_context->AllocateTempInputTensor(node, kInputTensor);
+    36	    perm = micro_context->AllocateTempInputTensor(node, kPermTensor);
+    37	    output = micro_context->AllocateTempOutputTensor(node, kOutputTensor);
+    38	  }
+    39	  ~TransposeContext() {
+    40	    micro_context->DeallocateTempTfLiteTensor(input);
+    41	    micro_context->DeallocateTempTfLiteTensor(perm);
+    42	    micro_context->DeallocateTempTfLiteTensor(output);
+    43	  }
+    44	  MicroContext* micro_context;
+    45	  TfLiteTensor* input;
+    46	  TfLiteTensor* perm;
+    47	  TfLiteTensor* output;
+    48	};
+    49	
+    50	TfLiteStatus TransposePrepare(TfLiteContext* context, TfLiteNode* node) {
+    51	  TF_LITE_ENSURE_EQ(context, NumInputs(node), 2);
+    52	  TF_LITE_ENSURE_EQ(context, NumOutputs(node), 1);
+    53	
+    54	  TransposeContext op_context(context, node);
+    55	
+    56	  // Ensure validity of input tensor.
+    57	  TF_LITE_ENSURE_MSG(context, NumDimensions(op_context.input) <= 5,
+    58	                     "Transpose op only supports 1D-5D input arrays.");
+    59	  TF_LITE_ENSURE_TYPES_EQ(context, op_context.input->type,
+    60	                          op_context.output->type);
+    61	
+    62	  int dims = NumDimensions(op_context.input);
+    63	  const int32_t* perm_data = GetTensorData<int32_t>(op_context.perm);
+    64	
+    65	  // Ensure validity of the permutations tensor as a 1D tensor.
+    66	  TF_LITE_ENSURE_EQ(context, NumDimensions(op_context.perm), 1);
+    67	  TF_LITE_ENSURE_EQ(context, op_context.perm->dims->data[0], dims);
+    68	  for (int idx = 0; idx < dims; ++idx) {
+    69	    TF_LITE_ENSURE_MSG(context, (perm_data[idx] >= 0 && perm_data[idx] < dims),
+    70	                       "Transpose op permutations array is out of bounds.");
+    71	  }
+    72	
+    73	  return kTfLiteOk;
+    74	}
+    75	
+    76	TfLiteStatus TransposeEval(TfLiteContext* context, TfLiteNode* node) {
+    77	  const TfLiteEvalTensor* perm_tensor =
+    78	      tflite::micro::GetEvalInput(context, node, kPermTensor);
+    79	  const int32_t* perm_data = perm_tensor->data.i32;
+    80	  const int size = perm_tensor->dims->data[0];
+    81	  TransposeParams params;
+    82	  params.perm_count = size;
+    83	  for (int i = 0; i < size; ++i) {
+    84	    params.perm[i] = perm_data[i];
+    85	  }
+    86	
+    87	  // Transpose kernel only does rearranging values not numeric evaluations
+    88	  // on each cell. It's safe to implement per size of scalar type and this
+    89	  // trick keeps the total code size in a reasonable range.
+    90	  const TfLiteEvalTensor* input =
+    91	      tflite::micro::GetEvalInput(context, node, kInputTensor);
+    92	  TfLiteEvalTensor* output =
+    93	      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+    94	
+    95	  // V39: record transpose tensor layout and permutation.
+    96	  TcnV6ShapeDiagRecord(
+    97	      TCN_V6_DIAG_TRANSPOSE, 0U,
+    98	      static_cast<uint32_t>(input->type),
+    99	      static_cast<uint32_t>(perm_tensor->type),
+   100	      static_cast<uint32_t>(output->type),
+   101	      0U,
+   102	      input->dims ? static_cast<uint32_t>(input->dims->size) : 0U,
+   103	      input->dims ? input->dims->data : nullptr,
+   104	      perm_tensor->dims
+   105	          ? static_cast<uint32_t>(perm_tensor->dims->size) : 0U,
+   106	      perm_tensor->dims ? perm_tensor->dims->data : nullptr,
+   107	      output->dims ? static_cast<uint32_t>(output->dims->size) : 0U,
+   108	      output->dims ? output->dims->data : nullptr,
+   109	      size > 0 ? static_cast<uint32_t>(size) : 0U,
+   110	      perm_data);
+   111	
+   112	  switch (input->type) {
+   113	    case kTfLiteFloat32:
+   114	      reference_ops::Transpose(params, tflite::micro::GetTensorShape(input),
+   115	                               tflite::micro::GetTensorData<float>(input),
+   116	                               tflite::micro::GetTensorShape(output),
+   117	                               tflite::micro::GetTensorData<float>(output));
+   118	      break;
+   119	    case kTfLiteInt8:
+   120	      reference_ops::Transpose(params, tflite::micro::GetTensorShape(input),
+   121	                               tflite::micro::GetTensorData<int8_t>(input),
+   122	                               tflite::micro::GetTensorShape(output),
+   123	                               tflite::micro::GetTensorData<int8_t>(output));
+   124	      break;
+   125	    default:
+   126	      MicroPrintf(
+   127	          "Type %s is currently not supported by Transpose. "
+   128	          "Only float32 and int8 is supported",
+   129	          TfLiteTypeGetName(input->type));
+   130	      return kTfLiteError;
+   131	  }
+   132	
+   133	  return kTfLiteOk;
+   134	}
+   135	
+   136	}  // namespace
+   137	
+   138	TFLMRegistration Register_TRANSPOSE() {
+   139	  return tflite::micro::RegisterOp(nullptr, TransposePrepare, TransposeEval);
+   140	}
+   141	}  // namespace tflite
+
+===== 3. TRANSPOSE FUNCTION AND SHAPE DISPATCH =====
+1-/* Copyright 2020 The TensorFlow Authors. All Rights Reserved.
+2-
+3-Licensed under the Apache License, Version 2.0 (the "License");
+4-you may not use this file except in compliance with the License.
+5-You may obtain a copy of the License at
+6-
+7-    http://www.apache.org/licenses/LICENSE-2.0
+8-
+9-Unless required by applicable law or agreed to in writing, software
+10-distributed under the License is distributed on an "AS IS" BASIS,
+11-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+12:See the License for the specific language governing permissions and
+13-limitations under the License.
+14-==============================================================================*/
+15-#include "tensorflow/lite/kernels/internal/reference/transpose.h"
+16-
+17-#include "tensorflow/lite/c/common.h"
+18-#include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+19-#include "tensorflow/lite/kernels/internal/types.h"
+20-#include "tensorflow/lite/kernels/kernel_util.h"
+21-#include "tensorflow/lite/micro/kernels/kernel_util.h"
+22-#include "tcn_v6_fastpath_diag.h"
+23-#include "tensorflow/lite/micro/micro_log.h"
+24-
+25-namespace tflite {
+26-namespace {
+27-
+28-constexpr int kInputTensor = 0;
+29-constexpr int kPermTensor = 1;
+30-constexpr int kOutputTensor = 0;
+31-
+32:struct TransposeContext {
+33:  TransposeContext(TfLiteContext* context, TfLiteNode* node) {
+34-    micro_context = GetMicroContext(context);
+35-    input = micro_context->AllocateTempInputTensor(node, kInputTensor);
+36:    perm = micro_context->AllocateTempInputTensor(node, kPermTensor);
+37-    output = micro_context->AllocateTempOutputTensor(node, kOutputTensor);
+38-  }
+39:  ~TransposeContext() {
+40-    micro_context->DeallocateTempTfLiteTensor(input);
+41:    micro_context->DeallocateTempTfLiteTensor(perm);
+42-    micro_context->DeallocateTempTfLiteTensor(output);
+43-  }
+44-  MicroContext* micro_context;
+45-  TfLiteTensor* input;
+46:  TfLiteTensor* perm;
+47-  TfLiteTensor* output;
+48-};
+49-
+50:TfLiteStatus TransposePrepare(TfLiteContext* context, TfLiteNode* node) {
+51-  TF_LITE_ENSURE_EQ(context, NumInputs(node), 2);
+52-  TF_LITE_ENSURE_EQ(context, NumOutputs(node), 1);
+53-
+54:  TransposeContext op_context(context, node);
+55-
+56-  // Ensure validity of input tensor.
+57-  TF_LITE_ENSURE_MSG(context, NumDimensions(op_context.input) <= 5,
+58:                     "Transpose op only supports 1D-5D input arrays.");
+59-  TF_LITE_ENSURE_TYPES_EQ(context, op_context.input->type,
+60-                          op_context.output->type);
+61-
+62:  int dims = NumDimensions(op_context.input);
+63:  const int32_t* perm_data = GetTensorData<int32_t>(op_context.perm);
+64-
+65:  // Ensure validity of the permutations tensor as a 1D tensor.
+66:  TF_LITE_ENSURE_EQ(context, NumDimensions(op_context.perm), 1);
+67:  TF_LITE_ENSURE_EQ(context, op_context.perm->dims->data[0], dims);
+68:  for (int idx = 0; idx < dims; ++idx) {
+69:    TF_LITE_ENSURE_MSG(context, (perm_data[idx] >= 0 && perm_data[idx] < dims),
+70:                       "Transpose op permutations array is out of bounds.");
+71-  }
+72-
+73-  return kTfLiteOk;
+74-}
+75-
+76:TfLiteStatus TransposeEval(TfLiteContext* context, TfLiteNode* node) {
+77:  const TfLiteEvalTensor* perm_tensor =
+78:      tflite::micro::GetEvalInput(context, node, kPermTensor);
+79:  const int32_t* perm_data = perm_tensor->data.i32;
+80:  const int size = perm_tensor->dims->data[0];
+81:  TransposeParams params;
+82:  params.perm_count = size;
+83-  for (int i = 0; i < size; ++i) {
+84:    params.perm[i] = perm_data[i];
+85-  }
+86-
+87:  // Transpose kernel only does rearranging values not numeric evaluations
+88-  // on each cell. It's safe to implement per size of scalar type and this
+89-  // trick keeps the total code size in a reasonable range.
+90:  const TfLiteEvalTensor* input =
+91:      tflite::micro::GetEvalInput(context, node, kInputTensor);
+92:  TfLiteEvalTensor* output =
+93:      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+94-
+95:  // V39: record transpose tensor layout and permutation.
+96:  TcnV6ShapeDiagRecord(
+97-      TCN_V6_DIAG_TRANSPOSE, 0U,
+98-      static_cast<uint32_t>(input->type),
+99:      static_cast<uint32_t>(perm_tensor->type),
+100-      static_cast<uint32_t>(output->type),
+101-      0U,
+102:      input->dims ? static_cast<uint32_t>(input->dims->size) : 0U,
+103:      input->dims ? input->dims->data : nullptr,
+104:      perm_tensor->dims
+105:          ? static_cast<uint32_t>(perm_tensor->dims->size) : 0U,
+106:      perm_tensor->dims ? perm_tensor->dims->data : nullptr,
+107:      output->dims ? static_cast<uint32_t>(output->dims->size) : 0U,
+108:      output->dims ? output->dims->data : nullptr,
+109-      size > 0 ? static_cast<uint32_t>(size) : 0U,
+110:      perm_data);
+111-
+112-  switch (input->type) {
+113-    case kTfLiteFloat32:
+114:      reference_ops::Transpose(params, tflite::micro::GetTensorShape(input),
+115:                               tflite::micro::GetTensorData<float>(input),
+116-                               tflite::micro::GetTensorShape(output),
+117:                               tflite::micro::GetTensorData<float>(output));
+118-      break;
+119-    case kTfLiteInt8:
+120:      reference_ops::Transpose(params, tflite::micro::GetTensorShape(input),
+121:                               tflite::micro::GetTensorData<int8_t>(input),
+122-                               tflite::micro::GetTensorShape(output),
+123:                               tflite::micro::GetTensorData<int8_t>(output));
+124-      break;
+125-    default:
+126-      MicroPrintf(
+127:          "Type %s is currently not supported by Transpose. "
+128-          "Only float32 and int8 is supported",
+129-          TfLiteTypeGetName(input->type));
+130-      return kTfLiteError;
+131-  }
+132-
+133-  return kTfLiteOk;
+134-}
+135-
+136-}  // namespace
+137-
+138-TFLMRegistration Register_TRANSPOSE() {
+139:  return tflite::micro::RegisterOp(nullptr, TransposePrepare, TransposeEval);
+140-}
+141-}  // namespace tflite
+
+===== 4. EXISTING MVE INTRINSICS IN APP SOURCES =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/dequantize.cc:31:#include <arm_mve.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common_v20_guard3e5_backup.cc:22:#include <arm_mve.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common_v20_guard3e5_backup.cc:199:        vmulq_f32(values, inverse_vector);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common_v20_guard3e5_prepatch_20261216.cc:22:#include <arm_mve.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common_v20_guard3e5_prepatch_20261216.cc:199:        vmulq_f32(values, inverse_vector);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:31:#include <arm_mve.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:159:      const float32x4_t lhs = vldrwq_f32(input1_data + i);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:160:      const float32x4_t rhs = vldrwq_f32(input2_data + i);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:161:      const float32x4_t result = vmulq_f32(lhs, rhs);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:162:      vstrwq_f32(output_data + i, result);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:181:      const float32x4_t values = vldrwq_f32(input1_data + i);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:182:      const float32x4_t result = vmulq_f32(values, scale_vec);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:183:      vstrwq_f32(output_data + i, result);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:211:        const float32x4_t values = vldrwq_f32(input1_data + index);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:212:        const float32x4_t result = vmulq_f32(values, scale_vec);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/mul.cc:213:        vstrwq_f32(output_data + index, result);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common.cc:22:#include <arm_mve.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common.cc:208:        vmulq_f32(values, inverse_vector);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common.cc:244:        vsubq_f32(safe_q, rounded_float);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common.cc:247:        vsubq_f32(half, absolute_delta);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common_v19_diagnostic_backup.cc:22:#include <arm_mve.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/quantize_common_v19_diagnostic_backup.cc:191:        vmulq_f32(values, inverse_vector);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/comparisons.cc:17:#include <arm_mve.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/add.cc:35:#include <arm_mve.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/add.cc:117:            vldrwq_f32(input1_data + i);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/add.cc:119:            vldrwq_f32(input2_data + i);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/add.cc:128:        vstrwq_f32(output_data + i, result);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc:34:#include <arm_mve.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc:175:              lhs = vldrwq_f32(lhs_data + i);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc:181:              rhs = vldrwq_f32(rhs_data + i);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc:185:                vsubq_f32(lhs, rhs);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc:187:            vstrwq_f32(output_data + i, result);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc:200:                  vldrwq_f32(lhs_data + index);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc:203:                  vldrwq_f32(rhs_data + c);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc:206:                  vsubq_f32(lhs, rhs);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/sub.cc:208:              vstrwq_f32(output_data + index, result);
+
+===== 5. TRANSPOSE DIAGNOSTIC API =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-1-#pragma once
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-2-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-3-#include <stdint.h>
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-4-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-5-#define TCN_V6_DIAG_ADD       1U
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-6-#define TCN_V6_DIAG_MUL       2U
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-7-#define TCN_V6_DIAG_SUB       3U
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h:8:#define TCN_V6_DIAG_TRANSPOSE 4U
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-9-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-10-#define TCN_V6_DIAG_CALL       0U
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-11-#define TCN_V6_DIAG_MVE_HIT    1U
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-12-#define TCN_V6_DIAG_SHAPE_HIT  2U
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-13-#define TCN_V6_DIAG_FALLBACK   3U
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-14-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-15-#ifdef __cplusplus
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-16-extern "C" {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-17-#endif
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-18-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-19-void TcnV6FastpathDiagReset(void);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h:20:void TcnV6FastpathDiagRecord(uint32_t op,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-21-                             uint32_t event,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-22-                             uint32_t reason);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-23-void TcnV6FastpathDiagReport(void);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-24-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-25-void TcnV6ShapeDiagReset(void);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-26-void TcnV6ShapeDiagReport(void);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-27-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h:28:void TcnV6ShapeDiagRecord(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-29-    uint32_t op,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-30-    uint32_t reason,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-31-    uint32_t type1,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-32-    uint32_t type2,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-33-    uint32_t type_out,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-34-    uint32_t flags,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-35-    uint32_t rank1,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-36-    const int32_t* dims1,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-37-    uint32_t rank2,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-38-    const int32_t* dims2,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-39-    uint32_t rank_out,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-40-    const int32_t* dims_out,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-41-    uint32_t perm_count,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-42-    const int32_t* perm);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-43-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-44-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-45-#ifdef __cplusplus
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-46-}
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/tcn_v6_fastpath_diag.h-47-#endif
+--
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-86-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-87-  // Transpose kernel only does rearranging values not numeric evaluations
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-88-  // on each cell. It's safe to implement per size of scalar type and this
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-89-  // trick keeps the total code size in a reasonable range.
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-90-  const TfLiteEvalTensor* input =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-91-      tflite::micro::GetEvalInput(context, node, kInputTensor);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-92-  TfLiteEvalTensor* output =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-93-      tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-94-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-95-  // V39: record transpose tensor layout and permutation.
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc:96:  TcnV6ShapeDiagRecord(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc:97:      TCN_V6_DIAG_TRANSPOSE, 0U,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-98-      static_cast<uint32_t>(input->type),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-99-      static_cast<uint32_t>(perm_tensor->type),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-100-      static_cast<uint32_t>(output->type),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-101-      0U,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-102-      input->dims ? static_cast<uint32_t>(input->dims->size) : 0U,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-103-      input->dims ? input->dims->data : nullptr,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-104-      perm_tensor->dims
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-105-          ? static_cast<uint32_t>(perm_tensor->dims->size) : 0U,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-106-      perm_tensor->dims ? perm_tensor->dims->data : nullptr,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-107-      output->dims ? static_cast<uint32_t>(output->dims->size) : 0U,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-108-      output->dims ? output->dims->data : nullptr,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-109-      size > 0 ? static_cast<uint32_t>(size) : 0U,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-110-      perm_data);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-111-
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-112-  switch (input->type) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-113-    case kTfLiteFloat32:
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-114-      reference_ops::Transpose(params, tflite::micro::GetTensorShape(input),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-115-                               tflite::micro::GetTensorData<float>(input),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-116-                               tflite::micro::GetTensorShape(output),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-117-                               tflite::micro::GetTensorData<float>(output));
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-118-      break;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-119-    case kTfLiteInt8:
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-120-      reference_ops::Transpose(params, tflite::micro::GetTensorShape(input),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-121-                               tflite::micro::GetTensorData<int8_t>(input),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc-122-                               tflite::micro::GetTensorShape(output),
+
+===== 6. V43.1 BUILD CONFIGURATION =====
+CONFIG_FPU=y
+CONFIG_ARM_ETHOS_U55_128=y
+CONFIG_CPU_CORTEX=y
+CONFIG_CPU_CORTEX_M=y
+CONFIG_CPU_CORTEX_M55=y
+CONFIG_CPU_CORTEX_M_HAS_SYSTICK=y
+CONFIG_CPU_CORTEX_M_HAS_BASEPRI=y
+CONFIG_CPU_CORTEX_M_HAS_VTOR=y
+CONFIG_CPU_CORTEX_M_HAS_SPLIM=y
+CONFIG_CPU_CORTEX_M_HAS_PROGRAMMABLE_FAULT_PRIOS=y
+CONFIG_CPU_CORTEX_M_HAS_CMSE=y
+CONFIG_FPU_SHARING=y
+
+===== 7. TRANSPOSE COMPILER FLAGS =====
+SOURCE_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc
+DIRECTORY=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104
+RELEVANT_FLAGS:
+-mcpu=cortex-m55
+-mfpu=auto
+-mfloat-abi=hard
+COMPILER=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++
+[PASS] Transpose compile command located
+
+===== 8. V43.1 SOURCE OBJECT PROVENANCE =====
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104/source/transpose.cc.obj
+
+===== 9. TRANSPOSE REFERENCES IN PROJECT SOURCE =====
+grep: Unmatched ( or \(
+
+===== AUDIT RESULT =====
+TRANSPOSE_SOURCE_SHA256=bc9deb3f9ab3cf3b026bdcf2d41570580be871816ca1679ff3deb19f6af3df91
+ADD_SOURCE_SHA256=6ec996fa34b21731278266f962a4135a7b0d3d243e28b5f237d175134d93f999
+MUL_SOURCE_SHA256=8fbb914c0659d44355f12d0d5c216e5ad050cfb0244b77d09ee8ab7c563ad737
+SUB_SOURCE_SHA256=1107dede9d724e84dba1b395be86193432964052b542e9906cfc51a0e9285dd0
+READ_ONLY_AUDIT_COMPLETE=PASS
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v44_transpose_source_audit_20261223_231006.log

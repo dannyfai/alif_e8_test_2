@@ -1,0 +1,1038 @@
+============================================================
+HEAT-STROKE V43 — READ-ONLY SUB SOURCE AUDIT
+============================================================
+BASE_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v42_1_add_activation_mve_20261223_174023
+FAILED_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_sub_mve_20261223_224545
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v43_sub_source_audit_20261223_224818.log
+MODE=READ_ONLY
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. SOURCE HASHES =====
+2cbf668aa81d7c554bbffd1e0665186d091395b2c5efc58e4cd5effb2bc43338  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v42_1_add_activation_mve_20261223_174023/source/sub.cc
+6ec996fa34b21731278266f962a4135a7b0d3d243e28b5f237d175134d93f999  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v42_1_add_activation_mve_20261223_174023/source/add.cc
+8fbb914c0659d44355f12d0d5c216e5ad050cfb0244b77d09ee8ab7c563ad737  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v42_1_add_activation_mve_20261223_174023/source/mul.cc
+6e845770bded6c615fd66b6aec52ac78bd541383dbc495ed73e3aaffa45d52bc  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v42_1_add_activation_mve_20261223_174023/application/CMakeLists.txt
+
+===== 2. SUB.CC — COMPLETE SOURCE =====
+     1	/* Copyright 2021 The TensorFlow Authors. All Rights Reserved.
+     2	
+     3	Licensed under the Apache License, Version 2.0 (the "License");
+     4	you may not use this file except in compliance with the License.
+     5	You may obtain a copy of the License at
+     6	
+     7	    http://www.apache.org/licenses/LICENSE-2.0
+     8	
+     9	Unless required by applicable law or agreed to in writing, software
+    10	distributed under the License is distributed on an "AS IS" BASIS,
+    11	WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    12	See the License for the specific language governing permissions and
+    13	limitations under the License.
+    14	==============================================================================*/
+    15	
+    16	#include "tensorflow/lite/micro/kernels/sub.h"
+    17	
+    18	#include "tensorflow/lite/c/builtin_op_data.h"
+    19	#include "tensorflow/lite/c/common.h"
+    20	#include "tensorflow/lite/kernels/internal/common.h"
+    21	#include "tensorflow/lite/kernels/internal/quantization_util.h"
+    22	#include "tensorflow/lite/kernels/internal/reference/add.h"
+    23	#include "tensorflow/lite/kernels/internal/reference/process_broadcast_shapes.h"
+    24	#include "tensorflow/lite/kernels/internal/reference/sub.h"
+    25	#include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+    26	#include "tensorflow/lite/kernels/internal/types.h"
+    27	#include "tensorflow/lite/kernels/kernel_util.h"
+    28	#include "tensorflow/lite/kernels/op_macros.h"
+    29	#include "tensorflow/lite/micro/kernels/kernel_util.h"
+    30	#include "tensorflow/lite/micro/micro_log.h"
+    31	#include "tcn_v6_fastpath_diag.h"
+    32	
+    33	namespace tflite {
+    34	
+    35	void* SubInit(TfLiteContext* context, const char* buffer, size_t length) {
+    36	  TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
+    37	  return context->AllocatePersistentBuffer(context, sizeof(OpDataSub));
+    38	}
+    39	
+    40	void EvalSub(TfLiteContext* context, TfLiteNode* node, TfLiteSubParams* params,
+    41	             const OpDataSub* data, const TfLiteEvalTensor* input1,
+    42	             const TfLiteEvalTensor* input2, TfLiteEvalTensor* output) {
+    43	  TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_CALL, 0U);
+    44	
+    45	
+    46	  // V10_SUB_SHAPE_SPECIALIZED
+    47	  // Shape dispatch is outside the contiguous element loops.
+    48	  if (data->requires_broadcast &&
+    49	      params->activation == kTfLiteActNone &&
+    50	      output->type == kTfLiteFloat32 &&
+    51	      input1->type == kTfLiteFloat32 &&
+    52	      input2->type == kTfLiteFloat32) {
+    53	
+    54	    const auto os = tflite::micro::GetTensorShape(output);
+    55	    const auto s1 = tflite::micro::GetTensorShape(input1);
+    56	    const auto s2 = tflite::micro::GetTensorShape(input2);
+    57	
+    58	    const bool out_ok = os.DimensionsCount() == 3 &&
+    59	        os.Dims(0) == 1 && os.Dims(1) == 900 && os.Dims(2) == 128;
+    60	    const bool f1 = s1.DimensionsCount() == 3 &&
+    61	        s1.Dims(0) == 1 && s1.Dims(1) == 900 && s1.Dims(2) == 128;
+    62	    const bool f2 = s2.DimensionsCount() == 3 &&
+    63	        s2.Dims(0) == 1 && s2.Dims(1) == 900 && s2.Dims(2) == 128;
+    64	    const bool sc1 = s1.DimensionsCount() == 3 &&
+    65	        s1.Dims(0) == 1 && s1.Dims(1) == 1 && s1.Dims(2) == 1;
+    66	    const bool sc2 = s2.DimensionsCount() == 3 &&
+    67	        s2.Dims(0) == 1 && s2.Dims(1) == 1 && s2.Dims(2) == 1;
+    68	    const bool tm1 = s1.DimensionsCount() == 3 &&
+    69	        s1.Dims(0) == 1 && s1.Dims(1) == 900 && s1.Dims(2) == 1;
+    70	    const bool tm2 = s2.DimensionsCount() == 3 &&
+    71	        s2.Dims(0) == 1 && s2.Dims(1) == 900 && s2.Dims(2) == 1;
+    72	
+    73	    if (out_ok) {
+    74	      const float* p1 = tflite::micro::GetTensorData<float>(input1);
+    75	      const float* p2 = tflite::micro::GetTensorData<float>(input2);
+    76	      float* dst = tflite::micro::GetTensorData<float>(output);
+    77	      float amin, amax;
+    78	      CalculateActivationRange(params->activation, &amin, &amax);
+    79	
+    80	      // Full - scalar.
+    81	      if (f1 && sc2) {
+    82	        static bool logged = false;
+    83	        if (!logged) { MicroPrintf("V10_SUB_FASTPATH=FULL_MINUS_SCALAR"); logged = true; }
+    84	        const float scalar = p2[0];
+    85	        for (int i = 0; i < 900 * 128; ++i) {
+    86	          float v = p1[i] - scalar;
+    87	          if (v < amin) v = amin;
+    88	          else if (v > amax) v = amax;
+    89	          dst[i] = v;
+    90	        }
+    91	        TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_SHAPE_HIT, 1U);
+    92	        return;
+    93	      }
+    94	
+    95	      // Scalar - full.
+    96	      if (sc1 && f2) {
+    97	        static bool logged = false;
+    98	        if (!logged) { MicroPrintf("V10_SUB_FASTPATH=SCALAR_MINUS_FULL"); logged = true; }
+    99	        const float scalar = p1[0];
+   100	        for (int i = 0; i < 900 * 128; ++i) {
+   101	          float v = scalar - p2[i];
+   102	          if (v < amin) v = amin;
+   103	          else if (v > amax) v = amax;
+   104	          dst[i] = v;
+   105	        }
+   106	        TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_SHAPE_HIT, 2U);
+   107	        return;
+   108	      }
+   109	
+   110	      // Full - temporal.
+   111	      if (f1 && tm2) {
+   112	        static bool logged = false;
+   113	        if (!logged) { MicroPrintf("V10_SUB_FASTPATH=FULL_MINUS_TEMPORAL"); logged = true; }
+   114	        for (int t = 0; t < 900; ++t) {
+   115	          const float tv = p2[t];
+   116	          const float* src = p1 + t * 128;
+   117	          float* row = dst + t * 128;
+   118	          for (int c = 0; c < 128; ++c) {
+   119	            float v = src[c] - tv;
+   120	            if (v < amin) v = amin;
+   121	            else if (v > amax) v = amax;
+   122	            row[c] = v;
+   123	          }
+   124	        }
+   125	        TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_SHAPE_HIT, 3U);
+   126	        return;
+   127	      }
+   128	
+   129	      // Temporal - full.
+   130	      if (tm1 && f2) {
+   131	        static bool logged = false;
+   132	        if (!logged) { MicroPrintf("V10_SUB_FASTPATH=TEMPORAL_MINUS_FULL"); logged = true; }
+   133	        for (int t = 0; t < 900; ++t) {
+   134	          const float tv = p1[t];
+   135	          const float* src = p2 + t * 128;
+   136	          float* row = dst + t * 128;
+   137	          for (int c = 0; c < 128; ++c) {
+   138	            float v = tv - src[c];
+   139	            if (v < amin) v = amin;
+   140	            else if (v > amax) v = amax;
+   141	            row[c] = v;
+   142	          }
+   143	        }
+   144	        TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_SHAPE_HIT, 4U);
+   145	        return;
+   146	      }
+   147	    }
+   148	  }
+   149	
+   150	
+   151	  // V38 diagnostic fallback classification. No arithmetic is changed.
+   152	  uint32_t tcn_v38_sub_reason = 5U;
+   153	  if (!data->requires_broadcast) {
+   154	    tcn_v38_sub_reason = 1U;
+   155	  } else if (params == nullptr ||
+   156	             params->activation != kTfLiteActNone) {
+   157	    tcn_v38_sub_reason = 2U;
+   158	  } else if (output->type != kTfLiteFloat32 ||
+   159	             input1->type != kTfLiteFloat32 ||
+   160	             input2->type != kTfLiteFloat32) {
+   161	    tcn_v38_sub_reason = 3U;
+   162	  } else if (output->dims == nullptr ||
+   163	             output->dims->size != 3 ||
+   164	             output->dims->data[0] != 1 ||
+   165	             output->dims->data[1] != 900 ||
+   166	             output->dims->data[2] != 128) {
+   167	    tcn_v38_sub_reason = 4U;
+   168	  }
+   169	  TcnV6FastpathDiagRecord(
+   170	      TCN_V6_DIAG_SUB, TCN_V6_DIAG_FALLBACK,
+   171	      tcn_v38_sub_reason);
+   172	
+   173	  // TCN_V6_SHAPEDIAG_SOURCE_SUB
+   174	  TcnV6ShapeDiagRecord(
+   175	      TCN_V6_DIAG_SUB, tcn_v38_sub_reason,
+   176	      static_cast<uint32_t>(input1->type),
+   177	      static_cast<uint32_t>(input2->type),
+   178	      static_cast<uint32_t>(output->type),
+   179	      (data->requires_broadcast ? 1U : 0U) |
+   180	          (params != nullptr
+   181	               ? (static_cast<uint32_t>(params->activation) << 8U)
+   182	               : 0x80000000U),
+   183	      input1->dims ? static_cast<uint32_t>(input1->dims->size) : 0U,
+   184	      input1->dims ? input1->dims->data : nullptr,
+   185	      input2->dims ? static_cast<uint32_t>(input2->dims->size) : 0U,
+   186	      input2->dims ? input2->dims->data : nullptr,
+   187	      output->dims ? static_cast<uint32_t>(output->dims->size) : 0U,
+   188	      output->dims ? output->dims->data : nullptr,
+   189	      0U, nullptr);
+   190	
+   191	
+   192	  float output_activation_min, output_activation_max;
+   193	  CalculateActivationRange(params->activation, &output_activation_min,
+   194	                           &output_activation_max);
+   195	  tflite::ArithmeticParams op_params;
+   196	  SetActivationParams(output_activation_min, output_activation_max, &op_params);
+   197	  if (data->requires_broadcast) {
+   198	    tflite::reference_ops::BroadcastSubSlow(
+   199	        op_params, tflite::micro::GetTensorShape(input1),
+   200	        tflite::micro::GetTensorData<float>(input1),
+   201	        tflite::micro::GetTensorShape(input2),
+   202	        tflite::micro::GetTensorData<float>(input2),
+   203	        tflite::micro::GetTensorShape(output),
+   204	        tflite::micro::GetTensorData<float>(output));
+   205	  } else {
+   206	    tflite::reference_ops::SubWithActivation(
+   207	        op_params, tflite::micro::GetTensorShape(input1),
+   208	        tflite::micro::GetTensorData<float>(input1),
+   209	        tflite::micro::GetTensorShape(input2),
+   210	        tflite::micro::GetTensorData<float>(input2),
+   211	        tflite::micro::GetTensorShape(output),
+   212	        tflite::micro::GetTensorData<float>(output));
+   213	  }
+   214	}
+   215	
+   216	TfLiteStatus EvalSubQuantized(TfLiteContext* context, TfLiteNode* node,
+   217	                              TfLiteSubParams* params, const OpDataSub* data,
+   218	                              const TfLiteEvalTensor* input1,
+   219	                              const TfLiteEvalTensor* input2,
+   220	                              TfLiteEvalTensor* output) {
+   221	  tflite::ArithmeticParams op_params;
+   222	  op_params.left_shift = data->left_shift;
+   223	  op_params.input1_offset = data->input1_offset;
+   224	  op_params.input1_multiplier = data->input1_multiplier;
+   225	  op_params.input1_shift = data->input1_shift;
+   226	  op_params.input2_offset = data->input2_offset;
+   227	  op_params.input2_multiplier = data->input2_multiplier;
+   228	  op_params.input2_shift = data->input2_shift;
+   229	  op_params.output_offset = data->output_offset;
+   230	  op_params.output_multiplier = data->output_multiplier;
+   231	  op_params.output_shift = data->output_shift;
+   232	  SetActivationParams(data->output_activation_min, data->output_activation_max,
+   233	                      &op_params);
+   234	  bool need_broadcast = reference_ops::ProcessBroadcastShapes(
+   235	      tflite::micro::GetTensorShape(input1),
+   236	      tflite::micro::GetTensorShape(input2), &op_params);
+   237	
+   238	  switch (output->type) {
+   239	    case kTfLiteInt8: {
+   240	      if (need_broadcast) {
+   241	        tflite::reference_ops::BroadcastQuantSubSlow(
+   242	            op_params, tflite::micro::GetTensorShape(input1),
+   243	            tflite::micro::GetTensorData<int8_t>(input1),
+   244	            tflite::micro::GetTensorShape(input2),
+   245	            tflite::micro::GetTensorData<int8_t>(input2),
+   246	            tflite::micro::GetTensorShape(output),
+   247	            tflite::micro::GetTensorData<int8_t>(output));
+   248	      } else {
+   249	        tflite::reference_ops::Sub(
+   250	            op_params, tflite::micro::GetTensorShape(input1),
+   251	            tflite::micro::GetTensorData<int8_t>(input1),
+   252	            tflite::micro::GetTensorShape(input2),
+   253	            tflite::micro::GetTensorData<int8_t>(input2),
+   254	            tflite::micro::GetTensorShape(output),
+   255	            tflite::micro::GetTensorData<int8_t>(output));
+   256	      }
+   257	      break;
+   258	    }
+   259	    case kTfLiteInt16: {
+   260	      if (need_broadcast) {
+   261	        tflite::reference_ops::BroadcastQuantSubSlow(
+   262	            op_params, tflite::micro::GetTensorShape(input1),
+   263	            tflite::micro::GetTensorData<int16_t>(input1),
+   264	            tflite::micro::GetTensorShape(input2),
+   265	            tflite::micro::GetTensorData<int16_t>(input2),
+   266	            tflite::micro::GetTensorShape(output),
+   267	            tflite::micro::GetTensorData<int16_t>(output));
+   268	      } else {
+   269	        tflite::reference_ops::Sub(
+   270	            op_params, tflite::micro::GetTensorShape(input1),
+   271	            tflite::micro::GetTensorData<int16_t>(input1),
+   272	            tflite::micro::GetTensorShape(input2),
+   273	            tflite::micro::GetTensorData<int16_t>(input2),
+   274	            tflite::micro::GetTensorShape(output),
+   275	            tflite::micro::GetTensorData<int16_t>(output));
+   276	      }
+   277	      break;
+   278	    }
+   279	    default:
+   280	      MicroPrintf("Quantized type %s not currently supported.",
+   281	                  TfLiteTypeGetName(output->type));
+   282	      return kTfLiteError;
+   283	  }
+   284	  return kTfLiteOk;
+   285	}
+   286	
+   287	TfLiteStatus SubEval(TfLiteContext* context, TfLiteNode* node) {
+   288	  auto* params = reinterpret_cast<TfLiteSubParams*>(node->builtin_data);
+   289	
+   290	  const TfLiteEvalTensor* input1 =
+   291	      tflite::micro::GetEvalInput(context, node, kSubInputTensor1);
+   292	  const TfLiteEvalTensor* input2 =
+   293	      tflite::micro::GetEvalInput(context, node, kSubInputTensor2);
+   294	  TfLiteEvalTensor* output =
+   295	      tflite::micro::GetEvalOutput(context, node, kSubOutputTensor);
+   296	
+   297	  TFLITE_DCHECK(node->user_data != nullptr);
+   298	  const OpDataSub& data = *(static_cast<const OpDataSub*>(node->user_data));
+   299	
+   300	  if (output->type == kTfLiteFloat32) {
+   301	    EvalSub(context, node, params, &data, input1, input2, output);
+   302	  } else if (output->type == kTfLiteInt8 || output->type == kTfLiteInt16) {
+   303	    TF_LITE_ENSURE_OK(context, EvalSubQuantized(context, node, params, &data,
+   304	                                                input1, input2, output));
+   305	  } else {
+   306	    MicroPrintf("Type %s (%d) not supported.", TfLiteTypeGetName(output->type),
+   307	                output->type);
+   308	    return kTfLiteError;
+   309	  }
+   310	
+   311	  return kTfLiteOk;
+   312	}
+   313	
+   314	TFLMRegistration Register_SUB() {
+   315	  return tflite::micro::RegisterOp(SubInit, SubPrepare, SubEval);
+   316	}
+   317	
+   318	}  // namespace tflite
+
+===== 3. SUB FUNCTION AND FASTPATH SYMBOLS =====
+40:void EvalSub(TfLiteContext* context, TfLiteNode* node, TfLiteSubParams* params,
+43:  TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_CALL, 0U);
+48:  if (data->requires_broadcast &&
+91:        TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_SHAPE_HIT, 1U);
+106:        TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_SHAPE_HIT, 2U);
+125:        TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_SHAPE_HIT, 3U);
+144:        TcnV6FastpathDiagRecord(TCN_V6_DIAG_SUB, TCN_V6_DIAG_SHAPE_HIT, 4U);
+153:  if (!data->requires_broadcast) {
+169:  TcnV6FastpathDiagRecord(
+170:      TCN_V6_DIAG_SUB, TCN_V6_DIAG_FALLBACK,
+174:  TcnV6ShapeDiagRecord(
+175:      TCN_V6_DIAG_SUB, tcn_v38_sub_reason,
+179:      (data->requires_broadcast ? 1U : 0U) |
+197:  if (data->requires_broadcast) {
+198:    tflite::reference_ops::BroadcastSubSlow(
+206:    tflite::reference_ops::SubWithActivation(
+216:TfLiteStatus EvalSubQuantized(TfLiteContext* context, TfLiteNode* node,
+287:TfLiteStatus SubEval(TfLiteContext* context, TfLiteNode* node) {
+301:    EvalSub(context, node, params, &data, input1, input2, output);
+303:    TF_LITE_ENSURE_OK(context, EvalSubQuantized(context, node, params, &data,
+315:  return tflite::micro::RegisterOp(SubInit, SubPrepare, SubEval);
+
+===== 4. ADD.CC — MVE AND DIAGNOSTIC IMPLEMENTATION =====
+32-#include "tcn_v6_fastpath_diag.h"
+33-
+34-#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+35-#include <arm_mve.h>
+36-#endif
+37-
+38-namespace tflite {
+39-
+40-TfLiteStatus EvalAdd(TfLiteContext* context, TfLiteNode* node,
+41-                     TfLiteAddParams* params, const OpDataAdd* data,
+42-                     const TfLiteEvalTensor* input1,
+43-                     const TfLiteEvalTensor* input2, TfLiteEvalTensor* output) {
+44:  TcnV6FastpathDiagRecord(TCN_V6_DIAG_ADD, TCN_V6_DIAG_CALL, 0U);
+45-
+46-
+47-#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+48:  // HEATSTROKE_V42_ADD_ACTIVATION_MVE_BEGIN
+49-  //
+50-  // Contiguous FP32 ADD for identical [1,900,C] tensors.
+51-  // Supported C values: 6 and 32.
+52-  //
+53-  // Supported activations:
+54-  //   kTfLiteActNone: direct MVE addition.
+55-  //   kTfLiteActRelu: MVE addition followed by the same output bounds
+56-  //                   stored by TFLM's OpDataAdd.
+57-  //
+58-  // Broadcast and all other activation modes retain reference behavior.
+59-
+60-  if (data != nullptr &&
+61-      !data->requires_broadcast &&
+62-      params != nullptr &&
+63-      (params->activation == kTfLiteActNone ||
+64-       params->activation == kTfLiteActRelu) &&
+65-      input1 != nullptr &&
+66-      input2 != nullptr &&
+67-      output != nullptr &&
+68-      input1->type == kTfLiteFloat32 &&
+69-      input2->type == kTfLiteFloat32 &&
+70-      output->type == kTfLiteFloat32 &&
+71-      input1->dims != nullptr &&
+72-      input2->dims != nullptr &&
+73-      output->dims != nullptr &&
+74-      input1->dims->size == 3 &&
+75-      input2->dims->size == 3 &&
+76-      output->dims->size == 3 &&
+77-      input1->dims->data[0] == 1 &&
+78-      input1->dims->data[1] == 900 &&
+79-      (input1->dims->data[2] == 6 ||
+80-       input1->dims->data[2] == 32) &&
+81-      input2->dims->data[0] == input1->dims->data[0] &&
+82-      input2->dims->data[1] == input1->dims->data[1] &&
+83-      input2->dims->data[2] == input1->dims->data[2] &&
+84-      output->dims->data[0] == input1->dims->data[0] &&
+85-      output->dims->data[1] == input1->dims->data[1] &&
+86-      output->dims->data[2] == input1->dims->data[2]) {
+87-
+88-    const int channels = input1->dims->data[2];
+89-    const int elements = 900 * channels;
+90-    const bool apply_relu =
+91-        params->activation == kTfLiteActRelu;
+92-
+93-    const float* input1_data =
+94:        tflite::micro::GetTensorData<float>(input1);
+95-    const float* input2_data =
+96:        tflite::micro::GetTensorData<float>(input2);
+97-    float* output_data =
+98:        tflite::micro::GetTensorData<float>(output);
+99-
+100-    if (input1_data != nullptr &&
+101-        input2_data != nullptr &&
+102-        output_data != nullptr &&
+103-        (elements % 4) == 0) {
+104-
+105-      float32x4_t activation_min_vec;
+106-      float32x4_t activation_max_vec;
+107-
+108-      if (apply_relu) {
+109-        activation_min_vec =
+110-            vdupq_n_f32(data->output_activation_min_f32);
+111-        activation_max_vec =
+112-            vdupq_n_f32(data->output_activation_max_f32);
+113-      }
+114-
+115-      for (int i = 0; i < elements; i += 4) {
+116-        const float32x4_t lhs =
+117-            vldrwq_f32(input1_data + i);
+118-        const float32x4_t rhs =
+119-            vldrwq_f32(input2_data + i);
+120-
+121:        float32x4_t result = vaddq_f32(lhs, rhs);
+122-
+123-        if (apply_relu) {
+124:          result = vmaxnmq_f32(result, activation_min_vec);
+125:          result = vminnmq_f32(result, activation_max_vec);
+126-        }
+127-
+128-        vstrwq_f32(output_data + i, result);
+129-      }
+130-
+131-      if (apply_relu) {
+132-        static bool logged_relu = false;
+133-        if (!logged_relu) {
+134-          MicroPrintf("V42_ADD_MVE_ACTIVATION=RELU");
+135-          logged_relu = true;
+136-        }
+137-      }
+138-
+139:      TcnV6FastpathDiagRecord(
+140-          TCN_V6_DIAG_ADD,
+141-          TCN_V6_DIAG_MVE_HIT,
+142-          5U);
+143-
+144-      return kTfLiteOk;
+145-    }
+146-  }
+147-
+148:  // HEATSTROKE_V42_ADD_ACTIVATION_MVE_END
+149-#endif
+150-
+151-  // V10_ADD_SHAPE_SPECIALIZED
+152-  // Shape dispatch is outside the contiguous element loops.
+153-  if (data->requires_broadcast &&
+154-      params->activation == kTfLiteActNone &&
+155-      output->type == kTfLiteFloat32 &&
+156-      input1->type == kTfLiteFloat32 &&
+157-      input2->type == kTfLiteFloat32) {
+158-
+159-    const auto os = tflite::micro::GetTensorShape(output);
+160-    const auto s1 = tflite::micro::GetTensorShape(input1);
+161-    const auto s2 = tflite::micro::GetTensorShape(input2);
+162-
+163-    const bool out_ok = os.DimensionsCount() == 3 &&
+164-        os.Dims(0) == 1 && os.Dims(1) == 900 && os.Dims(2) == 128;
+165-    const bool f1 = s1.DimensionsCount() == 3 &&
+166-        s1.Dims(0) == 1 && s1.Dims(1) == 900 && s1.Dims(2) == 128;
+167-    const bool f2 = s2.DimensionsCount() == 3 &&
+168-        s2.Dims(0) == 1 && s2.Dims(1) == 900 && s2.Dims(2) == 128;
+169-    const bool sc1 = s1.DimensionsCount() == 3 &&
+170-        s1.Dims(0) == 1 && s1.Dims(1) == 1 && s1.Dims(2) == 1;
+171-    const bool sc2 = s2.DimensionsCount() == 3 &&
+172-        s2.Dims(0) == 1 && s2.Dims(1) == 1 && s2.Dims(2) == 1;
+173-    const bool tm1 = s1.DimensionsCount() == 3 &&
+174-        s1.Dims(0) == 1 && s1.Dims(1) == 900 && s1.Dims(2) == 1;
+175-    const bool tm2 = s2.DimensionsCount() == 3 &&
+176-        s2.Dims(0) == 1 && s2.Dims(1) == 900 && s2.Dims(2) == 1;
+177-
+178-    if (out_ok) {
+179:      const float* p1 = tflite::micro::GetTensorData<float>(input1);
+180:      const float* p2 = tflite::micro::GetTensorData<float>(input2);
+181:      float* dst = tflite::micro::GetTensorData<float>(output);
+182-      const float amin = data->output_activation_min_f32;
+183-      const float amax = data->output_activation_max_f32;
+184-
+185-      // Full + scalar.
+186-      if (f1 && sc2) {
+187-        static bool logged = false;
+188-        if (!logged) { MicroPrintf("V10_ADD_FASTPATH=FULL_PLUS_SCALAR"); logged = true; }
+189-        const float scalar = p2[0];
+190-        for (int i = 0; i < 900 * 128; ++i) {
+191-          float v = p1[i] + scalar;
+192-          if (v < amin) v = amin;
+193-          else if (v > amax) v = amax;
+194-          dst[i] = v;
+195-        }
+196:        TcnV6FastpathDiagRecord(TCN_V6_DIAG_ADD, TCN_V6_DIAG_SHAPE_HIT, 1U);
+197-        return kTfLiteOk;
+198-      }
+199-
+200-      // Scalar + full.
+201-      if (sc1 && f2) {
+202-        static bool logged = false;
+203-        if (!logged) { MicroPrintf("V10_ADD_FASTPATH=SCALAR_PLUS_FULL"); logged = true; }
+204-        const float scalar = p1[0];
+205-        for (int i = 0; i < 900 * 128; ++i) {
+206-          float v = scalar + p2[i];
+207-          if (v < amin) v = amin;
+208-          else if (v > amax) v = amax;
+209-          dst[i] = v;
+210-        }
+211:        TcnV6FastpathDiagRecord(TCN_V6_DIAG_ADD, TCN_V6_DIAG_SHAPE_HIT, 2U);
+212-        return kTfLiteOk;
+213-      }
+214-
+215-      // Full + temporal.
+216-      if (f1 && tm2) {
+217-        static bool logged = false;
+218-        if (!logged) { MicroPrintf("V10_ADD_FASTPATH=FULL_PLUS_TEMPORAL"); logged = true; }
+219-        for (int t = 0; t < 900; ++t) {
+220-          const float tv = p2[t];
+221-          const float* src = p1 + t * 128;
+222-          float* row = dst + t * 128;
+223-          for (int c = 0; c < 128; ++c) {
+224-            float v = src[c] + tv;
+225-            if (v < amin) v = amin;
+226-            else if (v > amax) v = amax;
+227-            row[c] = v;
+228-          }
+229-        }
+230:        TcnV6FastpathDiagRecord(TCN_V6_DIAG_ADD, TCN_V6_DIAG_SHAPE_HIT, 3U);
+231-        return kTfLiteOk;
+232-      }
+233-
+234-      // Temporal + full.
+235-      if (tm1 && f2) {
+236-        static bool logged = false;
+237-        if (!logged) { MicroPrintf("V10_ADD_FASTPATH=TEMPORAL_PLUS_FULL"); logged = true; }
+238-        for (int t = 0; t < 900; ++t) {
+239-          const float tv = p1[t];
+240-          const float* src = p2 + t * 128;
+241-          float* row = dst + t * 128;
+242-          for (int c = 0; c < 128; ++c) {
+243-            float v = tv + src[c];
+244-            if (v < amin) v = amin;
+245-            else if (v > amax) v = amax;
+246-            row[c] = v;
+247-          }
+248-        }
+249:        TcnV6FastpathDiagRecord(TCN_V6_DIAG_ADD, TCN_V6_DIAG_SHAPE_HIT, 4U);
+250-        return kTfLiteOk;
+251-      }
+252-    }
+253-  }
+254-
+255-
+256-  // V38 diagnostic fallback classification. No arithmetic is changed.
+257-  uint32_t tcn_v38_add_reason = 5U;
+258-  if (!data->requires_broadcast) {
+259-    tcn_v38_add_reason = 1U;
+260-  } else if (params == nullptr ||
+261-             params->activation != kTfLiteActNone) {
+262-    tcn_v38_add_reason = 2U;
+263-  } else if (output->type != kTfLiteFloat32 ||
+264-             input1->type != kTfLiteFloat32 ||
+265-             input2->type != kTfLiteFloat32) {
+266-    tcn_v38_add_reason = 3U;
+267-  } else if (output->dims == nullptr ||
+268-             output->dims->size != 3 ||
+269-             output->dims->data[0] != 1 ||
+270-             output->dims->data[1] != 900 ||
+271-             output->dims->data[2] != 128) {
+272-    tcn_v38_add_reason = 4U;
+273-  }
+274:  TcnV6FastpathDiagRecord(
+275-      TCN_V6_DIAG_ADD, TCN_V6_DIAG_FALLBACK,
+276-      tcn_v38_add_reason);
+277-
+278-  // TCN_V6_SHAPEDIAG_SOURCE_ADD
+279-  TcnV6ShapeDiagRecord(
+280-      TCN_V6_DIAG_ADD, tcn_v38_add_reason,
+281-      static_cast<uint32_t>(input1->type),
+282-      static_cast<uint32_t>(input2->type),
+283-      static_cast<uint32_t>(output->type),
+284-      (data->requires_broadcast ? 1U : 0U) |
+285-          (params != nullptr
+286-               ? (static_cast<uint32_t>(params->activation) << 8U)
+287-               : 0x80000000U),
+288-      input1->dims ? static_cast<uint32_t>(input1->dims->size) : 0U,
+289-      input1->dims ? input1->dims->data : nullptr,
+290-      input2->dims ? static_cast<uint32_t>(input2->dims->size) : 0U,
+291-      input2->dims ? input2->dims->data : nullptr,
+292-      output->dims ? static_cast<uint32_t>(output->dims->size) : 0U,
+293-      output->dims ? output->dims->data : nullptr,
+294-      0U, nullptr);
+295-
+296-
+297-  switch (output->type) {
+298-    case kTfLiteFloat32: {
+299-      tflite::ArithmeticParams op_params = {};
+300-      SetActivationParams(data->output_activation_min_f32,
+301-                          data->output_activation_max_f32, &op_params);
+302-      if (data->requires_broadcast) {
+303-        reference_ops::BroadcastAdd4DSlow(
+304-            op_params, tflite::micro::GetTensorShape(input1),
+305:            tflite::micro::GetTensorData<float>(input1),
+306-            tflite::micro::GetTensorShape(input2),
+307:            tflite::micro::GetTensorData<float>(input2),
+308-            tflite::micro::GetTensorShape(output),
+309:            tflite::micro::GetTensorData<float>(output));
+310-      } else {
+311-        reference_ops::Add(op_params, tflite::micro::GetTensorShape(input1),
+312:                           tflite::micro::GetTensorData<float>(input1),
+313-                           tflite::micro::GetTensorShape(input2),
+314:                           tflite::micro::GetTensorData<float>(input2),
+315-                           tflite::micro::GetTensorShape(output),
+316:                           tflite::micro::GetTensorData<float>(output));
+317-      }
+318-    } break;
+319-    case kTfLiteInt32: {
+320-      tflite::ArithmeticParams op_params = {};
+321-      SetActivationParams(std::numeric_limits<int32_t>::lowest(),
+322-                          std::numeric_limits<int32_t>::max(), &op_params);
+323-      if (data->requires_broadcast) {
+324-        reference_ops::BroadcastAdd4DSlow(
+325-            op_params, tflite::micro::GetTensorShape(input1),
+326:            tflite::micro::GetTensorData<int32_t>(input1),
+327-            tflite::micro::GetTensorShape(input2),
+328:            tflite::micro::GetTensorData<int32_t>(input2),
+329-            tflite::micro::GetTensorShape(output),
+330:            tflite::micro::GetTensorData<int32_t>(output));
+331-      } else {
+332-        reference_ops::Add(op_params, tflite::micro::GetTensorShape(input1),
+333:                           tflite::micro::GetTensorData<int32_t>(input1),
+334-                           tflite::micro::GetTensorShape(input2),
+335:                           tflite::micro::GetTensorData<int32_t>(input2),
+336-                           tflite::micro::GetTensorShape(output),
+337:                           tflite::micro::GetTensorData<int32_t>(output));
+338-      }
+339-    } break;
+340-    default:
+341-      MicroPrintf("Type %s (%d) not supported.",
+342-                  TfLiteTypeGetName(output->type), output->type);
+343-      return kTfLiteError;
+344-  }
+345-
+346-  return kTfLiteOk;
+347-}
+348-
+349-TfLiteStatus EvalAddQuantized(TfLiteContext* context, TfLiteNode* node,
+350-                              TfLiteAddParams* params, const OpDataAdd* data,
+351-                              const TfLiteEvalTensor* input1,
+352-                              const TfLiteEvalTensor* input2,
+353-                              TfLiteEvalTensor* output) {
+354-  tflite::ArithmeticParams op_params = {};
+355-  op_params.left_shift = data->left_shift;
+356-  op_params.input1_offset = data->input1_offset;
+357-  op_params.input1_multiplier = data->input1_multiplier;
+358-  op_params.input1_shift = data->input1_shift;
+359-  op_params.input2_offset = data->input2_offset;
+360-  op_params.input2_multiplier = data->input2_multiplier;
+361-  op_params.input2_shift = data->input2_shift;
+362-  op_params.output_offset = data->output_offset;
+363-  op_params.output_multiplier = data->output_multiplier;
+364-  op_params.output_shift = data->output_shift;
+365-  SetActivationParams(data->output_activation_min, data->output_activation_max,
+366-                      &op_params);
+367-  bool need_broadcast = reference_ops::ProcessBroadcastShapes(
+368-      tflite::micro::GetTensorShape(input1),
+369-      tflite::micro::GetTensorShape(input2), &op_params);
+370-
+371-  switch (output->type) {
+372-    case kTfLiteInt8: {
+373-      if (need_broadcast) {
+374-        reference_integer_ops::BroadcastAdd4DSlow(
+375-            op_params, tflite::micro::GetTensorShape(input1),
+376:            tflite::micro::GetTensorData<int8_t>(input1),
+377-            tflite::micro::GetTensorShape(input2),
+378:            tflite::micro::GetTensorData<int8_t>(input2),
+379-            tflite::micro::GetTensorShape(output),
+380:            tflite::micro::GetTensorData<int8_t>(output));
+381-      } else {
+382-        reference_integer_ops::Add(
+383-            op_params, tflite::micro::GetTensorShape(input1),
+384:            tflite::micro::GetTensorData<int8_t>(input1),
+385-            tflite::micro::GetTensorShape(input2),
+386:            tflite::micro::GetTensorData<int8_t>(input2),
+387-            tflite::micro::GetTensorShape(output),
+388:            tflite::micro::GetTensorData<int8_t>(output));
+389-      }
+390-      break;
+391-    }
+392-    case kTfLiteInt16: {
+393-      if (need_broadcast) {
+394-        reference_ops::BroadcastAdd4DSlow(
+395-            op_params, tflite::micro::GetTensorShape(input1),
+396:            tflite::micro::GetTensorData<int16_t>(input1),
+397-            tflite::micro::GetTensorShape(input2),
+398:            tflite::micro::GetTensorData<int16_t>(input2),
+399-            tflite::micro::GetTensorShape(output),
+400:            tflite::micro::GetTensorData<int16_t>(output));
+401-      } else {
+402-        reference_ops::Add(op_params, tflite::micro::GetTensorShape(input1),
+403:                           tflite::micro::GetTensorData<int16_t>(input1),
+404-                           tflite::micro::GetTensorShape(input2),
+405:                           tflite::micro::GetTensorData<int16_t>(input2),
+406-                           tflite::micro::GetTensorShape(output),
+407:                           tflite::micro::GetTensorData<int16_t>(output),
+408-                           false);
+409-      }
+410-      break;
+411-    }
+412-    default:
+413-      MicroPrintf("Type %s (%d) not supported.",
+414-                  TfLiteTypeGetName(output->type), output->type);
+415-      return kTfLiteError;
+416-  }
+417-
+418-  return kTfLiteOk;
+419-}
+420-
+421-void* AddInit(TfLiteContext* context, const char* buffer, size_t length) {
+422-  TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
+423-  return context->AllocatePersistentBuffer(context, sizeof(OpDataAdd));
+424-}
+425-
+426-TfLiteStatus AddEval(TfLiteContext* context, TfLiteNode* node) {
+427-  auto* params = reinterpret_cast<TfLiteAddParams*>(node->builtin_data);
+428-
+429-  TFLITE_DCHECK(node->user_data != nullptr);
+430-  const OpDataAdd* data = static_cast<const OpDataAdd*>(node->user_data);
+431-
+432-  const TfLiteEvalTensor* input1 =
+433-      tflite::micro::GetEvalInput(context, node, kAddInputTensor1);
+434-  const TfLiteEvalTensor* input2 =
+435-      tflite::micro::GetEvalInput(context, node, kAddInputTensor2);
+436-  TfLiteEvalTensor* output =
+437-      tflite::micro::GetEvalOutput(context, node, kAddOutputTensor);
+438-
+439-  if (output->type == kTfLiteFloat32 || output->type == kTfLiteInt32) {
+440-    TF_LITE_ENSURE_OK(
+441-        context, EvalAdd(context, node, params, data, input1, input2, output));
+442-  } else if (output->type == kTfLiteInt8 || output->type == kTfLiteInt16) {
+
+===== 5. MUL.CC — MVE IMPLEMENTATION PATTERN =====
+87-    const TfLiteMulParams* params,
+88-    const TfLiteEvalTensor* input1,
+89-    const TfLiteEvalTensor* input2,
+90-    TfLiteEvalTensor* output) {
+91-  constexpr int kTimesteps = 900;
+92-  constexpr int kMveLanes = 4;
+93-
+94-  if (params == nullptr || params->activation != kTfLiteActNone) {
+95:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 1U);
+96-    HeatstrokeV39MulRecordShape(1U, params, input1, input2, output);
+97-    return false;
+98-  }
+99-
+100-  if (input1 == nullptr || input2 == nullptr || output == nullptr ||
+101-      input1->type != kTfLiteFloat32 ||
+102-      input2->type != kTfLiteFloat32 ||
+103-      output->type != kTfLiteFloat32) {
+104:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 2U);
+105-    HeatstrokeV39MulRecordShape(2U, params, input1, input2, output);
+106-    return false;
+107-  }
+108-
+109-  if (input1->dims == nullptr || input1->dims->size != 3) {
+110:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 3U);
+111-    HeatstrokeV39MulRecordShape(3U, params, input1, input2, output);
+112-    return false;
+113-  }
+114-
+115-  const int channels = input1->dims->data[2];
+116-
+117-  if (channels != 6 && channels != 32 && channels != 128) {
+118:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 4U);
+119-    HeatstrokeV39MulRecordShape(4U, params, input1, input2, output);
+120-    return false;
+121-  }
+122-
+123-  if (!HeatstrokeV8MulHasShape(input1, 1, kTimesteps, channels) ||
+124-      !HeatstrokeV8MulHasShape(output, 1, kTimesteps, channels)) {
+125:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 5U);
+126-    HeatstrokeV39MulRecordShape(5U, params, input1, input2, output);
+127-    return false;
+128-  }
+129-
+130-  const int kElements = kTimesteps * channels;
+131-
+132-  if ((kElements % kMveLanes) != 0) {
+133:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 6U);
+134-    HeatstrokeV39MulRecordShape(6U, params, input1, input2, output);
+135-    return false;
+136-  }
+137-
+138-  const float* input1_data =
+139-      tflite::micro::GetTensorData<float>(input1);
+140-  const float* input2_data =
+141-      tflite::micro::GetTensorData<float>(input2);
+142-  float* output_data =
+143-      tflite::micro::GetTensorData<float>(output);
+144-
+145-  if (input1_data == nullptr || input2_data == nullptr ||
+146-      output_data == nullptr) {
+147:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 7U);
+148-    HeatstrokeV39MulRecordShape(7U, params, input1, input2, output);
+149-    return false;
+150-  }
+151-
+152-  // HEATSTROKE_V40_MUL_SAME_SHAPE_MVE_BEGIN
+153-  // Full elementwise [1,900,C] * [1,900,C], C in {6,32,128}.
+154-  // This is a flat contiguous loop: C itself need not be a multiple of 4,
+155-  // provided the total element count is divisible by the four FP32 MVE lanes.
+156-  if (HeatstrokeV8MulHasShape(input2, 1, kTimesteps, channels)) {
+157-#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+158-    for (int i = 0; i < kElements; i += kMveLanes) {
+159:      const float32x4_t lhs = vldrwq_f32(input1_data + i);
+160:      const float32x4_t rhs = vldrwq_f32(input2_data + i);
+161:      const float32x4_t result = vmulq_f32(lhs, rhs);
+162:      vstrwq_f32(output_data + i, result);
+163-    }
+164:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_MVE_HIT, 2U);
+165-#else
+166-    for (int i = 0; i < kElements; ++i) {
+167-      output_data[i] = input1_data[i] * input2_data[i];
+168-    }
+169:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_SHAPE_HIT, 2U);
+170-#endif
+171-    return true;
+172-  }
+173-  // HEATSTROKE_V40_MUL_SAME_SHAPE_MVE_END
+174-
+175-  // Scalar broadcast: [1,900,C] * [1,1,1].
+176-  if (HeatstrokeV8MulHasShape(input2, 1, 1, 1)) {
+177-#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+178-    const float32x4_t scale_vec = vdupq_n_f32(input2_data[0]);
+179-
+180-    for (int i = 0; i < kElements; i += kMveLanes) {
+181:      const float32x4_t values = vldrwq_f32(input1_data + i);
+182:      const float32x4_t result = vmulq_f32(values, scale_vec);
+183:      vstrwq_f32(output_data + i, result);
+184-    }
+185-#else
+186-    const float scale = input2_data[0];
+187-
+188-    for (int i = 0; i < kElements; ++i) {
+189-      output_data[i] = input1_data[i] * scale;
+190-    }
+191-#endif
+192-#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+193:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_MVE_HIT, 1U);
+194-#else
+195:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_SHAPE_HIT, 1U);
+196-#endif
+197-    return true;
+198-  }
+199-
+200-  // Per-timestep broadcast: [1,900,C] * [1,900,1].
+201-  if (HeatstrokeV8MulHasShape(input2, 1, kTimesteps, 1) &&
+202-      (channels % kMveLanes) == 0) {
+203-    for (int t = 0; t < kTimesteps; ++t) {
+204-      const int row_offset = t * channels;
+205-
+206-#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+207-      const float32x4_t scale_vec = vdupq_n_f32(input2_data[t]);
+208-
+209-      for (int c = 0; c < channels; c += kMveLanes) {
+210-        const int index = row_offset + c;
+211:        const float32x4_t values = vldrwq_f32(input1_data + index);
+212:        const float32x4_t result = vmulq_f32(values, scale_vec);
+213:        vstrwq_f32(output_data + index, result);
+214-      }
+215-#else
+216-      const float scale = input2_data[t];
+217-
+218-      for (int c = 0; c < channels; ++c) {
+219-        const int index = row_offset + c;
+220-        output_data[index] = input1_data[index] * scale;
+221-      }
+222-#endif
+223-    }
+224-
+225-#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+226:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_MVE_HIT, 2U);
+227-#else
+228:    TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_SHAPE_HIT, 2U);
+229-#endif
+230-    return true;
+231-  }
+232-
+233:  TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 8U);
+234-    HeatstrokeV39MulRecordShape(8U, params, input1, input2, output);
+235-  return false;
+236-}
+237-// HEATSTROKE_V8_MUL_FASTPATH_END
+238-
+239-
+240-}  // namespace
+241-
+242-
+243-TfLiteStatus MulEval(TfLiteContext* context, TfLiteNode* node) {
+244:  TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_CALL, 0U);
+245-
+246-  TFLITE_DCHECK(node->builtin_data != nullptr);
+247-  auto* params = reinterpret_cast<TfLiteMulParams*>(node->builtin_data);
+248-
+249-  TFLITE_DCHECK(node->user_data != nullptr);
+250-  const OpDataMul* data = static_cast<const OpDataMul*>(node->user_data);
+251-
+252-  const TfLiteEvalTensor* input1 =
+253-      tflite::micro::GetEvalInput(context, node, kMulInput1Tensor);
+254-  const TfLiteEvalTensor* input2 =
+255-      tflite::micro::GetEvalInput(context, node, kMulInput2Tensor);
+256-  TfLiteEvalTensor* output =
+257-      tflite::micro::GetEvalOutput(context, node, kMulOutputTensor);
+258-
+259-  switch (input1->type) {
+260-    case kTfLiteInt8:
+261-    case kTfLiteInt16:
+262-    case kTfLiteInt32:
+263:      TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 9U);
+264-      HeatstrokeV39MulRecordShape(9U, params, input1, input2, output);
+265-      EvalMulQuantizedReference(context, node, data, input1, input2, output);
+266-      break;
+267-    case kTfLiteFloat32:
+268-      if (!HeatstrokeV8MulFloatFastPath(params, input1, input2, output)) {
+269-        EvalMulFloatReference(context, node, params, data, input1, input2,
+270-                              output);
+271-      }
+272-      break;
+273-    default:
+274:      TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 10U);
+275-      MicroPrintf("Type %s (%d) not supported.",
+276-                  TfLiteTypeGetName(input1->type), input1->type);
+277-      return kTfLiteError;
+278-  }
+279-
+280-  return kTfLiteOk;
+281-}
+282-
+283-TFLMRegistration Register_MUL() {
+284-  return tflite::micro::RegisterOp(MulInit, MulPrepare, MulEval);
+285-}
+286-
+287-}  // namespace tflite
+
+===== 6. DIAGNOSTIC HEADER =====
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v42_1_add_activation_mve_20261223_174023/source/tcn_v6_fastpath_diag.h ---
+     1	#pragma once
+     2	
+     3	#include <stdint.h>
+     4	
+     5	#define TCN_V6_DIAG_ADD       1U
+     6	#define TCN_V6_DIAG_MUL       2U
+     7	#define TCN_V6_DIAG_SUB       3U
+     8	#define TCN_V6_DIAG_TRANSPOSE 4U
+     9	
+    10	#define TCN_V6_DIAG_CALL       0U
+    11	#define TCN_V6_DIAG_MVE_HIT    1U
+    12	#define TCN_V6_DIAG_SHAPE_HIT  2U
+    13	#define TCN_V6_DIAG_FALLBACK   3U
+    14	
+    15	#ifdef __cplusplus
+    16	extern "C" {
+    17	#endif
+    18	
+    19	void TcnV6FastpathDiagReset(void);
+    20	void TcnV6FastpathDiagRecord(uint32_t op,
+    21	                             uint32_t event,
+    22	                             uint32_t reason);
+    23	void TcnV6FastpathDiagReport(void);
+    24	
+    25	void TcnV6ShapeDiagReset(void);
+    26	void TcnV6ShapeDiagReport(void);
+    27	
+    28	void TcnV6ShapeDiagRecord(
+    29	    uint32_t op,
+    30	    uint32_t reason,
+    31	    uint32_t type1,
+    32	    uint32_t type2,
+    33	    uint32_t type_out,
+    34	    uint32_t flags,
+    35	    uint32_t rank1,
+    36	    const int32_t* dims1,
+    37	    uint32_t rank2,
+    38	    const int32_t* dims2,
+    39	    uint32_t rank_out,
+    40	    const int32_t* dims_out,
+    41	    uint32_t perm_count,
+    42	    const int32_t* perm);
+    43	
+    44	
+    45	#ifdef __cplusplus
+    46	}
+    47	#endif
+
+===== 7. CHECK FAILED V43 CLONE =====
+V42.1_SUB_SHA:
+2cbf668aa81d7c554bbffd1e0665186d091395b2c5efc58e4cd5effb2bc43338  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v42_1_add_activation_mve_20261223_174023/source/sub.cc
+FAILED_V43_SUB_SHA:
+2cbf668aa81d7c554bbffd1e0665186d091395b2c5efc58e4cd5effb2bc43338  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_sub_mve_20261223_224545/source/sub.cc
+[PASS] Failed V43 clone did not modify sub.cc
+
+===== AUDIT RESULT =====
+READ_ONLY_AUDIT_COMPLETE=PASS
+BUILD=NO
+FLASH=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v43_sub_source_audit_20261223_224818.log

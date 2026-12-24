@@ -1,0 +1,488 @@
+============================================================
+HEAT-STROKE V44 — TRANSPOSE MVE
+============================================================
+TAG=heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412
+BASE_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v43_1_sub_mve_20261223_225104
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412
+OUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412_artifacts
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412_build.log
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+NPU_CONFIG=ethos-u55-128
+BASELINE=V43.1
+MODEL_CHANGE=NO
+PACK_CHANGE=NO
+FLASH=NO
+OSPI1_WRITE=NO
+West version: v1.5.0
+Python 3.12.16
+
+===== 1. CLONE VALIDATED V43.1 =====
+[PASS] V43.1 workspace cloned
+
+===== 2. VERIFY BASELINE SOURCE IDENTITIES =====
+source/transpose.cc SHA256=bc9deb3f9ab3cf3b026bdcf2d41570580be871816ca1679ff3deb19f6af3df91
+source/sub.cc SHA256=1107dede9d724e84dba1b395be86193432964052b542e9906cfc51a0e9285dd0
+source/add.cc SHA256=6ec996fa34b21731278266f962a4135a7b0d3d243e28b5f237d175134d93f999
+source/mul.cc SHA256=8fbb914c0659d44355f12d0d5c216e5ad050cfb0244b77d09ee8ab7c563ad737
+source/micro_interpreter_graph.cc SHA256=1fe9b82c9539eebbfc00a04d478e0d4f4395c70a70c323e1a8e500d473384c7e
+application/CMakeLists.txt SHA256=268a0b727ab9236f865303a02adb3d5cb3da1bc37ebe828bfe4fa821bc17a191
+[PASS] V43.1 TRANSPOSE identity
+[PASS] V43.1 SUB identity
+[PASS] V42.1 ADD identity
+[PASS] V40 MUL identity
+[PASS] V43.1 graph identity
+[PASS] V43.1 CMake identity
+[PASS] Clone matches baseline
+
+===== 3. PATCH TRANSPOSE MVE =====
+[PASS] V44 marker inserted
+[PASS] MVE include added
+[PASS] MVE feature guard
+[PASS] MVE gather load
+[PASS] MVE offset load
+[PASS] MVE contiguous store
+[PASS] C32 supported
+[PASS] C128 supported
+[PASS] Permutation 0,2,1
+[PASS] Input shape guard
+[PASS] Output shape guard
+[PASS] Transpose call diagnostic
+[PASS] Transpose MVE diagnostic
+[PASS] Transpose fallback diagnostic
+[PASS] Runtime channel marker
+[PASS] Reference transpose preserved
+[PASS] CMake redirected
+[PASS] Preserved source/add.cc SHA256=6ec996fa34b21731278266f962a4135a7b0d3d243e28b5f237d175134d93f999
+[PASS] Preserved source/mul.cc SHA256=8fbb914c0659d44355f12d0d5c216e5ad050cfb0244b77d09ee8ab7c563ad737
+[PASS] Preserved source/sub.cc SHA256=1107dede9d724e84dba1b395be86193432964052b542e9906cfc51a0e9285dd0
+[PASS] Preserved source/micro_interpreter_graph.cc SHA256=1fe9b82c9539eebbfc00a04d478e0d4f4395c70a70c323e1a8e500d473384c7e
+BASE_FILES=57
+V44_FILES=57
+MISSING=[]
+EXTRA=[]
+CHANGED=['application/CMakeLists.txt', 'source/transpose.cc']
+[PASS] Only TRANSPOSE source and CMake workspace reference changed
+V44_TRANSPOSE_PATCH_RESULT=PASS
+TRANSPOSE_SHA256=af1dc3065e1c78bfe8ba36add710cd9c981d614ed0d938647f07bfe9d2f265d3
+ADD_SHA256=6ec996fa34b21731278266f962a4135a7b0d3d243e28b5f237d175134d93f999
+MUL_SHA256=8fbb914c0659d44355f12d0d5c216e5ad050cfb0244b77d09ee8ab7c563ad737
+SUB_SHA256=1107dede9d724e84dba1b395be86193432964052b542e9906cfc51a0e9285dd0
+
+===== 4. BUILD U55-128 / RTSS-HE =====
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/application
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_he
+-- Snippet(s): ospi-flash ethos-u55-enable
+-- ZEPHYR_TOOLCHAIN_VARIANT not set, trying to locate Zephyr SDK
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found Dtc: /home/user/zephyr-sdk-0.17.0/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.6.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_he.dts
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/application/boards/alif_e8_common.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ospi-flash/e8_ospi1.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ethos-u55-enable/snippet.overlay
+-- Generated zephyr.dts: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/zephyr.dts
+-- Generated pickled edt: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/dts.cmake
+Parsing /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/application/Kconfig
+Loaded configuration '/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_he_defconfig'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/application/prj.conf'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/application/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf'
+Merged configuration '/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/misc/generated/extra_kconfig_options.conf'
+Configuration saved to '/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/.config'
+Kconfig header saved to '/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+CMake Warning at /home/user/sdk-alif/zephyr/soc/alif/ensemble/common/debug_metadata.cmake:23 (message):
+  Alif SVD file not found:
+  /home/user/sdk-alif/tools/alif_ensemble-cmsis-dfp/Debug/SVD/AE822FA0E5597BS0_CM55_HE_View.svd
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:8 (include)
+
+
+-- *******************************************************
+-- PROJECT_NAME                           : ethosu_core_driver
+-- ETHOSU_TARGET_NPU_CONFIG               : ethos-u55-128
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- CMSIS_PATH                             : /home/user/sdk-alif/modules/hal/ethos_u/../cmsis
+-- ETHOSU_LOG_ENABLE                      : ON
+-- ETHOSU_LOG_SEVERITY                    : warning
+-- ETHOSU_INFERENCE_TIMEOUT               : Default (no timeout)
+-- *******************************************************
+-- Including default API config parameters...
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- MLEK log is disabled
+-- **************************************************
+-- Library:                mlek_log
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- **************************************************
+-- *******************************************************
+-- Library                    : arm_math
+-- CMAKE_SYSTEM_PROCESSOR     : arm
+-- *******************************************************
+-- Adding TensorFlow Lite Micro framework to the build...
+-- *******************************************************
+-- Library: ml_framework_tflm
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library: ml_framework_iface
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                common_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : asr_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : kws_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : noise_reduction_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : img_class_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : object_detection_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : vww_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : ad_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                inference_runner_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- Created interface target: mlek::asr_impl
+-- Created interface target: mlek::kws_impl
+-- Created interface target: mlek::noise_reduction_impl
+-- Created interface target: mlek::img_class_impl
+-- Created interface target: mlek::object_detection_impl
+-- Created interface target: mlek::vww_impl
+-- Created interface target: mlek::ad_impl
+-- Created interface target: mlek::inference_runner_impl
+CMake Warning at /home/user/sdk-alif/zephyr/CMakeLists.txt:2224 (message):
+  
+
+        The CMake build type was set to 'Release', but the optimization flag was set to '-Os'.
+        This may be intentional and the warning can be turned off by setting the CMake variable 'NO_BUILD_TYPE_WARNING'
+
+
+-- HEATSTROKE_DIV_SOURCE_SWAP=PASS
+-- HEATSTROKE_DIV_ORIGINAL_REMOVED=1
+-- HEATSTROKE_DIV_CANDIDATE_REGISTERED=1
+-- HEATSTROKE_DIV_ORIGINAL_REMAINING=0
+-- HEATSTROKE_TFLM_TOPK_REGISTERED=1
+-- HEATSTROKE_DIV_CANDIDATE_PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc
+-- HEATSTROKE_GRAPH_SOURCE_SWAP=PASS
+-- HEATSTROKE_GRAPH_ORIGINAL_REMOVED=1
+-- HEATSTROKE_GRAPH_CANDIDATE_REGISTERED=1
+-- HEATSTROKE_GRAPH_ORIGINAL_REMAINING=0
+-- HEATSTROKE_GRAPH_CANDIDATE_PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/micro_interpreter_graph.cc
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- TCN V6 model: /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+-- TCN V6 model SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+-- Ethos-U config: H128
+-- Ethos-U memory mode: Shared_Sram
+-- Using /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+++ Converting symmetric394_int8mask_cast_cvf1_gather_vela.tflite to    symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+-- HEATSTROKE_V6_MEAN_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_MEAN_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/reduce_common.cc
+-- HEATSTROKE_V6_MIRROR_PAD_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_MIRROR_PAD_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/mirror_pad.cc
+-- HEATSTROKE_V6_MUL_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_MUL_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/mul.cc
+-- HEATSTROKE_V6_COMPARISONS_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_COMPARISONS_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/comparisons.cc
+-- HEATSTROKE_V6_EXP_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_EXP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/exp.cc
+-- HEATSTROKE_V6_EXP_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_EXP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/dequantize.cc
+-- HEATSTROKE_V6_ADD_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_ADD_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/add.cc
+-- HEATSTROKE_V6_SUB_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_SUB_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/sub.cc
+-- HEATSTROKE_V6_TRANSPOSE_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_TRANSPOSE_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc
+-- HEATSTROKE_V6_QUANTIZE_V25_SPARSE_FALLBACK_VECTOR_SOURCE_SWAP=PASS
+-- HEATSTROKE_V6_QUANTIZE_V25_SPARSE_FALLBACK_VECTOR_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/quantize_common.cc
+-- HEATSTROKE_ETHOSU_SOURCE_SWAP=PASS
+-- HEATSTROKE_ETHOSU_ORIGINAL_REMOVED=1
+-- HEATSTROKE_ETHOSU_CANDIDATE_REGISTERED=1
+-- HEATSTROKE_ETHOSU_ORIGINAL_REMAINING=0
+-- HEATSTROKE_ETHOSU_CANDIDATE_PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/ethos_u_quiet/ethosu.cc
+-- Configuring done (5.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412
+-- west build: building application
+[1/628] Preparing syscall dependency handling
+
+[2/628] Generating misc/generated/syscalls_subdirs.trigger
+[3/628] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[4/628] Generating include/generated/device-api-sections.ld, include/generated/device-api-sections.cmake
+[5/628] Generating include/generated/zephyr/kobj-types-enum.h, include/generated/zephyr/otype-to-str.h, include/generated/zephyr/otype-to-size.h
+[6/628] Generating include/generated/zephyr/syscall_dispatch.c, include/generated/zephyr/syscall_exports_llext.c, syscall_weakdefs_llext.c, include/generated/zephyr/syscall_list.h
+[7/628] Generating include/generated/zephyr/driver-validation.h
+[8/628] Building C object modules/hal_ethos_u/ethos-u-core-driver/CMakeFiles/ethosu_core_driver.dir/src/ethosu_device_u55_u65.c.obj
+[9/628] Building C object modules/hal_ethos_u/ethos-u-core-driver/CMakeFiles/ethosu_core_driver.dir/src/ethosu_pmu.c.obj
+[10/628] Building C object modules/hal_ethos_u/ethos-u-core-driver/CMakeFiles/ethosu_core_driver.dir/src/ethosu_driver.c.obj
+[11/628] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[12/628] Linking C static library modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a
+[13/628] Generating include/generated/zephyr/offsets.h
+[14/628] Generating include/generated/zephyr/version.h
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr), build: f7f3f548f357
+[15/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/micro/kernels/fft_flexbuffers_generated_data.cc.obj
+[16/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/compiler/mlir/lite/core/api/error_reporter.cc.obj
+[17/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/src/window.cc.obj
+[18/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/micro/kernels/window_flexbuffers_generated_data.cc.obj
+[19/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/src/rfft_int32.cc.obj
+[20/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/debug_log.cc.obj
+[21/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/src/rfft_float.cc.obj
+[22/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/src/rfft_int16.cc.obj
+[23/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/hexdump.cc.obj
+[24/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/src/kiss_fft_wrappers/kiss_fft_float.cc.obj
+[25/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_time.cc.obj
+[26/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/core/c/common.cc.obj
+[27/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/src/kiss_fft_wrappers/kiss_fft_int16.cc.obj
+[28/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_profiler.cc.obj
+[29/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/src/kiss_fft_wrappers/kiss_fft_int32.cc.obj
+[30/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/array.cc.obj
+[31/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_utils.cc.obj
+[32/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/python/tflite_micro/python_ops_resolver.cc.obj
+[33/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/memory_helpers.cc.obj
+[34/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/micro_interpreter_graph.cc.obj
+[35/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_log.cc.obj
+[36/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/fake_micro_context.cc.obj
+[37/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/compiler/mlir/lite/schema/schema_utils.cc.obj
+[38/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/system_setup.cc.obj
+[39/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/test_helper_custom_ops.cc.obj
+[40/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter.cc.obj
+[41/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/arena_allocator/recording_single_arena_buffer_allocator.cc.obj
+[42/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/micro/kernels/window.cc.obj
+[43/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/tflite_bridge/micro_error_reporter.cc.obj
+[44/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_context.cc.obj
+[45/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/memory_planner/linear_memory_planner.cc.obj
+[46/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/signal/micro/kernels/rfft.cc.obj
+[47/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/flatbuffer_utils.cc.obj
+[48/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/memory_planner/greedy_memory_planner.cc.obj
+[49/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/recording_micro_allocator.cc.obj
+[50/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/quantization_util.cc.obj
+[51/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/portable_tensor_utils.cc.obj
+[52/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/mock_micro_graph.cc.obj
+[53/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/tensor_utils.cc.obj
+[54/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/tensor_ctypes.cc.obj
+[55/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.cc.obj
+[56/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/core/api/tensor_utils.cc.obj
+[57/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/comparisons.cc.obj
+[58/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/kernel_util.cc.obj
+[59/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/portable_tensor_utils.cc.obj
+[60/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_allocation_info.cc.obj
+[61/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/test_helpers.cc.obj
+[62/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_resource_variable.cc.obj
+[63/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/arena_allocator/non_persistent_arena_buffer_allocator.cc.obj
+[64/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_allocator.cc.obj
+[65/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/arena_allocator/persistent_arena_buffer_allocator.cc.obj
+[66/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_op_resolver.cc.obj
+[67/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/arena_allocator/single_arena_buffer_allocator.cc.obj
+[68/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/tflite_bridge/flatbuffer_conversions_bridge.cc.obj
+[69/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_context.cc.obj
+[70/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/activations_common.cc.obj
+[71/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add_common.cc.obj
+[72/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add_n.cc.obj
+[73/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/activations.cc.obj
+[74/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/add.cc.obj
+[75/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/arg_min_max.cc.obj
+[76/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/assign_variable.cc.obj
+[77/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/broadcast_to.cc.obj
+[78/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/decompress.cc.obj
+[79/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/decompress_common.cc.obj
+[80/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/broadcast_args.cc.obj
+[81/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/call_once.cc.obj
+[82/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/core/api/flatbuffer_conversions.cc.obj
+[83/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/batch_to_space_nd.cc.obj
+[84/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/circular_buffer.cc.obj
+[85/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/batch_matmul.cc.obj
+[86/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/cast.cc.obj
+[87/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/circular_buffer_common.cc.obj
+[88/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ceil.cc.obj
+[89/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/concatenation.cc.obj
+[90/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/depthwise_conv_common.cc.obj
+[91/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/cumsum.cc.obj
+[92/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/comparisons.cc.obj
+[93/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/depth_to_space.cc.obj
+[94/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/topk_int8.cc.obj
+[95/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/depthwise_conv.cc.obj
+[96/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/dequantize.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/dequantize.cc: In function 'bool tflite::HeatstrokeV15DequantizeMveTarget(const RuntimeShape&, const RuntimeShape&, const int8_t*, float*, float, int32_t)':
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/dequantize.cc:56:14: warning: unused variable 'v16_guard_report_count' [-Wunused-variable]
+   56 |   static int v16_guard_report_count = 0;
+      |              ^~~~~~~~~~~~~~~~~~~~~~
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/dequantize.cc: At global scope:
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/dequantize.cc:56:14: warning: 'v16_guard_report_count' defined but not used [-Wunused-variable]
+[97/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv_common.cc.obj
+[98/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/detection_postprocess.cc.obj
+[99/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/dequantize_common.cc.obj
+[100/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/conv.cc.obj
+[101/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc.obj
+[102/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/elu.cc.obj
+[103/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/elementwise.cc.obj
+[104/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/embedding_lookup.cc.obj
+[105/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/exp.cc.obj
+[106/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fill.cc.obj
+[107/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/expand_dims.cc.obj
+[108/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/floor.cc.obj
+[109/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/ethos_u_quiet/ethosu.cc.obj
+[110/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/floor_mod.cc.obj
+[111/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected.cc.obj
+[112/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/floor_div.cc.obj
+[113/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/gather_nd.cc.obj
+[114/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/hard_swish.cc.obj
+[115/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/gather.cc.obj
+[116/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/fully_connected_common.cc.obj
+[117/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/hard_swish_common.cc.obj
+[118/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/micro_tensor_utils.cc.obj
+[119/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/if.cc.obj
+[120/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/kernel_util.cc.obj
+[121/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/kernel_runner.cc.obj
+[122/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/l2_pool_2d.cc.obj
+[123/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/leaky_relu.cc.obj
+[124/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/logical_common.cc.obj
+[125/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/l2norm.cc.obj
+[126/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/logical.cc.obj
+[127/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/leaky_relu_common.cc.obj
+[128/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/logistic.cc.obj
+[129/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/lstm_eval.cc.obj
+[130/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/logistic_common.cc.obj
+[131/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/log_softmax.cc.obj
+[132/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/maximum_minimum.cc.obj
+[133/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/mirror_pad.cc.obj
+[134/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/neg.cc.obj
+[135/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/lstm_eval_common.cc.obj
+[136/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pack.cc.obj
+[137/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/mul.cc.obj
+[138/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul_common.cc.obj
+[139/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pad.cc.obj
+[140/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize.cc.obj
+[141/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pooling.cc.obj
+[142/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/prelu.cc.obj
+[143/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/prelu_common.cc.obj
+[144/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/read_variable.cc.obj
+[145/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/pooling_common.cc.obj
+[146/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/quantize_common.cc.obj
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/quantize_common.cc: In function 'bool tflite::HeatstrokeV26QuantizeMveFastpath(TfLiteNode*, const TfLiteEvalTensor*, TfLiteEvalTensor*, const OpDataQuantizeReference*)':
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/quantize_common.cc:276:21: warning: unused variable 'saturated_flags_vector' [-Wunused-variable]
+  276 |     const int32x4_t saturated_flags_vector =
+      |                     ^~~~~~~~~~~~~~~~~~~~~~
+[147/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/reduce_common.cc.obj
+[148/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reshape.cc.obj
+[149/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce.cc.obj
+[150/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/resize_nearest_neighbor.cc.obj
+[151/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/resize_bilinear.cc.obj
+[152/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reshape_common.cc.obj
+[153/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/shape.cc.obj
+[154/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/round.cc.obj
+[155/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/softmax.cc.obj
+[156/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/select.cc.obj
+[157/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/space_to_batch_nd.cc.obj
+[158/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/split_v.cc.obj
+[159/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/softmax_common.cc.obj
+[160/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/split.cc.obj
+[161/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/space_to_depth.cc.obj
+[162/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/slice.cc.obj
+[163/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/squeeze.cc.obj
+[164/628] Building C object zephyr/arch/common/CMakeFiles/isr_tables.dir/isr_tables.c.obj
+[165/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/squared_difference.cc.obj
+[166/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/strided_slice_common.cc.obj
+[167/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub_common.cc.obj
+[168/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/strided_slice.cc.obj
+[169/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/sub.cc.obj
+[170/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/svdf.cc.obj
+[171/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/svdf_common.cc.obj
+[172/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc.obj
+FAILED: [code=1] modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc.obj 
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -MD -MT modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc.obj -MF modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc.obj.d -o modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc: In function 'TfLiteStatus tflite::{anonymous}::TransposeEval(TfLiteContext*, TfLiteNode*)':
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc:113:7: error: invalid conversion from 'const int32_t*' {aka 'const int*'} to 'uint32_t' {aka 'unsigned int'} [-fpermissive]
+  113 |       perm_data);
+      |       ^~~~~~~~~
+      |       |
+      |       const int32_t* {aka const int*}
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc:100:23: error: too few arguments to function 'void TcnV6ShapeDiagRecord(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, const int32_t*, uint32_t, const int32_t*, uint32_t, const int32_t*, uint32_t, const int32_t*)'
+  100 |   TcnV6ShapeDiagRecord(
+      |   ~~~~~~~~~~~~~~~~~~~~^
+  101 |       TCN_V6_DIAG_TRANSPOSE, 0U,
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~
+  102 |       static_cast<uint32_t>(input->type),
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  103 |       static_cast<uint32_t>(perm_tensor->type),
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  104 |       static_cast<uint32_t>(output->type),
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  105 |       0U,
+      |       ~~~              
+  106 |       input->dims ? static_cast<uint32_t>(input->dims->size) : 0U,
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  107 |       input->dims ? input->dims->data : nullptr,
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  108 |       perm_tensor->dims
+      |       ~~~~~~~~~~~~~~~~~
+  109 |           ? static_cast<uint32_t>(perm_tensor->dims->size) : 0U,
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  110 |       perm_tensor->dims ? perm_tensor->dims->data : nullptr,
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  111 |       output->dims ? static_cast<uint32_t>(output->dims->size) : 0U,
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  112 |       output->dims ? output->dims->data : nullptr,
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  113 |       perm_data);
+      |       ~~~~~~~~~~       
+In file included from /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/transpose.cc:22:
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412/source/tcn_v6_fastpath_diag.h:28:6: note: declared here
+   28 | void TcnV6ShapeDiagRecord(
+      |      ^~~~~~~~~~~~~~~~~~~~
+[173/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/tanh.cc.obj
+[174/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose_conv.cc.obj
+[175/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/var_handle.cc.obj
+[176/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/unidirectional_sequence_lstm.cc.obj
+[177/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/while.cc.obj
+[178/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/unpack.cc.obj
+[179/628] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/zeros_like.cc.obj
+[180/628] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/Wav2LetterModel.cc.obj
+[181/628] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/TflmTensor.cc.obj
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/fwk/tflm/TflmTensor.cc: In member function 'virtual arm::app::fwk::iface::QuantParams arm::app::fwk::tflm::TflmTensor::GetQuantParams()':
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/fwk/tflm/TflmTensor.cc:98:49: warning: implicit conversion from 'float' to 'double' to match other operand of binary expression [-Wdouble-promotion]
+   98 |         } else if (this->m_tensor->params.scale != 0.0) {
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+[182/628] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/AdModel.cc.obj
+[183/628] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/YoloFastestModel.cc.obj
+[184/628] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/MicroNetKwsModel.cc.obj
+[185/628] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/TensorFlowLiteMicro.cc.obj
+[186/628] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/VisualWakeWordModel.cc.obj
+[187/628] Building CXX object modules/mlek/mlek/mlek/fwk/tflm/CMakeFiles/ml_framework_tflm.dir/RNNoiseModel.cc.obj
+ninja: build stopped: subcommand failed.
+FATAL ERROR: command exited with status 1: /home/user/zephyrproject/.py3.12_venv/bin/cmake --build /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_transpose_mve_20261224_092412
+
+SCRIPT_EXIT=1

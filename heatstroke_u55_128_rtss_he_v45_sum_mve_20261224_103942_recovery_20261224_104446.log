@@ -1,0 +1,84 @@
+============================================================
+HEAT-STROKE V45 — POST-BUILD RECOVERY
+============================================================
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942
+OUT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_artifacts
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_recovery_20261224_104446.log
+REBUILD=NO
+SOURCE_MODIFICATION=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. VERIFY EXISTING BUILD OUTPUTS =====
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/zephyr/zephyr.elf : 29031668 bytes
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/zephyr/zephyr.bin : 165676 bytes
+[PASS] Existing ELF and BIN found
+
+===== 2. VERIFY BUILD CONFIGURATION =====
+CONFIG_ARM_ETHOS_U55_128=y
+CONFIG_CPU_CORTEX_M55=y
+[PASS] U55-128 / Cortex-M55
+
+===== 3. VERIFY V45 SOURCE AND MODEL IDENTITIES =====
+MODEL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+REDUCE_SHA256=2ec460eb96e8bba8d8e35457d9166e0563955f06a586c15d3658ed8411dfc29a
+[PASS] Model and V45 SUM source identities
+
+===== 4. VERIFY PROTECTED SOURCE IDENTITIES =====
+source/add.cc SHA256=6ec996fa34b21731278266f962a4135a7b0d3d243e28b5f237d175134d93f999
+source/mul.cc SHA256=8fbb914c0659d44355f12d0d5c216e5ad050cfb0244b77d09ee8ab7c563ad737
+source/sub.cc SHA256=1107dede9d724e84dba1b395be86193432964052b542e9906cfc51a0e9285dd0
+source/transpose.cc SHA256=a757eaa483429906081ea6167adf320c998841d330385e95078da49c331efe1c
+source/micro_interpreter_graph.cc SHA256=1fe9b82c9539eebbfc00a04d478e0d4f4395c70a70c323e1a8e500d473384c7e
+[PASS] All protected sources unchanged
+
+===== 5. VERIFY COMPILE COMMAND =====
+V45_REDUCE_COMPILE_COUNT= 1
+CHECK_FLAG= -mcpu=cortex-m55
+CHECK_FLAG= -mfpu=auto
+CHECK_FLAG= -mfloat-abi=hard
+[PASS] Correct V45 source and Cortex-M55 flags
+
+===== 6. LOCATE V45 REDUCE OBJECT =====
+REDUCE_OBJECT_COUNT=1
+REDUCE_OBJECT=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/reduce_common.cc.obj
+OBJECT_SIZE=148516 bytes
+1f91398060832b47684b3b2d4e7291a411d113731363e37fdc8c963468d17c47  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/reduce_common.cc.obj
+
+===== 7. VERIFY MVE MARKER WITHOUT PIPE SIGPIPE =====
+V45_SUM_MVE_HIT=%u
+[PASS] Runtime marker embedded in V45 object
+
+===== 8. DISASSEMBLE REDUCE OBJECT =====
+----- MVE instructions -----
+   0:	ee30 0a20 	vadd.f32	s0, s0, s1
+   0:	ee30 0a20 	vadd.f32	s0, s0, s1
+  9c:	ee77 7aa6 	vadd.f32	s15, s15, s13
+ 1ba:	ee77 7aa6 	vadd.f32	s15, s15, s13
+ 124:	ee37 7a26 	vadd.f32	s14, s14, s13
+ 12c:	ef04 4d42 	vadd.f32	q2, q2, q1
+ 130:	ee77 7aa6 	vadd.f32	s15, s15, s13
+[PASS] MVE FP32 vector-add instruction found
+
+===== 9. PACKAGE EXISTING FIRMWARE =====
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/zephyr/zephyr.bin
+FIRMWARE_COPY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_artifacts/zephyr.bin
+ELF_COPY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_artifacts/zephyr.elf
+BIN_SIZE=165676 bytes
+d9375a22a376528e372647187c64252f2b63e6406785e4fb9a532c8d47754de2  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/zephyr/zephyr.bin
+d9375a22a376528e372647187c64252f2b63e6406785e4fb9a532c8d47754de2  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_artifacts/zephyr.bin
+
+============================================================
+V45 POST-BUILD RECOVERY COMPLETE
+============================================================
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/zephyr/zephyr.bin
+FIRMWARE_COPY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_artifacts/zephyr.bin
+DISASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_artifacts/reduce_common_v45_disassembly.txt
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_recovery_20261224_104446.log
+REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+============================================================

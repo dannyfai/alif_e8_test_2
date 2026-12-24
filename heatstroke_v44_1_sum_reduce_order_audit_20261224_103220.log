@@ -1,0 +1,345 @@
+============================================================
+HEAT-STROKE V44.1 — SUM REDUCTION ORDER AUDIT
+============================================================
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v44_1_sum_reduce_order_audit_20261224_103220.log
+SOURCE_MODIFICATION=NO
+BUILD_MODIFICATION=NO
+REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. VERIFY V44.1 SOURCE IDENTITIES =====
+91287e65ba79983d9fede77a50852523088e8f439d0adedfba0414c162353ce3  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/reduce_common.cc
+a757eaa483429906081ea6167adf320c998841d330385e95078da49c331efe1c  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/transpose.cc
+
+===== 2. LOCATE TFLM REFERENCE REDUCE IMPLEMENTATION =====
+REDUCE_H=/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/reduce.h
+15163a07de448c530e317a63935e987f25403326a13e7d84d67c95cda58f2927  /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/reduce.h
+
+===== 3. SHOW REDUCE GENERIC IMPLEMENTATION AND LOOP ORDER =====
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/reduce.h:120-243 ---
+  120:     // negative index 'n_idx' as: n_idx = p_idx-num_dims
+  121:     // eg: For num_dims=3, [0, 1, 2] is the same as [-3, -2, -1]  */
+  122:     int current = axis[idx] < 0 ? (axis[idx] + num_dims) : axis[idx];
+  123:     TFLITE_DCHECK(current >= 0 && current < num_dims);
+  124:     if (current < 0 || current >= num_dims) {
+  125:       return false;
+  126:     }
+  127:     bool is_dup = false;
+  128:     for (int j = 0; j < *out_num_axis; ++j) {
+  129:       if (out_axis[j] == current) {
+  130:         is_dup = true;
+  131:         break;
+  132:       }
+  133:     }
+  134:     if (!is_dup) {
+  135:       out_axis[*out_num_axis] = current;
+  136:       *out_num_axis += 1;
+  137:     }
+  138:   }
+  139:   return true;
+  140: }
+  141: 
+  142: // This method expects that output_data has been initialized.
+  143: template <typename In, typename Out>
+  144: inline bool ReduceSumImpl(const In* input_data, const int* input_dims,
+  145:                           const int* output_dims, const int input_num_dims,
+  146:                           const int output_num_dims, const int* axis,
+  147:                           const int num_axis, int* input_iter,
+  148:                           Out* output_data) {
+  149:   auto reducer = [](const Out current, const In in) -> Out {
+  150:     const Out actual_in = static_cast<Out>(in);
+  151:     return current + actual_in;
+  152:   };
+  153:   return Reduce<In, Out>(input_data, input_dims, output_dims, input_num_dims,
+  154:                          output_num_dims, axis, num_axis, input_iter, reducer,
+  155:                          output_data);
+  156: }
+  157: 
+  158: template <typename T>
+  159: inline bool InitTensorDataForReduce(const int* dims, const int num_dims,
+  160:                                     const T init_value, T* data) {
+  161:   size_t num_elements = 1;
+  162:   for (int idx = 0; idx < num_dims; ++idx) {
+  163:     size_t current = static_cast<size_t>(dims[idx]);
+  164:     // Overflow prevention.
+  165:     if (current > 0 &&
+  166:         num_elements > std::numeric_limits<size_t>::max() / current) {
+  167:       return false;
+  168:     }
+  169:     num_elements *= current;
+  170:   }
+  171:   for (size_t idx = 0; idx < num_elements; ++idx) {
+  172:     data[idx] = init_value;
+  173:   }
+  174:   return true;
+  175: }
+  176: 
+  177: // Computes the generic value (i.e., sum/max/min/prod) of elements across
+  178: // dimensions given in axis. It needs to pass in init_value and reducer.
+  179: template <typename T>
+  180: inline bool ReduceGeneric(const T* input_data, const int* input_dims,
+  181:                           const int input_num_dims, T* output_data,
+  182:                           const int* output_dims, const int output_num_dims,
+  183:                           const int* axis, const int64_t num_axis_dimensions,
+  184:                           bool keep_dims, int* temp_index, int* resolved_axis,
+  185:                           T init_value,
+  186:                           T reducer(const T current, const T in)) {
+  187:   // Reset output data.
+  188:   if (!InitTensorDataForReduce(output_dims, output_num_dims, init_value,
+  189:                                output_data)) {
+  190:     return false;
+  191:   }
+  192: 
+  193:   // Return early when input shape has zero dim. This is done after initializing
+  194:   // data for output tensor because there are cases that the input tensor is
+  195:   // empty but output tensor is not. In that case, output tensor should be
+  196:   // filled with init_value.
+  197:   for (int i = 0; i < input_num_dims; ++i) {
+  198:     if (input_dims[i] == 0) return true;
+  199:   }
+  200: 
+  201:   // Resolve axis.
+  202:   int num_resolved_axis = 0;
+  203:   if (!ResolveAxis(input_num_dims, axis, num_axis_dimensions, resolved_axis,
+  204:                    &num_resolved_axis)) {
+  205:     return false;
+  206:   }
+  207: 
+  208:   return Reduce<T, T>(input_data, input_dims, output_dims, input_num_dims,
+  209:                       output_num_dims, resolved_axis, num_resolved_axis,
+  210:                       temp_index, reducer, output_data);
+  211: }
+  212: 
+  213: // Computes the mean of elements across dimensions given in axis.
+  214: // It does so in two stages, first calculates the sum of elements along the axis
+  215: // then divides it by the number of element in axis.
+  216: template <typename T, typename U>
+  217: inline bool Mean(const T* input_data, const int* input_dims,
+  218:                  const int input_num_dims, T* output_data,
+  219:                  const int* output_dims, const int output_num_dims,
+  220:                  const int* axis, const int num_axis_dimensions, bool keep_dims,
+  221:                  int* temp_index, int* resolved_axis, U* temp_sum) {
+  222:   ruy::profiler::ScopeLabel label("Mean");
+  223:   // Reset output data.
+  224:   size_t num_outputs = 1;
+  225:   for (int idx = 0; idx < output_num_dims; ++idx) {
+  226:     size_t current = static_cast<size_t>(output_dims[idx]);
+  227:     // Overflow prevention.
+  228:     if (num_outputs > std::numeric_limits<size_t>::max() / current) {
+  229:       return false;
+  230:     }
+  231:     num_outputs *= current;
+  232:   }
+  233:   for (size_t idx = 0; idx < num_outputs; ++idx) {
+  234:     output_data[idx] = T();
+  235:     temp_sum[idx] = U();
+  236:   }
+  237: 
+  238:   // Resolve axis.
+  239:   int num_resolved_axis = 0;
+  240:   if (!ResolveAxis(input_num_dims, axis, num_axis_dimensions, resolved_axis,
+  241:                    &num_resolved_axis)) {
+  242:     return false;
+  243:   }
+
+===== 4. SHOW V44.1 SUM EVALUATION PATH =====
+   324	TfLiteStatus EvalSumHelper(TfLiteContext* context, TfLiteNode* node,
+   325	                           OpDataReduce* op_data) {
+   326	  const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+   327	  const TfLiteEvalTensor* axis = tflite::micro::GetEvalInput(context, node, 1);
+   328	  TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
+   329	  TF_LITE_ENSURE_TYPES_EQ(context, input->type, output->type);
+   330	  TfLiteReducerParams* params =
+   331	      static_cast<TfLiteReducerParams*>(node->builtin_data);
+   332	
+   333	  // Interpret an axis tensor with null dimensions as a scalar.
+   334	  int num_axis = static_cast<int>(ElementCount(*axis->dims));
+   335	  int temp_index[kMaxNumberOfAxis];
+   336	  int resolved_axis[kMaxNumberOfReducedAxis];
+   337	
+   338	  switch (input->type) {
+   339	    case kTfLiteFloat32: {
+   340	      TF_LITE_ENSURE(
+   341	          context,
+   342	          reference_ops::ReduceGeneric<float>(
+   343	              tflite::micro::GetTensorData<float>(input), input->dims->data,
+   344	              input->dims->size, tflite::micro::GetTensorData<float>(output),
+   345	              output->dims->data, output->dims->size,
+   346	              tflite::micro::GetTensorData<int>(axis), num_axis,
+   347	              params->keep_dims, temp_index, resolved_axis, /*init_value=*/0.f,
+   348	              [](const float current, const float in) -> float {
+   349	                return in + current;
+   350	              }));
+   351	    } break;
+   352	    case kTfLiteInt8: {
+   353	      int32_t* temp_sum = static_cast<int32_t*>(
+   354	          context->GetScratchBuffer(context, op_data->temp_buffer_idx));
+   355	      QuantizedMeanOrSum<int8_t>(context, node, temp_index, resolved_axis,
+   356	                                 temp_sum, op_data, /*compute_sum=*/true);
+   357	    } break;
+   358	    case kTfLiteInt16: {
+   359	      int32_t* temp_sum = static_cast<int32_t*>(
+   360	          context->GetScratchBuffer(context, op_data->temp_buffer_idx));
+   361	      QuantizedMeanOrSum<int16_t>(context, node, temp_index, resolved_axis,
+   362	                                  temp_sum, op_data, /*compute_sum=*/true);
+   363	    } break;
+   364	    default:
+   365	      MicroPrintf("Only float32, int8, and int16 types are supported.");
+   366	      return kTfLiteError;
+   367	  }
+   368	  return kTfLiteOk;
+   369	}
+
+===== 5. SHOW EXISTING V44.1 MVE STYLE =====
+24:#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+25:#include <arm_mve.h>
+120:#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+121:  // HEATSTROKE_V44_TRANSPOSE_MVE_BEGIN
+180:            vldrwq_u32(gather_offsets_data);
+191:                vldrwq_gather_shifted_offset_f32(
+194:            vstrwq_f32(output_row + t, values);
+203:          MicroPrintf("V44_TRANSPOSE_MVE_C=%d", channels);
+209:            TCN_V6_DIAG_MVE_HIT,
+217:  // HEATSTROKE_V44_TRANSPOSE_MVE_END
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/transpose.cc:12-45 ---
+   12: See the License for the specific language governing permissions and
+   13: limitations under the License.
+   14: ==============================================================================*/
+   15: #include "tensorflow/lite/kernels/internal/reference/transpose.h"
+   16: 
+   17: #include "tensorflow/lite/c/common.h"
+   18: #include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+   19: #include "tensorflow/lite/kernels/internal/types.h"
+   20: #include "tensorflow/lite/kernels/kernel_util.h"
+   21: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   22: #include "tcn_v6_fastpath_diag.h"
+   23: 
+   24: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+   25: #include <arm_mve.h>
+   26: #endif
+   27: #include "tensorflow/lite/micro/micro_log.h"
+   28: 
+   29: namespace tflite {
+   30: namespace {
+   31: 
+   32: constexpr int kInputTensor = 0;
+   33: constexpr int kPermTensor = 1;
+   34: constexpr int kOutputTensor = 0;
+   35: 
+   36: struct TransposeContext {
+   37:   TransposeContext(TfLiteContext* context, TfLiteNode* node) {
+   38:     micro_context = GetMicroContext(context);
+   39:     input = micro_context->AllocateTempInputTensor(node, kInputTensor);
+   40:     perm = micro_context->AllocateTempInputTensor(node, kPermTensor);
+   41:     output = micro_context->AllocateTempOutputTensor(node, kOutputTensor);
+   42:   }
+   43:   ~TransposeContext() {
+   44:     micro_context->DeallocateTempTfLiteTensor(input);
+   45:     micro_context->DeallocateTempTfLiteTensor(perm);
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/transpose.cc:108-141 ---
+  108:       perm_tensor->dims
+  109:           ? static_cast<uint32_t>(perm_tensor->dims->size) : 0U,
+  110:       perm_tensor->dims ? perm_tensor->dims->data : nullptr,
+  111:       output->dims ? static_cast<uint32_t>(output->dims->size) : 0U,
+  112:       output->dims ? output->dims->data : nullptr,
+  113:       size > 0 ? static_cast<uint32_t>(size) : 0U,
+  114:       perm_data);
+  115: 
+  116:   // V44 transpose invocation counter.
+  117:   TcnV6FastpathDiagRecord(
+  118:       TCN_V6_DIAG_TRANSPOSE, TCN_V6_DIAG_CALL, 0U);
+  119: 
+  120: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+  121:   // HEATSTROKE_V44_TRANSPOSE_MVE_BEGIN
+  122:   //
+  123:   // Input layout:  [1,900,C]
+  124:   // Output layout: [1,C,900]
+  125:   // Permutation:   [0,2,1]
+  126:   // Supported C:   32 and 128
+  127:   // Type:          FP32
+  128:   //
+  129:   // For a fixed output channel c, gather four consecutive time rows:
+  130:   //   input[t*C+c], input[(t+1)*C+c], ...
+  131:   //
+  132:   // Store the four values contiguously:
+  133:   //   output[c*900+t ... c*900+t+3]
+  134:   //
+  135:   // All unsupported cases retain the stock reference implementation.
+  136: 
+  137:   if (input != nullptr &&
+  138:       output != nullptr &&
+  139:       input->type == kTfLiteFloat32 &&
+  140:       output->type == kTfLiteFloat32 &&
+  141:       input->dims != nullptr &&
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/transpose.cc:168-201 ---
+  168: 
+  169:       if (input_data != nullptr && output_data != nullptr) {
+  170:         // Gather offsets use element offsets because the intrinsic
+  171:         // applies UXTW #2 internally for 32-bit loads.
+  172:         const uint32_t gather_offsets_data[4] = {
+  173:             0U,
+  174:             static_cast<uint32_t>(channels),
+  175:             static_cast<uint32_t>(2 * channels),
+  176:             static_cast<uint32_t>(3 * channels)
+  177:         };
+  178: 
+  179:         const uint32x4_t gather_offsets =
+  180:             vldrwq_u32(gather_offsets_data);
+  181: 
+  182:         for (int c = 0; c < channels; ++c) {
+  183:           const float* input_column = input_data + c;
+  184:           float* output_row = output_data + c * 900;
+  185: 
+  186:           for (int t = 0; t < 900; t += 4) {
+  187:             const float* gather_base =
+  188:                 input_column + t * channels;
+  189: 
+  190:             const float32x4_t values =
+  191:                 vldrwq_gather_shifted_offset_f32(
+  192:                     gather_base, gather_offsets);
+  193: 
+  194:             vstrwq_f32(output_row + t, values);
+  195:           }
+  196:         }
+  197: 
+  198:         static uint32_t v44_logged_channels = 0U;
+  199:         const uint32_t channel_bit =
+  200:             channels == 32 ? 1U : 2U;
+  201: 
+
+===== 6. VERIFY REDUCE SOURCE COMPILE COMMAND =====
+REDUCE_COMPILE_ENTRIES=1
+DIRECTORY=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/reduce_common.cc
+COMMAND=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-g++ -DAXI_LIMIT0_MAX_BEATS_BYTES=1 -DAXI_LIMIT0_MEM_TYPE=2 -DAXI_LIMIT1_MAX_BEATS_BYTES=1 -DAXI_LIMIT1_MEM_TYPE=2 -DAXI_LIMIT2_MAX_BEATS_BYTES=1 -DAXI_LIMIT2_MEM_TYPE=2 -DAXI_LIMIT3_MAX_BEATS_BYTES=1 -DAXI_LIMIT3_MEM_TYPE=2 -DETHOSU -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_MACS=128 -DKERNEL -DK_HEAP_MEM_POOL_SIZE=65536 -DPICOLIBC_DOUBLE_PRINTF_SCANF -D__LINUX_ERRNO_EXTENSIONS__ -D__PROGRAM_START -D__ZEPHYR__=1 -I/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/zephyr/include/generated/zephyr -I/home/user/sdk-alif/zephyr/include -I/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/zephyr/include/generated -I/home/user/sdk-alif/zephyr/soc/alif/ensemble -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/e8/. -I/home/user/sdk-alif/zephyr/soc/alif/common/. -I/home/user/sdk-alif/zephyr/soc/alif/ensemble/common -I/home/user/sdk-alif/alif/subsys/. -I/home/user/sdk-alif/alif/subsys/modules/ethosu/. -I/home/user/sdk-alif/alif/subsys/modules/testcommands/. -I/home/user/sdk-alif/alif/include -I/home/user/sdk-alif/modules/hal/cmsis/CMSIS/Core/Include -I/home/user/sdk-alif/zephyr/modules/cmsis/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/. -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/gemmlowp -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/flatbuffers/include -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/ruy -I/home/user/sdk-alif/optional/modules/lib/tflite-micro/third_party_static/kissfft -I/home/user/sdk-alif/modules/lib/cmsis-dsp/Include -I/home/user/sdk-alif/modules/hal/alif/common/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ospi/include -I/home/user/sdk-alif/modules/hal/alif/drivers/ethos_u/include -I/home/user/sdk-alif/modules/hal/alif/se_services/include -I/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include -I/home/user/sdk-alif/modules/hal/ethos_u/include -isystem /home/user/sdk-alif/zephyr/lib/libc/common/include -O3 -DNDEBUG -fno-strict-aliasing -Os -fcheck-new -std=c++17 -Wno-register -fno-exceptions -fno-rtti -imacros /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/zephyr/include/generated/zephyr/autoconf.h -fno-common -g -gdwarf-4 -fdiagnostics-color=always -mcpu=cortex-m55 -mthumb -mabi=aapcs -mfpu=auto -mfloat-abi=hard -mfp16-format=ieee -mtp=soft --sysroot=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi -imacros /home/user/sdk-alif/zephyr/include/zephyr/toolchain/zephyr_stdint.h -Wall -Wformat -Wformat-security -Wno-format-zero-length -Wdouble-promotion -Wpointer-arith -Wexpansion-to-defined -Wno-unused-but-set-variable -fno-pic -fno-pie -fno-asynchronous-unwind-tables -ftls-model=local-exec -fno-reorder-functions --param=min-pagesize=0 -fno-defer-pop -fmacro-prefix-map=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/application=CMAKE_SOURCE_DIR -fmacro-prefix-map=/home/user/sdk-alif/zephyr=ZEPHYR_BASE -fmacro-prefix-map=/home/user/sdk-alif=WEST_TOPDIR -ffunction-sections -fdata-sections -specs=picolibc.specs -o modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/reduce_common.cc.obj -c /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/reduce_common.cc
+
+===== 7. VERIFY REDUCE OBJECT PROVENANCE =====
+REDUCE_OBJECT_COUNT=1
+OBJECT=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/reduce_common.cc.obj
+OBJECT_SIZE=144560 bytes
+c2ee83d8c1fa5a2b875f77a6f51b72cd49e8909b7340f118edc5de2838562ead  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/reduce_common.cc.obj
+
+===== 8. CHECK MVE INTRINSIC HEADER =====
+[INFO] arm_mve.h was not found at the expected SDK include path.
+/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h
+
+===== 9. FINAL SOURCE IDENTITY CHECK =====
+91287e65ba79983d9fede77a50852523088e8f439d0adedfba0414c162353ce3  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/reduce_common.cc
+a757eaa483429906081ea6167adf320c998841d330385e95078da49c331efe1c  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v44_1_transpose_diag_fix_20261224_093605/source/transpose.cc
+
+============================================================
+READ-ONLY SUM REDUCTION AUDIT COMPLETE
+============================================================
+SOURCE_MODIFICATION=NO
+BUILD_MODIFICATION=NO
+REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v44_1_sum_reduce_order_audit_20261224_103220.log

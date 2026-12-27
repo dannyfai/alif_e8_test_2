@@ -1,0 +1,555 @@
+============================================================
+HEAT-STROKE V45 — DIV READ-ONLY AUDIT
+============================================================
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942
+DIV_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc
+MODEL=/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v45_div_readonly_audit_20261227_211852.log
+
+SOURCE_MODIFICATION=NO
+BUILD_MODIFICATION=NO
+REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. PREFLIGHT =====
+[PASS] V45 application, build, DIV candidate and model exist
+
+===== 2. VERIFY V45 DIV SOURCE REGISTRATION =====
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/application/CMakeLists.txt:38-46 ---
+   38: 
+   39: project(heatstroke_tcn_v6_multisample_xip)
+   40: 
+   41: # ------------------------------------------------------------
+   42: # Isolated TFLM DIV source replacement for reciprocal V1.
+   43: # This exists only in the copied Heat-Stroke application.
+   44: # The shared TFLM checkout and Zephyr module are not modified.
+   45: # ------------------------------------------------------------
+   46: 
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/application/CMakeLists.txt:47-55 ---
+   47: set(_heatstroke_tflm_original_div
+   48:     "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc")
+   49: 
+   50: set(_heatstroke_tflm_candidate_div
+   51:     "/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc")
+   52: 
+   53: if(NOT TARGET modules__tflite-micro)
+   54:     message(FATAL_ERROR
+   55:         "TFLM target modules__tflite-micro is unavailable")
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/application/CMakeLists.txt:162-170 ---
+  162:         "${_heatstroke_tflm_topk_count}")
+  163: endif()
+  164: 
+  165: message(STATUS
+  166:     "HEATSTROKE_DIV_SOURCE_SWAP=PASS")
+  167: 
+  168: message(STATUS
+  169:     "HEATSTROKE_DIV_ORIGINAL_REMOVED=${_heatstroke_tflm_div_removed_count}")
+  170: 
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/application/CMakeLists.txt:171-179 ---
+  171: message(STATUS
+  172:     "HEATSTROKE_DIV_CANDIDATE_REGISTERED=${_heatstroke_tflm_candidate_count}")
+  173: 
+  174: message(STATUS
+  175:     "HEATSTROKE_DIV_ORIGINAL_REMAINING=${_heatstroke_tflm_original_count}")
+  176: 
+  177: message(STATUS
+  178:     "HEATSTROKE_TFLM_TOPK_REGISTERED=${_heatstroke_tflm_topk_count}")
+  179: 
+
+===== 3. VERIFY ACTIVE DIV SOURCE IDENTITY =====
+0634a13df04dca43504348399d2dedd6a56e32a169390b3534ef9c1801ede316  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc
+DIV_SOURCE_SIZE=23995 bytes
+
+===== 4. INSPECT DIV FASTPATH AND FALLBACK LOGIC =====
+DIV_SOURCE_LINES=646
+RELEVANT_MATCHES=62
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:14-38 ---
+   14: ==============================================================================*/
+   15: 
+   16: #include <cfloat>
+   17: #include <cstdint>
+   18: #include <type_traits>
+   19: #include <stdint.h>
+   20: #include <zephyr/kernel.h>
+   21: 
+   22: 
+   23: // TCN_DIV_RECIPROCAL_DIAGNOSTIC_V2
+   24: namespace tcn_div_diag_v2 {
+   25: volatile uint32_t total_eval_calls = 0U;
+   26: volatile uint32_t float_eval_calls = 0U;
+   27: volatile uint32_t int32_eval_calls = 0U;
+   28: volatile uint32_t int8_eval_calls = 0U;
+   29: volatile uint32_t scalar_shape_hits = 0U;
+   30: volatile uint32_t finite_denominator_hits = 0U;
+   31: volatile uint32_t finite_reciprocal_hits = 0U;
+   32: volatile uint32_t fast_path_hits = 0U;
+   33: volatile uint32_t reference_fallback_hits = 0U;
+   34: volatile uint32_t float_reference_fallback_hits = 0U;
+   35: }  // namespace tcn_div_diag_v2
+   36: 
+   37: 
+   38: #include "tensorflow/lite/kernels/internal/reference/div.h"
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:40-64 ---
+   40: #include "tensorflow/lite/c/common.h"
+   41: #include "tensorflow/lite/kernels/internal/quantization_util.h"
+   42: #include "tensorflow/lite/kernels/internal/reference/process_broadcast_shapes.h"
+   43: #include "tensorflow/lite/kernels/internal/types.h"
+   44: #include "tensorflow/lite/kernels/kernel_util.h"
+   45: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   46: #include "tensorflow/lite/micro/micro_log.h"
+   47: 
+   48: 
+   49: // TCN_DIV_RECIPROCAL_DIAGNOSTIC_V3
+   50: // Record shape eligibility, fallback reason, DIV cycles and graph operator cycles.
+   51: namespace {
+   52: constexpr unsigned int kTcnDivTraceV3Capacity = 32;
+   53: constexpr unsigned int kTcnDivTraceV3Words = 32;
+   54: 
+   55: unsigned int tcn_div_trace_v3[kTcnDivTraceV3Capacity]
+   56:                               [kTcnDivTraceV3Words] = {};
+   57: unsigned int tcn_div_trace_v3_total = 0;
+   58: unsigned int tcn_div_trace_v3_consumed = 0;
+   59: unsigned int tcn_div_operator_trace_start_v3 = 0;
+   60: int tcn_div_current_operator_v3 = -1;
+   61: }
+   62: 
+   63: extern "C" unsigned int TcnDivDiagBeginOperatorV3(int operator_index) {
+   64:   tcn_div_current_operator_v3 = operator_index;
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:244-268 ---
+  244:   }
+  245: 
+  246:   micro_context->DeallocateTempTfLiteTensor(input1);
+  247:   micro_context->DeallocateTempTfLiteTensor(input2);
+  248:   micro_context->DeallocateTempTfLiteTensor(output);
+  249:   return kTfLiteOk;
+  250: }
+  251: 
+  252: template <typename T>
+  253: void EvalDiv(TfLiteContext* context, TfLiteNode* node, TfLiteDivParams* params,
+  254:              const OpDataDiv* data, const TfLiteEvalTensor* input1,
+  255:              const TfLiteEvalTensor* input2, TfLiteEvalTensor* output) {
+  256:   if constexpr (std::is_same<T, float>::value) {
+  257:     ++tcn_div_diag_v2::float_eval_calls;
+  258:   } else {
+  259:     ++tcn_div_diag_v2::int32_eval_calls;
+  260:   }
+  261:   tflite::ArithmeticParams op_params = {};
+  262: 
+  263:   const auto v3_input1_shape = tflite::micro::GetTensorShape(input1);
+  264:   const auto v3_input2_shape = tflite::micro::GetTensorShape(input2);
+  265:   const auto v3_output_shape = tflite::micro::GetTensorShape(output);
+  266:   const unsigned int v3_div_start_cycles = k_cycle_get_32();
+  267: 
+  268:   // Reason: 1=scalar-denominator fast path, 2=shape-ineligible,
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:318-342 ---
+  318:   SetActivationParams(output_activation_min, output_activation_max,    \
+  319:                       &op_params);                                     \
+  320:   type::opname(op_params, tflite::micro::GetTensorShape(input1),       \
+  321:                tflite::micro::GetTensorData<data_type>(input1),        \
+  322:                tflite::micro::GetTensorShape(input2),                  \
+  323:                tflite::micro::GetTensorData<data_type>(input2),        \
+  324:                tflite::micro::GetTensorShape(output),                  \
+  325:                tflite::micro::GetTensorData<data_type>(output))
+  326: 
+  327:   // TCN_DIV_CHANNELWISE_DENOM_RECIPROCAL_FASTPATH_V1
+  328:   // Specialize the measured [1,900,C] / [1,1,C] float32 broadcast shapes.
+  329:   // Validate every denominator and reciprocal before writing any output.
+  330:   if constexpr (std::is_same<T, float>::value) {
+  331:     const auto channel_input1_shape =
+  332:         tflite::micro::GetTensorShape(input1);
+  333:     const auto channel_input2_shape =
+  334:         tflite::micro::GetTensorShape(input2);
+  335:     const auto channel_output_shape =
+  336:         tflite::micro::GetTensorShape(output);
+  337: 
+  338:     const int channel_rank1 = channel_input1_shape.DimensionsCount();
+  339:     const int channel_rank2 = channel_input2_shape.DimensionsCount();
+  340:     const int channel_rank_out = channel_output_shape.DimensionsCount();
+  341: 
+  342:     if (channel_rank1 == 3 && channel_rank2 == 3 &&
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:348-372 ---
+  348:         channel_input2_shape.Dims(0) == 1 &&
+  349:         channel_input2_shape.Dims(1) == 1 &&
+  350:         channel_input2_shape.Dims(2) == channel_input1_shape.Dims(2) &&
+  351:         channel_output_shape.Dims(0) == channel_input1_shape.Dims(0) &&
+  352:         channel_output_shape.Dims(1) == channel_input1_shape.Dims(1) &&
+  353:         channel_output_shape.Dims(2) == channel_input1_shape.Dims(2)) {
+  354:       const int channel_rows = channel_input1_shape.Dims(1);
+  355:       const int channel_count = channel_input1_shape.Dims(2);
+  356: 
+  357:       float channel_reciprocals[128] = {};
+  358: 
+  359:       const float* channel_denominators =
+  360:           tflite::micro::GetTensorData<float>(input2);
+  361: 
+  362:       bool channel_reciprocals_valid = true;
+  363: 
+  364:       v3_reason = 3;
+  365: 
+  366:       for (int channel = 0; channel < channel_count; ++channel) {
+  367:         const float denominator = channel_denominators[channel];
+  368: 
+  369:         if (!(denominator > -FLT_MAX && denominator < FLT_MAX) ||
+  370:             denominator == 0.0f) {
+  371:           channel_reciprocals_valid = false;
+  372:           break;
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:375-399 ---
+  375:         const float reciprocal = 1.0f / denominator;
+  376:         v3_reason = 4;
+  377: 
+  378:         if (!(reciprocal > -FLT_MAX && reciprocal < FLT_MAX) ||
+  379:             reciprocal == 0.0f) {
+  380:           channel_reciprocals_valid = false;
+  381:           break;
+  382:         }
+  383: 
+  384:         channel_reciprocals[channel] = reciprocal;
+  385:       }
+  386: 
+  387:       if (channel_reciprocals_valid) {
+  388:         float output_activation_min;
+  389:         float output_activation_max;
+  390: 
+  391:         CalculateActivationRange(params->activation,
+  392:                                  &output_activation_min,
+  393:                                  &output_activation_max);
+  394: 
+  395:         const float* channel_input_data =
+  396:             tflite::micro::GetTensorData<float>(input1);
+  397: 
+  398:         float* channel_output_data =
+  399:             tflite::micro::GetTensorData<float>(output);
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:413-437 ---
+  413: 
+  414:         ++tcn_div_diag_v2::fast_path_hits;
+  415: 
+  416:         v3_record(6, 1);
+  417:         return;
+  418:       }
+  419:     }
+  420:   }
+  421: 
+  422:   // TCN_DIV_SCALAR_NUMERATOR_DIRECT_BROADCAST_FASTPATH_V1
+  423:   // Specialize the measured scalar-numerator / contiguous-denominator
+  424:   // float32 broadcast shapes used by DIV ops 54 and 98.
+  425:   // Preserve ordinary float division and activation-clamping semantics,
+  426:   // while bypassing generic multidimensional broadcast indexing.
+  427:   if constexpr (std::is_same<T, float>::value) {
+  428:     if (v3_input1_shape.FlatSize() == 1 &&
+  429:         v3_input2_shape.DimensionsCount() == 3 &&
+  430:         v3_output_shape.DimensionsCount() == 3 &&
+  431:         v3_input2_shape.Dims(0) == 1 &&
+  432:         v3_input2_shape.Dims(1) == 900 &&
+  433:         (v3_input2_shape.Dims(2) == 32 ||
+  434:          v3_input2_shape.Dims(2) == 128) &&
+  435:         v3_output_shape.Dims(0) == v3_input2_shape.Dims(0) &&
+  436:         v3_output_shape.Dims(1) == v3_input2_shape.Dims(1) &&
+  437:         v3_output_shape.Dims(2) == v3_input2_shape.Dims(2) &&
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:450-474 ---
+  450:       float output_activation_max;
+  451: 
+  452:       CalculateActivationRange(params->activation,
+  453:                                &output_activation_min,
+  454:                                &output_activation_max);
+  455: 
+  456:       const int flat_size = v3_output_shape.FlatSize();
+  457: 
+  458:       for (int i = 0; i < flat_size; ++i) {
+  459:         const float quotient = numerator / denominator_data[i];
+  460: 
+  461:         output_data[i] = ActivationFunctionWithMinMax(
+  462:             quotient,
+  463:             output_activation_min,
+  464:             output_activation_max);
+  465:       }
+  466: 
+  467:       ++tcn_div_diag_v2::fast_path_hits;
+  468: 
+  469:       v3_record(7, 1);
+  470:       return;
+  471:     }
+  472:   }
+  473: 
+  474:   // TCN_DIV_SCALAR_DENOM_RECIPROCAL_FASTPATH_V1
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:476-500 ---
+  476:   // All other types and shapes retain the original reference implementation.
+  477:   if constexpr (std::is_same<T, float>::value) {
+  478:     const auto input1_shape = tflite::micro::GetTensorShape(input1);
+  479:     const auto input2_shape = tflite::micro::GetTensorShape(input2);
+  480:     const auto output_shape = tflite::micro::GetTensorShape(output);
+  481: 
+  482:     if (input2_shape.FlatSize() == 1 &&
+  483:         input1_shape.FlatSize() == output_shape.FlatSize()) {
+  484:       v3_reason = 3;
+  485:       ++tcn_div_diag_v2::scalar_shape_hits;
+  486:       const float denominator =
+  487:           tflite::micro::GetTensorData<float>(input2)[0];
+  488: 
+  489:       // Reject zero, NaN, and infinity. Fall back to the reference path.
+  490:       if (denominator > -FLT_MAX && denominator < FLT_MAX &&
+  491:           denominator != 0.0f) {
+  492:         v3_reason = 4;
+  493:         ++tcn_div_diag_v2::finite_denominator_hits;
+  494:         const float reciprocal = 1.0f / denominator;
+  495: 
+  496:         // Reject reciprocal overflow, underflow-to-zero, NaN, and infinity.
+  497:         if (reciprocal > -FLT_MAX && reciprocal < FLT_MAX &&
+  498:             reciprocal != 0.0f) {
+  499:           v3_reason = 1;
+  500:           ++tcn_div_diag_v2::finite_reciprocal_hits;
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:508-532 ---
+  508:           const float* input1_data =
+  509:               tflite::micro::GetTensorData<float>(input1);
+  510:           float* output_data =
+  511:               tflite::micro::GetTensorData<float>(output);
+  512: 
+  513:           const int flat_size = output_shape.FlatSize();
+  514: 
+  515:           for (int i = 0; i < flat_size; ++i) {
+  516:             output_data[i] = ActivationFunctionWithMinMax(
+  517:                 input1_data[i] * reciprocal,
+  518:                 output_activation_min,
+  519:                 output_activation_max);
+  520:           }
+  521:           v3_record(1, 0);
+  522:           return;
+  523:         }
+  524:       }
+  525:     }
+  526:   }
+  527: 
+  528:   ++tcn_div_diag_v2::reference_fallback_hits;
+  529:   if constexpr (std::is_same<T, float>::value) {
+  530:     ++tcn_div_diag_v2::float_reference_fallback_hits;
+  531:   }
+  532: 
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:562-586 ---
+  562:       output->type == kTfLiteInt8) {
+  563:     SetActivationParams(data->output_activation_min,
+  564:                         data->output_activation_max, &op_params);
+  565:     op_params.input1_offset = -data->input1_zero_point;
+  566:     op_params.input2_offset = -data->input2_zero_point;
+  567:     op_params.output_offset = data->output_zero_point;
+  568:     op_params.output_multiplier = data->output_multiplier;
+  569:     op_params.output_shift = data->output_shift;
+  570: 
+  571:     bool requires_broadcast = reference_ops::ProcessBroadcastShapes(
+  572:         tflite::micro::GetTensorShape(input1),
+  573:         tflite::micro::GetTensorShape(input2), &op_params);
+  574: 
+  575:     if (requires_broadcast) {
+  576:       TF_LITE_DIV(reference_ops, BroadcastDivSlow, int8_t);
+  577:     } else {
+  578:       TF_LITE_DIV(reference_ops, Div, int8_t);
+  579:     }
+  580: #undef TF_LITE_DIV
+  581:   } else {
+  582:     MicroPrintf("Unsupported combination of input and output types in DIV.");
+  583:     return kTfLiteError;
+  584:   }
+  585: 
+  586:   return kTfLiteOk;
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:595-619 ---
+  595: 
+  596:   const TfLiteEvalTensor* input1 =
+  597:       tflite::micro::GetEvalInput(context, node, kInputTensor1);
+  598:   const TfLiteEvalTensor* input2 =
+  599:       tflite::micro::GetEvalInput(context, node, kInputTensor2);
+  600:   TfLiteEvalTensor* output =
+  601:       tflite::micro::GetEvalOutput(context, node, kOutputTensor);
+  602: 
+  603:   if (output->type == kTfLiteFloat32) {
+  604:     EvalDiv<float>(context, node, params, data, input1, input2, output);
+  605:   } else if (output->type == kTfLiteInt32) {
+  606:     EvalDiv<int32_t>(context, node, params, data, input1, input2, output);
+  607:   } else if (output->type == kTfLiteInt8) {
+  608:     ++tcn_div_diag_v2::int8_eval_calls;
+  609:     TF_LITE_ENSURE_OK(context, EvalQuantized(context, node, params, data,
+  610:                                              input1, input2, output));
+  611:   } else {
+  612:     MicroPrintf(
+  613:         "DIV only supports FLOAT32, INT32, quantized INT8 "
+  614:         "now, got type %s (%d).",
+  615:         TfLiteTypeGetName(output->type), output->type);
+  616:     return kTfLiteError;
+  617:   }
+  618: 
+  619:   return kTfLiteOk;
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc:623-646 ---
+  623: 
+  624: TFLMRegistration Register_DIV() {
+  625:   return tflite::micro::RegisterOp(DivInit, DivPrepare, DivEval);
+  626: }
+  627: 
+  628: }  // namespace tflite
+  629: 
+  630: // Diagnostic snapshot API. Counter deltas are printed by MainLoop only
+  631: // after each inference; no UART output occurs inside the DIV kernel.
+  632: extern "C" void TcnDivReciprocalGetStatsV2(uint32_t* out) {
+  633:   if (out == nullptr) {
+  634:     return;
+  635:   }
+  636:   out[0] = tcn_div_diag_v2::total_eval_calls;
+  637:   out[1] = tcn_div_diag_v2::float_eval_calls;
+  638:   out[2] = tcn_div_diag_v2::int32_eval_calls;
+  639:   out[3] = tcn_div_diag_v2::int8_eval_calls;
+  640:   out[4] = tcn_div_diag_v2::scalar_shape_hits;
+  641:   out[5] = tcn_div_diag_v2::finite_denominator_hits;
+  642:   out[6] = tcn_div_diag_v2::finite_reciprocal_hits;
+  643:   out[7] = tcn_div_diag_v2::fast_path_hits;
+  644:   out[8] = tcn_div_diag_v2::reference_fallback_hits;
+  645:   out[9] = tcn_div_diag_v2::float_reference_fallback_hits;
+  646: }
+
+===== 5. MAP MODEL DIV OPERATORS TO TENSORS =====
+
+DIV_OPERATOR_INDEX=88
+OPCODE_INDEX=8
+BUILTIN_CODE=42
+INPUTS=[136, 146]
+OUTPUTS=[147]
+BUILTIN_OPTIONS_TYPE=29
+  INPUT  tensor=136 name='/cvf/cvf.6/Sub_output_0' type=-1 shape=[1, 900, 128] buffer=0
+  INPUT  tensor=146 name='/cvf/cvf.6/Sqrt_output_0' type=-1 shape=[1, 1, 128] buffer=0
+  OUTPUT tensor=147 name='/cvf/cvf.6/Div_output_0' type=-1 shape=[1, 900, 128] buffer=0
+
+DIV_OPERATOR_INDEX=98
+OPCODE_INDEX=8
+BUILTIN_CODE=42
+INPUTS=[162, 161]
+OUTPUTS=[163]
+BUILTIN_OPTIONS_TYPE=29
+  INPUT  tensor=162 name='one0' type=-1 shape=[1] buffer=60
+  INPUT  tensor=161 name='/cvf/cvf.7/Add_output_0' type=-1 shape=[1, 900, 128] buffer=0
+  OUTPUT tensor=163 name='/cvf/cvf.7/Mul_2_output_0' type=-1 shape=[1, 900, 128] buffer=0
+
+ALL_DIV_OPERATOR_INDICES=[12, 44, 54, 88, 98, 136]
+DIV_OPERATOR_COUNT=6
+TARGET_DIV_INDICES_PRESENT=[88, 98]
+
+===== 6. VERIFY COMPILE COMMAND AND ACTIVE OBJECT =====
+ACTIVE_DIV_COMPILE_COUNT=1
+DIV_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc
+COMPILE_DIRECTORY=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942
+CHECK_FLAG=-mcpu=cortex-m55
+CHECK_FLAG=-mfpu=auto
+CHECK_FLAG=-mfloat-abi=hard
+DIV_OBJECT=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc.obj
+[PASS] Active DIV source and compiler flags verified
+
+===== 7. VERIFY DIV OBJECT IDENTITY =====
+DIV_OBJECT_SIZE=215304 bytes
+249f3fb7ac01aa0a038180c55c2849b2cff48ecd2091a3957bb5bfe59e43b5c2  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc.obj
+
+===== 8. DISASSEMBLE ACTIVE DIV OBJECT =====
+----- Reciprocal / division / vector instruction matches -----
+111:  e4:	ee67 7a87 	vmul.f32	s15, s15, s14
+113:  ec:	ee87 0a27 	vdiv.f32	s0, s14, s15
+1343:  46:	eec8 7a07 	vdiv.f32	s15, s16, s14
+1345:  4e:	eef4 7a47 	vcmp.f32	s15, s14
+1351:  62:	eeb4 8ae7 	vcmpe.f32	s16, s15
+1511: 172:	eeb4 7ae6 	vcmpe.f32	s14, s13
+1514: 17c:	eeb4 7ac6 	vcmpe.f32	s14, s12
+1517: 186:	eeb5 7a40 	vcmp.f32	s14, #0.0
+1520: 190:	eec5 7a87 	vdiv.f32	s15, s11, s14
+1521: 194:	eef4 7ae6 	vcmpe.f32	s15, s13
+1524: 1a0:	eef4 7ac6 	vcmpe.f32	s15, s12
+1527: 1ac:	eef5 7a40 	vcmp.f32	s15, #0.0
+1535: 1c8:	ee67 7a86 	vmul.f32	s15, s15, s12
+1536: 1cc:	eef4 7a66 	vcmp.f32	s15, s13
+1540: 1da:	eeb4 7a67 	vcmp.f32	s14, s15
+1720: 3be:	eec8 7a06 	vdiv.f32	s15, s16, s12
+1721: 3c2:	eef4 7a47 	vcmp.f32	s15, s14
+1725: 3d0:	eef4 6a67 	vcmp.f32	s13, s15
+1745: 40a:	eef4 7ae6 	vcmpe.f32	s15, s13
+1749: 418:	eef4 7ac7 	vcmpe.f32	s15, s14
+1752: 422:	eef5 7a40 	vcmp.f32	s15, #0.0
+1756: 430:	ee86 8a27 	vdiv.f32	s16, s12, s15
+1757: 434:	eeb4 8ae6 	vcmpe.f32	s16, s13
+1764: 448:	eeb4 8ac7 	vcmpe.f32	s16, s14
+1767: 452:	eeb5 8a40 	vcmp.f32	s16, #0.0
+1801: 4a8:	ee68 7a27 	vmul.f32	s15, s16, s15
+1802: 4ac:	eef4 7a47 	vcmp.f32	s15, s14
+1806: 4ba:	eef4 6a67 	vcmp.f32	s13, s15
+1872: 562:	eec6 7a87 	vdiv.f32	s15, s13, s14
+1873: 566:	eeb4 8a67 	vcmp.f32	s16, s15
+1876: 572:	eef4 8a67 	vcmp.f32	s17, s15
+
+----- DIV-related symbols -----
+00000000 T TcnDivDiagBeginOperatorV3
+00000000 T TcnDivDiagEndOperatorV3
+00000000 T TcnDivDiagGetTraceV3
+00000000 T TcnDivDiagRecordV3
+00000000 T TcnDivReciprocalGetStatsV2
+00000000 b (anonymous namespace)::tcn_div_trace_v3
+00000000 b (anonymous namespace)::tcn_div_trace_v3_total
+00000000 b (anonymous namespace)::tcn_div_trace_v3_consumed
+00000000 d (anonymous namespace)::tcn_div_current_operator_v3
+00000000 b (anonymous namespace)::tcn_div_operator_trace_start_v3
+00000000 B tcn_div_diag_v2::fast_path_hits
+00000000 B tcn_div_diag_v2::int8_eval_calls
+00000000 B tcn_div_diag_v2::float_eval_calls
+00000000 B tcn_div_diag_v2::int32_eval_calls
+00000000 B tcn_div_diag_v2::total_eval_calls
+00000000 B tcn_div_diag_v2::scalar_shape_hits
+00000000 B tcn_div_diag_v2::finite_reciprocal_hits
+00000000 B tcn_div_diag_v2::finite_denominator_hits
+00000000 B tcn_div_diag_v2::reference_fallback_hits
+00000000 B tcn_div_diag_v2::float_reference_fallback_hits
+00000000 t tflite::(anonymous namespace)::DivPrepare(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::EvalQuantized(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]
+00000000 t tflite::(anonymous namespace)::DivEval(TfLiteContext*, TfLiteNode*)
+00000000 t tflite::(anonymous namespace)::DivInit(TfLiteContext*, char const*, unsigned int)
+00000000 t void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]
+00000000 t void tflite::(anonymous namespace)::EvalDiv<int>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]
+00000000 T tflite::Register_DIV()
+00000000 W tflite::GetReciprocal(int, int, int*)
+00000000 W void tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)
+00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<float, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float const*, tflite::RuntimeShape const&, float*)::{lambda(int*)#1} const&, int*)
+00000000 W std::enable_if<(3)!=((5)-(1)), void>::type tflite::NDOpsHelperImpl<5, 3, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1}>(tflite::NdArrayDesc<5> const&, tflite::reference_ops::BroadcastDivSlow<int, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int const*, tflite::RuntimeShape const&, int*)::{lambda(int*)#1} const&, int*)
+         U tflite::micro::GetEvalInput(TfLiteContext const*, TfLiteNode const*, int)
+         U tflite::micro::GetEvalOutput(TfLiteContext const*, TfLiteNode const*, int)
+         U tflite::micro::GetTensorShape(TfLiteEvalTensor const*)
+00000000 t tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*)::{lambda(int, int)#1}::operator()(int, int) const
+00000000 W tflite::reference_ops::BroadcastDivSlowQuantized<signed char, 5>(tflite::ArithmeticParams const&, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char const*, tflite::RuntimeShape const&, signed char*)::{lambda(int*)#1}::operator()(int*) const
+
+[PASS] DIV object disassembly and symbols saved
+
+===== 9. VERIFY ACTIVE SOURCE IS STABLE =====
+0634a13df04dca43504348399d2dedd6a56e32a169390b3534ef9c1801ede316  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc
+
+============================================================
+V45 DIV READ-ONLY AUDIT COMPLETE
+============================================================
+DIV_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc
+DIV_OBJECT=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc.obj
+DISASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_artifacts/div_v45_disassembly.txt
+SYMBOLS=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_artifacts/div_v45_symbols.txt
+INSTRUCTIONS=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942_artifacts/div_v45_reciprocal_instructions.txt
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v45_div_readonly_audit_20261227_211852.log
+
+SOURCE_MODIFICATION=NO
+BUILD_MODIFICATION=NO
+REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+============================================================

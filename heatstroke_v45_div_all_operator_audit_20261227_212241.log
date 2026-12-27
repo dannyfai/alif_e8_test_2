@@ -1,0 +1,502 @@
+============================================================
+HEAT-STROKE V45 — ALL DIV OPERATORS AND PATH ELIGIBILITY
+============================================================
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v45_div_all_operator_audit_20261227_212241.log
+SOURCE_MODIFICATION=NO
+BUILD_MODIFICATION=NO
+REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. VERIFY INPUT FILES AND SOURCE HASH =====
+0634a13df04dca43504348399d2dedd6a56e32a169390b3534ef9c1801ede316  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+
+===== 2. MAP ALL SIX DIV OPERATORS =====
+
+DIV_OPERATOR_INDEX=12
+  INPUT_INDICES=[24, 21]
+  OUTPUT_INDICES=[25]
+  INPUT_0: index=24 name='/ReduceSum_1_output_0' type=FLOAT32 shape=[1, 1, 6] buffer=0
+  INPUT_1: index=21 name='/Clip_output_0' type=FLOAT32 shape=[1, 1, 6] buffer=0
+  OUTPUT: index=25 name='/Div_output_0' type=FLOAT32 shape=[1, 1, 6] buffer=0
+  SHAPE_FASTPATH_CANDIDATES=NONE
+  STATIC_PATH_ASSESSMENT=REFERENCE_FALLBACK_CANDIDATE
+
+DIV_OPERATOR_INDEX=44
+  INPUT_INDICES=[66, 76]
+  OUTPUT_INDICES=[77]
+  INPUT_0: index=66 name='/cvf/cvf.2/Sub_output_0' type=FLOAT32 shape=[1, 900, 32] buffer=0
+  INPUT_1: index=76 name='/cvf/cvf.2/Sqrt_output_0' type=FLOAT32 shape=[1, 1, 32] buffer=0
+  OUTPUT: index=77 name='/cvf/cvf.2/Div_output_0' type=FLOAT32 shape=[1, 900, 32] buffer=0
+  SHAPE_FASTPATH_CANDIDATES=CHANNELWISE_DENOM_RECIPROCAL
+
+DIV_OPERATOR_INDEX=54
+  INPUT_INDICES=[92, 91]
+  OUTPUT_INDICES=[93]
+  INPUT_0: index=92 name='one' type=FLOAT32 shape=[1] buffer=34
+  INPUT_1: index=91 name='/cvf/cvf.3/Add_output_0' type=FLOAT32 shape=[1, 900, 32] buffer=0
+  OUTPUT: index=93 name='/cvf/cvf.3/Mul_2_output_0' type=FLOAT32 shape=[1, 900, 32] buffer=0
+  SHAPE_FASTPATH_CANDIDATES=SCALAR_NUMERATOR_DIRECT_DIV
+
+DIV_OPERATOR_INDEX=88
+  INPUT_INDICES=[136, 146]
+  OUTPUT_INDICES=[147]
+  INPUT_0: index=136 name='/cvf/cvf.6/Sub_output_0' type=FLOAT32 shape=[1, 900, 128] buffer=0
+  INPUT_1: index=146 name='/cvf/cvf.6/Sqrt_output_0' type=FLOAT32 shape=[1, 1, 128] buffer=0
+  OUTPUT: index=147 name='/cvf/cvf.6/Div_output_0' type=FLOAT32 shape=[1, 900, 128] buffer=0
+  SHAPE_FASTPATH_CANDIDATES=CHANNELWISE_DENOM_RECIPROCAL
+
+DIV_OPERATOR_INDEX=98
+  INPUT_INDICES=[162, 161]
+  OUTPUT_INDICES=[163]
+  INPUT_0: index=162 name='one0' type=FLOAT32 shape=[1] buffer=60
+  INPUT_1: index=161 name='/cvf/cvf.7/Add_output_0' type=FLOAT32 shape=[1, 900, 128] buffer=0
+  OUTPUT: index=163 name='/cvf/cvf.7/Mul_2_output_0' type=FLOAT32 shape=[1, 900, 128] buffer=0
+  SHAPE_FASTPATH_CANDIDATES=SCALAR_NUMERATOR_DIRECT_DIV
+
+DIV_OPERATOR_INDEX=136
+  INPUT_INDICES=[223, 224]
+  OUTPUT_INDICES=[225]
+  INPUT_0: index=223 name='/Add_output_0' type=FLOAT32 shape=[1, 900, 6] buffer=0
+  INPUT_1: index=224 name='/Constant_23_output_0' type=FLOAT32 shape=[] buffer=78
+  OUTPUT: index=225 name='/Div_1_output_0' type=FLOAT32 shape=[1, 900, 6] buffer=0
+  CONSTANT_INPUT_1_FLOATS=(2.0,)
+  SHAPE_FASTPATH_CANDIDATES=SCALAR_DENOM_RECIPROCAL
+
+ALL_DIV_OPERATOR_INDICES=[12, 44, 54, 88, 98, 136]
+DIV_OPERATOR_COUNT=6
+
+===== 3. SHOW DIV TRACE REASON AND OPERATOR ASSOCIATION =====
+    60	int tcn_div_current_operator_v3 = -1;
+    61	}
+    62	
+    63	extern "C" unsigned int TcnDivDiagBeginOperatorV3(int operator_index) {
+    64	  tcn_div_current_operator_v3 = operator_index;
+    65	  tcn_div_operator_trace_start_v3 = tcn_div_trace_v3_total;
+    66	  return k_cycle_get_32();
+    67	}
+    68	
+    69	extern "C" void TcnDivDiagEndOperatorV3(
+    70	    int operator_index, unsigned int start_cycles) {
+    71	  const unsigned int elapsed = k_cycle_get_32() - start_cycles;
+    72	  const unsigned int trace_end = tcn_div_trace_v3_total;
+    73	  const unsigned int oldest =
+    74	      trace_end > kTcnDivTraceV3Capacity
+    75	          ? trace_end - kTcnDivTraceV3Capacity
+    76	          : 0;
+    77	
+    78	  const unsigned int first =
+    79	      tcn_div_operator_trace_start_v3 < oldest
+    80	          ? oldest
+    81	          : tcn_div_operator_trace_start_v3;
+    82	
+    83	  // Update only trace records emitted by this graph operator invocation.
+    84	  // Earlier samples with the same operator index remain untouched.
+    85	  for (unsigned int seq = first; seq < trace_end; ++seq) {
+    86	    unsigned int* record =
+    87	        tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+    88	
+    89	    if (record[0] == seq &&
+    90	        static_cast<int>(record[1]) == operator_index) {
+    91	      record[30] = elapsed;
+    92	    }
+    93	  }
+    94	
+    95	  tcn_div_current_operator_v3 = -1;
+    96	}
+    97	
+    98	extern "C" void TcnDivDiagRecordV3(
+    99	    int type,
+   100	    int input1_tensor, int input2_tensor, int output_tensor,
+   101	    int rank1, int flat1, const int* dims1,
+   102	    int rank2, int flat2, const int* dims2,
+   103	    int rank_out, int flat_out, const int* dims_out,
+   104	    int reason, int requires_broadcast,
+   105	    unsigned int div_cycles) {
+   106	  const unsigned int seq = tcn_div_trace_v3_total++;
+   107	  unsigned int* r = tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+   108	
+   109	  for (unsigned int i = 0; i < kTcnDivTraceV3Words; ++i) {
+   110	    r[i] = 0;
+   111	  }
+   112	
+   113	  r[0] = seq;
+   114	  r[1] = static_cast<unsigned int>(tcn_div_current_operator_v3);
+   115	  r[2] = static_cast<unsigned int>(type);
+   116	  r[3] = static_cast<unsigned int>(input1_tensor);
+   117	  r[4] = static_cast<unsigned int>(input2_tensor);
+   118	  r[5] = static_cast<unsigned int>(output_tensor);
+   119	
+   120	  r[6] = static_cast<unsigned int>(rank1);
+   121	  r[7] = static_cast<unsigned int>(flat1);
+   122	  for (int i = 0; i < rank1 && i < 5; ++i) {
+   123	    r[8 + i] = static_cast<unsigned int>(dims1[i]);
+   124	  }
+   125	
+   126	  r[13] = static_cast<unsigned int>(rank2);
+   127	  r[14] = static_cast<unsigned int>(flat2);
+   128	  for (int i = 0; i < rank2 && i < 5; ++i) {
+   129	    r[15 + i] = static_cast<unsigned int>(dims2[i]);
+   130	  }
+   131	
+   132	  r[20] = static_cast<unsigned int>(rank_out);
+   133	  r[21] = static_cast<unsigned int>(flat_out);
+   134	  for (int i = 0; i < rank_out && i < 5; ++i) {
+   135	    r[22 + i] = static_cast<unsigned int>(dims_out[i]);
+   136	  }
+   137	
+   138	  r[27] = static_cast<unsigned int>(reason);
+   139	  r[28] = static_cast<unsigned int>(requires_broadcast);
+   140	  r[29] = div_cycles;
+   141	  r[30] = 0;  // Filled by the graph dispatcher after the operator returns.
+   142	}
+   143	
+   144	extern "C" unsigned int TcnDivDiagGetTraceV3(
+   145	    unsigned int* out, unsigned int max_records) {
+   146	  if (out == nullptr || max_records == 0) {
+   147	    return 0;
+   148	  }
+   149	
+   150	  unsigned int available = tcn_div_trace_v3_total - tcn_div_trace_v3_consumed;
+   151	  if (available > max_records) {
+   152	    available = max_records;
+   153	  }
+   154	
+   155	  for (unsigned int i = 0; i < available; ++i) {
+   156	    const unsigned int seq = tcn_div_trace_v3_consumed + i;
+   157	    const unsigned int* r =
+   158	        tcn_div_trace_v3[seq % kTcnDivTraceV3Capacity];
+   159	
+   160	    for (unsigned int j = 0; j < kTcnDivTraceV3Words; ++j) {
+   252	template <typename T>
+   253	void EvalDiv(TfLiteContext* context, TfLiteNode* node, TfLiteDivParams* params,
+   254	             const OpDataDiv* data, const TfLiteEvalTensor* input1,
+   255	             const TfLiteEvalTensor* input2, TfLiteEvalTensor* output) {
+   256	  if constexpr (std::is_same<T, float>::value) {
+   257	    ++tcn_div_diag_v2::float_eval_calls;
+   258	  } else {
+   259	    ++tcn_div_diag_v2::int32_eval_calls;
+   260	  }
+   261	  tflite::ArithmeticParams op_params = {};
+   262	
+   263	  const auto v3_input1_shape = tflite::micro::GetTensorShape(input1);
+   264	  const auto v3_input2_shape = tflite::micro::GetTensorShape(input2);
+   265	  const auto v3_output_shape = tflite::micro::GetTensorShape(output);
+   266	  const unsigned int v3_div_start_cycles = k_cycle_get_32();
+   267	
+   268	  // Reason: 1=scalar-denominator fast path, 2=shape-ineligible,
+   269	  // 3=invalid denominator, 4=invalid reciprocal, 5=int32 reference path,
+   270	  // 6=channel-wise denominator broadcast reciprocal fast path,
+   271	  // 7=scalar-numerator contiguous broadcast direct loop.
+   272	  int v3_reason = std::is_same<T, float>::value ? 2 : 5;
+   273	
+   274	  auto v3_record = [&](int reason, int requires_broadcast) {
+   275	    int v3_dims1[5] = {};
+   276	    int v3_dims2[5] = {};
+   277	    int v3_dims_out[5] = {};
+   278	
+   279	    const int v3_rank1 = v3_input1_shape.DimensionsCount();
+   280	    const int v3_rank2 = v3_input2_shape.DimensionsCount();
+   281	    const int v3_rank_out = v3_output_shape.DimensionsCount();
+   282	
+   283	    for (int i = 0; i < v3_rank1 && i < 5; ++i) {
+   284	      v3_dims1[i] = v3_input1_shape.Dims(i);
+   285	    }
+   286	    for (int i = 0; i < v3_rank2 && i < 5; ++i) {
+   287	      v3_dims2[i] = v3_input2_shape.Dims(i);
+   288	    }
+   289	    for (int i = 0; i < v3_rank_out && i < 5; ++i) {
+   290	      v3_dims_out[i] = v3_output_shape.Dims(i);
+   291	    }
+   292	
+   293	    const int v3_input1_tensor =
+   294	        node->inputs != nullptr && node->inputs->size > 0
+   295	            ? node->inputs->data[0] : -1;
+   296	    const int v3_input2_tensor =
+   297	        node->inputs != nullptr && node->inputs->size > 1
+   298	            ? node->inputs->data[1] : -1;
+   299	    const int v3_output_tensor =
+   300	        node->outputs != nullptr && node->outputs->size > 0
+   301	            ? node->outputs->data[0] : -1;
+   302	
+   303	    TcnDivDiagRecordV3(
+   304	        std::is_same<T, float>::value ? 1 : 2,
+   305	        v3_input1_tensor, v3_input2_tensor, v3_output_tensor,
+   306	        v3_rank1, v3_input1_shape.FlatSize(), v3_dims1,
+   307	        v3_rank2, v3_input2_shape.FlatSize(), v3_dims2,
+   308	        v3_rank_out, v3_output_shape.FlatSize(), v3_dims_out,
+   309	        reason, requires_broadcast,
+   310	        k_cycle_get_32() - v3_div_start_cycles);
+   311	  };
+   312	
+   313	
+   314	#define TF_LITE_DIV(type, opname, data_type)                           \
+   315	  data_type output_activation_min, output_activation_max;              \
+   316	  CalculateActivationRange(params->activation, &output_activation_min, \
+   317	                           &output_activation_max);                    \
+   318	  SetActivationParams(output_activation_min, output_activation_max,    \
+   319	                      &op_params);                                     \
+   320	  type::opname(op_params, tflite::micro::GetTensorShape(input1),       \
+   321	               tflite::micro::GetTensorData<data_type>(input1),        \
+   322	               tflite::micro::GetTensorShape(input2),                  \
+   323	               tflite::micro::GetTensorData<data_type>(input2),        \
+   324	               tflite::micro::GetTensorShape(output),                  \
+   325	               tflite::micro::GetTensorData<data_type>(output))
+   326	
+
+===== 4. SHOW ALL THREE FLOAT FASTPATHS AND FALLBACK =====
+   327	  // TCN_DIV_CHANNELWISE_DENOM_RECIPROCAL_FASTPATH_V1
+   328	  // Specialize the measured [1,900,C] / [1,1,C] float32 broadcast shapes.
+   329	  // Validate every denominator and reciprocal before writing any output.
+   330	  if constexpr (std::is_same<T, float>::value) {
+   331	    const auto channel_input1_shape =
+   332	        tflite::micro::GetTensorShape(input1);
+   333	    const auto channel_input2_shape =
+   334	        tflite::micro::GetTensorShape(input2);
+   335	    const auto channel_output_shape =
+   336	        tflite::micro::GetTensorShape(output);
+   337	
+   338	    const int channel_rank1 = channel_input1_shape.DimensionsCount();
+   339	    const int channel_rank2 = channel_input2_shape.DimensionsCount();
+   340	    const int channel_rank_out = channel_output_shape.DimensionsCount();
+   341	
+   342	    if (channel_rank1 == 3 && channel_rank2 == 3 &&
+   343	        channel_rank_out == 3 &&
+   344	        channel_input1_shape.Dims(0) == 1 &&
+   345	        channel_input1_shape.Dims(1) == 900 &&
+   346	        (channel_input1_shape.Dims(2) == 32 ||
+   347	         channel_input1_shape.Dims(2) == 128) &&
+   348	        channel_input2_shape.Dims(0) == 1 &&
+   349	        channel_input2_shape.Dims(1) == 1 &&
+   350	        channel_input2_shape.Dims(2) == channel_input1_shape.Dims(2) &&
+   351	        channel_output_shape.Dims(0) == channel_input1_shape.Dims(0) &&
+   352	        channel_output_shape.Dims(1) == channel_input1_shape.Dims(1) &&
+   353	        channel_output_shape.Dims(2) == channel_input1_shape.Dims(2)) {
+   354	      const int channel_rows = channel_input1_shape.Dims(1);
+   355	      const int channel_count = channel_input1_shape.Dims(2);
+   356	
+   357	      float channel_reciprocals[128] = {};
+   358	
+   359	      const float* channel_denominators =
+   360	          tflite::micro::GetTensorData<float>(input2);
+   361	
+   362	      bool channel_reciprocals_valid = true;
+   363	
+   364	      v3_reason = 3;
+   365	
+   366	      for (int channel = 0; channel < channel_count; ++channel) {
+   367	        const float denominator = channel_denominators[channel];
+   368	
+   369	        if (!(denominator > -FLT_MAX && denominator < FLT_MAX) ||
+   370	            denominator == 0.0f) {
+   371	          channel_reciprocals_valid = false;
+   372	          break;
+   373	        }
+   374	
+   375	        const float reciprocal = 1.0f / denominator;
+   376	        v3_reason = 4;
+   377	
+   378	        if (!(reciprocal > -FLT_MAX && reciprocal < FLT_MAX) ||
+   379	            reciprocal == 0.0f) {
+   380	          channel_reciprocals_valid = false;
+   381	          break;
+   382	        }
+   383	
+   384	        channel_reciprocals[channel] = reciprocal;
+   385	      }
+   386	
+   387	      if (channel_reciprocals_valid) {
+   388	        float output_activation_min;
+   389	        float output_activation_max;
+   390	
+   391	        CalculateActivationRange(params->activation,
+   392	                                 &output_activation_min,
+   393	                                 &output_activation_max);
+   394	
+   395	        const float* channel_input_data =
+   396	            tflite::micro::GetTensorData<float>(input1);
+   397	
+   398	        float* channel_output_data =
+   399	            tflite::micro::GetTensorData<float>(output);
+   400	
+   401	        for (int row = 0; row < channel_rows; ++row) {
+   402	          const int row_offset = row * channel_count;
+   403	
+   404	          for (int channel = 0; channel < channel_count; ++channel) {
+   405	            const int index = row_offset + channel;
+   406	
+   407	            channel_output_data[index] = ActivationFunctionWithMinMax(
+   408	                channel_input_data[index] * channel_reciprocals[channel],
+   409	                output_activation_min,
+   410	                output_activation_max);
+   411	          }
+   412	        }
+   413	
+   414	        ++tcn_div_diag_v2::fast_path_hits;
+   415	
+   416	        v3_record(6, 1);
+   417	        return;
+   418	      }
+   419	    }
+   420	  }
+   421	
+   422	  // TCN_DIV_SCALAR_NUMERATOR_DIRECT_BROADCAST_FASTPATH_V1
+   423	  // Specialize the measured scalar-numerator / contiguous-denominator
+   424	  // float32 broadcast shapes used by DIV ops 54 and 98.
+   425	  // Preserve ordinary float division and activation-clamping semantics,
+   426	  // while bypassing generic multidimensional broadcast indexing.
+   427	  if constexpr (std::is_same<T, float>::value) {
+   428	    if (v3_input1_shape.FlatSize() == 1 &&
+   429	        v3_input2_shape.DimensionsCount() == 3 &&
+   430	        v3_output_shape.DimensionsCount() == 3 &&
+   431	        v3_input2_shape.Dims(0) == 1 &&
+   432	        v3_input2_shape.Dims(1) == 900 &&
+   433	        (v3_input2_shape.Dims(2) == 32 ||
+   434	         v3_input2_shape.Dims(2) == 128) &&
+   435	        v3_output_shape.Dims(0) == v3_input2_shape.Dims(0) &&
+   436	        v3_output_shape.Dims(1) == v3_input2_shape.Dims(1) &&
+   437	        v3_output_shape.Dims(2) == v3_input2_shape.Dims(2) &&
+   438	        v3_input2_shape.FlatSize() == v3_output_shape.FlatSize()) {
+   439	
+   440	      const float numerator =
+   441	          tflite::micro::GetTensorData<float>(input1)[0];
+   442	
+   443	      const float* denominator_data =
+   444	          tflite::micro::GetTensorData<float>(input2);
+   445	
+   446	      float* output_data =
+   447	          tflite::micro::GetTensorData<float>(output);
+   448	
+   449	      float output_activation_min;
+   450	      float output_activation_max;
+   451	
+   452	      CalculateActivationRange(params->activation,
+   453	                               &output_activation_min,
+   454	                               &output_activation_max);
+   455	
+   456	      const int flat_size = v3_output_shape.FlatSize();
+   457	
+   458	      for (int i = 0; i < flat_size; ++i) {
+   459	        const float quotient = numerator / denominator_data[i];
+   460	
+   461	        output_data[i] = ActivationFunctionWithMinMax(
+   462	            quotient,
+   463	            output_activation_min,
+   464	            output_activation_max);
+   465	      }
+   466	
+   467	      ++tcn_div_diag_v2::fast_path_hits;
+   468	
+   469	      v3_record(7, 1);
+   470	      return;
+   471	    }
+   472	  }
+   473	
+   474	  // TCN_DIV_SCALAR_DENOM_RECIPROCAL_FASTPATH_V1
+   475	  // Specialize float32 DIV when input2 is a single finite nonzero value.
+   476	  // All other types and shapes retain the original reference implementation.
+   477	  if constexpr (std::is_same<T, float>::value) {
+   478	    const auto input1_shape = tflite::micro::GetTensorShape(input1);
+   479	    const auto input2_shape = tflite::micro::GetTensorShape(input2);
+   480	    const auto output_shape = tflite::micro::GetTensorShape(output);
+   481	
+   482	    if (input2_shape.FlatSize() == 1 &&
+   483	        input1_shape.FlatSize() == output_shape.FlatSize()) {
+   484	      v3_reason = 3;
+   485	      ++tcn_div_diag_v2::scalar_shape_hits;
+   486	      const float denominator =
+   487	          tflite::micro::GetTensorData<float>(input2)[0];
+   488	
+   489	      // Reject zero, NaN, and infinity. Fall back to the reference path.
+   490	      if (denominator > -FLT_MAX && denominator < FLT_MAX &&
+   491	          denominator != 0.0f) {
+   492	        v3_reason = 4;
+   493	        ++tcn_div_diag_v2::finite_denominator_hits;
+   494	        const float reciprocal = 1.0f / denominator;
+   495	
+   496	        // Reject reciprocal overflow, underflow-to-zero, NaN, and infinity.
+   497	        if (reciprocal > -FLT_MAX && reciprocal < FLT_MAX &&
+   498	            reciprocal != 0.0f) {
+   499	          v3_reason = 1;
+   500	          ++tcn_div_diag_v2::finite_reciprocal_hits;
+   501	          ++tcn_div_diag_v2::fast_path_hits;
+   502	          float output_activation_min;
+   503	          float output_activation_max;
+   504	          CalculateActivationRange(params->activation,
+   505	                                   &output_activation_min,
+   506	                                   &output_activation_max);
+   507	
+   508	          const float* input1_data =
+   509	              tflite::micro::GetTensorData<float>(input1);
+   510	          float* output_data =
+   511	              tflite::micro::GetTensorData<float>(output);
+   512	
+   513	          const int flat_size = output_shape.FlatSize();
+   514	
+   515	          for (int i = 0; i < flat_size; ++i) {
+   516	            output_data[i] = ActivationFunctionWithMinMax(
+   517	                input1_data[i] * reciprocal,
+   518	                output_activation_min,
+   519	                output_activation_max);
+   520	          }
+   521	          v3_record(1, 0);
+   522	          return;
+   523	        }
+   524	      }
+   525	    }
+   526	  }
+   527	
+   528	  ++tcn_div_diag_v2::reference_fallback_hits;
+   529	  if constexpr (std::is_same<T, float>::value) {
+   530	    ++tcn_div_diag_v2::float_reference_fallback_hits;
+   531	  }
+   532	
+   533	  bool requires_broadcast = reference_ops::ProcessBroadcastShapes(
+   534	      tflite::micro::GetTensorShape(input1),
+   535	      tflite::micro::GetTensorShape(input2), &op_params);
+   536	
+   537	  if (requires_broadcast) {
+   538	    TF_LITE_DIV(reference_ops, BroadcastDivSlow, T);
+   539	  } else {
+   540	    TF_LITE_DIV(reference_ops, Div, T);
+   541	  }
+   542	  v3_record(v3_reason, requires_broadcast ? 1 : 0);
+   543	#undef TF_LITE_DIV
+   544	}
+   545	
+
+===== 5. SUMMARIZE ACTIVE DIV OBJECT INSTRUCTIONS =====
+SCALAR_VDIV_F32=6
+SCALAR_VMUL_F32=3
+SCALAR_VADD_F32=0
+MVE_VRECPE_F32=0
+MVE_VRECPS_F32=0
+MVE_VECTOR_LOAD=0
+MVE_VECTOR_STORE=0
+
+----- Scalar divide instructions -----
+  ec:	ee87 0a27 	vdiv.f32	s0, s14, s15
+  46:	eec8 7a07 	vdiv.f32	s15, s16, s14
+ 190:	eec5 7a87 	vdiv.f32	s15, s11, s14
+ 3be:	eec8 7a06 	vdiv.f32	s15, s16, s12
+ 430:	ee86 8a27 	vdiv.f32	s16, s12, s15
+ 562:	eec6 7a87 	vdiv.f32	s15, s13, s14
+
+----- Reciprocal estimate instructions -----
+(none)
+
+===== 6. VERIFY NO BUILD OR SOURCE CHANGES =====
+0634a13df04dca43504348399d2dedd6a56e32a169390b3534ef9c1801ede316  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_v19_quantize_mve_diagnostic_20261216_092824/source/div.cc
+2ec460eb96e8bba8d8e35457d9166e0563955f06a586c15d3658ed8411dfc29a  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/reduce_common.cc
+
+============================================================
+V45 ALL DIV OPERATOR AUDIT COMPLETE
+============================================================
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v45_div_all_operator_audit_20261227_212241.log
+SOURCE_MODIFICATION=NO
+BUILD_MODIFICATION=NO
+REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+============================================================

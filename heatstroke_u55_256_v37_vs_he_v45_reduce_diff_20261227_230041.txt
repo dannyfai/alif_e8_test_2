@@ -1,0 +1,200 @@
+--- HP_V37_source_v31/reduce_common.cc
++++ HE_V45_source/reduce_common.cc
+@@ -24,6 +24,10 @@
+ #include "tensorflow/lite/micro/kernels/kernel_util.h"
+ #include "tensorflow/lite/micro/kernels/reduce.h"
+ #include "tensorflow/lite/micro/micro_log.h"
++
++#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
++#include <arm_mve.h>
++#endif
+ #include "tensorflow/lite/micro/micro_utils.h"
+ 
+ namespace tflite {
+@@ -321,38 +325,6 @@
+   return kTfLiteOk;
+ }
+ 
+-// HEATSTROKE_V33_SUM_FASTPATH_900X6
+-// Shape-specific helper for FLOAT32 [1,900,6] reduced over axis 1.
+-// Keep each feature's accumulation in the original row order.
+-static __attribute__((noinline)) TfLiteStatus HeatstrokeV33SumReduce900x6(
+-    const float* input_data, float* output_data) {
+-  float sum0 = 0.0f;
+-  float sum1 = 0.0f;
+-  float sum2 = 0.0f;
+-  float sum3 = 0.0f;
+-  float sum4 = 0.0f;
+-  float sum5 = 0.0f;
+-
+-  for (int row = 0; row < 900; ++row) {
+-    const float* p = input_data + row * 6;
+-    sum0 = p[0] + sum0;
+-    sum1 = p[1] + sum1;
+-    sum2 = p[2] + sum2;
+-    sum3 = p[3] + sum3;
+-    sum4 = p[4] + sum4;
+-    sum5 = p[5] + sum5;
+-  }
+-
+-  output_data[0] = sum0;
+-  output_data[1] = sum1;
+-  output_data[2] = sum2;
+-  output_data[3] = sum3;
+-  output_data[4] = sum4;
+-  output_data[5] = sum5;
+-
+-  return kTfLiteOk;
+-}
+-
+ TfLiteStatus EvalSumHelper(TfLiteContext* context, TfLiteNode* node,
+                            OpDataReduce* op_data) {
+   const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+@@ -367,40 +339,115 @@
+   int temp_index[kMaxNumberOfAxis];
+   int resolved_axis[kMaxNumberOfReducedAxis];
+ 
+-  // V33: both model SUM nodes have this exact tensor/axis configuration.
+-  // All other SUM shapes and types retain the generic TFLM implementation.
+-  if (input->type == kTfLiteFloat32 && output->type == kTfLiteFloat32 &&
+-      axis->type == kTfLiteInt32 && input->dims != nullptr &&
+-      output->dims != nullptr && axis->dims != nullptr &&
+-      input->dims->size == 3 && input->dims->data[0] == 1 &&
+-      input->dims->data[1] == 900 && input->dims->data[2] == 6 &&
+-      output->dims->size == 3 && output->dims->data[0] == 1 &&
+-      output->dims->data[1] == 1 && output->dims->data[2] == 6 &&
+-      axis->dims->size == 1 && axis->dims->data[0] == 1 &&
+-      num_axis == 1 && params->keep_dims) {
+-    const int* axis_data = tflite::micro::GetTensorData<int>(axis);
+-    const float* input_data = tflite::micro::GetTensorData<float>(input);
+-    float* output_data = tflite::micro::GetTensorData<float>(output);
+-
+-    if (axis_data != nullptr && axis_data[0] == 1 &&
+-        input_data != nullptr && output_data != nullptr) {
+-      return HeatstrokeV33SumReduce900x6(input_data, output_data);
+-    }
+-  }
+-
+   switch (input->type) {
+     case kTfLiteFloat32: {
+-      TF_LITE_ENSURE(
+-          context,
+-          reference_ops::ReduceGeneric<float>(
+-              tflite::micro::GetTensorData<float>(input), input->dims->data,
+-              input->dims->size, tflite::micro::GetTensorData<float>(output),
+-              output->dims->data, output->dims->size,
+-              tflite::micro::GetTensorData<int>(axis), num_axis,
+-              params->keep_dims, temp_index, resolved_axis, /*init_value=*/0.f,
+-              [](const float current, const float in) -> float {
+-                return in + current;
+-              }));
++      bool v45_sum_fastpath = false;
++
++#if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
++      // HEATSTROKE_V45_SUM_MVE_BEGIN
++      //
++      // Exact supported graph:
++      //   Input:  [1,900,6] FP32
++      //   Output: [1,1,6]   FP32
++      //   Axis:   [1]       value 1
++      //
++      // The reference reducer visits the input in row-major order.
++      // Each channel therefore receives its 900 values in sample order.
++      //
++      // Four independent channels are accumulated in MVE lanes.
++      // The remaining two channels use scalar FP32 accumulators.
++      //
++      // Important: use "input + current" to match the reference SUM
++      // reducer expression, without changing the per-channel order.
++
++      if (input != nullptr && output != nullptr && axis != nullptr &&
++          input->type == kTfLiteFloat32 &&
++          output->type == kTfLiteFloat32 &&
++          input->dims != nullptr &&
++          output->dims != nullptr &&
++          axis->dims != nullptr &&
++          axis->type == kTfLiteInt32 &&
++          num_axis == 1 &&
++          params->keep_dims &&
++          input->dims->size == 3 &&
++          output->dims->size == 3 &&
++          input->dims->data[0] == 1 &&
++          input->dims->data[1] == 900 &&
++          input->dims->data[2] == 6 &&
++          output->dims->data[0] == 1 &&
++          output->dims->data[1] == 1 &&
++          output->dims->data[2] == 6 &&
++          axis->dims->size == 1 &&
++          axis->dims->data[0] == 1) {
++
++        const int* v45_axis_data =
++            tflite::micro::GetTensorData<int>(axis);
++
++        const float* v45_input_data =
++            tflite::micro::GetTensorData<float>(input);
++
++        float* v45_output_data =
++            tflite::micro::GetTensorData<float>(output);
++
++        if (v45_axis_data != nullptr &&
++            v45_axis_data[0] == 1 &&
++            v45_input_data != nullptr &&
++            v45_output_data != nullptr) {
++
++          float32x4_t v45_accum =
++              vdupq_n_f32(0.0f);
++
++          float v45_sum4 = 0.0f;
++          float v45_sum5 = 0.0f;
++
++          for (int sample = 0; sample < 900; ++sample) {
++            const float* row = v45_input_data + sample * 6;
++
++            const float32x4_t values =
++                vldrwq_f32(row);
++
++            // Preserve the reference reducer operand order:
++            // current = input + current.
++            v45_accum = vaddq_f32(values, v45_accum);
++
++            v45_sum4 = row[4] + v45_sum4;
++            v45_sum5 = row[5] + v45_sum5;
++          }
++
++          vstrwq_f32(v45_output_data, v45_accum);
++          v45_output_data[4] = v45_sum4;
++          v45_output_data[5] = v45_sum5;
++
++          v45_sum_fastpath = true;
++
++          // Only two short UART messages: one for each SUM operator
++          // on the first inference. No per-sample logging.
++          static unsigned int v45_sum_mve_hits_reported = 0U;
++          if (v45_sum_mve_hits_reported < 2U) {
++            ++v45_sum_mve_hits_reported;
++            MicroPrintf("V45_SUM_MVE_HIT=%u",
++                        v45_sum_mve_hits_reported);
++          }
++        }
++      }
++      // HEATSTROKE_V45_SUM_MVE_END
++#endif
++
++      if (!v45_sum_fastpath) {
++        // Preserve the original reference implementation for all
++        // unsupported shapes, axes, and non-MVE builds.
++        TF_LITE_ENSURE(
++            context,
++            reference_ops::ReduceGeneric<float>(
++                tflite::micro::GetTensorData<float>(input), input->dims->data,
++                input->dims->size, tflite::micro::GetTensorData<float>(output),
++                output->dims->data, output->dims->size,
++                tflite::micro::GetTensorData<int>(axis), num_axis,
++                params->keep_dims, temp_index, resolved_axis, /*init_value=*/0.f,
++                [](const float current, const float in) -> float {
++                  return in + current;
++                }));
++      }
+     } break;
+     case kTfLiteInt8: {
+       int32_t* temp_sum = static_cast<int32_t*>(

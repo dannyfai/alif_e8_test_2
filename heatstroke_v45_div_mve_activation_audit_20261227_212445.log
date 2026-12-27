@@ -1,0 +1,859 @@
+============================================================
+HEAT-STROKE V45 — MVE ACTIVATION SEMANTICS AUDIT
+============================================================
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v45_div_mve_activation_audit_20261227_212445.log
+SOURCE_MODIFICATION=NO
+BUILD_MODIFICATION=NO
+REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. LOCATE REFERENCE ACTIVATION IMPLEMENTATION =====
+ACTIVATION_DEFINITION_MATCHES= 26
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:166-209 ---
+  166:     case FusedActivationFunctionType::kRelu1:
+  167:       *output_activation_min = -1.f;
+  168:       *output_activation_max = 1.f;
+  169:       break;
+  170:     case FusedActivationFunctionType::kRelu6:
+  171:       *output_activation_min = 0.f;
+  172:       *output_activation_max = 6.f;
+  173:       break;
+  174:   }
+  175: }
+  176: 
+  177: template <typename T>
+  178: inline T ActivationFunctionWithMinMax(T x, T output_activation_min,
+  179:                                       T output_activation_max) {
+  180:   using std::max;
+  181:   using std::min;
+  182:   return min(max(x, output_activation_min), output_activation_max);
+  183: }
+  184: 
+  185: // Legacy function, left for compatibility only.
+  186: template <FusedActivationFunctionType Ac>
+  187: float ActivationFunction(float x) {
+  188:   float output_activation_min, output_activation_max;
+  189:   GetActivationMinMax(Ac, &output_activation_min, &output_activation_max);
+  190:   return ActivationFunctionWithMinMax(x, output_activation_min,
+  191:                                       output_activation_max);
+  192: }
+  193: 
+  194: inline void BiasAndClamp(float clamp_min, float clamp_max, int bias_size,
+  195:                          const float* bias_data, int array_size,
+  196:                          float* array_data) {
+  197:   if (bias_size == 0) return;
+  198:   // Note: see b/132215220: in May 2019 we thought it would be OK to replace
+  199:   // this with the Eigen one-liner:
+  200:   //   return (array.colwise() + bias).cwiseMin(clamp_max).cwiseMin(clamp_max).
+  201:   // This turned out to severely regress performance: +4ms (i.e. 8%) on
+  202:   // MobileNet v2 / 1.0 / 224. So we keep custom NEON code for now.
+  203:   TFLITE_DCHECK_EQ((array_size % bias_size), 0);
+  204: #ifdef USE_NEON
+  205:   float* array_ptr = array_data;
+  206:   float* array_end_ptr = array_ptr + array_size;
+  207:   const auto clamp_min_vec = vdupq_n_f32(clamp_min);
+  208:   const auto clamp_max_vec = vdupq_n_f32(clamp_max);
+  209:   for (; array_ptr != array_end_ptr; array_ptr += bias_size) {
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:178-221 ---
+  178: inline T ActivationFunctionWithMinMax(T x, T output_activation_min,
+  179:                                       T output_activation_max) {
+  180:   using std::max;
+  181:   using std::min;
+  182:   return min(max(x, output_activation_min), output_activation_max);
+  183: }
+  184: 
+  185: // Legacy function, left for compatibility only.
+  186: template <FusedActivationFunctionType Ac>
+  187: float ActivationFunction(float x) {
+  188:   float output_activation_min, output_activation_max;
+  189:   GetActivationMinMax(Ac, &output_activation_min, &output_activation_max);
+  190:   return ActivationFunctionWithMinMax(x, output_activation_min,
+  191:                                       output_activation_max);
+  192: }
+  193: 
+  194: inline void BiasAndClamp(float clamp_min, float clamp_max, int bias_size,
+  195:                          const float* bias_data, int array_size,
+  196:                          float* array_data) {
+  197:   if (bias_size == 0) return;
+  198:   // Note: see b/132215220: in May 2019 we thought it would be OK to replace
+  199:   // this with the Eigen one-liner:
+  200:   //   return (array.colwise() + bias).cwiseMin(clamp_max).cwiseMin(clamp_max).
+  201:   // This turned out to severely regress performance: +4ms (i.e. 8%) on
+  202:   // MobileNet v2 / 1.0 / 224. So we keep custom NEON code for now.
+  203:   TFLITE_DCHECK_EQ((array_size % bias_size), 0);
+  204: #ifdef USE_NEON
+  205:   float* array_ptr = array_data;
+  206:   float* array_end_ptr = array_ptr + array_size;
+  207:   const auto clamp_min_vec = vdupq_n_f32(clamp_min);
+  208:   const auto clamp_max_vec = vdupq_n_f32(clamp_max);
+  209:   for (; array_ptr != array_end_ptr; array_ptr += bias_size) {
+  210:     int i = 0;
+  211:     for (; i <= bias_size - 16; i += 16) {
+  212:       auto b0 = vld1q_f32(bias_data + i);
+  213:       auto b1 = vld1q_f32(bias_data + i + 4);
+  214:       auto b2 = vld1q_f32(bias_data + i + 8);
+  215:       auto b3 = vld1q_f32(bias_data + i + 12);
+  216:       auto a0 = vld1q_f32(array_ptr + i);
+  217:       auto a1 = vld1q_f32(array_ptr + i + 4);
+  218:       auto a2 = vld1q_f32(array_ptr + i + 8);
+  219:       auto a3 = vld1q_f32(array_ptr + i + 12);
+  220:       auto x0 = vaddq_f32(a0, b0);
+  221:       auto x1 = vaddq_f32(a1, b1);
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:234-277 ---
+  234:       vst1q_f32(array_ptr + i + 8, x2);
+  235:       vst1q_f32(array_ptr + i + 12, x3);
+  236:     }
+  237:     for (; i <= bias_size - 4; i += 4) {
+  238:       auto b = vld1q_f32(bias_data + i);
+  239:       auto a = vld1q_f32(array_ptr + i);
+  240:       auto x = vaddq_f32(a, b);
+  241:       x = vmaxq_f32(clamp_min_vec, x);
+  242:       x = vminq_f32(clamp_max_vec, x);
+  243:       vst1q_f32(array_ptr + i, x);
+  244:     }
+  245:     for (; i < bias_size; i++) {
+  246:       array_ptr[i] = ActivationFunctionWithMinMax(array_ptr[i] + bias_data[i],
+  247:                                                   clamp_min, clamp_max);
+  248:     }
+  249:   }
+  250: #else  // not NEON
+  251:   for (int array_offset = 0; array_offset < array_size;
+  252:        array_offset += bias_size) {
+  253:     for (int i = 0; i < bias_size; i++) {
+  254:       array_data[array_offset + i] = ActivationFunctionWithMinMax(
+  255:           array_data[array_offset + i] + bias_data[i], clamp_min, clamp_max);
+  256:     }
+  257:   }
+  258: #endif
+  259: }
+  260: 
+  261: TFLITE_NOINLINE int32_t MultiplyByQuantizedMultiplier(
+  262:     int32_t x, int32_t quantized_multiplier, int shift);
+  263: 
+  264: TFLITE_NOINLINE int32_t MultiplyByQuantizedMultiplier(
+  265:     int64_t x, int32_t quantized_multiplier, int shift);
+  266: 
+  267: // Single-rounding MultiplyByQuantizedMultiplier
+  268: #if TFLITE_SINGLE_ROUNDING
+  269: inline int32_t MultiplyByQuantizedMultiplierSmallerThanOneExp(
+  270:     int32_t x, int32_t quantized_multiplier, int shift) {
+  271:   TFLITE_DCHECK_LE(shift, 0);
+  272:   return MultiplyByQuantizedMultiplier(x, quantized_multiplier, shift);
+  273: }
+  274: 
+  275: inline int32_t MultiplyByQuantizedMultiplierGreaterThanOne(
+  276:     int32_t x, int32_t quantized_multiplier, int shift) {
+  277:   TFLITE_DCHECK_GE(shift, 0);
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/common.h:242-285 ---
+  242:       x = vminq_f32(clamp_max_vec, x);
+  243:       vst1q_f32(array_ptr + i, x);
+  244:     }
+  245:     for (; i < bias_size; i++) {
+  246:       array_ptr[i] = ActivationFunctionWithMinMax(array_ptr[i] + bias_data[i],
+  247:                                                   clamp_min, clamp_max);
+  248:     }
+  249:   }
+  250: #else  // not NEON
+  251:   for (int array_offset = 0; array_offset < array_size;
+  252:        array_offset += bias_size) {
+  253:     for (int i = 0; i < bias_size; i++) {
+  254:       array_data[array_offset + i] = ActivationFunctionWithMinMax(
+  255:           array_data[array_offset + i] + bias_data[i], clamp_min, clamp_max);
+  256:     }
+  257:   }
+  258: #endif
+  259: }
+  260: 
+  261: TFLITE_NOINLINE int32_t MultiplyByQuantizedMultiplier(
+  262:     int32_t x, int32_t quantized_multiplier, int shift);
+  263: 
+  264: TFLITE_NOINLINE int32_t MultiplyByQuantizedMultiplier(
+  265:     int64_t x, int32_t quantized_multiplier, int shift);
+  266: 
+  267: // Single-rounding MultiplyByQuantizedMultiplier
+  268: #if TFLITE_SINGLE_ROUNDING
+  269: inline int32_t MultiplyByQuantizedMultiplierSmallerThanOneExp(
+  270:     int32_t x, int32_t quantized_multiplier, int shift) {
+  271:   TFLITE_DCHECK_LE(shift, 0);
+  272:   return MultiplyByQuantizedMultiplier(x, quantized_multiplier, shift);
+  273: }
+  274: 
+  275: inline int32_t MultiplyByQuantizedMultiplierGreaterThanOne(
+  276:     int32_t x, int32_t quantized_multiplier, int shift) {
+  277:   TFLITE_DCHECK_GE(shift, 0);
+  278:   return MultiplyByQuantizedMultiplier(x, quantized_multiplier, shift);
+  279: }
+  280: 
+  281: #ifdef USE_NEON
+  282: inline int32x4x4_t MultiplyByQuantizedMultiplier4Rows(
+  283:     int32x4x4_t input_val, int32_t quantized_multiplier, int shift) {
+  284:   TFLITE_DCHECK(quantized_multiplier >= 0);
+  285: 
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/add.h:30-73 ---
+   30: 
+   31: template <typename T>
+   32: inline void Add(const ArithmeticParams& params,
+   33:                 const RuntimeShape& input1_shape, const T* input1_data,
+   34:                 const RuntimeShape& input2_shape, const T* input2_data,
+   35:                 const RuntimeShape& output_shape, T* output_data) {
+   36:   T activation_min, activation_max;
+   37:   GetActivationParams(params, &activation_min, &activation_max);
+   38: 
+   39:   const int flat_size =
+   40:       MatchingElementsSize(input1_shape, input2_shape, output_shape);
+   41:   for (int i = 0; i < flat_size; ++i) {
+   42:     output_data[i] = ActivationFunctionWithMinMax(
+   43:         input1_data[i] + input2_data[i], activation_min, activation_max);
+   44:   }
+   45: }
+   46: 
+   47: // Element-wise add that can often be used for inner loop of broadcast add as
+   48: // well as the non-broadcast add.
+   49: 
+   50: // This function is used for 8-bit as well as for 16-bit, but the accumulator
+   51: // is 32-bit for both cases. The overflow does not happen due to the
+   52: // choice of the shift (20 or 15, accordingly - see add.cc for more comments).
+   53: template <typename T>
+   54: inline void AddElementwise(int size, const ArithmeticParams& params,
+   55:                            const T* input1_data, const T* input2_data,
+   56:                            T* output_data) {
+   57:   TFLITE_DCHECK_GT(params.input1_offset, -std::numeric_limits<T>::max());
+   58:   TFLITE_DCHECK_GT(params.input2_offset, -std::numeric_limits<T>::max());
+   59:   TFLITE_DCHECK_LT(params.input1_offset, std::numeric_limits<T>::max());
+   60:   TFLITE_DCHECK_LT(params.input2_offset, std::numeric_limits<T>::max());
+   61: 
+   62:   for (int i = 0; i < size; ++i) {
+   63:     const int32_t input1_val = params.input1_offset + input1_data[i];
+   64:     const int32_t input2_val = params.input2_offset + input2_data[i];
+   65:     const int32_t shifted_input1_val = input1_val * (1 << params.left_shift);
+   66:     const int32_t shifted_input2_val = input2_val * (1 << params.left_shift);
+   67:     const int32_t scaled_input1_val =
+   68:         MultiplyByQuantizedMultiplierSmallerThanOneExp(
+   69:             shifted_input1_val, params.input1_multiplier, params.input1_shift);
+   70:     const int32_t scaled_input2_val =
+   71:         MultiplyByQuantizedMultiplierSmallerThanOneExp(
+   72:             shifted_input2_val, params.input2_multiplier, params.input2_shift);
+   73:     const int32_t raw_sum = scaled_input1_val + scaled_input2_val;
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/add.h:193-236 ---
+  193:     const int16_t raw_output = result.raw();
+  194:     const int16_t clamped_output = std::min(
+  195:         output_activation_max, std::max(output_activation_min, raw_output));
+  196:     output_data[i] = clamped_output;
+  197:   }
+  198: }
+  199: 
+  200: template <typename T>
+  201: inline void AddBroadcast(const T* input_data, const T* broadcast_data,
+  202:                          T* output_data, size_t size, T activation_min,
+  203:                          T activation_max) {
+  204:   for (size_t c = 0; c < size; ++c) {
+  205:     output_data[c] = ActivationFunctionWithMinMax<T>(
+  206:         input_data[c] + broadcast_data[0], activation_min, activation_max);
+  207:   }
+  208: }
+  209: 
+  210: template <>
+  211: inline void AddBroadcast<int32_t>(const int32_t* input_data,
+  212:                                   const int32_t* broadcast_data,
+  213:                                   int32_t* output_data, size_t size,
+  214:                                   int32_t activation_min,
+  215:                                   int32_t activation_max) {
+  216:   size_t c = 0;
+  217: #ifdef USE_NEON
+  218:   const int32x4_t vmax = vdupq_n_s32(activation_max);
+  219:   const int32x4_t vmin = vdupq_n_s32(activation_min);
+  220:   const int32x4_t vb = vdupq_n_s32(broadcast_data[0]);
+  221:   for (; c + 4 <= size; c += 4) {
+  222:     const int32x4_t va = vld1q_s32(&input_data[c]);
+  223:     int32x4_t vres = vaddq_s32(va, vb);
+  224:     vres = vmaxq_s32(vmin, vres);
+  225:     vres = vminq_s32(vmax, vres);
+  226:     vst1q_s32(&output_data[c], vres);
+  227:   }
+  228: #endif
+  229:   for (; c < size; ++c) {
+  230:     output_data[c] = ActivationFunctionWithMinMax<int32_t>(
+  231:         input_data[c] + broadcast_data[0], activation_min, activation_max);
+  232:   }
+  233: }
+  234: 
+  235: template <typename T>
+  236: void AddElementwise(const T* input1_data, const T* input2_data, T* output_data,
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/add.h:218-261 ---
+  218:   const int32x4_t vmax = vdupq_n_s32(activation_max);
+  219:   const int32x4_t vmin = vdupq_n_s32(activation_min);
+  220:   const int32x4_t vb = vdupq_n_s32(broadcast_data[0]);
+  221:   for (; c + 4 <= size; c += 4) {
+  222:     const int32x4_t va = vld1q_s32(&input_data[c]);
+  223:     int32x4_t vres = vaddq_s32(va, vb);
+  224:     vres = vmaxq_s32(vmin, vres);
+  225:     vres = vminq_s32(vmax, vres);
+  226:     vst1q_s32(&output_data[c], vres);
+  227:   }
+  228: #endif
+  229:   for (; c < size; ++c) {
+  230:     output_data[c] = ActivationFunctionWithMinMax<int32_t>(
+  231:         input_data[c] + broadcast_data[0], activation_min, activation_max);
+  232:   }
+  233: }
+  234: 
+  235: template <typename T>
+  236: void AddElementwise(const T* input1_data, const T* input2_data, T* output_data,
+  237:                     size_t size, T activation_min, T activation_max) {
+  238:   for (size_t c = 0; c < size; ++c) {
+  239:     output_data[c] = ActivationFunctionWithMinMax<T>(
+  240:         input1_data[c] + input2_data[c], activation_min, activation_max);
+  241:   }
+  242: }
+  243: 
+  244: template <>
+  245: inline void AddElementwise<int32_t>(const int32_t* input1_data,
+  246:                                     const int32_t* input2_data,
+  247:                                     int32_t* output_data, size_t size,
+  248:                                     int32_t activation_min,
+  249:                                     int32_t activation_max) {
+  250:   size_t c = 0;
+  251: #ifdef USE_NEON
+  252:   const int32x4_t vmax = vdupq_n_s32(activation_max);
+  253:   const int32x4_t vmin = vdupq_n_s32(activation_min);
+  254:   for (; c + 4 <= size; c += 4) {
+  255:     const int32x4_t va = vld1q_s32(&input1_data[c]);
+  256:     const int32x4_t vb = vld1q_s32(&input2_data[c]);
+  257:     int32x4_t vres = vaddq_s32(va, vb);
+  258:     vres = vmaxq_s32(vmin, vres);
+  259:     vres = vminq_s32(vmax, vres);
+  260:     vst1q_s32(&output_data[c], vres);
+  261:   }
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/add.h:227-270 ---
+  227:   }
+  228: #endif
+  229:   for (; c < size; ++c) {
+  230:     output_data[c] = ActivationFunctionWithMinMax<int32_t>(
+  231:         input_data[c] + broadcast_data[0], activation_min, activation_max);
+  232:   }
+  233: }
+  234: 
+  235: template <typename T>
+  236: void AddElementwise(const T* input1_data, const T* input2_data, T* output_data,
+  237:                     size_t size, T activation_min, T activation_max) {
+  238:   for (size_t c = 0; c < size; ++c) {
+  239:     output_data[c] = ActivationFunctionWithMinMax<T>(
+  240:         input1_data[c] + input2_data[c], activation_min, activation_max);
+  241:   }
+  242: }
+  243: 
+  244: template <>
+  245: inline void AddElementwise<int32_t>(const int32_t* input1_data,
+  246:                                     const int32_t* input2_data,
+  247:                                     int32_t* output_data, size_t size,
+  248:                                     int32_t activation_min,
+  249:                                     int32_t activation_max) {
+  250:   size_t c = 0;
+  251: #ifdef USE_NEON
+  252:   const int32x4_t vmax = vdupq_n_s32(activation_max);
+  253:   const int32x4_t vmin = vdupq_n_s32(activation_min);
+  254:   for (; c + 4 <= size; c += 4) {
+  255:     const int32x4_t va = vld1q_s32(&input1_data[c]);
+  256:     const int32x4_t vb = vld1q_s32(&input2_data[c]);
+  257:     int32x4_t vres = vaddq_s32(va, vb);
+  258:     vres = vmaxq_s32(vmin, vres);
+  259:     vres = vminq_s32(vmax, vres);
+  260:     vst1q_s32(&output_data[c], vres);
+  261:   }
+  262: #endif
+  263:   for (; c < size; ++c) {
+  264:     output_data[c] = ActivationFunctionWithMinMax<int32_t>(
+  265:         input1_data[c] + input2_data[c], activation_min, activation_max);
+  266:   }
+  267: }
+  268: 
+  269: template <typename T>
+  270: inline void BroadcastAddRecursiveDimensions(
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/add.h:252-295 ---
+  252:   const int32x4_t vmax = vdupq_n_s32(activation_max);
+  253:   const int32x4_t vmin = vdupq_n_s32(activation_min);
+  254:   for (; c + 4 <= size; c += 4) {
+  255:     const int32x4_t va = vld1q_s32(&input1_data[c]);
+  256:     const int32x4_t vb = vld1q_s32(&input2_data[c]);
+  257:     int32x4_t vres = vaddq_s32(va, vb);
+  258:     vres = vmaxq_s32(vmin, vres);
+  259:     vres = vminq_s32(vmax, vres);
+  260:     vst1q_s32(&output_data[c], vres);
+  261:   }
+  262: #endif
+  263:   for (; c < size; ++c) {
+  264:     output_data[c] = ActivationFunctionWithMinMax<int32_t>(
+  265:         input1_data[c] + input2_data[c], activation_min, activation_max);
+  266:   }
+  267: }
+  268: 
+  269: template <typename T>
+  270: inline void BroadcastAddRecursiveDimensions(
+  271:     int dimension, size_t* input1_offset_p, size_t* input2_offset_p,
+  272:     size_t* output_offset, size_t* compressed_input1_stride,
+  273:     size_t* compressed_input2_stride, size_t* compressed_output_shape,
+  274:     T activation_min, T activation_max, const T* input1_data,
+  275:     const T* input2_data, T* output_data) {
+  276:   if (dimension > 0) {
+  277:     for (size_t c = 0; c < compressed_output_shape[dimension]; ++c) {
+  278:       size_t input1_offset_c = *input1_offset_p;
+  279:       size_t input2_offset_c = *input2_offset_p;
+  280:       BroadcastAddRecursiveDimensions(
+  281:           dimension - 1, &input1_offset_c, &input2_offset_c, output_offset,
+  282:           compressed_input1_stride, compressed_input2_stride,
+  283:           compressed_output_shape, activation_min, activation_max, input1_data,
+  284:           input2_data, output_data);
+  285:       *input1_offset_p += compressed_input1_stride[dimension];
+  286:       *input2_offset_p += compressed_input2_stride[dimension];
+  287:     }
+  288:   } else {
+  289:     TFLITE_DCHECK(dimension == 0);
+  290:     bool input1_is_broadcast = compressed_input1_stride[dimension] == 0;
+  291:     bool input2_is_broadcast = compressed_input2_stride[dimension] == 0;
+  292:     TFLITE_DCHECK(!(input1_is_broadcast && input2_is_broadcast));
+  293:     const T* input1_data_ptr = input1_data + *input1_offset_p;
+  294:     const T* input2_data_ptr = input2_data + *input2_offset_p;
+  295:     T* output_data_ptr = output_data + *output_offset;
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/transpose_conv.h:102-145 ---
+  102:     }
+  103:   }
+  104: 
+  105:   for (int batch = 0; batch < batches; ++batch) {
+  106:     for (int out_y = 0; out_y < output_height; ++out_y) {
+  107:       for (int out_x = 0; out_x < output_width; ++out_x) {
+  108:         for (int out_channel = 0; out_channel < output_depth; ++out_channel) {
+  109:           float acc = output_data[Offset(output_shape, batch, out_y, out_x,
+  110:                                          out_channel)];
+  111:           if (bias_data) acc += bias_data[out_channel];
+  112: 
+  113:           output_data[Offset(output_shape, batch, out_y, out_x, out_channel)] =
+  114:               ActivationFunctionWithMinMax(acc, output_activation_min,
+  115:                                            output_activation_max);
+  116:         }
+  117:       }
+  118:     }
+  119:   }
+  120: }
+  121: 
+  122: inline void TransposeConv(
+  123:     const ConvParams& params, const RuntimeShape& input_shape,
+  124:     const uint8_t* input_data, const RuntimeShape& filter_shape,
+  125:     const uint8_t* filter_data, const RuntimeShape& bias_shape,
+  126:     const int32_t* bias_data, const RuntimeShape& output_shape,
+  127:     uint8_t* output_data, const RuntimeShape& im2col_shape,
+  128:     uint8_t* im2col_data, int32_t* scratch_buffer) {
+  129:   const int stride_width = params.stride_width;
+  130:   const int stride_height = params.stride_height;
+  131:   const int pad_width = params.padding_values.width;
+  132:   const int pad_height = params.padding_values.height;
+  133:   TFLITE_DCHECK_EQ(input_shape.DimensionsCount(), 4);
+  134:   TFLITE_DCHECK_EQ(filter_shape.DimensionsCount(), 4);
+  135:   TFLITE_DCHECK_EQ(output_shape.DimensionsCount(), 4);
+  136:   (void)im2col_data;   // only used in optimized code.
+  137:   (void)im2col_shape;  // only used in optimized code.
+  138: 
+  139:   const int batches = MatchingDim(input_shape, 0, output_shape, 0);
+  140:   const int input_depth = MatchingDim(input_shape, 3, filter_shape, 3);
+  141:   const int output_depth = MatchingDim(filter_shape, 0, output_shape, 3);
+  142:   const int input_height = input_shape.Dims(1);
+  143:   const int input_width = input_shape.Dims(2);
+  144:   const int filter_height = filter_shape.Dims(1);
+  145:   const int filter_width = filter_shape.Dims(2);
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/transpose_conv.h:299-322 ---
+  299:     }
+  300:   }
+  301: 
+  302:   for (int batch = 0; batch < batches; ++batch) {
+  303:     for (int out_y = 0; out_y < output_height; ++out_y) {
+  304:       for (int out_x = 0; out_x < output_width; ++out_x) {
+  305:         for (int out_channel = 0; out_channel < output_depth; ++out_channel) {
+  306:           float acc = output_data[Offset(output_shape, batch, out_y, out_x,
+  307:                                          out_channel)];
+  308:           if (bias_data) acc += bias_data[out_channel];
+  309: 
+  310:           output_data[Offset(output_shape, batch, out_y, out_x, out_channel)] =
+  311:               ActivationFunctionWithMinMax(acc, output_activation_min,
+  312:                                            output_activation_max);
+  313:         }
+  314:       }
+  315:     }
+  316:   }
+  317: }
+  318: 
+  319: }  // namespace reference_ops
+  320: }  // namespace tflite
+  321: 
+  322: #endif  // TENSORFLOW_LITE_KERNELS_INTERNAL_REFERENCE_TRANSPOSE_CONV_H_
+
+--- /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/kernels/internal/reference/conv.h:91-134 ---
+   91:                                       in_channel + group * filter_input_depth)];
+   92:                 float filter_value = filter_data[Offset(
+   93:                     filter_shape, out_channel, filter_y, filter_x, in_channel)];
+   94:                 total += (input_value * filter_value);
+   95:               }
+   96:             }
+   97:           }
+   98:           float bias_value = 0.0f;
+   99:           if (bias_data) {
+  100:             bias_value = bias_data[out_channel];
+  101:           }
+  102:           output_data[Offset(output_shape, batch, out_y, out_x, out_channel)] =
+  103:               ActivationFunctionWithMinMax(total + bias_value,
+  104:                                            output_activation_min,
+  105:                                            output_activation_max);
+  106:         }
+  107:       }
+  108:     }
+  109:   }
+  110: }
+  111: 
+  112: inline void Conv(const ConvParams& params, const RuntimeShape& input_shape,
+  113:                  const uint8_t* input_data, const RuntimeShape& filter_shape,
+  114:                  const uint8_t* filter_data, const RuntimeShape& bias_shape,
+  115:                  const int32_t* bias_data, const RuntimeShape& output_shape,
+  116:                  uint8_t* output_data, const RuntimeShape& im2col_shape,
+  117:                  uint8_t* im2col_data, void* cpu_backend_context) {
+  118:   (void)cpu_backend_context;  // only used in optimized code.
+  119:   (void)im2col_data;          // only used in optimized code.
+  120:   (void)im2col_shape;         // only used in optimized code.
+  121:   const int stride_width = params.stride_width;
+  122:   const int stride_height = params.stride_height;
+  123:   const int dilation_width_factor = params.dilation_width_factor;
+  124:   const int dilation_height_factor = params.dilation_height_factor;
+  125:   const int pad_width = params.padding_values.width;
+  126:   const int pad_height = params.padding_values.height;
+  127:   const int32_t input_offset = params.input_offset;
+  128:   const int32_t filter_offset = params.weights_offset;
+  129:   const int32_t output_offset = params.output_offset;
+  130:   const int32_t output_multiplier = params.output_multiplier;
+  131:   const int output_shift = params.output_shift;
+  132:   const int32_t output_activation_min = params.quantized_activation_min;
+  133:   const int32_t output_activation_max = params.quantized_activation_max;
+  134:   TFLITE_DCHECK_LE(output_activation_min, output_activation_max);
+
+===== 2. LOCATE ARM MVE HEADER =====
+MVE_HEADER_COUNT=1
+MVE_HEADER=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h
+f97a9801e852ac8ce2a749ca37b37b90e790c1552980364f4848c053fc968c3e  /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h
+
+===== 3. CHECK AVAILABLE MVE FP32 INTRINSICS =====
+
+HEADER=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/arm_mve.h
+vldrwq_f32: 2 matches
+  2252: #define vldrwq_f32(__base) __arm_vldrwq_f32(__base)
+  18883: __arm_vldrwq_f32 (float32_t const * __base)
+vstrwq_f32: 4 matches
+  2318: #define vstrwq_f32(__addr, __value) __arm_vstrwq_f32(__addr, __value)
+  18988: __arm_vstrwq_f32 (float32_t * __addr, float32x4_t __value)
+  34768: __arm_vstrwq_f32 (__addr, __value);
+  37761: int (*)[__ARM_mve_type_float32_t_ptr][__ARM_mve_type_float32x4_t]: __arm_vstrwq_f32 (__ARM_mve_coerce(p0, float32_t *), __ARM_mve_coerce(__p1, float32x4_t)));})
+vmulq_f32: 4 matches
+  1160: #define vmulq_f32(__a, __b) __arm_vmulq_f32(__a, __b)
+  17531: __arm_vmulq_f32 (float32x4_t __a, float32x4_t __b)
+  33368: return __arm_vmulq_f32 (__a, __b);
+  35943: int (*)[__ARM_mve_type_float32x4_t][__ARM_mve_type_float32x4_t]: __arm_vmulq_f32 (__ARM_mve_coerce(__p0, float32x4_t), __ARM_mve_coerce(__p1, float32x4_t)));})
+vminnmq_f32: 4 matches
+  1168: #define vminnmq_f32(__a, __b) __arm_vminnmq_f32(__a, __b)
+  17545: __arm_vminnmq_f32 (float32x4_t __a, float32x4_t __b)
+  33382: return __arm_vminnmq_f32 (__a, __b);
+  36164: int (*)[__ARM_mve_type_float32x4_t][__ARM_mve_type_float32x4_t]: __arm_vminnmq_f32 (__ARM_mve_coerce(__p0, float32x4_t), __ARM_mve_coerce(__p1, float32x4_t)));})
+vmaxnmq_f32: 4 matches
+  1172: #define vmaxnmq_f32(__a, __b) __arm_vmaxnmq_f32(__a, __b)
+  17573: __arm_vmaxnmq_f32 (float32x4_t __a, float32x4_t __b)
+  33410: return __arm_vmaxnmq_f32 (__a, __b);
+  36123: int (*)[__ARM_mve_type_float32x4_t][__ARM_mve_type_float32x4_t]: __arm_vmaxnmq_f32 (__ARM_mve_coerce(__p0, float32x4_t), __ARM_mve_coerce(__p1, float32x4_t)));})
+vcmpltq_f32: 4 matches
+  1141: #define vcmpltq_f32(__a, __b) __arm_vcmpltq_f32(__a, __b)
+  17440: __arm_vcmpltq_f32 (float32x4_t __a, float32x4_t __b)
+  33277: return __arm_vcmpltq_f32 (__a, __b);
+  36047: int (*)[__ARM_mve_type_float32x4_t][__ARM_mve_type_float32x4_t]: __arm_vcmpltq_f32 (__ARM_mve_coerce(__p0, float32x4_t), __ARM_mve_coerce(__p1, float32x4_t)), \
+vcmpgtq_f32: 4 matches
+  1145: #define vcmpgtq_f32(__a, __b) __arm_vcmpgtq_f32(__a, __b)
+  17468: __arm_vcmpgtq_f32 (float32x4_t __a, float32x4_t __b)
+  33305: return __arm_vcmpgtq_f32 (__a, __b);
+  36019: int (*)[__ARM_mve_type_float32x4_t][__ARM_mve_type_float32x4_t]: __arm_vcmpgtq_f32 (__ARM_mve_coerce(__p0, float32x4_t), __ARM_mve_coerce(__p1, float32x4_t)), \
+vcmpleq_f32: 4 matches
+  1143: #define vcmpleq_f32(__a, __b) __arm_vcmpleq_f32(__a, __b)
+  17454: __arm_vcmpleq_f32 (float32x4_t __a, float32x4_t __b)
+  33291: return __arm_vcmpleq_f32 (__a, __b);
+  36030: int (*)[__ARM_mve_type_float32x4_t][__ARM_mve_type_float32x4_t]: __arm_vcmpleq_f32 (__ARM_mve_coerce(__p0, float32x4_t), __ARM_mve_coerce(__p1, float32x4_t)), \
+vcmpgeq_f32: 4 matches
+  1147: #define vcmpgeq_f32(__a, __b) __arm_vcmpgeq_f32(__a, __b)
+  17482: __arm_vcmpgeq_f32 (float32x4_t __a, float32x4_t __b)
+  33319: return __arm_vcmpgeq_f32 (__a, __b);
+  37183: int (*)[__ARM_mve_type_float32x4_t][__ARM_mve_type_float32x4_t]: __arm_vcmpgeq_f32 (__ARM_mve_coerce(__p0, float32x4_t), __ARM_mve_coerce(__p1, float32x4_t)), \
+vpselq_f32: 4 matches
+  1638: #define vpselq_f32(__a, __b, __p) __arm_vpselq_f32(__a, __b, __p)
+  18246: __arm_vpselq_f32 (float32x4_t __a, float32x4_t __b, mve_pred16_t __p)
+  34068: return __arm_vpselq_f32 (__a, __b, __p);
+  37171: int (*)[__ARM_mve_type_float32x4_t][__ARM_mve_type_float32x4_t]: __arm_vpselq_f32 (__ARM_mve_coerce(__p0, float32x4_t), __ARM_mve_coerce(__p1, float32x4_t), p2));})
+
+===== 4. INSPECT EXISTING MVE OPERATOR CODING STYLE =====
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/add.cc
+LINES=458 MATCHES=7
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/add.cc:28-46 ---
+   28: #include "tensorflow/lite/micro/kernels/add.h"
+   29: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   30: #include "tensorflow/lite/micro/memory_helpers.h"
+   31: #include "tensorflow/lite/micro/micro_log.h"
+   32: #include "tcn_v6_fastpath_diag.h"
+   33: 
+   34: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+   35: #include <arm_mve.h>
+   36: #endif
+   37: 
+   38: namespace tflite {
+   39: 
+   40: TfLiteStatus EvalAdd(TfLiteContext* context, TfLiteNode* node,
+   41:                      TfLiteAddParams* params, const OpDataAdd* data,
+   42:                      const TfLiteEvalTensor* input1,
+   43:                      const TfLiteEvalTensor* input2, TfLiteEvalTensor* output) {
+   44:   TcnV6FastpathDiagRecord(TCN_V6_DIAG_ADD, TCN_V6_DIAG_CALL, 0U);
+   45: 
+   46: 
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/add.cc:111-129 ---
+  111:         activation_max_vec =
+  112:             vdupq_n_f32(data->output_activation_max_f32);
+  113:       }
+  114: 
+  115:       for (int i = 0; i < elements; i += 4) {
+  116:         const float32x4_t lhs =
+  117:             vldrwq_f32(input1_data + i);
+  118:         const float32x4_t rhs =
+  119:             vldrwq_f32(input2_data + i);
+  120: 
+  121:         float32x4_t result = vaddq_f32(lhs, rhs);
+  122: 
+  123:         if (apply_relu) {
+  124:           result = vmaxnmq_f32(result, activation_min_vec);
+  125:           result = vminnmq_f32(result, activation_max_vec);
+  126:         }
+  127: 
+  128:         vstrwq_f32(output_data + i, result);
+  129:       }
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/mul.cc
+LINES=287 MATCHES=16
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/mul.cc:24-42 ---
+   24: #include "tensorflow/lite/kernels/kernel_util.h"
+   25: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   26: #include "tensorflow/lite/micro/memory_helpers.h"
+   27: #include "tensorflow/lite/micro/micro_log.h"
+   28: #include "tcn_v6_fastpath_diag.h"
+   29: 
+   30: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+   31: #include <arm_mve.h>
+   32: #endif
+   33: 
+   34: namespace tflite {
+   35: 
+   36: namespace {
+   37: 
+   38: 
+   39: // V8 exact-shape fastpaths for the Heat-Stroke TCN model.
+   40: //
+   41: // Supported layouts:
+   42: //   Input1/output: [1,900,32] or [1,900,128]
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/mul.cc:151-169 ---
+  151: 
+  152:   // HEATSTROKE_V40_MUL_SAME_SHAPE_MVE_BEGIN
+  153:   // Full elementwise [1,900,C] * [1,900,C], C in {6,32,128}.
+  154:   // This is a flat contiguous loop: C itself need not be a multiple of 4,
+  155:   // provided the total element count is divisible by the four FP32 MVE lanes.
+  156:   if (HeatstrokeV8MulHasShape(input2, 1, kTimesteps, channels)) {
+  157: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+  158:     for (int i = 0; i < kElements; i += kMveLanes) {
+  159:       const float32x4_t lhs = vldrwq_f32(input1_data + i);
+  160:       const float32x4_t rhs = vldrwq_f32(input2_data + i);
+  161:       const float32x4_t result = vmulq_f32(lhs, rhs);
+  162:       vstrwq_f32(output_data + i, result);
+  163:     }
+  164:     TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_MVE_HIT, 2U);
+  165: #else
+  166:     for (int i = 0; i < kElements; ++i) {
+  167:       output_data[i] = input1_data[i] * input2_data[i];
+  168:     }
+  169:     TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_SHAPE_HIT, 2U);
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/mul.cc:171-189 ---
+  171:     return true;
+  172:   }
+  173:   // HEATSTROKE_V40_MUL_SAME_SHAPE_MVE_END
+  174: 
+  175:   // Scalar broadcast: [1,900,C] * [1,1,1].
+  176:   if (HeatstrokeV8MulHasShape(input2, 1, 1, 1)) {
+  177: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+  178:     const float32x4_t scale_vec = vdupq_n_f32(input2_data[0]);
+  179: 
+  180:     for (int i = 0; i < kElements; i += kMveLanes) {
+  181:       const float32x4_t values = vldrwq_f32(input1_data + i);
+  182:       const float32x4_t result = vmulq_f32(values, scale_vec);
+  183:       vstrwq_f32(output_data + i, result);
+  184:     }
+  185: #else
+  186:     const float scale = input2_data[0];
+  187: 
+  188:     for (int i = 0; i < kElements; ++i) {
+  189:       output_data[i] = input1_data[i] * scale;
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/mul.cc:200-218 ---
+  200:   // Per-timestep broadcast: [1,900,C] * [1,900,1].
+  201:   if (HeatstrokeV8MulHasShape(input2, 1, kTimesteps, 1) &&
+  202:       (channels % kMveLanes) == 0) {
+  203:     for (int t = 0; t < kTimesteps; ++t) {
+  204:       const int row_offset = t * channels;
+  205: 
+  206: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+  207:       const float32x4_t scale_vec = vdupq_n_f32(input2_data[t]);
+  208: 
+  209:       for (int c = 0; c < channels; c += kMveLanes) {
+  210:         const int index = row_offset + c;
+  211:         const float32x4_t values = vldrwq_f32(input1_data + index);
+  212:         const float32x4_t result = vmulq_f32(values, scale_vec);
+  213:         vstrwq_f32(output_data + index, result);
+  214:       }
+  215: #else
+  216:       const float scale = input2_data[t];
+  217: 
+  218:       for (int c = 0; c < channels; ++c) {
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/mul.cc:219-237 ---
+  219:         const int index = row_offset + c;
+  220:         output_data[index] = input1_data[index] * scale;
+  221:       }
+  222: #endif
+  223:     }
+  224: 
+  225: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+  226:     TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_MVE_HIT, 2U);
+  227: #else
+  228:     TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_SHAPE_HIT, 2U);
+  229: #endif
+  230:     return true;
+  231:   }
+  232: 
+  233:   TcnV6FastpathDiagRecord(TCN_V6_DIAG_MUL, TCN_V6_DIAG_FALLBACK, 8U);
+  234:     HeatstrokeV39MulRecordShape(8U, params, input1, input2, output);
+  235:   return false;
+  236: }
+  237: // HEATSTROKE_V8_MUL_FASTPATH_END
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/transpose.cc
+LINES=253 MATCHES=5
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/transpose.cc:18-36 ---
+   18: #include "tensorflow/lite/kernels/internal/tensor_ctypes.h"
+   19: #include "tensorflow/lite/kernels/internal/types.h"
+   20: #include "tensorflow/lite/kernels/kernel_util.h"
+   21: #include "tensorflow/lite/micro/kernels/kernel_util.h"
+   22: #include "tcn_v6_fastpath_diag.h"
+   23: 
+   24: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+   25: #include <arm_mve.h>
+   26: #endif
+   27: #include "tensorflow/lite/micro/micro_log.h"
+   28: 
+   29: namespace tflite {
+   30: namespace {
+   31: 
+   32: constexpr int kInputTensor = 0;
+   33: constexpr int kPermTensor = 1;
+   34: constexpr int kOutputTensor = 0;
+   35: 
+   36: struct TransposeContext {
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/transpose.cc:114-132 ---
+  114:       perm_data);
+  115: 
+  116:   // V44 transpose invocation counter.
+  117:   TcnV6FastpathDiagRecord(
+  118:       TCN_V6_DIAG_TRANSPOSE, TCN_V6_DIAG_CALL, 0U);
+  119: 
+  120: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+  121:   // HEATSTROKE_V44_TRANSPOSE_MVE_BEGIN
+  122:   //
+  123:   // Input layout:  [1,900,C]
+  124:   // Output layout: [1,C,900]
+  125:   // Permutation:   [0,2,1]
+  126:   // Supported C:   32 and 128
+  127:   // Type:          FP32
+  128:   //
+  129:   // For a fixed output channel c, gather four consecutive time rows:
+  130:   //   input[t*C+c], input[(t+1)*C+c], ...
+  131:   //
+  132:   // Store the four values contiguously:
+
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/transpose.cc:174-192 ---
+  174:             static_cast<uint32_t>(channels),
+  175:             static_cast<uint32_t>(2 * channels),
+  176:             static_cast<uint32_t>(3 * channels)
+  177:         };
+  178: 
+  179:         const uint32x4_t gather_offsets =
+  180:             vldrwq_u32(gather_offsets_data);
+  181: 
+  182:         for (int c = 0; c < channels; ++c) {
+  183:           const float* input_column = input_data + c;
+  184:           float* output_row = output_data + c * 900;
+  185: 
+  186:           for (int t = 0; t < 900; t += 4) {
+  187:             const float* gather_base =
+  188:                 input_column + t * channels;
+  189: 
+  190:             const float32x4_t values =
+  191:                 vldrwq_gather_shifted_offset_f32(
+  192:                     gather_base, gather_offsets);
+
+===== 5. VERIFY V45 COMPILER FLOAT-POINT FLAGS =====
+
+SOURCE_SUFFIX=/source/add.cc
+COMPILE_COUNT= 1
+FLOAT_FLAG= -mcpu=cortex-m55
+FLOAT_FLAG= -mfpu=auto
+FLOAT_FLAG= -mfloat-abi=hard
+
+SOURCE_SUFFIX=/source/mul.cc
+COMPILE_COUNT= 1
+FLOAT_FLAG= -mcpu=cortex-m55
+FLOAT_FLAG= -mfpu=auto
+FLOAT_FLAG= -mfloat-abi=hard
+
+SOURCE_SUFFIX=/source/reduce_common.cc
+COMPILE_COUNT= 1
+FLOAT_FLAG= -mcpu=cortex-m55
+FLOAT_FLAG= -mfpu=auto
+FLOAT_FLAG= -mfloat-abi=hard
+
+===== 6. VERIFY SOURCE IDENTITIES =====
+6ec996fa34b21731278266f962a4135a7b0d3d243e28b5f237d175134d93f999  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/add.cc
+8fbb914c0659d44355f12d0d5c216e5ad050cfb0244b77d09ee8ab7c563ad737  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/mul.cc
+a757eaa483429906081ea6167adf320c998841d330385e95078da49c331efe1c  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/transpose.cc
+2ec460eb96e8bba8d8e35457d9166e0563955f06a586c15d3658ed8411dfc29a  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/reduce_common.cc
+
+============================================================
+MVE ACTIVATION SEMANTICS AUDIT COMPLETE
+============================================================
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v45_div_mve_activation_audit_20261227_212445.log
+SOURCE_MODIFICATION=NO
+BUILD_MODIFICATION=NO
+REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+============================================================

@@ -1,0 +1,45 @@
+===== HP V38 SUM MVE ASSEMBLY VERIFICATION =====
+ASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v38_sum_mve_20261227_230646_artifacts/reduce_common_v38_compiler_assembly.s
+MVE_LOAD_COUNT=1
+  4745: vldrw.32	q1, [r0]
+MVE_FLOAT_ADD_COUNT=7
+  77: vadd.f32	s0, s0, s1
+  103: vadd.f32	s0, s0, s1
+  846: vadd.f32	s15, s15, s13
+  3890: vadd.f32	s15, s15, s13
+  4759: vadd.f32	s14, s14, s13
+  4766: vadd.f32 q2, q2, q1
+  4774: vadd.f32	s15, s15, s13
+MVE_STORE_COUNT=1
+  4793: vstrw.32	q2, [r3]
+
+===== EvalSumHelper references =====
+55: .section	.text._ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff,"ax",%progbits
+60: .type	_ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff, %function
+61: _ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff:
+81: .size	_ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff, .-_ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff
+4397: .section	.rodata._ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE.str1.1,"aMS",%progbits,1
+4415: .section	.text._ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE,"ax",%progbits
+4417: .global	_ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE
+4421: .type	_ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE, %function
+4422: _ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE:
+4965: .word	_ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEE25v45_sum_mve_hits_reported
+4967: .word	_ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff
+4976: .size	_ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE, .-_ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceE
+5606: .section	.bss._ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEE25v45_sum_mve_hits_reported,"aw",%nobits
+5608: .type	_ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEE25v45_sum_mve_hits_reported, %object
+5609: .size	_ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEE25v45_sum_mve_hits_reported, 4
+5610: _ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEE25v45_sum_mve_hits_reported:
+16992: .4byte	_ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEE25v45_sum_mve_hits_reported
+17186: .4byte	_ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff
+36823: .ascii	"EvalSumHelper\000"
+37403: .ascii	"_ZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLite"
+
+[PASS] MVE load, floating-point add and store instructions found
+
+===== FIRMWARE IDENTITY =====
+b615a9e4d65ce74f70798c5158da5a3834b7d8167e2baf172a4a103a7cab1123  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v38_sum_mve_20261227_230646/zephyr/zephyr.bin
+FIRMWARE_BYTES=165100
+
+FLASH=NO
+OSPI1_WRITE=NO

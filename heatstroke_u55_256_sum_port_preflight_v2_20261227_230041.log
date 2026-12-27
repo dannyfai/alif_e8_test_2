@@ -1,0 +1,147 @@
+
+============================================================
+U55-256 SUM PORT PREFLIGHT V2
+============================================================
+DATE=Sun Dec 27 11:00:41 PM HKT 2026
+HP_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v37_ge_mve_900x32_all449_20261221_151735
+HE_APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_sum_port_preflight_v2_20261227_230041.log
+DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_v37_vs_he_v45_reduce_diff_20261227_230041.txt
+
+============================================================
+1. DISCOVER ACTUAL WORKSPACE LAYOUT
+============================================================
+HP_CMAKE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v37_ge_mve_900x32_all449_20261221_151735/CMakeLists.txt
+HE_CMAKE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/application/CMakeLists.txt
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v37_ge_mve_900x32_all449_20261221_151735/source_v31/reduce_common.cc
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/reduce_common.cc
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+[PASS] /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+[PASS] HP CMake file discovered
+[PASS] HE CMake file discovered
+
+============================================================
+2. VERIFY MODEL IDENTITIES
+============================================================
+HP_MODEL_SHA256=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+EXPECTED=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+[PASS] HP V37 model identity
+HE_MODEL_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+EXPECTED=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+[PASS] HE V45 model identity
+
+============================================================
+3. VERIFY REDUCTION SOURCE IDENTITIES
+============================================================
+HP_V37_REDUCE_SHA256=5a7d4e1978318d5f39feecde1d2bf3062bf3f7debce641f77da48ac65d419458
+HP_V37_REDUCE_LINES=424
+HE_V45_REDUCE_SHA256=2ec460eb96e8bba8d8e35457d9166e0563955f06a586c15d3658ed8411dfc29a
+EXPECTED=2ec460eb96e8bba8d8e35457d9166e0563955f06a586c15d3658ed8411dfc29a
+HE_V45_REDUCE_LINES=471
+[PASS] HE V45 reduction source identity
+
+============================================================
+4. VERIFY HP BUILD CONFIGURATION
+============================================================
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_CPU_CORTEX_M55=y
+[PASS] HP V37 Zephyr configuration found
+ETHOSU_TARGET_NPU_CONFIG:STRING=ethos-u55-256
+CMAKE_BUILD_TYPE:INTERNAL=Release
+
+============================================================
+5. COMPARE REDUCTION SOURCES
+============================================================
+DIFF_EXIT_CODE=1
+DIFF_LINES=200
+DIFF_BYTES=7443
+DIFF_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_v37_vs_he_v45_reduce_diff_20261227_230041.txt
+[PASS] Reduction source diff generated
+
+============================================================
+6. IDENTIFY MEAN AND SUM PATHS
+============================================================
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v37_ge_mve_900x32_all449_20261221_151735/source_v31/reduce_common.cc
+145:                                bool compute_sum) {
+159:      params->keep_dims, temp_index, resolved_axis, temp_sum, compute_sum);
+173:                                   temp_sum, op_data, /*compute_sum=*/false);
+324:// HEATSTROKE_V33_SUM_FASTPATH_900X6
+409:                                 temp_sum, op_data, /*compute_sum=*/true);
+415:                                  temp_sum, op_data, /*compute_sum=*/true);
+
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v45_sum_mve_20261224_103942/source/reduce_common.cc
+149:                                bool compute_sum) {
+163:      params->keep_dims, temp_index, resolved_axis, temp_sum, compute_sum);
+177:                                   temp_sum, op_data, /*compute_sum=*/false);
+347:      // HEATSTROKE_V45_SUM_MVE_BEGIN
+407:                vldrwq_f32(row);
+411:            v45_accum = vaddq_f32(values, v45_accum);
+417:          vstrwq_f32(v45_output_data, v45_accum);
+428:            MicroPrintf("V45_SUM_MVE_HIT=%u",
+433:      // HEATSTROKE_V45_SUM_MVE_END
+456:                                 temp_sum, op_data, /*compute_sum=*/true);
+462:                                  temp_sum, op_data, /*compute_sum=*/true);
+
+============================================================
+7. CHECK CMAKE SOURCE REGISTRATION
+============================================================
+--- HP V37 CMAKE ---
+
+--- HE V45 CMAKE ---
+417:    message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE_SWAP=PASS")
+418:    message(STATUS "HEATSTROKE_V6_${LABEL}_SOURCE=${_candidate_abs}")
+425:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc"
+426:    "${_heatstroke_v6_workspace}/source/reduce_common.cc"
+
+============================================================
+8. MAP SUM OPERATORS IN HP MODEL
+============================================================
+
+TRY_PYTHON=/home/user/zephyrproject/.py3.12_venv/bin/python
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798383642.710468 1079939 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1798383642.716178 1079939 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+I0000 00:00:1798383643.225143 1079939 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798383644.265448 1079939 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1798383644.268110 1079939 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+PARSER=tensorflow schema
+MODEL_BYTES=9690064
+SUBGRAPHS=1
+
+SUM_OPERATOR_INDEX=7
+INPUT_INDICES=[7, 16]
+OUTPUT_INDICES=[17]
+INPUT_0 INDEX=7 NAME='missing_mask_cast_float32' TYPE=0 SHAPE=[1, 900, 6] CONSTANT_VALUES=[]
+INPUT_1 INDEX=16 NAME='axes2' TYPE=2 SHAPE=[1] CONSTANT_VALUES=[1]
+OUTPUT_0 INDEX=17 NAME='/ReduceSum_output_0' TYPE=0 SHAPE=[1, 1, 6]
+
+SUM_OPERATOR_INDEX=11
+INPUT_INDICES=[22, 23]
+OUTPUT_INDICES=[24]
+INPUT_0 INDEX=22 NAME='/Where_1_output_0' TYPE=0 SHAPE=[1, 900, 6] CONSTANT_VALUES=[]
+INPUT_1 INDEX=23 NAME='axes0' TYPE=2 SHAPE=[1] CONSTANT_VALUES=[1]
+OUTPUT_0 INDEX=24 NAME='/ReduceSum_1_output_0' TYPE=0 SHAPE=[1, 1, 6]
+
+HP_MODEL_SUM_OPERATOR_COUNT=2
+HP_SUM_MAPPING_STATUS=PASS
+
+============================================================
+9. FINAL STATUS
+============================================================
+PREFLIGHT_FAILURE_COUNT=0
+HP_V37_SOURCE_MODIFIED=NO
+HE_V45_SOURCE_MODIFIED=NO
+MODEL_MODIFIED=NO
+BUILD_PERFORMED=NO
+FLASH_PERFORMED=NO
+OSPI1_WRITTEN=NO
+HP_SUM_PORT_PREFLIGHT=PASS
+
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_sum_port_preflight_v2_20261227_230041.log
+DIFF=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_v37_vs_he_v45_reduce_diff_20261227_230041.txt
+============================================================
+AUDIT FINISHED — NO SOURCE OR BUILD CHANGES
+============================================================

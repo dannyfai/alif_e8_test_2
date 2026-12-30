@@ -1,0 +1,98 @@
+============================================================
+V41 SELECT_V2 — VERIFIED POINTER PATCH AND BUILD
+============================================================
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336
+FLASH=NO
+OSPI1_WRITE=NO
+ERASE=NO
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/source_v19/select.cc
+[PASS] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/core/c/common.h
+[PASS] /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/build.ninja
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v40_2_div_scalar_numerator_mve_actual_20261230_213155/source_v19/div.cc
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v40_2_div_scalar_numerator_mve_actual_20261230_213155/src/MainLoop.cc
+[PASS] /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v40_2_div_scalar_numerator_mve_actual_20261230_213155/zephyr/zephyr.bin
+
+===== 1. VERIFY V40.2 BASELINE =====
+[PASS] V40.2 BASELINE VERIFIED
+
+===== 2. VERIFY THE REAL SDK HEADER =====
+[PASS] TfLitePtrUnion::data is void*
+[PASS] TfLiteEvalTensor::data is TfLitePtrUnion
+CORE_HEADER_SHA256=21ac2ebaeb10d96248509f15aaa15b9488b206b5ba2658dda94ad8b1c235e967
+
+===== 3. PATCH EXACTLY FOUR V41 DATA POINTERS =====
+[PASS] Already corrected: const bool* condition_data = static_cast<const bool*>(input_condition->data.data);
+[PASS] Already corrected: const float* x_data = static_cast<const float*>(input_x->data.data);
+[PASS] Already corrected: const float* y_data = static_cast<const float*>(input_y->data.data);
+[PASS] Already corrected: float* output_data = static_cast<float*>(output->data.data);
+SELECT_SOURCE_BYTES= 10595
+SELECT_SOURCE_SHA256= b762af3d7c658d0ae2d71314b81a9dc288ad9394824efba755b8407f88b36fad
+
+===== 4. VERIFY CORRECTED SOURCE =====
+165:HeatstrokeV41SelectV2MveFastpath(
+193:  const bool* condition_data = static_cast<const bool*>(input_condition->data.data);
+194:  const float* x_data = static_cast<const float*>(input_x->data.data);
+195:  const float* y_data = static_cast<const float*>(input_y->data.data);
+196:  float* output_data = static_cast<float*>(output->data.data);
+198:  if (condition_data == nullptr || x_data == nullptr ||
+199:      y_data == nullptr || output_data == nullptr) {
+262:  if (HeatstrokeV41SelectV2MveFastpath(
+
+===== 5. INCREMENTAL V41 BUILD =====
+[1/7] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/source_v19/select.cc.obj
+[2/7] Linking CXX static library modules/tflite-micro/libmodules__tflite-micro.a
+[3/7] Linking CXX executable zephyr/zephyr_pre0.elf
+[4/7] Generating linker.cmd
+[5/7] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[6/7] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[7/7] Linking CXX executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      166280 B      3584 KB      4.53%
+             RAM:       87448 B         1 MB      8.34%
+           SRAM0:       2560 KB         4 MB     62.50%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM1:          0 GB         4 MB      0.00%
+           OSPI1:     9690064 B        64 MB     14.44%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/zephyr/zephyr.elf for board: alif_e8_dk
+[PASS] V41 BUILD COMPLETED
+BIN=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/zephyr/zephyr.bin
+BIN_BYTES=166280
+BIN_SHA256=73ead4f42d231b71fbec73f7fc5e381a73e7eee36de5fed1e7d0b63389784b90
+
+===== 6. GENERATE SELECT ASSEMBLY =====
+[PASS] select.cc assembly generated
+[PASS] Assembly contains vldrb
+[PASS] Assembly contains vldrw
+[PASS] Assembly contains vstrw
+[PASS] Assembly contains vcmpeq
+[PASS] Assembly contains vpsel
+ASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336_artifacts/select_v41_compiler.s
+ASSEMBLY_SHA256=7cafed4c0f731ec0598adb0b0d78eb6f7dbe43b07f3e256cdb5b9a4d1dea40ca
+
+===== 7. VERIFY LINKED V41 FASTPATH =====
+  Tag_MVE_arch: MVE Integer and FP
+[PASS] ELF MVE attributes present
+80211660 t tflite::(anonymous namespace)::HeatstrokeV41SelectV2MveFastpath(TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*, bool)
+20002854 b tflite::(anonymous namespace)::HeatstrokeV41SelectV2MveFastpath(TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*, bool)::calls
+20002850 b tflite::(anonymous namespace)::HeatstrokeV41SelectV2MveFastpath(TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*, bool)::vectors
+[PASS] V41 fastpath linked
+[PASS] V41 SELECT source in linker map
+
+===== 8. RECHECK V40.2 BASELINE =====
+[PASS] V40.2 BASELINE UNCHANGED
+
+============================================================
+V41 BUILD AND STATIC MVE AUDIT: PASS
+============================================================
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/zephyr/zephyr.bin
+FIRMWARE_BYTES=166280
+FIRMWARE_SHA256=73ead4f42d231b71fbec73f7fc5e381a73e7eee36de5fed1e7d0b63389784b90
+FLASH=NO
+OSPI1_WRITE=NO
+ERASE=NO
+RESULT=PASS
+
+SCRIPT_EXIT_CODE=0
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336_verified_pointer_build_20261230_223221.log

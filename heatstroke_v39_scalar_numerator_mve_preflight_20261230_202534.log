@@ -1,0 +1,225 @@
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\============================================================
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\V39 SCALAR NUMERATOR MVE RECIPROCAL PREFLIGHT
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\============================================================
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656/source_v19/div.cc
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\OBJECT=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656/source_v19/div.cc.obj
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\FLASH=NO
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\OSPI1_WRITE=NO
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\SOURCE_MODIFICATION=NO
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\FIRMWARE_REBUILD=NO
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\===== 1. V39 SOURCE IDENTITY =====
+SOURCE_SHA256=2bca265381daba9d340f3ef4b5f6712c536415577a24aad477780e0bb64d5700
+SOURCE_BYTES=26727
+
+===== 2. SCALAR NUMERATOR SOURCE CONTEXT =====
+
+--- SOURCE LINES 271-282 ---
+  271:   const unsigned int v3_div_start_cycles = k_cycle_get_32();
+  272: 
+  273:   // Reason: 1=scalar-denominator fast path, 2=shape-ineligible,
+  274:   // 3=invalid denominator, 4=invalid reciprocal, 5=int32 reference path,
+  275:   // 6=channel-wise denominator broadcast reciprocal fast path,
+  276:   // 7=scalar-numerator contiguous broadcast direct loop.
+  277:   int v3_reason = std::is_same<T, float>::value ? 2 : 5;
+  278: 
+  279:   auto v3_record = [&](int reason, int requires_broadcast) {
+  280:     int v3_dims1[5] = {};
+  281:     int v3_dims2[5] = {};
+  282:     int v3_dims_out[5] = {};
+
+--- SOURCE LINES 422-436 ---
+  422: 
+  423:           for (int channel = 0; channel < channel_count; channel += 4) {
+  424:             const int index = row_offset + channel;
+  425: 
+  426:             const float32x4_t input_vec =
+  427:                 vldrwq_f32(channel_input_data + index);
+  428: 
+  429:             const float32x4_t reciprocal_vec =
+  430:                 vldrwq_f32(channel_reciprocals + channel);
+  431: 
+  432:             float32x4_t value =
+  433:                 vmulq_f32(input_vec, reciprocal_vec);
+  434: 
+  435:             const mve_pred16_t below_min =
+  436:                 vcmpltq_f32(value, activation_min_vec);
+
+--- SOURCE LINES 474-486 ---
+  474:         return;
+  475:       }
+  476:     }
+  477:   }
+  478: 
+  479:   // TCN_DIV_SCALAR_NUMERATOR_DIRECT_BROADCAST_FASTPATH_V1
+  480:   // Specialize the measured scalar-numerator / contiguous-denominator
+  481:   // float32 broadcast shapes used by DIV ops 54 and 98.
+  482:   // Preserve ordinary float division and activation-clamping semantics,
+  483:   // while bypassing generic multidimensional broadcast indexing.
+  484:   if constexpr (std::is_same<T, float>::value) {
+  485:     if (v3_input1_shape.FlatSize() == 1 &&
+  486:         v3_input2_shape.DimensionsCount() == 3 &&
+
+--- SOURCE LINES 492-506 ---
+  492:         v3_output_shape.Dims(0) == v3_input2_shape.Dims(0) &&
+  493:         v3_output_shape.Dims(1) == v3_input2_shape.Dims(1) &&
+  494:         v3_output_shape.Dims(2) == v3_input2_shape.Dims(2) &&
+  495:         v3_input2_shape.FlatSize() == v3_output_shape.FlatSize()) {
+  496: 
+  497:       const float numerator =
+  498:           tflite::micro::GetTensorData<float>(input1)[0];
+  499: 
+  500:       const float* denominator_data =
+  501:           tflite::micro::GetTensorData<float>(input2);
+  502: 
+  503:       float* output_data =
+  504:           tflite::micro::GetTensorData<float>(output);
+  505: 
+  506:       float output_activation_min;
+
+--- SOURCE LINES 508-539 ---
+  508: 
+  509:       CalculateActivationRange(params->activation,
+  510:                                &output_activation_min,
+  511:                                &output_activation_max);
+  512: 
+  513:       const int flat_size = v3_output_shape.FlatSize();
+  514: 
+  515:       // V36_DIV_SCALAR_NUMERATOR_UNROLL4_EXACT_V1
+  516:       // Preserve one ordinary float division per output element.
+  517:       int i = 0;
+  518:       for (; i + 3 < flat_size; i += 4) {
+  519:         const float quotient0 = numerator / denominator_data[i];
+  520:         const float quotient1 = numerator / denominator_data[i + 1];
+  521:         const float quotient2 = numerator / denominator_data[i + 2];
+  522:         const float quotient3 = numerator / denominator_data[i + 3];
+  523:         output_data[i] = ActivationFunctionWithMinMax(
+  524:             quotient0, output_activation_min, output_activation_max);
+  525:         output_data[i + 1] = ActivationFunctionWithMinMax(
+  526:             quotient1, output_activation_min, output_activation_max);
+  527:         output_data[i + 2] = ActivationFunctionWithMinMax(
+  528:             quotient2, output_activation_min, output_activation_max);
+  529:         output_data[i + 3] = ActivationFunctionWithMinMax(
+  530:             quotient3, output_activation_min, output_activation_max);
+  531:       }
+  532:       for (; i < flat_size; ++i) {
+  533:         const float quotient = numerator / denominator_data[i];
+  534:         output_data[i] = ActivationFunctionWithMinMax(
+  535:             quotient, output_activation_min, output_activation_max);
+  536:       }
+  537: 
+  538:       ++tcn_div_diag_v2::fast_path_hits;
+  539: 
+
+--- SOURCE LINES 579-592 ---
+  579:           const float* input1_data =
+  580:               tflite::micro::GetTensorData<float>(input1);
+  581:           float* output_data =
+  582:               tflite::micro::GetTensorData<float>(output);
+  583: 
+  584:           const int flat_size = output_shape.FlatSize();
+  585: 
+  586:           for (int i = 0; i < flat_size; ++i) {
+  587:             output_data[i] = ActivationFunctionWithMinMax(
+  588:                 input1_data[i] * reciprocal,
+  589:                 output_activation_min,
+  590:                 output_activation_max);
+  591:           }
+  592:           v3_record(1, 0);
+
+===== 3. MVE RECIPROCAL INTRINSIC AVAILABILITY =====
+vrecpeq_f32_OCCURRENCES=0
+vrecpsq_f32_OCCURRENCES=0
+__arm_vrecpe_OCCURRENCES=0
+__arm_vrecps_OCCURRENCES=0
+
+===== 4. HP V39 COMPILER MVE MACROS =====
+PREPROCESS_EXIT=0
+#define __ARM_FEATURE_MVE 3
+
+===== 5. EXISTING V39 OBJECT INSTRUCTIONS =====
+OBJECT_SHA256=d05fc78738f273373e346f78c109eba6c7a80fc127968bd1c591ffdfb3816bc0
+VDIV_F32=10
+MVE_VRECPE=0
+MVE_VRECPS=0
+MVE_VECTOR_LOAD=0
+MVE_VECTOR_STORE=0
+MVE_VECTOR_SELECT=0
+
+SCALAR_DIVISION_INSTRUCTION_CONTEXT:
+  e4:	ee67 7a87 	vmul.f32	s15, s15, s14
+  e8:	ed98 7a03 	vldr	s14, [r8, #12]
+  ec:	ee87 0a27 	vdiv.f32	s0, s14, s15
+  f0:	f109 0118 	add.w	r1, r9, #24
+  f4:	eeb7 0ac0 	vcvt.f64.f32	d0, s0
+  f8:	f109 0014 	add.w	r0, r9, #20
+  40:	ed97 7a00 	vldr	s14, [r7]
+  44:	69a3      	ldr	r3, [r4, #24]
+  46:	eec8 7a07 	vdiv.f32	s15, s16, s14
+  4a:	ed93 7a00 	vldr	s14, [r3]
+  4e:	eef4 7a47 	vcmp.f32	s15, s14
+  52:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 198:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 19c:	d03f      	beq.n	21e <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x21e>
+ 19e:	eec5 7a87 	vdiv.f32	s15, s11, s14
+ 1a2:	eef4 7ae6 	vcmpe.f32	s15, s13
+ 1a6:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 1aa:	f340 826f 	ble.w	68c <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x68c>
+ 3fc:	e6b5      	b.n	16a <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x16a>
+ 3fe:	edd2 6a00 	vldr	s13, [r2]
+ 402:	ee88 5a26 	vdiv.f32	s10, s16, s13
+ 406:	eeb4 5a67 	vcmp.f32	s10, s15
+ 40a:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 40e:	edd2 6a01 	vldr	s13, [r2, #4]
+ 412:	bf48      	it	mi
+ 414:	eeb0 5a67 	vmovmi.f32	s10, s15
+ 418:	eec8 5a26 	vdiv.f32	s11, s16, s13
+ 41c:	eeb4 7a45 	vcmp.f32	s14, s10
+ 420:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 424:	eef4 5a67 	vcmp.f32	s11, s15
+ 436:	bf48      	it	mi
+ 438:	eef0 5a67 	vmovmi.f32	s11, s15
+ 43c:	ee88 6a26 	vdiv.f32	s12, s16, s13
+ 440:	eeb4 7a65 	vcmp.f32	s14, s11
+ 444:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 448:	eeb4 6a67 	vcmp.f32	s12, s15
+ 45a:	bf48      	it	mi
+ 45c:	eeb0 6a67 	vmovmi.f32	s12, s15
+ 460:	eec8 6a24 	vdiv.f32	s13, s16, s9
+ 464:	eeb4 7a46 	vcmp.f32	s14, s12
+ 468:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 46c:	eef4 6a67 	vcmp.f32	s13, s15
+ 4a2:	e78f      	b.n	3c4 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x3c4>
+ 4a4:	ecb4 6a01 	vldmia	r4!, {s12}
+ 4a8:	eec8 6a06 	vdiv.f32	s13, s16, s12
+ 4ac:	eef4 7a66 	vcmp.f32	s15, s13
+ 4b0:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 4b4:	fe77 6aa6 	vselgt.f32	s13, s15, s13
+ 512:	d04f      	beq.n	5b4 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x5b4>
+ 514:	eeb7 6a00 	vmov.f32	s12, #112	; 0x3f800000  1.0
+ 518:	ee86 8a27 	vdiv.f32	s16, s12, s15
+ 51c:	eeb4 8ae6 	vcmpe.f32	s16, s13
+ 520:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 524:	4a2b      	ldr	r2, [pc, #172]	; (5d4 <void tflite::(anonymous namespace)::EvalDiv<float>(TfLiteContext*, TfLiteNode*, TfLiteDivParams*, tflite::(anonymous namespace)::OpDataDiv const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*) [clone .constprop.0]+0x5d4>)
+ 660:	ecf2 6a01 	vldmia	r2!, {s13}
+ 664:	ecb6 7a01 	vldmia	r6!, {s14}
+ 668:	eec6 7a87 	vdiv.f32	s15, s13, s14
+ 66c:	eeb4 8a67 	vcmp.f32	s16, s15
+ 670:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 674:	fe78 7a27 	vselgt.f32	s15, s16, s15
+
+===== 6. PREFLIGHT DECISION =====
+MVE_RECIPROCAL_ESTIMATE_HEADER=False
+MVE_RECIPROCAL_STEP_HEADER=False
+MVE_RECIPROCAL_INTRINSICS=NEEDS_MANUAL_HEADER_REVIEW
+SOURCE_MODIFICATION=NO
+FIRMWARE_REBUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+PREFLIGHT=COMPLETE
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\============================================================
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\PREFLIGHT COMPLETE
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v39_scalar_numerator_mve_preflight_20261230_202534.log
+]3008;start=707594a8-da61-44aa-9c20-63fc1959fc5b;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\============================================================
+]3008;end=707594a8-da61-44aa-9c20-63fc1959fc5b;exit=success\]3008;start=43ad779a-58c3-4d27-b04f-33b43ec700e1;type=shell;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1098326;cwd=/home/user/sdk-alif\[?2004h(.py3.12_venv) ]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

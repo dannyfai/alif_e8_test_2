@@ -1,0 +1,223 @@
+===== V41 CMAKE REGISTRATION DIAGNOSTIC =====
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v41_cmake_registration_diagnostic_20261230_220915.log
+
+===== 1. CMAKE AND BACKUP FILES =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/CMakeLists.txt.before_sha_fix_retry1_20261204_224552.bak
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake
+
+===== 2. ROOT CMAKE CONTENT =====
+     1	cmake_minimum_required(VERSION 3.20.0)
+     2	
+     3	# Ensure the OSPI flash snippet is enabled for external model storage.
+     4	if(NOT ospi-flash IN_LIST SNIPPET)
+     5	    set(SNIPPET ospi-flash ${SNIPPET} CACHE STRING "" FORCE)
+     6	endif()
+     7	
+     8	# Locate MLEK in the current west workspace.
+     9	execute_process(
+    10	    COMMAND west list --format "{abspath}" alif-mlek
+    11	    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    12	    OUTPUT_VARIABLE MLEK_ROOT
+    13	    OUTPUT_STRIP_TRAILING_WHITESPACE
+    14	    RESULT_VARIABLE MLEK_LIST_RESULT
+    15	    ERROR_QUIET
+    16	)
+    17	
+    18	if(MLEK_LIST_RESULT OR NOT EXISTS "${MLEK_ROOT}")
+    19	    message(FATAL_ERROR "alif-mlek west module not found")
+    20	endif()
+    21	
+    22	# MLEK's Zephyr port is a nested module and must be registered explicitly.
+    23	list(APPEND ZEPHYR_EXTRA_MODULES
+    24	    "${MLEK_ROOT}/source/lib/ports/zephyr")
+    25	
+    26	# ---------------------------------------------------------------------------
+    27	# Ethos-U NPU selection
+    28	# This Heat-Stroke model was compiled for Ethos-U55-256 (Vela H256).
+    29	# The requested target must drive both MLEK source generation and Zephyr Kconfig.
+    30	# ---------------------------------------------------------------------------
+    31	if (NOT DEFINED ETHOSU_TARGET_NPU_CONFIG)
+    32	    message(FATAL_ERROR
+    33	        "ETHOSU_TARGET_NPU_CONFIG must be provided. "
+    34	        "Expected ethos-u55-256 for this Heat-Stroke model.")
+    35	endif()
+    36	
+    37	string(TOLOWER "${ETHOSU_TARGET_NPU_CONFIG}" _npu_cfg)
+    38	if (NOT _npu_cfg STREQUAL "ethos-u55-256")
+    39	    message(FATAL_ERROR
+    40	        "Wrong NPU target '${ETHOSU_TARGET_NPU_CONFIG}'. "
+    41	        "This model requires ethos-u55-256.")
+    42	endif()
+    43	
+    44	set(ETHOS_U_NPU_CONFIG_ID "H256")
+    45	set(ETHOS_U_NPU_MEMORY_MODE "Shared_Sram")
+    46	
+    47	# Feed the matching Kconfig choice before find_package(Zephyr).
+    48	set(CONFIG_ARM_ETHOS_U55_256 y
+    49	    CACHE INTERNAL "Select Ethos-U55-256 for Heat-Stroke V6" FORCE)
+    50	
+    51	
+    52	# Force the application-local E8 OSPI overlay.
+    53	set(DTC_OVERLAY_FILE
+    54	    "${CMAKE_CURRENT_SOURCE_DIR}/boards/alif_e8_common.overlay"
+    55	    CACHE STRING "E8 OSPI and external model flash overlay" FORCE)
+    56	
+    57	find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+    58	
+    59	# Fail during configuration if Zephyr did not resolve the same NPU target.
+    60	if (NOT CONFIG_ARM_ETHOS_U55_256)
+    61	    message(FATAL_ERROR "Zephyr did not select CONFIG_ARM_ETHOS_U55_256")
+    62	endif()
+    63	
+    64	if (CONFIG_ARM_ETHOS_U55_128)
+    65	    message(FATAL_ERROR "Unexpected CONFIG_ARM_ETHOS_U55_128 selection")
+    66	endif()
+    67	
+    68	if (NOT "${CONFIG_ARM_ETHOS_U_NPU_NAME}" STREQUAL "ethos-u55-256")
+    69	    message(FATAL_ERROR
+    70	        "Zephyr Ethos-U name mismatch: ${CONFIG_ARM_ETHOS_U_NPU_NAME}")
+    71	endif()
+    72	
+    73	message(STATUS "Verified Zephyr NPU target: ${CONFIG_ARM_ETHOS_U_NPU_NAME}")
+    74	
+    75	project(heatstroke_tcn_v6_multisample_xip)
+    76	
+    77	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-psabi")
+    78	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
+    79	
+    80	set(ML_FRAMEWORK TensorFlowLiteMicro)
+    81	set(MLEK_SCRIPTS_DIR "${MLEK_ROOT}/scripts")
+    82	set(RESOURCES_PATH "${MLEK_ROOT}/resources_downloaded" CACHE PATH
+    83	    "MLEK resources")
+    84	
+    85	setup_source_generator()
+    86	
+    87	set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+    88	set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+    89	file(MAKE_DIRECTORY "${SRC_GEN_DIR}" "${INC_GEN_DIR}")
+    90	
+    91	set(POLYU_MODEL_PATH
+    92	    "/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+    93	
+    94	set(POLYU_MODEL_SHA256_EXPECTED
+    95	    "bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad")
+    96	
+    97	if(NOT EXISTS "${POLYU_MODEL_PATH}")
+    98	    message(FATAL_ERROR "V6 Vela model not found: ${POLYU_MODEL_PATH}")
+    99	endif()
+   100	
+   101	file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+   102	if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+   103	    message(FATAL_ERROR
+   104	        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+   105	endif()
+   106	
+   107	message(STATUS "TCN V6 model: ${POLYU_MODEL_PATH}")
+   108	message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+   109	message(STATUS "Ethos-U config: ${ETHOS_U_NPU_CONFIG_ID}")
+   110	message(STATUS "Ethos-U memory mode: ${ETHOS_U_NPU_MEMORY_MODE}")
+   111	
+   112	generate_model_code(
+   113	    MODEL_PATH "${POLYU_MODEL_PATH}"
+   114	    DESTINATION "${SRC_GEN_DIR}"
+   115	    NAMESPACE "arm" "app" "polyu_heatstroke"
+   116	)
+   117	
+   118	get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+   119	set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+   120	set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+   121	
+   122	target_include_directories(app PRIVATE
+   123	    "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+   124	    "${INC_GEN_DIR}"
+   125	)
+   126	
+   127	target_compile_definitions(app PRIVATE
+   128	    ACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ
+   129	)
+   130	
+   131	target_sources(app PRIVATE
+   132	    src/Main.cc
+   133	    src/MainLoop.cc
+   134	    src/MultisampleDataPack.cc
+   135	    src/TcnV6Model.cc
+   136	    "${POLYU_MODEL_CPP}"
+   137	)
+   138	
+   139	target_link_libraries(app PRIVATE
+   140	    mlek::ml_framework_impl
+   141	)
+   142	
+   143	# Restore the previously validated V31 CPU kernel implementations.
+   144	include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/heatstroke_v31_kernel_overrides.cmake")
+   145	
+   146	
+   147	# HEATSTROKE_V32_TRANSPOSE_OVERRIDE_INCLUDE
+   148	include("${CMAKE_CURRENT_LIST_DIR}/heatstroke_v32_transpose_override.cmake")
+
+===== 3. SOURCE-REPLACEMENT AND TFLM REGISTRATION REFERENCES =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/CMakeLists.txt:131:target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake:5:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake:10:if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake:19:    message(FATAL_ERROR "V32: replacement TRANSPOSE source missing")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake:49:    modules__tflite-micro SOURCES)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake:63:       "/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose\\.cc$")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake:87:set_property(TARGET modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake:91:target_sources(modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake:96:    modules__tflite-micro SOURCES)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/heatstroke_v32_transpose_override.cmake:105:       "/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose\\.cc$")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:1:# V31 optimized TFLM source replacements for Heat-Stroke TCN V6.
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:4:# Only the TFLM source files listed below are replaced. The board, NPU target,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:8:if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:10:        "V31 port: target modules__tflite-micro does not exist")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:13:function(heatstroke_v31_replace_tflm_source original_suffix replacement_path label)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:19:    if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:21:            "V31 port: modules__tflite-micro target does not exist")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:24:    get_target_property(_all_sources modules__tflite-micro SOURCES)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:25:    get_target_property(_target_source_dir modules__tflite-micro SOURCE_DIR)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:29:            "V31 port: modules__tflite-micro has no SOURCES property")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:124:        TARGET modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:128:    target_sources(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:129:        modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:133:    get_target_property(_new_sources modules__tflite-micro SOURCES)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:154:        if("${_source_norm}" STREQUAL "${_replacement_norm}")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:180:endfunction()
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:187:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:188:    "/tensorflow/lite/micro/kernels/reduce_common.cc" "${_hs_v31}/reduce_common.cc" "MEAN")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:190:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:191:    "/tensorflow/lite/micro/kernels/mirror_pad.cc" "${_hs_v31}/mirror_pad.cc" "MIRROR_PAD")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:193:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:194:    "/tensorflow/lite/micro/kernels/mul.cc" "${_hs_v31}/mul.cc" "MUL")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:196:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:197:    "/tensorflow/lite/micro/kernels/comparisons.cc" "${_hs_v31}/comparisons.cc" "COMPARISONS")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:199:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:200:    "/tensorflow/lite/micro/kernels/exp.cc" "${_hs_v31}/exp.cc" "EXP")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:202:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:203:    "/tensorflow/lite/micro/kernels/dequantize.cc" "${_hs_v31}/dequantize.cc" "DEQUANTIZE")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:205:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:206:    "/tensorflow/lite/micro/kernels/add.cc" "${_hs_v31}/add.cc" "ADD")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:208:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:209:    "/tensorflow/lite/micro/kernels/sub.cc" "${_hs_v31}/sub.cc" "SUB")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:211:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:212:    "/tensorflow/lite/micro/kernels/quantize_common.cc" "${_hs_v31}/quantize_common.cc" "QUANTIZE")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:214:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:215:    "/tensorflow/lite/micro/kernels/div.cc" "${_hs_v19}/div.cc" "DIV")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:217:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:218:    "/tensorflow/lite/micro/micro_interpreter_graph.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:222:heatstroke_v31_replace_tflm_source(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake:223:    "/tensorflow/lite/micro/kernels/ethos_u/ethosu.cc"
+
+===== 4. SELECT SOURCE PATCH STATUS =====
+ERROR: upstream or cloned select.cc missing
+
+===== 5. CMAKE BACKUP COMPARISON =====
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/CMakeLists.txt
+f50053bd36267c3534c8e4df0bef620c429174488fb7860e7d1d67bcc3ee5dc3  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/CMakeLists.txt
+--- /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/CMakeLists.txt.before_sha_fix_retry1_20261204_224552.bak
+192827f689172ae2eec62a8ce24199204070d05b75a49bed11f25bc5ce904334  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/CMakeLists.txt.before_sha_fix_retry1_20261204_224552.bak
+
+===== DIAGNOSTIC COMPLETE =====
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v41_cmake_registration_diagnostic_20261230_220915.log

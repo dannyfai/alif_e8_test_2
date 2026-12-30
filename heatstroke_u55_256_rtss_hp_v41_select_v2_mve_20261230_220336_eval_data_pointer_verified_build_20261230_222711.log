@@ -1,0 +1,194 @@
+============================================================
+V41 SELECT_V2 — VERIFIED EVAL TENSOR POINTER FIX
+============================================================
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336
+FLASH=NO
+OSPI1_WRITE=NO
+ERASE=NO
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/source_v19/select.cc
+[PASS] /home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/core/c/common.h
+[PASS] /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/build.ninja
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v40_2_div_scalar_numerator_mve_actual_20261230_213155/source_v19/div.cc
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v40_2_div_scalar_numerator_mve_actual_20261230_213155/src/MainLoop.cc
+[PASS] /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v40_2_div_scalar_numerator_mve_actual_20261230_213155/zephyr/zephyr.bin
+
+===== 1. VERIFY V40.2 BASELINE =====
+[PASS] V40.2 BASELINE VERIFIED
+
+===== 2. VERIFY REAL SDK POINTER DECLARATIONS =====
+[PASS] TfLitePtrUnion contains void* data
+[PASS] TfLiteEvalTensor contains TfLitePtrUnion data
+CORE_HEADER_SHA256=21ac2ebaeb10d96248509f15aaa15b9488b206b5ba2658dda94ad8b1c235e967
+
+===== 3. PATCH FOUR V41 DATA POINTERS =====
+[PASS] Patched: const bool* condition_data = static_cast<const bool*>(input_condition->data.data);
+[PASS] Patched: const float* x_data = static_cast<const float*>(input_x->data.data);
+[PASS] Patched: const float* y_data = static_cast<const float*>(input_y->data.data);
+[PASS] Patched: float* output_data = static_cast<float*>(output->data.data);
+SELECT_SOURCE_BYTES= 10595
+SELECT_SOURCE_SHA256= b762af3d7c658d0ae2d71314b81a9dc288ad9394824efba755b8407f88b36fad
+
+===== 4. VERIFY PATCH BEFORE COMPILATION =====
+165:HeatstrokeV41SelectV2MveFastpath(
+193:  const bool* condition_data = static_cast<const bool*>(input_condition->data.data);
+194:  const float* x_data = static_cast<const float*>(input_x->data.data);
+195:  const float* y_data = static_cast<const float*>(input_y->data.data);
+196:  float* output_data = static_cast<float*>(output->data.data);
+198:  if (condition_data == nullptr || x_data == nullptr ||
+199:      y_data == nullptr || output_data == nullptr) {
+262:  if (HeatstrokeV41SelectV2MveFastpath(
+
+===== 5. RESUME EXISTING BUILD — NO CLEAN =====
+[1/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_f32.c.obj
+[2/90] Building C object modules/alif/drivers/ospi/CMakeFiles/..__modules__hal__alif__drivers__ospi.dir/src/ospi.c.obj
+[3/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_init_f64.c.obj
+[4/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_q31.c.obj
+[5/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_init_f16.c.obj
+[6/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_q15.c.obj
+[7/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_init_f32.c.obj
+[8/90] Building C object modules/alif/drivers/ospi/CMakeFiles/..__modules__hal__alif__drivers__ospi.dir/src/ospi_hal.c.obj
+[9/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_cfft_radix8_f16.c.obj
+[10/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_f16.c.obj
+[11/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init_static.c.obj
+[12/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_init_q15.c.obj
+[13/90] Building C object modules/alif/drivers/ethos_u/CMakeFiles/..__modules__hal__alif__drivers__ethos_u.dir/src/ethosu_callback.c.obj
+[14/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_rfft_fast_init_f16.c.obj
+[15/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_f16.c.obj
+[16/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[17/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[18/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[19/90] Building C object modules/cmsis-dsp/CMakeFiles/modules__cmsis-dsp.dir/home/user/sdk-alif/modules/lib/cmsis-dsp/Source/TransformFunctions/arm_mfcc_init_q31.c.obj
+[20/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[21/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[22/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[23/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[24/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj
+[25/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[26/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[27/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[28/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[29/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[30/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[31/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[32/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj
+[33/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[34/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[35/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[36/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[37/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[38/90] Building C object zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj
+[39/90] Linking C static library zephyr/arch/common/libarch__common.a
+[40/90] Linking C static library zephyr/arch/arch/arm/core/libarch__arm__core.a
+[41/90] Linking C static library zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+[42/90] Linking C static library zephyr/libzephyr.a
+[43/90] Linking C static library zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a
+[44/90] Linking C static library zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a
+[45/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[46/90] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a
+[47/90] Linking C static library zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a
+[48/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj
+[49/90] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a
+[50/90] Linking C static library zephyr/lib/libc/picolibc/liblib__libc__picolibc.a
+[51/90] Linking C static library zephyr/drivers/console/libdrivers__console.a
+[52/90] Linking C static library zephyr/drivers/ipm/libdrivers__ipm.a
+[53/90] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[54/90] Linking C static library zephyr/drivers/flash/libdrivers__flash.a
+[55/90] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[56/90] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[57/90] Linking C static library zephyr/drivers/serial/libdrivers__serial.a
+[58/90] Linking C static library modules/alif/drivers/ospi/lib..__modules__hal__alif__drivers__ospi.a
+[59/90] Linking C static library modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a
+[60/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/events.c.obj
+[61/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj
+[62/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/pipe.c.obj
+[63/90] Linking C static library modules/cmsis-dsp/libmodules__cmsis-dsp.a
+[64/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[65/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[66/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[67/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[68/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[69/90] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[70/90] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/ImageUtils.cc.obj
+[71/90] Linking C static library zephyr/kernel/libkernel.a
+[72/90] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/AudioRenderUtils.cc.obj
+[73/90] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/Classifier.cc.obj
+[74/90] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/MelSpectrogram.cc.obj
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc: In member function 'std::string arm::app::audio::MelSpecParams::Str() const':
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc:58:19: warning: implicit conversion from 'const float' to 'double' when passing argument to function [-Wdouble-promotion]
+   58 |             this->m_samplingFreq, this->m_numFbankBins, this->m_melLoFreq,
+      |             ~~~~~~^~~~~~~~~~~~~~
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc:58:63: warning: implicit conversion from 'const float' to 'double' when passing argument to function [-Wdouble-promotion]
+   58 |             this->m_samplingFreq, this->m_numFbankBins, this->m_melLoFreq,
+      |                                                         ~~~~~~^~~~~~~~~~~
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc:59:19: warning: implicit conversion from 'const float' to 'double' when passing argument to function [-Wdouble-promotion]
+   59 |             this->m_melHiFreq, this->m_frameLen, this->m_useHtkMethod ? "yes" : "no",
+      |             ~~~~~~^~~~~~~~~~~
+/home/user/sdk-alif/modules/alif-mlek/source/lib/mlek/common/MelSpectrogram.cc:60:19: warning: implicit conversion from 'const float' to 'double' when passing argument to function [-Wdouble-promotion]
+   60 |             this->m_melEnergyMin);
+      |             ~~~~~~^~~~~~~~~~~~~~
+[75/90] Building CXX object modules/mlek/mlek/mlek/math/CMakeFiles/arm_math.dir/PlatformMath.cc.obj
+[76/90] Linking CXX static library modules/mlek/mlek/mlek/math/libarm_math.a
+[77/90] Building CXX object modules/mlek/mlek/mlek/common/CMakeFiles/common_api.dir/Mfcc.cc.obj
+[78/90] Linking CXX static library modules/mlek/mlek/mlek/common/libcommon_api.a
+[79/90] Building C object modules/alif/se_services/CMakeFiles/..__modules__hal__alif__se_services.dir/zephyr/src/se_service.c.obj
+[80/90] Linking C static library modules/alif/se_services/lib..__modules__hal__alif__se_services.a
+[81/90] Building CXX object modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/source_v19/select.cc.obj
+[82/90] Linking CXX static library modules/tflite-micro/libmodules__tflite-micro.a
+[83/90] Linking CXX static library modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a
+[84/90] Linking CXX static library app/libapp.a
+[85/90] Linking CXX executable zephyr/zephyr_pre0.elf
+[86/90] Generating linker.cmd
+[87/90] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[88/90] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[89/90] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[90/90] Linking CXX executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      166280 B      3584 KB      4.53%
+             RAM:       87448 B         1 MB      8.34%
+           SRAM0:       2560 KB         4 MB     62.50%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM1:          0 GB         4 MB      0.00%
+           OSPI1:     9690064 B        64 MB     14.44%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/zephyr/zephyr.elf for board: alif_e8_dk
+[PASS] V41 BUILD COMPLETED
+BIN=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/zephyr/zephyr.bin
+BIN_BYTES=166280
+BIN_SHA256=73ead4f42d231b71fbec73f7fc5e381a73e7eee36de5fed1e7d0b63389784b90
+
+===== 6. AUDIT SELECT MVE ASSEMBLY =====
+[PASS] select.cc assembly generated
+[PASS] Assembly contains vldrb
+[PASS] Assembly contains vldrw
+[PASS] Assembly contains vstrw
+[PASS] Assembly contains vcmpeq
+[PASS] Assembly contains vpsel
+ASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336_artifacts/select_v41_compiler.s
+ASSEMBLY_SHA256=7cafed4c0f731ec0598adb0b0d78eb6f7dbe43b07f3e256cdb5b9a4d1dea40ca
+
+===== 7. VERIFY LINKED FASTPATH AND ELF ATTRIBUTES =====
+  Tag_MVE_arch: MVE Integer and FP
+[PASS] ELF MVE attributes present
+80211660 t tflite::(anonymous namespace)::HeatstrokeV41SelectV2MveFastpath(TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*, bool)
+20002854 b tflite::(anonymous namespace)::HeatstrokeV41SelectV2MveFastpath(TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*, bool)::calls
+20002850 b tflite::(anonymous namespace)::HeatstrokeV41SelectV2MveFastpath(TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor const*, TfLiteEvalTensor*, bool)::vectors
+[PASS] V41 fastpath linked
+[PASS] SELECT replacement present in linker map
+
+===== 8. FINAL V40.2 BASELINE INTEGRITY =====
+[PASS] V40.2 BASELINE UNCHANGED
+
+============================================================
+V41 BUILD AND STATIC MVE AUDIT: PASS
+============================================================
+FIRMWARE=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/zephyr/zephyr.bin
+FIRMWARE_BYTES=166280
+FIRMWARE_SHA256=73ead4f42d231b71fbec73f7fc5e381a73e7eee36de5fed1e7d0b63389784b90
+FLASH=NO
+OSPI1_WRITE=NO
+ERASE=NO
+RESULT=PASS
+
+SCRIPT_EXIT_CODE=0
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336_eval_data_pointer_verified_build_20261230_222711.log

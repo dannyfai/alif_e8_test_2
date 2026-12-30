@@ -1,0 +1,446 @@
+============================================================
+V41 QUANTIZE — READ-ONLY SOURCE AND OBJECT AUDIT
+============================================================
+APP=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336
+BUILD=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336
+SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/source_v31/quantize_common.cc
+MODEL=/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+READ_ONLY=YES
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+ERASE=NO
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/source_v31/quantize_common.cc
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/cmake/heatstroke_v31_kernel_overrides.cmake
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/CMakeLists.txt
+[PASS] /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/compile_commands.json
+[PASS] /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/zephyr/zephyr.elf
+[PASS] /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/zephyr/zephyr.map
+[PASS] /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/zephyr/zephyr.bin
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v40_2_div_scalar_numerator_mve_actual_20261230_213155/source_v19/div.cc
+[PASS] /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v40_2_div_scalar_numerator_mve_actual_20261230_213155/zephyr/zephyr.bin
+[PASS] /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objdump
+[PASS] /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm
+
+===== 1. VERIFY V41 AND V40.2 FIRMWARE IDENTITIES =====
+V41_FIRMWARE_SHA256=73ead4f42d231b71fbec73f7fc5e381a73e7eee36de5fed1e7d0b63389784b90
+V40_2_FIRMWARE_SHA256=42aa257a063c02702c4c39e60d4038d9b8acbafa328662b8fd1377bdfcd6aebe
+MODEL_SHA256=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+QUANTIZE_SOURCE_SHA256=83a4d6dd466ef39e160e457704a934c681cac280870e8c8dfd69a52a5ee5a9b5
+[PASS] V41, V40.2 AND MODEL IDENTITIES
+
+===== 2. VERIFY CMAKE QUANTIZE SOURCE REGISTRATION =====
+209-    "/tensorflow/lite/micro/kernels/sub.cc" "${_hs_v31}/sub.cc" "SUB")
+210-
+211-heatstroke_v31_replace_tflm_source(
+212:    "/tensorflow/lite/micro/kernels/quantize_common.cc" "${_hs_v31}/quantize_common.cc" "QUANTIZE")
+213-
+214-heatstroke_v31_replace_tflm_source(
+215-    "/tensorflow/lite/micro/kernels/div.cc" "${_hs_v19}/div.cc" "DIV")
+144:include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/heatstroke_v31_kernel_overrides.cmake")
+[PASS] V31 QUANTIZE OVERRIDE REGISTERED
+
+===== 3. INSPECT EXISTING V26 FASTPATH AND DISPATCH =====
+
+========================================================================
+EXISTING V26 MVE HELPER
+========================================================================
+  117: static bool HeatstrokeV26QuantizeMveFastpath(
+  118:     TfLiteNode* node,
+  119:     const TfLiteEvalTensor* input,
+  120:     TfLiteEvalTensor* output,
+  121:     const OpDataQuantizeReference* data) {
+  122: 
+  123:   constexpr int kInputTensorIndex = 187;
+  124:   constexpr int kOutputTensorIndex = 188;
+  125:   constexpr int kElementCount = 116480;
+  126:   constexpr float kExpectedScale = 0.04851965978741646f;
+  127:   constexpr float kBoundaryGuard = 5.0e-5f;
+  128: 
+  129:   if (node == nullptr || node->inputs == nullptr ||
+  130:       node->outputs == nullptr ||
+  131:       node->inputs->size != 1 || node->outputs->size != 1) {
+  132:     return false;
+  133:   }
+  134: 
+  135:   if (node->inputs->data[0] != kInputTensorIndex ||
+  136:       node->outputs->data[0] != kOutputTensorIndex) {
+  137:     return false;
+  138:   }
+  139: 
+  140:   if (input == nullptr || output == nullptr ||
+  141:       input->dims == nullptr || output->dims == nullptr ||
+  142:       input->type != kTfLiteFloat32 ||
+  143:       output->type != kTfLiteInt8) {
+  144:     return false;
+  145:   }
+  146: 
+  147:   if (input->dims->size != 3 || output->dims->size != 3 ||
+  148:       input->dims->data[0] != 1 ||
+  149:       input->dims->data[1] != 910 ||
+  150:       input->dims->data[2] != 128 ||
+  151:       output->dims->data[0] != 1 ||
+  152:       output->dims->data[1] != 910 ||
+  153:       output->dims->data[2] != 128) {
+  154:     return false;
+  155:   }
+  156: 
+  157:   if (data->quantization_params.zero_point != 0 ||
+  158:       data->quantization_params.scale !=
+  159:           static_cast<double>(kExpectedScale)) {
+  160:     return false;
+  161:   }
+  162: 
+  163:   const float* input_data =
+  164:       tflite::micro::GetTensorData<float>(input);
+  165:   int8_t* output_data =
+  166:       tflite::micro::GetTensorData<int8_t>(output);
+  167: 
+  168:   if (input_data == nullptr || output_data == nullptr) {
+  169:     return false;
+  170:   }
+  171: 
+  172:   const float scale =
+  173:       static_cast<float>(data->quantization_params.scale);
+  174: 
+  175:   if (!(scale > 0.0f) || !std::isfinite(scale)) {
+  176:     return false;
+  177:   }
+  178: 
+  179:   const float inverse_scale = 1.0f / scale;
+  180:   const float32x4_t inverse_vector = vdupq_n_f32(inverse_scale);
+  181: 
+  182:   const float32x4_t zero_f = vdupq_n_f32(0.0f);
+  183:   const float32x4_t lower_boundary = vdupq_n_f32(-128.5f);
+  184:   const float32x4_t upper_boundary = vdupq_n_f32(127.5f);
+  185:   const float32x4_t half = vdupq_n_f32(0.5f);
+  186:   const float32x4_t guard_vector = vdupq_n_f32(kBoundaryGuard);
+  187: 
+  188:   const int32x4_t one_i = vdupq_n_s32(1);
+  189:   const int32x4_t zero_i = vdupq_n_s32(0);
+  190:   const float32x4_t max_finite =
+  191:       vdupq_n_f32(0x1.fffffep+127f);
+  192: 
+  193:   static_assert((kElementCount % 4) == 0,
+  194:                 "V25 scatter store requires complete four-lane groups");
+  195: 
+  196:   alignas(16) static const uint32_t kByteOffsetsData[4] = {
+  197:       0U, 1U, 2U, 3U
+  198:   };
+  199:   const uint32x4_t byte_offsets = vld1q_u32(kByteOffsetsData);
+  200: 
+  201: 
+  202: 
+  203: 
+  204:   
+  205:   for (int i = 0; i < kElementCount; i += 4) {
+  206:     const float32x4_t values = vld1q_f32(input_data + i);
+  207:     const float32x4_t approximate =
+  208:         vmulq_f32(values, inverse_vector);
+  209: 
+  210:     // Vector finite checks replace four scalar std::isfinite calls.
+  211:     // abs(x) <= FLT_MAX is true for every finite float, including
+  212:     // the largest finite value, and false for NaN or either infinity.
+  213:     const mve_pred16_t input_finite_mask =
+  214:         vcmpleq_f32(vabsq_f32(values), max_finite);
+  215:     const mve_pred16_t approximate_finite_mask =
+  216:         vcmpleq_f32(vabsq_f32(approximate), max_finite);
+  217:     const mve_pred16_t finite_mask =
+  218:         static_cast<mve_pred16_t>(
+  219:             input_finite_mask & approximate_finite_mask);
+  220:     const int32x4_t finite_flags_vector =
+  221:         vpselq_s32(one_i, zero_i, finite_mask);
+  222: 
+  223:     if (vaddvq_s32(finite_flags_vector) != 4) {
+  224:       return false;
+  225:     }
+  226: 
+  227:     const mve_pred16_t lower_mask =
+  228:         vcmpleq_f32(approximate, lower_boundary);
+  229:     const mve_pred16_t upper_mask =
+  230:         vcmpleq_f32(upper_boundary, approximate);
+  231: 
+  232:     const mve_pred16_t unsaturated_mask =
+  233:         static_cast<mve_pred16_t>(~(lower_mask | upper_mask));
+  234: 
+  235:     // Keep out-of-range lanes away from VCVTA.
+  236:     const float32x4_t safe_q =
+  237:         vpselq_f32(approximate, zero_f, unsaturated_mask);
+  238: 
+  239:     const int32x4_t rounded = vcvtaq_s32_f32(safe_q);
+  240:     const float32x4_t rounded_float = vcvtq_f32_s32(rounded);
+  241: 
+  242:     // Retain V21's vectorized distance-to-half-integer test.
+  243:     const float32x4_t delta =
+  244:         vsubq_f32(safe_q, rounded_float);
+  245:     const float32x4_t absolute_delta = vabsq_f32(delta);
+  246:     const float32x4_t distance_to_boundary =
+  247:         vsubq_f32(half, absolute_delta);
+  248: 
+  249:     const mve_pred16_t fallback_mask =
+  250:         vcmpleq_f32(distance_to_boundary, guard_vector);
+  251: 
+  252:     const int32x4_t fallback_flags_vector =
+  253:         vpselq_s32(one_i, zero_i, fallback_mask);
+  254: 
+  255:     int32_t fallback_flags[4];
+  256:     vst1q_s32(fallback_flags, fallback_flags_vector);
+  257: 
+  258:     // Select saturation endpoints before direct byte storage.
+  259:     int32x4_t quantized = vpselq_s32(
+  260:         vdupq_n_s32(-128), rounded, lower_mask);
+  261: 
+  262:     quantized = vpselq_s32(
+  263:         vdupq_n_s32(127), quantized, upper_mask);
+  264: 
+  265:     // Directly scatter the low byte of each INT32 lane to:
+  266:     // output[i+0], output[i+1], output[i+2], output[i+3].
+  267:     // No intermediate INT16/INT8 narrowing or lane repacking.
+  268:     vstrbq_scatter_offset_s32(
+  269:         output_data + i, byte_offsets, quantized);
+  270: 
+  271:     // Count saturated and fallback lanes using vector reductions.
+  272:     // Saturated lanes were replaced by zero in safe_q, so they cannot
+  273:     // be marked as half-integer fallback lanes.
+  274:     const mve_pred16_t saturated_mask =
+  275:         static_cast<mve_pred16_t>(lower_mask | upper_mask);
+  276:     const int32x4_t saturated_flags_vector =
+  277:         vpselq_s32(one_i, zero_i, saturated_mask);
+  278: 
+  279:     const int32_t fallback_count =
+  280:         vaddvq_s32(fallback_flags_vector);
+  281: 
+  282: if (fallback_count < 0 || fallback_count > 4) {
+  283:       return false;
+  284:     }
+  285: 
+  286:     // Only enter the scalar lane loop when at least one of the four
+  287:     // values needs the exact divide-and-round fallback.
+  288:     if (fallback_count != 0) {
+  289:       int32_t fallback_flags[4];
+  290:       vst1q_s32(fallback_flags, fallback_flags_vector);
+  291: 
+  292:       int32_t processed_fallbacks = 0;
+  293: 
+  294:       for (int lane = 0; lane < 4; ++lane) {
+  295:         if (fallback_flags[lane] == 0) {
+  296:           continue;
+  297:         }
+  298: 
+  299:         const int index = i + lane;
+  300:         const float exact_q = input_data[index] / scale;
+  301: 
+  302:         if (!std::isfinite(exact_q)) {
+  303:           return false;
+  304:         }
+  305: 
+  306:         int32_t exact_value =
+  307:             static_cast<int32_t>(TfLiteRound(exact_q)) +
+  308:             data->quantization_params.zero_point;
+  309: 
+  310:         if (exact_value < -128) exact_value = -128;
+  311:         if (exact_value > 127) exact_value = 127;
+  312: 
+  313:         output_data[index] = static_cast<int8_t>(exact_value);
+  314:         ++processed_fallbacks;
+  315:       }
+  316: 
+  317:       if (processed_fallbacks != fallback_count) {
+  318:         return false;
+  319:       }
+  320:     }
+  321: 
+  322:     // Bookkeeping is now performed once per vector rather than once
+  323:     // per lane. The fallback statistic is committed after correction.
+  324: 
+  325:   }
+  326: 
+  327: 
+  328:   return true;
+  329: }
+  330: #endif
+  331: 
+
+========================================================================
+EXISTING QUANTIZE DISPATCH
+========================================================================
+  324: 
+  325:   }
+  326: 
+  327: 
+  328:   return true;
+  329: }
+  330: #endif
+  331: 
+  332: TfLiteStatus EvalQuantizeReference(TfLiteContext* context, TfLiteNode* node) {
+  333:   TFLITE_DCHECK(node->user_data != nullptr);
+  334:   auto* data = static_cast<OpDataQuantizeReference*>(node->user_data);
+  335: 
+  336:   const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
+  337:   TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
+  338: 
+  339:   if (input->type == kTfLiteFloat32) {
+  340:     switch (output->type) {
+  341:       case kTfLiteInt8:
+  342: #if defined(__ARM_FEATURE_MVE) && ((__ARM_FEATURE_MVE & 2) != 0)
+  343:         if (HeatstrokeV26QuantizeMveFastpath(
+  344:                 node, input, output, data)) {
+  345:           break;
+  346:         }
+  347: #endif
+  348:         // All non-target cases and unsafe inputs retain exact reference.
+  349:         reference_ops::AffineQuantize(
+  350:             data->quantization_params, tflite::micro::GetTensorShape(input),
+  351:             tflite::micro::GetTensorData<float>(input),
+  352:             tflite::micro::GetTensorShape(output),
+  353:             tflite::micro::GetTensorData<int8_t>(output));
+  354:         break;
+  355:       case kTfLiteInt16:
+  356:         reference_ops::AffineQuantize(
+  357:             data->quantization_params, tflite::micro::GetTensorShape(input),
+  358:             tflite::micro::GetTensorData<float>(input),
+  359:             tflite::micro::GetTensorShape(output),
+  360:             tflite::micro::GetTensorData<int16_t>(output));
+  361:         return kTfLiteOk;
+  362:       default:
+  363:         MicroPrintf("Input %s, output %s not supported.",
+  364:                     TfLiteTypeGetName(input->type),
+  365:                     TfLiteTypeGetName(output->type));
+  366:         return kTfLiteError;
+  367:     }
+  368:   } else if (input->type == kTfLiteInt32) {
+  369:     size_t size = ElementCount(*input->dims);
+  370:     switch (output->type) {
+
+V26_HELPER_START_LINE= 117
+V26_HELPER_END_LINE= 331
+V26_REFERENCE_DISPATCH_LINE= 343
+V26_HELPER_COUNT= 2
+
+===== 4. CHECK COMPILE DATABASE ROUTE =====
+[PASS] Exactly one QUANTIZE source compile entry
+COMPILE_DIRECTORY= /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336
+QUANTIZE_OBJECT= /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/source_v31/quantize_common.cc.obj
+OBJECT_BYTES= 105820
+OBJECT_SHA256= db0c1ee740c8f9dc950b9b22b17a99b4140fa4ebe2e1a5d38b0a6516fc0e7171
+
+===== 5. DISASSEMBLE ACTUAL V41 QUANTIZE OBJECT =====
+DISASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336_quantize_audit/quantize_v41_object.disasm
+SYMBOLS=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336_quantize_audit/quantize_v41_object.symbols
+7:00000000 T tflite::EvalQuantizeReference(TfLiteContext*, TfLiteNode*)
+14:00000000 r tflite::HeatstrokeV26QuantizeMveFastpath(TfLiteNode*, TfLiteEvalTensor const*, TfLiteEvalTensor*, tflite::OpDataQuantizeReference const*)::kByteOffsetsData
+
+===== 6. COUNT EXISTING MVE AND SCALAR INSTRUCTIONS =====
+VLDRW_COUNT=0
+VMUL_COUNT=1
+VCVTA_COUNT=1
+VCMP_COUNT=2
+VPSEL_COUNT=0
+VSTRB_COUNT=0
+VADDV_COUNT=0
+SCALAR_DIVIDE_COUNT=4
+SCALAR_LOAD_COUNT=170
+SCALAR_STORE_COUNT=42
+BRANCH_COUNT=129
+DISASSEMBLY_BYTES= 40711
+
+===== 7. QUANTIZE TARGETS TO ADDRESS IN V42 =====
+MODEL_SHA256=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+
+TARGET_NODE=73
+INPUT_TENSOR=121
+OUTPUT_TENSOR=122
+SHAPE=[1,906,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.055356524884700775
+
+TARGET_NODE=142
+INPUT_TENSOR=231
+OUTPUT_TENSOR=232
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.2410353571176529
+
+TARGET_NODE=148
+INPUT_TENSOR=239
+OUTPUT_TENSOR=240
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.26148852705955505
+
+TARGET_NODE=154
+INPUT_TENSOR=247
+OUTPUT_TENSOR=248
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.3445577919483185
+
+TARGET_NODE=160
+INPUT_TENSOR=255
+OUTPUT_TENSOR=256
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.44952285289764404
+
+TARGET_NODE=166
+INPUT_TENSOR=263
+OUTPUT_TENSOR=264
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.5538598895072937
+
+TARGET_NODE=172
+INPUT_TENSOR=271
+OUTPUT_TENSOR=272
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.686407744884491
+
+TARGET_NODE=178
+INPUT_TENSOR=279
+OUTPUT_TENSOR=280
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.686407744884491
+
+TARGET_NODE=184
+INPUT_TENSOR=287
+OUTPUT_TENSOR=288
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.737893283367157
+
+TARGET_NODE=190
+INPUT_TENSOR=295
+OUTPUT_TENSOR=296
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.8709135055541992
+
+TARGET_NODE=196
+INPUT_TENSOR=303
+OUTPUT_TENSOR=304
+SHAPE=[1,900,32]
+INPUT=FLOAT32 OUTPUT=INT8 ZERO_POINT=0
+SCALE=0.9981051087379456
+
+===== 8. FINAL BASELINE PROTECTION =====
+[PASS] V40.2 BASELINE UNCHANGED
+[PASS] V41 FIRMWARE UNCHANGED
+
+============================================================
+V41 QUANTIZE READ-ONLY AUDIT COMPLETE
+============================================================
+SOURCE_SHA256=83a4d6dd466ef39e160e457704a934c681cac280870e8c8dfd69a52a5ee5a9b5
+OBJECT=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336/source_v31/quantize_common.cc.obj
+OBJECT_SHA256=db0c1ee740c8f9dc950b9b22b17a99b4140fa4ebe2e1a5d38b0a6516fc0e7171
+DISASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336_quantize_audit/quantize_v41_object.disasm
+READ_ONLY=YES
+BUILD=NO
+FLASH=NO
+OSPI1_WRITE=NO
+RESULT=PASS
+
+SCRIPT_EXIT_CODE=0
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_u55_256_rtss_hp_v41_select_v2_mve_20261230_220336_quantize_audit_20261230_225241.log

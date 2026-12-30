@@ -1,0 +1,81 @@
+============================================================
+V39 DIV OBJECT — MVE FORENSIC AUDIT
+============================================================
+OBJECT=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir//home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656/source_v19/div.cc.obj
+DISASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656_artifacts/div_v39_object_disassembly_forensic_20261230_190258.txt
+FLASH=NO
+OSPI1_WRITE=NO
+
+===== 1. VERIFY SOURCE AND OBJECT HASHES =====
+2bca265381daba9d340f3ef4b5f6712c536415577a24aad477780e0bb64d5700  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656/source_v19/div.cc
+d05fc78738f273373e346f78c109eba6c7a80fc127968bd1c591ffdfb3816bc0  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656/modules/tflite-micro/CMakeFiles/modules__tflite-micro.dir//home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656/source_v19/div.cc.obj
+
+===== 2. GENERATE COMPLETE OBJECT DISASSEMBLY =====
+OBJDUMP_EXIT_CODE=0
+[PASS] Object disassembly generated.
+DISASSEMBLY_BYTES=156768
+
+===== 3. COUNT MVE INSTRUCTIONS WITH BROAD MATCHING =====
+VECTOR_LOAD_COUNT=0
+VECTOR_STORE_COUNT=0
+VECTOR_SELECT_COUNT=0
+PREDICATION_COUNT=0
+VECTOR_MULTIPLY_COUNT=3
+  e4:	ee67 7a87 	vmul.f32	s15, s15, s14
+  1d8:	ff06 6d50 	vmul.f32	q3, q3, q0
+  58e:	ee68 7a27 	vmul.f32	s15, s16, s15
+VECTOR_COMPARE_COUNT=28
+  4e:	eef4 7a47 	vcmp.f32	s15, s14
+  62:	eeb4 8ae7 	vcmpe.f32	s16, s15
+  180:	eeb4 7ae6 	vcmpe.f32	s14, s13
+  18a:	eeb4 7ac6 	vcmpe.f32	s14, s12
+  194:	eeb5 7a40 	vcmp.f32	s14, #0.0
+  1a2:	eef4 7ae6 	vcmpe.f32	s15, s13
+  1ae:	eef4 7ac6 	vcmpe.f32	s15, s12
+  1ba:	eef5 7a40 	vcmp.f32	s15, #0.0
+  406:	eeb4 5a67 	vcmp.f32	s10, s15
+  41c:	eeb4 7a45 	vcmp.f32	s14, s10
+  424:	eef4 5a67 	vcmp.f32	s11, s15
+  440:	eeb4 7a65 	vcmp.f32	s14, s11
+  448:	eeb4 6a67 	vcmp.f32	s12, s15
+  464:	eeb4 7a46 	vcmp.f32	s14, s12
+  46c:	eef4 6a67 	vcmp.f32	s13, s15
+  480:	eeb4 7a66 	vcmp.f32	s14, s13
+  4ac:	eef4 7a66 	vcmp.f32	s15, s13
+  4b8:	eeb4 7a66 	vcmp.f32	s14, s13
+  4f2:	eef4 7ae6 	vcmpe.f32	s15, s13
+  500:	eef4 7ac7 	vcmpe.f32	s15, s14
+  50a:	eef5 7a40 	vcmp.f32	s15, #0.0
+  51c:	eeb4 8ae6 	vcmpe.f32	s16, s13
+  530:	eeb4 8ac7 	vcmpe.f32	s16, s14
+  53a:	eeb5 8a40 	vcmp.f32	s16, #0.0
+  592:	eef4 7a47 	vcmp.f32	s15, s14
+  5a0:	eef4 6a67 	vcmp.f32	s13, s15
+  66c:	eeb4 8a67 	vcmp.f32	s16, s15
+  678:	eef4 8a67 	vcmp.f32	s17, s15
+VECTOR_MINMAX_COUNT=0
+VECTOR_DUPLICATE_COUNT=2
+  128:	eea2 3b10 	vdup.32	q1, r3
+  132:	eea4 3b10 	vdup.32	q2, r3
+
+===== 4. ALL Q-REGISTER INSTRUCTIONS =====
+Q_REGISTER_INSTRUCTION_COUNT=3
+ 128:	eea2 3b10 	vdup.32	q1, r3
+ 132:	eea4 3b10 	vdup.32	q2, r3
+ 1d8:	ff06 6d50 	vmul.f32	q3, q3, q0
+
+===== 5. ALL LOAD / STORE / PREDICATION MNEMONICS =====
+vldmia=5
+vldr=28
+vstmia=4
+vstr=7
+
+DISASSEMBLY_FORENSIC_RESULT=COMPLETE
+
+============================================================
+V39 DIV OBJECT FORENSIC AUDIT COMPLETE
+DISASSEMBLY=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v39_div_channelwise_mve_20261230_185656_artifacts/div_v39_object_disassembly_forensic_20261230_190258.txt
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_v39_div_obj_mve_forensic_20261230_190258.log
+FLASH=NO
+OSPI1_WRITE=NO
+============================================================

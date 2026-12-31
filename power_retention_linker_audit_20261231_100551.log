@@ -1,0 +1,1011 @@
+============================================================
+E8 HE / HP S2RAM LINKER AND RETENTION AUDIT
+============================================================
+Thu Dec 31 10:05:51 AM HKT 2026
+HE_BUILD=/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119
+HP_BUILD=/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119
+READ_ONLY=YES
+
+===== 1. VERIFY AUDIT TOOLS =====
+[OK] /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-readelf
+[OK] /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objdump
+[OK] /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm
+
+===== 2. HE LINKER / RETENTION AUDIT =====
+
+============================================================
+TARGET: HE
+============================================================
+BUILD=/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119
+EXPECTED_DTS_VTOR=0x80000000
+
+----- A. BUILD CONFIGURATION -----
+CONFIG_FLASH_SIZE=5632
+CONFIG_FLASH_BASE_ADDRESS=0x80000000
+CONFIG_XIP=y
+CONFIG_COUNTER=y
+CONFIG_PM_DEVICE=y
+CONFIG_PM=y
+CONFIG_FLASH_LOAD_OFFSET=0
+# CONFIG_CODE_DATA_RELOCATION is not set
+CONFIG_SRAM_SIZE=4096
+CONFIG_SRAM_BASE_ADDRESS=0x2000000
+CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER=y
+# CONFIG_POWEROFF is not set
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+----- B. GENERATED DEVICETREE NODES -----
+
+### chosen
+	chosen {
+		zephyr,entropy = &rng;
+		zephyr,flash-controller = &mram_flash;
+		zephyr,display = &cdc200;
+		zephyr,flash = &mram_storage;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,sram = &sram0;
+		zephyr,console = &uart2;
+		zephyr,shell-uart = &uart2;
+		zephyr,uart-mcumgr = &uart2;
+		zephyr,cortex-m-idle-timer = &rtc0;
+	}
+
+### aipm_off
+	aipm_off: aipm-off {
+		compatible = "alif,aipm-off";
+		status = "okay";
+		vtor-address = < 0x80000000 >;
+		off_profile_standby: off-profile-standby {
+			status = "okay";
+			pm-state = < 0x4 >;
+			pm-substate = < 0x0 >;
+			aipm-power-domains = < 0x5 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x7cc8003 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x20 >;
+			ewic-cfg = < 0x40 >;
+		};
+		off_profile_stop: off-profile-stop {
+			status = "okay";
+			pm-state = < 0x4 >;
+			pm-substate = < 0x1 >;
+			aipm-power-domains = < 0x1 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x7cc8003 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x20 >;
+			ewic-cfg = < 0x40 >;
+		};
+		off_profile_soft_off: off-profile-soft-off {
+			status = "disabled";
+			pm-state = < 0x6 >;
+			aipm-power-domains = < 0x1 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x8000 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x0 >;
+			ewic-cfg = < 0x0 >;
+		};
+	}
+
+### off_profile_standby
+		off_profile_standby: off-profile-standby {
+			status = "okay";
+			pm-state = < 0x4 >;
+			pm-substate = < 0x0 >;
+			aipm-power-domains = < 0x5 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x7cc8003 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x20 >;
+			ewic-cfg = < 0x40 >;
+		}
+
+### off_profile_stop
+		off_profile_stop: off-profile-stop {
+			status = "okay";
+			pm-state = < 0x4 >;
+			pm-substate = < 0x1 >;
+			aipm-power-domains = < 0x1 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x7cc8003 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x20 >;
+			ewic-cfg = < 0x40 >;
+		}
+
+### off_profile_soft_off
+		off_profile_soft_off: off-profile-soft-off {
+			status = "disabled";
+			pm-state = < 0x6 >;
+			aipm-power-domains = < 0x1 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x8000 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x0 >;
+			ewic-cfg = < 0x0 >;
+		}
+
+### suspend_idle
+[NOT FOUND]
+
+### standby_s2ram
+[NOT FOUND]
+
+### stop_s2ram
+[NOT FOUND]
+
+### sram0
+		sram0: sram@2000000 {
+			compatible = "zephyr,memory-region", "mmio-sram";
+			zephyr,memory-region = "SRAM0";
+			zephyr,memory-attr = < 0x100000 >;
+			reg = < 0x2000000 0x400000 >;
+		}
+
+----- C. LINKER MAP FILE -----
+MAP=/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr_pre1.map
+
+Memory Configuration:
+1698:Memory Configuration
+1699-
+1700-Name             Origin             Length             Attributes
+1701-FLASH            0x0000000080000000 0x0000000000580000 xr
+1702-RAM              0x0000000002000000 0x0000000000400000 xw
+1703-SRAM0            0x0000000002000000 0x0000000000400000 rw
+1704-HOST_PERIPHERAL  0x000000001a000000 0x0000000001000000 rw
+1705-SRAM1            0x0000000002400000 0x0000000000400000 rw
+1706-IDT_LIST         0x00000000ffff7fff 0x0000000000008000 xw
+1707-*default*        0x0000000000000000 0xffffffffffffffff
+1708-
+1709-Linker script and memory map
+1710-
+1711-                0x00000000800090a8                vfprintf = __d_vfprintf
+1712-                0x0000000000000000                vfscanf = __d_vfscanf
+1713-LOAD zephyr/CMakeFiles/zephyr_pre1.dir/misc/empty_file.c.obj
+1714-LOAD zephyr/CMakeFiles/zephyr_pre1.dir/device_deps.c.obj
+1715-LOAD zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj
+1716-LOAD app/libapp.a
+1717-LOAD zephyr/libzephyr.a
+1718-LOAD zephyr/arch/common/libarch__common.a
+1719-LOAD zephyr/arch/arch/arm/core/libarch__arm__core.a
+1720-LOAD zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+
+Relevant linker map symbols and sections:
+1701:FLASH            0x0000000080000000 0x0000000000580000 xr
+1703:SRAM0            0x0000000002000000 0x0000000000400000 rw
+1705:SRAM1            0x0000000002400000 0x0000000000400000 rw
+1741:.alif_sram0
+1742: *(SORT_BY_ALIGNMENT(.alif_sram0))
+1743: *(SORT_BY_ALIGNMENT(.alif_sram0.*))
+1747:.alif_sram1
+1748: *(SORT_BY_ALIGNMENT(.alif_sram1))
+1749: *(SORT_BY_ALIGNMENT(.alif_sram1.*))
+1775:                0x0000000080000000                __rom_region_start = 0x80000000
+2043:                0x0000000080003904                z_arm_reset
+3221:flash_driver_api_area
+3223:                0x000000008000cd04                _flash_driver_api_list_start = .
+3224: *(SORT_BY_NAME(SORT_BY_ALIGNMENT(._flash_driver_api.static.*)))
+3225:                0x000000008000cd04                _flash_driver_api_list_end = .
+3990:                0x0000000002000000                _image_ram_start = .
+4004:                0x0000000002000000                __data_region_start = .
+4050:                0x000000008000eca0                __data_region_load_start = LOADADDR (datas)
+4191:                0x0000000002000238                __data_region_end = .
+5489:SRAM0           0x0000000002000000        0x0
+5490:                0x0000000002000000                __SRAM0_start = .
+5491: *(SORT_BY_ALIGNMENT(SRAM0))
+5492: *(SORT_BY_ALIGNMENT(SRAM0.*))
+5493:                0x0000000002000000                __SRAM0_end = .
+5494:                0x0000000000000000                __SRAM0_size = (__SRAM0_end - __SRAM0_start)
+5495:                0x0000000002000000                __SRAM0_load_start = LOADADDR (SRAM0)
+5506:SRAM1           0x0000000002400000        0x0
+5507:                0x0000000002400000                __SRAM1_start = .
+5508: *(SORT_BY_ALIGNMENT(SRAM1))
+5509: *(SORT_BY_ALIGNMENT(SRAM1.*))
+5510:                0x0000000002400000                __SRAM1_end = .
+5511:                0x0000000000000000                __SRAM1_size = (__SRAM1_end - __SRAM1_start)
+5512:                0x0000000002400000                __SRAM1_load_start = LOADADDR (SRAM1)
+5516:                0x000000000000eedc                _flash_used = ((LOADADDR (.last_section) + SIZEOF (.last_section)) - __rom_region_start)
+5520:                0x0000000002000240                __bss_start = .
+5689:                0x0000000002000d10                __bss_end = ALIGN (0x4)
+5718:                0x00000000000029ac                _image_ram_size = (_image_ram_end - _image_ram_start)
+
+----- D. ELF HEADER AND LOAD SEGMENTS -----
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Machine:                           ARM
+  Entry point address:               0x80003905
+
+ELF program headers:
+
+Elf file type is EXEC (Executable file)
+Entry point 0x80003905
+There are 6 program headers, starting at offset 52
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x00bb68 0x8000ba70 0x8000ba70 0x00008 0x00008 R   0x4
+  LOAD           0x000000 0x02000240 0x02000240 0x00000 0x0276c RW  0x20
+  LOAD           0x0000f8 0x80000000 0x80000000 0x0eca0 0x0eca0 RWE 0x8
+  LOAD           0x00ed98 0x02000000 0x8000eca0 0x00238 0x00238 RW  0x4
+  LOAD           0x00efd0 0x8000eed8 0x8000eed8 0x00004 0x00004 R   0x1
+  TLS            0x00ce60 0x8000cd68 0x8000cd68 0x00000 0x00004 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .ARM.exidx 
+   01     bss noinit 
+   02     rom_start text .ARM.exidx initlevel device_area sw_isr_table device_deps gpio_driver_api_area clock_control_driver_api_area uart_driver_api_area log_const_area log_backend_area rodata 
+   03     datas device_states pm_device_slots_area log_mpsc_pbuf_area log_msg_ptr_area k_mutex_area k_sem_area 
+   04     .last_section 
+   05     tbss 
+
+----- E. ELF SECTION ADDRESSES -----
+
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 rom_start     000007c0  80000000  80000000  000000f8  2**2
+                  CONTENTS, ALLOC, LOAD, CODE
+  1 text          0000b2b0  800007c0  800007c0  000008b8  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .ARM.exidx    00000008  8000ba70  8000ba70  0000bb68  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 initlevel     000000e0  8000ba78  8000ba78  0000bb70  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 device_area   000001f8  8000bb58  8000bb58  0000bc50  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 sw_isr_table  00000f00  8000bd50  8000bd50  0000be48  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 device_deps   00000074  8000cc50  8000cc50  0000cd48  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 gpio_driver_api_area 00000024  8000ccc4  8000ccc4  0000cdbc  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 clock_control_driver_api_area 0000001c  8000cce8  8000cce8  0000cde0  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  9 uart_driver_api_area 0000004c  8000cd04  8000cd04  0000cdfc  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 10 log_const_area 00000008  8000cd50  8000cd50  0000ce48  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 11 log_backend_area 00000010  8000cd58  8000cd58  0000ce50  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 12 tbss          00000004  8000cd68  8000cd68  0000ce60  2**2
+                  ALLOC, THREAD_LOCAL
+ 13 rodata        00001f38  8000cd68  8000cd68  0000ce60  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 14 .ramfunc      00000000  02000000  02000000  0000efd4  2**0
+                  CONTENTS
+ 15 datas         00000120  02000000  8000eca0  0000ed98  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 16 device_states 00000024  02000120  8000edc0  0000eeb8  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+ 17 pm_device_slots_area 00000070  02000144  8000ede4  0000eedc  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 18 log_mpsc_pbuf_area 0000003c  020001b4  8000ee54  0000ef4c  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 19 log_msg_ptr_area 00000004  020001f0  8000ee90  0000ef88  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 20 k_mutex_area  00000014  020001f4  8000ee94  0000ef8c  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 21 k_sem_area    00000030  02000208  8000eea8  0000efa0  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 22 .comment      00000020  00000000  00000000  0000efd4  2**0
+                  CONTENTS, READONLY
+ 23 .debug_aranges 000019d0  00000000  00000000  0000eff8  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 24 .debug_info   000c99e8  00000000  00000000  000109c8  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 25 .debug_abbrev 00010437  00000000  00000000  000da3b0  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 26 .debug_line   0002cbaf  00000000  00000000  000ea7e7  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 27 .debug_frame  000042b4  00000000  00000000  00117398  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 28 .debug_str    0000d1e0  00000000  00000000  0011b64c  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 29 .debug_loc    0002bcc3  00000000  00000000  0012882c  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 30 .debug_ranges 000089f8  00000000  00000000  001544f0  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 31 .ARM.attributes 00000040  00000000  00000000  0015cee8  2**0
+                  CONTENTS, READONLY
+ 32 .last_section 00000004  8000eed8  8000eed8  0000efd0  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 33 bss           00000ad0  02000240  02000240  00000100  2**5
+                  ALLOC
+ 34 noinit        00001c9c  02000d10  02000d10  00000100  2**3
+                  ALLOC
+
+----- F. VECTOR / MEMORY SYMBOLS -----
+00000000 A __ramfunc_size
+00000001 A CONFIG_GEN_IRQ_VECTOR_TABLE
+00000001 A CONFIG_IRQ_VECTOR_TABLE_JUMP_BY_ADDRESS
+00000004 A CONFIG_ARCH_IRQ_VECTOR_TABLE_ALIGN
+02000000 D __data_region_start
+02000000 R _image_ram_start
+02000000 ? __ramfunc_end
+02000000 ? __ramfunc_region_start
+02000000 ? __ramfunc_start
+02000238 D __data_region_end
+02000240 B __bss_start
+02000d10 B __bss_end
+020029ac B _image_ram_end
+80000000 A __rom_region_start
+80000000 t __rom_start_address
+80000000 T _vector_table
+80000040 T _irq_vector_table
+80003904 T z_arm_reset
+8000eca0 A __data_region_load_start
+8000eca0 A __ramfunc_load_start
+8000eca0 A __rom_region_end
+
+----- G. IMAGE FILE IDENTITY -----
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.elf : 1508780 bytes
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.bin : 61148 bytes
+717263c5577e2680d09f1de626b0fed00d5a3510f882f5c888dbea919775d73c  /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.elf
+9acdf551d4b12e0bcdc63f9d0673754cf999ff16eb6846a426fe3339d1fe3cf6  /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.bin
+
+----- H. SLEEP OVERLAY SOURCE VALUES -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HE core with SRAM0 as data RAM.
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80000000 so the SE restores execution there on wakeup.
+ */
+
+#include "pm_sram0_common.overlay"
+
+Common overlay:
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * Common PM S2RAM overlay for SRAM0 retention builds (HE and HP cores).
+ *
+ * Both cores require a first-stage loader (placed at MRAM before the Zephyr
+ * app image) to power up SRAM0 before execution reaches the application.
+ * SRAM0 retention masks (ALIF_SRAM0_*_RET_MASK) are Ensemble Gen2 specific.
+ */
+
+&rtc0 {
+	prescaler = <1>;
+	status = "okay";
+};
+
+&lpgpio {
+	status = "disabled";
+};
+
+&uart4 {
+	status = "disabled";
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&standby_s2ram {
+	min-residency-us = <5000000>;
+	status = "okay";
+};
+
+&stop_s2ram {
+	min-residency-us = <8000000>;
+	status = "okay";
+};
+
+&suspend_idle {
+	status = "okay";
+};
+
+&aipm_run_default {
+	aipm-power-domains = <(ALIF_PD_SSE700_AON_MASK | ALIF_PD_SYST_MASK)>;
+	memory-blocks      = <(ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+				ALIF_SRAM0_MASK | ALIF_SRAM1_MASK)>;
+};
+
+&aipm_off {
+	status = "okay";
+};
+
+&off_profile_standby {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+&off_profile_stop {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+/ {
+	chosen {
+		zephyr,sram              = &sram0;
+		zephyr,cortex-m-idle-timer = &rtc0;
+		zephyr,console           = &uart2;
+	};
+};
+
+===== 3. HP LINKER / RETENTION AUDIT =====
+
+============================================================
+TARGET: HP
+============================================================
+BUILD=/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119
+EXPECTED_DTS_VTOR=0x80100000
+
+----- A. BUILD CONFIGURATION -----
+CONFIG_FLASH_SIZE=5632
+CONFIG_FLASH_BASE_ADDRESS=0x80000000
+CONFIG_XIP=y
+CONFIG_COUNTER=y
+CONFIG_PM_DEVICE=y
+CONFIG_PM=y
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+# CONFIG_CODE_DATA_RELOCATION is not set
+CONFIG_SRAM_SIZE=4096
+CONFIG_SRAM_BASE_ADDRESS=0x2000000
+CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER=y
+# CONFIG_POWEROFF is not set
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+----- B. GENERATED DEVICETREE NODES -----
+
+### chosen
+	chosen {
+		zephyr,entropy = &rng;
+		zephyr,flash-controller = &mram_flash;
+		zephyr,display = &cdc200;
+		zephyr,flash = &mram_storage;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,sram = &sram0;
+		zephyr,console = &uart2;
+		zephyr,shell-uart = &uart4;
+		zephyr,uart-mcumgr = &uart4;
+		zephyr,cortex-m-idle-timer = &rtc0;
+	}
+
+### aipm_off
+	aipm_off: aipm-off {
+		compatible = "alif,aipm-off";
+		status = "okay";
+		vtor-address = < 0x80100000 >;
+		off_profile_standby: off-profile-standby {
+			status = "okay";
+			pm-state = < 0x4 >;
+			pm-substate = < 0x0 >;
+			aipm-power-domains = < 0x5 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x7cc8003 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x20 >;
+			ewic-cfg = < 0x40 >;
+		};
+		off_profile_stop: off-profile-stop {
+			status = "okay";
+			pm-state = < 0x4 >;
+			pm-substate = < 0x1 >;
+			aipm-power-domains = < 0x1 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x7cc8003 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x20 >;
+			ewic-cfg = < 0x40 >;
+		};
+		off_profile_soft_off: off-profile-soft-off {
+			status = "disabled";
+			pm-state = < 0x6 >;
+			aipm-power-domains = < 0x1 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x8000 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x0 >;
+			ewic-cfg = < 0x0 >;
+		};
+	}
+
+### off_profile_standby
+		off_profile_standby: off-profile-standby {
+			status = "okay";
+			pm-state = < 0x4 >;
+			pm-substate = < 0x0 >;
+			aipm-power-domains = < 0x5 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x7cc8003 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x20 >;
+			ewic-cfg = < 0x40 >;
+		}
+
+### off_profile_stop
+		off_profile_stop: off-profile-stop {
+			status = "okay";
+			pm-state = < 0x4 >;
+			pm-substate = < 0x1 >;
+			aipm-power-domains = < 0x1 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x7cc8003 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x20 >;
+			ewic-cfg = < 0x40 >;
+		}
+
+### off_profile_soft_off
+		off_profile_soft_off: off-profile-soft-off {
+			status = "disabled";
+			pm-state = < 0x6 >;
+			aipm-power-domains = < 0x1 >;
+			dcdc-voltage = < 0x339 >;
+			dcdc-mode = "pwm";
+			aon-clk-src = "lfxo";
+			stby-clk-src = "hfrc";
+			stby-clk-freq = < 0x8 >;
+			memory-blocks = < 0x8000 >;
+			ip-clock-gating = < 0x0 >;
+			phy-pwr-gating = < 0x0 >;
+			vdd-ioflex = < 0x1 >;
+			wakeup-events = < 0x0 >;
+			ewic-cfg = < 0x0 >;
+		}
+
+### suspend_idle
+[NOT FOUND]
+
+### standby_s2ram
+[NOT FOUND]
+
+### stop_s2ram
+[NOT FOUND]
+
+### sram0
+		sram0: sram@2000000 {
+			compatible = "zephyr,memory-region", "mmio-sram";
+			zephyr,memory-region = "SRAM0";
+			zephyr,memory-attr = < 0x100000 >;
+			reg = < 0x2000000 0x400000 >;
+		}
+
+----- C. LINKER MAP FILE -----
+MAP=/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr_pre1.map
+
+Memory Configuration:
+1723:Memory Configuration
+1724-
+1725-Name             Origin             Length             Attributes
+1726-FLASH            0x0000000080200000 0x0000000000380000 xr
+1727-RAM              0x0000000002000000 0x0000000000400000 xw
+1728-SRAM0            0x0000000002000000 0x0000000000400000 rw
+1729-HOST_PERIPHERAL  0x000000001a000000 0x0000000001000000 rw
+1730-SRAM1            0x0000000002400000 0x0000000000400000 rw
+1731-IDT_LIST         0x00000000ffff7fff 0x0000000000008000 xw
+1732-*default*        0x0000000000000000 0xffffffffffffffff
+1733-
+1734-Linker script and memory map
+1735-
+1736-                0x00000000802090a8                vfprintf = __d_vfprintf
+1737-                0x0000000000000000                vfscanf = __d_vfscanf
+1738-LOAD zephyr/CMakeFiles/zephyr_pre1.dir/misc/empty_file.c.obj
+1739-LOAD zephyr/CMakeFiles/zephyr_pre1.dir/device_deps.c.obj
+1740-LOAD zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj
+1741-LOAD app/libapp.a
+1742-LOAD zephyr/libzephyr.a
+1743-LOAD zephyr/arch/common/libarch__common.a
+1744-LOAD zephyr/arch/arch/arm/core/libarch__arm__core.a
+1745-LOAD zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+
+Relevant linker map symbols and sections:
+1726:FLASH            0x0000000080200000 0x0000000000380000 xr
+1728:SRAM0            0x0000000002000000 0x0000000000400000 rw
+1730:SRAM1            0x0000000002400000 0x0000000000400000 rw
+1769:.alif_sram0
+1770: *(SORT_BY_ALIGNMENT(.alif_sram0))
+1771: *(SORT_BY_ALIGNMENT(.alif_sram0.*))
+1775:.alif_sram1
+1776: *(SORT_BY_ALIGNMENT(.alif_sram1))
+1777: *(SORT_BY_ALIGNMENT(.alif_sram1.*))
+1803:                0x0000000080200000                __rom_region_start = 0x80200000
+2071:                0x0000000080203904                z_arm_reset
+3248:flash_driver_api_area
+3250:                0x000000008020cd04                _flash_driver_api_list_start = .
+3251: *(SORT_BY_NAME(SORT_BY_ALIGNMENT(._flash_driver_api.static.*)))
+3252:                0x000000008020cd04                _flash_driver_api_list_end = .
+4017:                0x0000000002000000                _image_ram_start = .
+4031:                0x0000000002000000                __data_region_start = .
+4077:                0x000000008020eca0                __data_region_load_start = LOADADDR (datas)
+4218:                0x0000000002000238                __data_region_end = .
+5518:SRAM0           0x0000000002000000        0x0
+5519:                0x0000000002000000                __SRAM0_start = .
+5520: *(SORT_BY_ALIGNMENT(SRAM0))
+5521: *(SORT_BY_ALIGNMENT(SRAM0.*))
+5522:                0x0000000002000000                __SRAM0_end = .
+5523:                0x0000000000000000                __SRAM0_size = (__SRAM0_end - __SRAM0_start)
+5524:                0x0000000002000000                __SRAM0_load_start = LOADADDR (SRAM0)
+5535:SRAM1           0x0000000002400000        0x0
+5536:                0x0000000002400000                __SRAM1_start = .
+5537: *(SORT_BY_ALIGNMENT(SRAM1))
+5538: *(SORT_BY_ALIGNMENT(SRAM1.*))
+5539:                0x0000000002400000                __SRAM1_end = .
+5540:                0x0000000000000000                __SRAM1_size = (__SRAM1_end - __SRAM1_start)
+5541:                0x0000000002400000                __SRAM1_load_start = LOADADDR (SRAM1)
+5545:                0x000000000000eedc                _flash_used = ((LOADADDR (.last_section) + SIZEOF (.last_section)) - __rom_region_start)
+5549:                0x0000000002000240                __bss_start = .
+5718:                0x0000000002000d10                __bss_end = ALIGN (0x4)
+5747:                0x00000000000029ac                _image_ram_size = (_image_ram_end - _image_ram_start)
+
+----- D. ELF HEADER AND LOAD SEGMENTS -----
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Machine:                           ARM
+  Entry point address:               0x80203905
+
+ELF program headers:
+
+Elf file type is EXEC (Executable file)
+Entry point 0x80203905
+There are 6 program headers, starting at offset 52
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x00bb68 0x8020ba70 0x8020ba70 0x00008 0x00008 R   0x4
+  LOAD           0x000000 0x02000240 0x02000240 0x00000 0x0276c RW  0x20
+  LOAD           0x0000f8 0x80200000 0x80200000 0x0eca0 0x0eca0 RWE 0x8
+  LOAD           0x00ed98 0x02000000 0x8020eca0 0x00238 0x00238 RW  0x4
+  LOAD           0x00efd0 0x8020eed8 0x8020eed8 0x00004 0x00004 R   0x1
+  TLS            0x00ce60 0x8020cd68 0x8020cd68 0x00000 0x00004 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .ARM.exidx 
+   01     bss noinit 
+   02     rom_start text .ARM.exidx initlevel device_area sw_isr_table device_deps gpio_driver_api_area clock_control_driver_api_area uart_driver_api_area log_const_area log_backend_area rodata 
+   03     datas device_states pm_device_slots_area log_mpsc_pbuf_area log_msg_ptr_area k_mutex_area k_sem_area 
+   04     .last_section 
+   05     tbss 
+
+----- E. ELF SECTION ADDRESSES -----
+
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 rom_start     000007c0  80200000  80200000  000000f8  2**2
+                  CONTENTS, ALLOC, LOAD, CODE
+  1 text          0000b2b0  802007c0  802007c0  000008b8  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .ARM.exidx    00000008  8020ba70  8020ba70  0000bb68  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 initlevel     000000e0  8020ba78  8020ba78  0000bb70  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 device_area   000001f8  8020bb58  8020bb58  0000bc50  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 sw_isr_table  00000f00  8020bd50  8020bd50  0000be48  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 device_deps   00000074  8020cc50  8020cc50  0000cd48  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 gpio_driver_api_area 00000024  8020ccc4  8020ccc4  0000cdbc  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 clock_control_driver_api_area 0000001c  8020cce8  8020cce8  0000cde0  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  9 uart_driver_api_area 0000004c  8020cd04  8020cd04  0000cdfc  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 10 log_const_area 00000008  8020cd50  8020cd50  0000ce48  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 11 log_backend_area 00000010  8020cd58  8020cd58  0000ce50  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 12 tbss          00000004  8020cd68  8020cd68  0000ce60  2**2
+                  ALLOC, THREAD_LOCAL
+ 13 rodata        00001f38  8020cd68  8020cd68  0000ce60  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 14 .ramfunc      00000000  02000000  02000000  0000efd4  2**0
+                  CONTENTS
+ 15 datas         00000120  02000000  8020eca0  0000ed98  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 16 device_states 00000024  02000120  8020edc0  0000eeb8  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+ 17 pm_device_slots_area 00000070  02000144  8020ede4  0000eedc  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 18 log_mpsc_pbuf_area 0000003c  020001b4  8020ee54  0000ef4c  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 19 log_msg_ptr_area 00000004  020001f0  8020ee90  0000ef88  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 20 k_mutex_area  00000014  020001f4  8020ee94  0000ef8c  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 21 k_sem_area    00000030  02000208  8020eea8  0000efa0  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+ 22 .comment      00000020  00000000  00000000  0000efd4  2**0
+                  CONTENTS, READONLY
+ 23 .debug_aranges 000019d0  00000000  00000000  0000eff8  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 24 .debug_info   000c99e8  00000000  00000000  000109c8  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 25 .debug_abbrev 00010437  00000000  00000000  000da3b0  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 26 .debug_line   0002cbb4  00000000  00000000  000ea7e7  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 27 .debug_frame  000042b4  00000000  00000000  0011739c  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 28 .debug_str    0000d1d6  00000000  00000000  0011b650  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 29 .debug_loc    0002bcc3  00000000  00000000  00128826  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 30 .debug_ranges 000089f8  00000000  00000000  001544f0  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 31 .ARM.attributes 00000040  00000000  00000000  0015cee8  2**0
+                  CONTENTS, READONLY
+ 32 .last_section 00000004  8020eed8  8020eed8  0000efd0  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 33 bss           00000ad0  02000240  02000240  00000100  2**5
+                  ALLOC
+ 34 noinit        00001c9c  02000d10  02000d10  00000100  2**3
+                  ALLOC
+
+----- F. VECTOR / MEMORY SYMBOLS -----
+00000000 A __ramfunc_size
+00000001 A CONFIG_GEN_IRQ_VECTOR_TABLE
+00000001 A CONFIG_IRQ_VECTOR_TABLE_JUMP_BY_ADDRESS
+00000004 A CONFIG_ARCH_IRQ_VECTOR_TABLE_ALIGN
+02000000 D __data_region_start
+02000000 R _image_ram_start
+02000000 ? __ramfunc_end
+02000000 ? __ramfunc_region_start
+02000000 ? __ramfunc_start
+02000238 D __data_region_end
+02000240 B __bss_start
+02000d10 B __bss_end
+020029ac B _image_ram_end
+80200000 A __rom_region_start
+80200000 t __rom_start_address
+80200000 T _vector_table
+80200040 T _irq_vector_table
+80203904 T z_arm_reset
+8020eca0 A __data_region_load_start
+8020eca0 A __ramfunc_load_start
+8020eca0 A __rom_region_end
+
+----- G. IMAGE FILE IDENTITY -----
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.elf : 1508984 bytes
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.bin : 61148 bytes
+1cef115426af5150ba23a3c9642efee935f6e4c701d68fc65b31f29c4dd44bd7  /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.elf
+4b54590dd816338e3d92376cec6d2a41ab1b7bc9937fc89853aae33b836fada5  /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.bin
+
+----- H. SLEEP OVERLAY SOURCE VALUES -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HP core with SRAM0 as data RAM.
+ *
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80100000 so the SE restores execution there on wakeup.
+ *
+ */
+
+#include "pm_sram0_common.overlay"
+
+&timer0 {
+	status = "disabled";
+};
+
+&utimer5 {
+	status = "disabled";
+};
+
+&aipm_off {
+	vtor-address = <0x80100000>;
+};
+
+Common overlay:
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * Common PM S2RAM overlay for SRAM0 retention builds (HE and HP cores).
+ *
+ * Both cores require a first-stage loader (placed at MRAM before the Zephyr
+ * app image) to power up SRAM0 before execution reaches the application.
+ * SRAM0 retention masks (ALIF_SRAM0_*_RET_MASK) are Ensemble Gen2 specific.
+ */
+
+&rtc0 {
+	prescaler = <1>;
+	status = "okay";
+};
+
+&lpgpio {
+	status = "disabled";
+};
+
+&uart4 {
+	status = "disabled";
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&standby_s2ram {
+	min-residency-us = <5000000>;
+	status = "okay";
+};
+
+&stop_s2ram {
+	min-residency-us = <8000000>;
+	status = "okay";
+};
+
+&suspend_idle {
+	status = "okay";
+};
+
+&aipm_run_default {
+	aipm-power-domains = <(ALIF_PD_SSE700_AON_MASK | ALIF_PD_SYST_MASK)>;
+	memory-blocks      = <(ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+				ALIF_SRAM0_MASK | ALIF_SRAM1_MASK)>;
+};
+
+&aipm_off {
+	status = "okay";
+};
+
+&off_profile_standby {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+&off_profile_stop {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+/ {
+	chosen {
+		zephyr,sram              = &sram0;
+		zephyr,cortex-m-idle-timer = &rtc0;
+		zephyr,console           = &uart2;
+	};
+};
+
+===== 4. COMPANION IMAGE METADATA =====
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin : 9376 bytes
+9c47e4dd34ab4b59369ae47905079a1415242d304142c9b67c6d0ad0e7e48841  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin : 8176 bytes
+0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+
+===== 5. AUDIT BOUNDARY =====
+This audit reads build outputs only.
+No rebuild performed.
+No firmware or companion binary copied.
+No MRAM / OSPI / JFlash / SETool operation performed.
+No existing inference application modified.
+
+===== AUDIT COMPLETE =====
+
+============================================================
+S2RAM LINKER / RETENTION AUDIT FINISHED
+EXIT_CODE=0
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/power_retention_linker_audit_20261231_100551.log
+============================================================

@@ -1,0 +1,129 @@
+============================================================
+E8 HP WORK-DEMAND SRAM0 RETENTION BUILD
+DATE=Thu Dec 31 10:58:19 AM HKT 2026
+SDK=/home/user/sdk-alif
+BASE_BUILD=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+============================================================
+
+===== 2. ORIGINAL APPLICATION =====
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+BASE_CONFIG=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/.config
+
+[Original firmware]
+SIZE_BYTES=671472 FILE=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.bin
+6bfbe0197fa5af4283a363a55478bd220fdfbc46a483e40e2d688cb92330cbcf  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.bin
+
+[Original application files]
+boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.conf
+boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.overlay
+boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.conf
+boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.overlay
+boards/alif_e8_common.overlay
+boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.overlay
+boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+CMakeLists.txt
+prj.conf
+
+===== 3. ORIGINAL MEMORY CONFIGURATION =====
+CONFIG_FLASH_BASE_ADDRESS=0x80000000
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+CONFIG_SRAM_BASE_ADDRESS=0x20000000
+CONFIG_HEAP_MEM_POOL_SIZE=163840
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+CONFIG_ACTIVATION_BUF_SECTION="SRAM0"
+[PRESERVE] DTC_OVERLAY_FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+
+===== 5. S2RAM COMPANION FILE INVENTORY =====
+SIZE_BYTES=8176 FILE=/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+SIZE_BYTES=9376 FILE=/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+9c47e4dd34ab4b59369ae47905079a1415242d304142c9b67c6d0ad0e7e48841  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+
+[Search for possible HE loader source/binary]
+
+[Official companion-binary README]
+19:     - HP first-stage loader: powers up SRAM0/1 via SE run profile and
+22:     - HE auto-off binary: puts the HE core into the off-state. HE domain will be
+28:   Requires SE Firmware v1.111 or higher.
+30:Memory Map
+36:     0x8000_0000    HE auto-off binary     (demo_pm_M55_HE.bin)
+37:     0x8010_0000    HP first-stage loader  (demo_pm_M55_HP.bin)
+38:     0x8020_0000    HP Zephyr application  (M55_HP.bin)
+43:The Zephyr application runs from MRAM (``0x8020_0000``) with SRAM0 as data
+54:HP First-Stage Loader (``demo_pm_M55_HP.bin``)
+68:HE Auto-Off Binary (``demo_pm_M55_HE.bin``)
+92:   /* Off profile (SOFT_OFF) */
+121:* HE binary: must enter ``PM_STATE_SOFT_OFF`` without using the RTC as an
+153:           "mramAddress": "0x80100000",
+162:           "mramAddress": "0x80200000",
+171:           "mramAddress": "0x80000000",
+
+===== 6. BUILD HP WORK-DEMAND WITH SRAM0 S2RAM SNIPPET =====
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+BUILD=/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_20261231_105819
+SNIPPET=pm-system-off-s2ram-sram0
+SNIPPET_ROOT=/home/user/sdk-alif/alif/samples/drivers/pm/system_off
+[COMMAND] west build -p always -b alif_e8_dk/ae822fa0e5597xx0/rtss_hp -d /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_20261231_105819 -S pm-system-off-s2ram-sram0 /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851 -- -DCONF_FILE=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/.config -DSNIPPET_ROOT=/home/user/sdk-alif/alif/samples/drivers/pm/system_off -DDTC_OVERLAY_FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_hp
+-- Snippet(s): ospi-flash pm-system-off-s2ram-sram0
+-- ZEPHYR_TOOLCHAIN_VARIANT not set, trying to locate Zephyr SDK
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found Dtc: /home/user/zephyr-sdk-0.17.0/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.6.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.dts
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ospi-flash/e8_ospi1.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+-- Generated zephyr.dts: /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_20261231_105819/zephyr/zephyr.dts
+-- Generated pickled edt: /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_20261231_105819/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_20261231_105819/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_20261231_105819/zephyr/dts.cmake
+Parsing /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/Kconfig
+Loaded configuration '/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp_defconfig'
+Merged configuration '/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/.config'
+Merged configuration '/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/../pm_s2ram_common.conf'
+
+error: HAS_FLASH_LOAD_OFFSET (defined at soc/telink/tlsr/tlsr951x/Kconfig.defconfig:30,
+soc/espressif/common/Kconfig.defconfig:43, soc/espressif/common/Kconfig.defconfig:91,
+Kconfig.zephyr:83) is assigned in a configuration file, but is not directly user-configurable (has
+no prompt). It gets its value indirectly from other symbols. See
+http://docs.zephyrproject.org/latest/kconfig.html#CONFIG_HAS_FLASH_LOAD_OFFSET and/or look up
+HAS_FLASH_LOAD_OFFSET in the menuconfig/guiconfig interface. The Application Development Primer,
+Setting Configuration Values, and Kconfig - Tips and Best Practices sections of the manual might be
+helpful too.
+
+CMake Error at /home/user/sdk-alif/zephyr/cmake/modules/kconfig.cmake:396 (message):
+  command failed with return code: 1
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/cmake/modules/zephyr_default.cmake:133 (include)
+  /home/user/sdk-alif/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /home/user/sdk-alif/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:92 (include_boilerplate)
+  CMakeLists.txt:79 (find_package)
+
+
+-- Configuring incomplete, errors occurred!
+FATAL ERROR: command exited with status 1: /home/user/zephyrproject/.py3.12_venv/bin/cmake -DWEST_PYTHON=/home/user/zephyrproject/.py3.12_venv/bin/python3.12 -B/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_20261231_105819 -GNinja -DBOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp -DCONF_FILE=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/.config -DSNIPPET_ROOT=/home/user/sdk-alif/alif/samples/drivers/pm/system_off -DDTC_OVERLAY_FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay -DSNIPPET=pm-system-off-s2ram-sram0 -S/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+
+============================================================
+HP WORK-DEMAND SRAM0 PORT FINISHED
+EXIT_CODE=1
+BUILD=/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_20261231_105819
+WORKROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_20261231_105819
+LOGFILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/power_retention_work_demand_sram0_hp_20261231_105819.log
+BUILD_ONLY=YES
+FLASH=NO
+OSPI1_WRITE=NO
+ERASE=NO
+============================================================

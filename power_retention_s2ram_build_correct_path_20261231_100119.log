@@ -1,0 +1,650 @@
+============================================================
+E8 HE / HP S2RAM STOP RETENTION BUILD
+============================================================
+Thu Dec 31 10:01:19 AM HKT 2026
+SDK=/home/user/sdk-alif
+SAMPLE=/home/user/sdk-alif/alif/samples/drivers/pm/system_off
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/power_retention_s2ram_build_correct_path_20261231_100119.log
+
+===== 1. VERIFY CORRECT SAMPLE SOURCE =====
+[OK] CMakeLists.txt
+[OK] prj.conf
+[OK] src/main.c
+[OK] snippets/pm_s2ram_common.conf
+[OK] snippets/pm-system-off-s2ram-sram0/snippet.yml
+[OK] snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay
+[OK] snippets/pm-system-off-s2ram-sram0/pm_sram0_he.overlay
+[OK] snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+
+Sample source CMakeLists:
+6e2be385bd1cb7a856028fc61a11416ef8b6333cb83ea605dcb8f4b0365cc6c1  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/CMakeLists.txt
+
+===== 2. SHOW TARGET-SPECIFIC OVERLAYS =====
+--- HE overlay ---
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HE core with SRAM0 as data RAM.
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80000000 so the SE restores execution there on wakeup.
+ */
+
+#include "pm_sram0_common.overlay"
+
+--- HP overlay ---
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HP core with SRAM0 as data RAM.
+ *
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80100000 so the SE restores execution there on wakeup.
+ *
+ */
+
+#include "pm_sram0_common.overlay"
+
+&timer0 {
+	status = "disabled";
+};
+
+&utimer5 {
+	status = "disabled";
+};
+
+&aipm_off {
+	vtor-address = <0x80100000>;
+};
+
+===== 3. CHECK COMPANION BINARIES (NO FLASHING) =====
+[FOUND] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+Size: 9376 bytes
+9c47e4dd34ab4b59369ae47905079a1415242d304142c9b67c6d0ad0e7e48841  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+[FOUND] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+Size: 8176 bytes
+0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+
+===== 4. CREATE ISOLATED TEST COPIES =====
+[OK] HE and HP copies created.
+HE=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he
+HP=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp
+
+===== 5. ACTIVATE BUILD ENVIRONMENT =====
+Working directory: /home/user/sdk-alif
+/home/user/zephyrproject/.py3.12_venv/bin/west
+West version: v1.5.0
+
+===== 6. BUILD E8 HE S2RAM TEST =====
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_he
+-- Snippet(s): pm-system-off-s2ram-sram0
+-- ZEPHYR_TOOLCHAIN_VARIANT not set, trying to locate Zephyr SDK
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found Dtc: /home/user/zephyr-sdk-0.17.0/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.6.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_he.dts
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets/pm-system-off-s2ram-sram0/pm_sram0_he.overlay
+-- Generated zephyr.dts: /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.dts
+-- Generated pickled edt: /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/dts.cmake
+Parsing /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/Kconfig
+Loaded configuration '/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_he_defconfig'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/prj.conf'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets/pm-system-off-s2ram-sram0/../pm_s2ram_common.conf'
+Configuration saved to '/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/.config'
+Kconfig header saved to '/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+CMake Warning at /home/user/sdk-alif/zephyr/soc/alif/ensemble/common/debug_metadata.cmake:23 (message):
+  Alif SVD file not found:
+  /home/user/sdk-alif/tools/alif_ensemble-cmsis-dfp/Debug/SVD/AE822FA0E5597BS0_CM55_HE_View.svd
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:8 (include)
+
+
+CMake Warning at /home/user/sdk-alif/zephyr/CMakeLists.txt:2193 (message):
+  __ASSERT() statements are globally ENABLED
+
+
+-- Configuring done (3.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119
+-- west build: building application
+[1/168] Preparing syscall dependency handling
+
+[2/168] Generating misc/generated/syscalls_subdirs.trigger
+[3/168] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[4/168] Generating include/generated/device-api-sections.ld, include/generated/device-api-sections.cmake
+[5/168] Generating include/generated/zephyr/syscall_dispatch.c, include/generated/zephyr/syscall_exports_llext.c, syscall_weakdefs_llext.c, include/generated/zephyr/syscall_list.h
+[6/168] Generating include/generated/zephyr/kobj-types-enum.h, include/generated/zephyr/otype-to-str.h, include/generated/zephyr/otype-to-size.h
+[7/168] Generating include/generated/zephyr/driver-validation.h
+[8/168] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[9/168] Generating include/generated/zephyr/offsets.h
+[10/168] Generating include/generated/zephyr/version.h
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr), build: f7f3f548f357
+[11/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/dec.c.obj
+[12/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/hex.c.obj
+[13/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/timeutil.c.obj
+[14/168] Building C object zephyr/CMakeFiles/zephyr.dir/misc/generated/configs.c.obj
+[15/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/thread_entry.c.obj
+[16/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[17/168] Building ASM object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/startup.S.obj
+[18/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/reboot.c.obj
+[19/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/ring_buffer.c.obj
+[20/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/sem.c.obj
+[21/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/printk.c.obj
+[22/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_cache.c.obj
+[23/168] Building C object zephyr/arch/common/CMakeFiles/isr_tables.dir/isr_tables.c.obj
+[24/168] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/mpu_regions.c.obj
+[25/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/heap/heap.c.obj
+[26/168] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/common/rtss/power.c.obj
+[27/168] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/soc_common.c.obj
+[28/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/mpsc_pbuf.c.obj
+[29/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/state.c.obj
+[30/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/rb.c.obj
+[31/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_complete.c.obj
+[32/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_packaged.c.obj
+[33/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/backends/log_backend_uart.c.obj
+[34/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/tracing/tracing_none.c.obj
+[35/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_core.c.obj
+[36/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_msg.c.obj
+[37/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_mgmt.c.obj
+[38/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/mem_mgmt/mem_attr.c.obj
+[39/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/policy/policy_events.c.obj
+[40/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_output.c.obj
+[41/168] Linking C static library zephyr/arch/common/libisr_tables.a
+[42/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/policy/policy_state_lock.c.obj
+[43/168] Building C object CMakeFiles/app.dir/src/main.c.obj
+[44/168] Building ASM object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi_on_reset.S.obj
+[45/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/policy/policy_default.c.obj
+[46/168] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/system.c.obj
+[47/168] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault_s.S.obj
+[48/168] Generating linker_zephyr_pre0.cmd
+[49/168] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/tgu.c.obj
+[50/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/pm.c.obj
+[51/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/policy/policy_latency.c.obj
+[52/168] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/sau_tcm_ns_setup.c.obj
+[53/168] Building C object zephyr/arch/common/CMakeFiles/arch__common.dir/sw_isr_common.c.obj
+[54/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/device.c.obj
+[55/168] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/vector_table.S.obj
+[56/168] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/device_system_managed.c.obj
+[57/168] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/tls.c.obj
+[58/168] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/mram_rw.c.obj
+[59/168] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/reset.S.obj
+[60/168] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap_helper.S.obj
+[61/168] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi.c.obj
+[62/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/scb.c.obj
+[63/168] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/bitarray.c.obj
+[64/168] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/__aeabi_read_tp.S.obj
+[65/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fpu.c.obj
+[66/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/exc_exit.c.obj
+[67/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread_abort.c.obj
+[68/168] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/fatal.c.obj
+[69/168] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/pm_s2ram.S.obj
+[70/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_manage.c.obj
+[71/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cpu_idle.c.obj
+[72/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_init.c.obj
+[73/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread.c.obj
+[74/168] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_core_mpu.c.obj
+[75/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/pm_s2ram.c.obj
+[76/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault.c.obj
+[77/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/prep_c.c.obj
+[78/168] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/exit.c.obj
+[79/168] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/cbprintf.c.obj
+[80/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cache.c.obj
+[81/168] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/assert.c.obj
+[82/168] Building C object zephyr/arch/arch/arm/core/cortex_m/cmse/CMakeFiles/arch__arm__core__cortex_m__cmse.dir/arm_core_cmse.c.obj
+[83/168] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/locks.c.obj
+[84/168] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/isr_wrapper.c.obj
+[85/168] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/chk_fail.c.obj
+[86/168] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/errno_wrap.c.obj
+[87/168] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/stdio.c.obj
+[88/168] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/abort.c.obj
+[89/168] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/malloc.c.obj
+[90/168] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_mpu.c.obj
+[91/168] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj
+[92/168] Building C object zephyr/drivers/ipm/CMakeFiles/drivers__ipm.dir/ipm_arm_mhuv2.c.obj
+[93/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[94/168] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_control_alif_ensemble.c.obj
+[95/168] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/common.c.obj
+[96/168] Building C object zephyr/drivers/console/CMakeFiles/drivers__console.dir/uart_console.c.obj
+[97/168] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_dw.c.obj
+[98/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init_static.c.obj
+[99/168] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/cortex_m_systick.c.obj
+[100/168] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_alif.c.obj
+[101/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[102/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[103/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[104/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[105/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[106/168] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_ns16550.c.obj
+[107/168] Building C object zephyr/drivers/power_domain/CMakeFiles/drivers__power_domain.dir/power_domain_alif.c.obj
+[108/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj
+[109/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[110/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[111/168] Building C object zephyr/drivers/counter/CMakeFiles/drivers__counter.dir/counter_dw_rtc.c.obj
+[112/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[113/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[114/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[115/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[116/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[117/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[118/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj
+[119/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[120/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[121/168] Linking C static library app/libapp.a
+[122/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[123/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[124/168] Linking C static library zephyr/libzephyr.a
+[125/168] Building C object zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj
+[126/168] Linking C static library zephyr/arch/arch/arm/core/libarch__arm__core.a
+[127/168] Linking C static library zephyr/arch/common/libarch__common.a
+[128/168] Linking C static library zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+[129/168] Linking C static library zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a
+[130/168] Linking C static library zephyr/lib/libc/picolibc/liblib__libc__picolibc.a
+[131/168] Linking C static library zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a
+[132/168] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a
+[133/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[134/168] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[135/168] Linking C static library zephyr/drivers/console/libdrivers__console.a
+[136/168] Linking C static library zephyr/drivers/counter/libdrivers__counter.a
+[137/168] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a
+[138/168] Linking C static library zephyr/drivers/ipm/libdrivers__ipm.a
+[139/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[140/168] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[141/168] Linking C static library zephyr/drivers/power_domain/libdrivers__power_domain.a
+[142/168] Linking C static library zephyr/drivers/serial/libdrivers__serial.a
+[143/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj
+[144/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/pipe.c.obj
+[145/168] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[146/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/spinlock_validate.c.obj
+[147/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[148/168] Generating linker_zephyr_pre1.cmd
+[149/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[150/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj
+[151/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[152/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[153/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[154/168] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[155/168] Linking C static library zephyr/kernel/libkernel.a
+[156/168] Building C object modules/alif/se_services/CMakeFiles/..__modules__hal__alif__se_services.dir/zephyr/src/se_service.c.obj
+[157/168] Linking C static library modules/alif/se_services/lib..__modules__hal__alif__se_services.a
+[158/168] Linking C executable zephyr/zephyr_pre0.elf
+[159/168] Generating device_deps.c
+[160/168] Building C object zephyr/CMakeFiles/zephyr_pre1.dir/misc/empty_file.c.obj
+[161/168] Building C object zephyr/CMakeFiles/zephyr_pre1.dir/device_deps.c.obj
+[162/168] Linking C executable zephyr/zephyr_pre1.elf
+[163/168] Generating linker.cmd
+[164/168] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[165/168] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[166/168] Building C object zephyr/CMakeFiles/zephyr_final.dir/device_deps.c.obj
+[167/168] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[168/168] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       61148 B      5632 KB      1.06%
+             RAM:       10668 B         4 MB      0.25%
+           SRAM0:          0 GB         4 MB      0.00%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM1:          0 GB         4 MB      0.00%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.elf for board: alif_e8_dk
+HE_BUILD_EXIT_CODE=0
+
+===== 7. BUILD E8 HP S2RAM TEST =====
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_hp
+-- Snippet(s): pm-system-off-s2ram-sram0
+-- ZEPHYR_TOOLCHAIN_VARIANT not set, trying to locate Zephyr SDK
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found Dtc: /home/user/zephyr-sdk-0.17.0/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.6.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.dts
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+-- Generated zephyr.dts: /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.dts
+-- Generated pickled edt: /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/dts.cmake
+Parsing /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/Kconfig
+Loaded configuration '/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp_defconfig'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/prj.conf'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets/pm-system-off-s2ram-sram0/../pm_s2ram_common.conf'
+Configuration saved to '/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/.config'
+Kconfig header saved to '/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+CMake Warning at /home/user/sdk-alif/zephyr/soc/alif/ensemble/common/debug_metadata.cmake:23 (message):
+  Alif SVD file not found:
+  /home/user/sdk-alif/tools/alif_ensemble-cmsis-dfp/Debug/SVD/AE822FA0E5597BS0_CM55_HP_View.svd
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:8 (include)
+
+
+-- *******************************************************
+-- PROJECT_NAME                           : ethosu_core_driver
+-- ETHOSU_TARGET_NPU_CONFIG               : ethos-u55-256
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- CMSIS_PATH                             : /home/user/sdk-alif/modules/hal/ethos_u/../cmsis
+-- ETHOSU_LOG_ENABLE                      : ON
+-- ETHOSU_LOG_SEVERITY                    : warning
+-- ETHOSU_INFERENCE_TIMEOUT               : Default (no timeout)
+-- *******************************************************
+CMake Warning at /home/user/sdk-alif/zephyr/CMakeLists.txt:2193 (message):
+  __ASSERT() statements are globally ENABLED
+
+
+-- Configuring done (3.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119
+-- west build: building application
+[1/174] Preparing syscall dependency handling
+
+[2/174] Generating misc/generated/syscalls_subdirs.trigger
+[3/174] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[4/174] Generating include/generated/device-api-sections.ld, include/generated/device-api-sections.cmake
+[5/174] Generating include/generated/zephyr/syscall_dispatch.c, include/generated/zephyr/syscall_exports_llext.c, syscall_weakdefs_llext.c, include/generated/zephyr/syscall_list.h
+[6/174] Generating include/generated/zephyr/driver-validation.h
+[7/174] Generating include/generated/zephyr/kobj-types-enum.h, include/generated/zephyr/otype-to-str.h, include/generated/zephyr/otype-to-size.h
+[8/174] Building C object modules/hal_ethos_u/ethos-u-core-driver/CMakeFiles/ethosu_core_driver.dir/src/ethosu_device_u55_u65.c.obj
+[9/174] Building C object modules/hal_ethos_u/ethos-u-core-driver/CMakeFiles/ethosu_core_driver.dir/src/ethosu_pmu.c.obj
+[10/174] Building C object modules/hal_ethos_u/ethos-u-core-driver/CMakeFiles/ethosu_core_driver.dir/src/ethosu_driver.c.obj
+[11/174] Linking C static library modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a
+[12/174] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[13/174] Generating include/generated/zephyr/offsets.h
+[14/174] Generating include/generated/zephyr/version.h
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr), build: f7f3f548f357
+[15/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/dec.c.obj
+[16/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/hex.c.obj
+[17/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/timeutil.c.obj
+[18/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[19/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/sem.c.obj
+[20/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/thread_entry.c.obj
+[21/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/reboot.c.obj
+[22/174] Building ASM object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/startup.S.obj
+[23/174] Building C object zephyr/arch/common/CMakeFiles/isr_tables.dir/isr_tables.c.obj
+[24/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/ring_buffer.c.obj
+[25/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/printk.c.obj
+[26/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/heap/heap.c.obj
+[27/174] Building C object zephyr/CMakeFiles/zephyr.dir/misc/generated/configs.c.obj
+[28/174] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/mpu_regions.c.obj
+[29/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_packaged.c.obj
+[30/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/mpsc_pbuf.c.obj
+[31/174] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/ensemble/common/soc_common.c.obj
+[32/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_cache.c.obj
+[33/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/rb.c.obj
+[34/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_complete.c.obj
+[35/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_mgmt.c.obj
+[36/174] Building C object zephyr/CMakeFiles/zephyr.dir/soc/alif/common/rtss/power.c.obj
+[37/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/mem_mgmt/mem_attr.c.obj
+[38/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/tracing/tracing_none.c.obj
+[39/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_msg.c.obj
+[40/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_output.c.obj
+[41/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/policy/policy_state_lock.c.obj
+[42/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/log_core.c.obj
+[43/174] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/bitarray.c.obj
+[44/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/policy/policy_events.c.obj
+[45/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/state.c.obj
+[46/174] Linking C static library zephyr/arch/common/libisr_tables.a
+[47/174] Building ASM object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi_on_reset.S.obj
+[48/174] Building C object CMakeFiles/app.dir/src/main.c.obj
+[49/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/device_system_managed.c.obj
+[50/174] Generating linker_zephyr_pre0.cmd
+[51/174] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/sau_tcm_ns_setup.c.obj
+[52/174] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/tgu.c.obj
+[53/174] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault_s.S.obj
+[54/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/pm.c.obj
+[55/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/logging/backends/log_backend_uart.c.obj
+[56/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/policy/policy_default.c.obj
+[57/174] Building C object zephyr/arch/common/CMakeFiles/arch__common.dir/sw_isr_common.c.obj
+[58/174] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/mram_rw.c.obj
+[59/174] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/tls.c.obj
+[60/174] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/vector_table.S.obj
+[61/174] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/reset.S.obj
+[62/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/exc_exit.c.obj
+[63/174] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi.c.obj
+[64/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/policy/policy_latency.c.obj
+[65/174] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/__aeabi_read_tp.S.obj
+[66/174] Building C object zephyr/CMakeFiles/zephyr.dir/home/user/sdk-alif/modules/hal/alif/common/src/system.c.obj
+[67/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fpu.c.obj
+[68/174] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/device.c.obj
+[69/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/scb.c.obj
+[70/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread_abort.c.obj
+[71/174] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap_helper.S.obj
+[72/174] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/fatal.c.obj
+[73/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/prep_c.c.obj
+[74/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_manage.c.obj
+[75/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_init.c.obj
+[76/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cpu_idle.c.obj
+[77/174] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/pm_s2ram.S.obj
+[78/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/isr_wrapper.c.obj
+[79/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault.c.obj
+[80/174] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/chk_fail.c.obj
+[81/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cache.c.obj
+[82/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread.c.obj
+[83/174] Building C object zephyr/arch/arch/arm/core/cortex_m/cmse/CMakeFiles/arch__arm__core__cortex_m__cmse.dir/arm_core_cmse.c.obj
+[84/174] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/cbprintf.c.obj
+[85/174] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/assert.c.obj
+[86/174] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/pm_s2ram.c.obj
+[87/174] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/errno_wrap.c.obj
+[88/174] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/stdio.c.obj
+[89/174] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/abort.c.obj
+[90/174] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/exit.c.obj
+[91/174] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/common.c.obj
+[92/174] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/locks.c.obj
+[93/174] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/malloc.c.obj
+[94/174] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_mpu.c.obj
+[95/174] Building C object zephyr/drivers/console/CMakeFiles/drivers__console.dir/uart_console.c.obj
+[96/174] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_core_mpu.c.obj
+[97/174] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_alif.c.obj
+[98/174] Building C object zephyr/drivers/ipm/CMakeFiles/drivers__ipm.dir/ipm_arm_mhuv2.c.obj
+[99/174] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj
+[100/174] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_dw.c.obj
+[101/174] Building C object modules/alif/drivers/ethos_u/CMakeFiles/..__modules__hal__alif__drivers__ethos_u.dir/src/ethosu_callback.c.obj
+[102/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init_static.c.obj
+[103/174] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_control_alif_ensemble.c.obj
+[104/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[105/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[106/174] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/cortex_m_systick.c.obj
+[107/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[108/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[109/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[110/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[111/174] Building C object zephyr/drivers/counter/CMakeFiles/drivers__counter.dir/counter_dw_rtc.c.obj
+[112/174] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_ns16550.c.obj
+[113/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj
+[114/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[115/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[116/174] Building C object zephyr/drivers/power_domain/CMakeFiles/drivers__power_domain.dir/power_domain_alif.c.obj
+[117/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[118/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[119/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[120/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[121/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[122/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[123/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[124/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[125/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[126/174] Linking C static library app/libapp.a
+[127/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj
+[128/174] Linking C static library zephyr/libzephyr.a
+[129/174] Linking C static library zephyr/arch/common/libarch__common.a
+[130/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[131/174] Building C object zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj
+[132/174] Linking C static library zephyr/arch/arch/arm/core/libarch__arm__core.a
+[133/174] Linking C static library zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a
+[134/174] Linking C static library zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+[135/174] Linking C static library zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a
+[136/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj
+[137/174] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a
+[138/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/pipe.c.obj
+[139/174] Linking C static library zephyr/drivers/counter/libdrivers__counter.a
+[140/174] Linking C static library zephyr/lib/libc/picolibc/liblib__libc__picolibc.a
+[141/174] Linking C static library zephyr/drivers/console/libdrivers__console.a
+[142/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj
+[143/174] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[144/174] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a
+[145/174] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[146/174] Linking C static library zephyr/drivers/serial/libdrivers__serial.a
+[147/174] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[148/174] Linking C static library zephyr/drivers/power_domain/libdrivers__power_domain.a
+[149/174] Linking C static library zephyr/drivers/ipm/libdrivers__ipm.a
+[150/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[151/174] Linking C static library modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a
+[152/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/spinlock_validate.c.obj
+[153/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[154/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[155/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[156/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[157/174] Generating linker_zephyr_pre1.cmd
+[158/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[159/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[160/174] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[161/174] Linking C static library zephyr/kernel/libkernel.a
+[162/174] Building C object modules/alif/se_services/CMakeFiles/..__modules__hal__alif__se_services.dir/zephyr/src/se_service.c.obj
+[163/174] Linking C static library modules/alif/se_services/lib..__modules__hal__alif__se_services.a
+[164/174] Linking C executable zephyr/zephyr_pre0.elf
+[165/174] Generating device_deps.c
+[166/174] Building C object zephyr/CMakeFiles/zephyr_pre1.dir/misc/empty_file.c.obj
+[167/174] Building C object zephyr/CMakeFiles/zephyr_pre1.dir/device_deps.c.obj
+[168/174] Linking C executable zephyr/zephyr_pre1.elf
+[169/174] Generating linker.cmd
+[170/174] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[171/174] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[172/174] Building C object zephyr/CMakeFiles/zephyr_final.dir/device_deps.c.obj
+[173/174] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[174/174] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       61148 B      3584 KB      1.67%
+             RAM:       10668 B         4 MB      0.25%
+           SRAM0:          0 GB         4 MB      0.00%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM1:          0 GB         4 MB      0.00%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.elf for board: alif_e8_dk
+HP_BUILD_EXIT_CODE=0
+
+===== 8. AUDIT GENERATED BUILD CONFIGURATION =====
+
+----- HE -----
+[OK] CONFIG_PM=y
+[OK] CONFIG_PM_DEVICE=y
+[OK] CONFIG_PM_S2RAM=y
+[OK] CONFIG_PM_SAU_SAVE_RESTORE=y
+[OK] CONFIG_COUNTER=y
+[OK] CONFIG_POWEROFF is not enabled
+
+Relevant generated DTS entries:
+7:	chosen {
+13:		zephyr,sram = &sram0;
+17:		zephyr,cortex-m-idle-timer = &rtc0;
+100:		sram0: sram@2000000 {
+102:			zephyr,memory-region = "SRAM0";
+1111:		rtc0: lprtc@42000000 {
+3154:	aipm_off: aipm-off {
+3155:		compatible = "alif,aipm-off";
+3157:		vtor-address = < 0x80000000 >;
+3158:		off_profile_standby: off-profile-standby {
+3172:			wakeup-events = < 0x20 >;
+3173:			ewic-cfg = < 0x40 >;
+3175:		off_profile_stop: off-profile-stop {
+3189:			wakeup-events = < 0x20 >;
+3190:			ewic-cfg = < 0x40 >;
+3192:		off_profile_soft_off: off-profile-soft-off {
+3205:			wakeup-events = < 0x0 >;
+3206:			ewic-cfg = < 0x0 >;
+3220:		standby_s2ram: standby_s2ram {
+3229:		stop_s2ram: stop_s2ram {
+3256:			cpu-power-states = < &suspend_idle &standby_s2ram &stop_s2ram &subsys_off >;
+
+Firmware image:
+Size: 61148 bytes
+9acdf551d4b12e0bcdc63f9d0673754cf999ff16eb6846a426fe3339d1fe3cf6  /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.bin
+
+----- HP -----
+[OK] CONFIG_PM=y
+[OK] CONFIG_PM_DEVICE=y
+[OK] CONFIG_PM_S2RAM=y
+[OK] CONFIG_PM_SAU_SAVE_RESTORE=y
+[OK] CONFIG_COUNTER=y
+[OK] CONFIG_POWEROFF is not enabled
+
+Relevant generated DTS entries:
+7:	chosen {
+13:		zephyr,sram = &sram0;
+17:		zephyr,cortex-m-idle-timer = &rtc0;
+104:		sram0: sram@2000000 {
+106:			zephyr,memory-region = "SRAM0";
+1108:		rtc0: lprtc@42000000 {
+3095:	aipm_off: aipm-off {
+3096:		compatible = "alif,aipm-off";
+3098:		vtor-address = < 0x80100000 >;
+3099:		off_profile_standby: off-profile-standby {
+3113:			wakeup-events = < 0x20 >;
+3114:			ewic-cfg = < 0x40 >;
+3116:		off_profile_stop: off-profile-stop {
+3130:			wakeup-events = < 0x20 >;
+3131:			ewic-cfg = < 0x40 >;
+3133:		off_profile_soft_off: off-profile-soft-off {
+3146:			wakeup-events = < 0x0 >;
+3147:			ewic-cfg = < 0x0 >;
+3161:		standby_s2ram: standby_s2ram {
+3170:		stop_s2ram: stop_s2ram {
+3197:			cpu-power-states = < &suspend_idle &standby_s2ram &stop_s2ram &subsys_off >;
+
+Firmware image:
+Size: 61148 bytes
+4b54590dd816338e3d92376cec6d2a41ab1b7bc9937fc89853aae33b836fada5  /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.bin
+
+===== 9. FINAL RESULT =====
+HE_BUILD_EXIT_CODE=0
+HP_BUILD_EXIT_CODE=0
+HE_CONFIG_AUDIT_EXIT_CODE=0
+HP_CONFIG_AUDIT_EXIT_CODE=0
+[PASS] Both isolated test applications built and passed config checks.
+
+[SAFETY] Build-only operation. No flashing, OSPI programming, or model-baseline changes.
+
+============================================================
+E8 S2RAM BUILD FINISHED
+EXIT_CODE=0
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/power_retention_s2ram_build_correct_path_20261231_100119.log
+APP_ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119
+BUILD_HE=/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119
+BUILD_HP=/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119
+============================================================

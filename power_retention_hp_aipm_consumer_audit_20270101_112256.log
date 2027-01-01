@@ -1,0 +1,939 @@
+============================================================
+E8 HP AIPM PROFILE AND RTC AUDIT
+DATE=Fri Jan  1 11:22:56 AM HKT 2027
+============================================================
+
+===== 1. RTSS POWER DRIVER: MISSING MIDDLE SECTION =====
+   175		__ISB();
+   176	
+   177		/* Put System into sleep mode */
+   178		pm_core_enter_normal_sleep();
+   179	
+   180		/* Clearing DEEPSLEEP bit */
+   181		SCB->SCR &= ~SCB_SCR_SLEEPDEEP_Msk;
+   182	
+   183		/* Clear WICCONTROL to disable WIC sleep */
+   184		regval = _VAL2FLD(WICCONTROL_WIC, 0);
+   185		sys_write32(regval, WICCONTROL);
+   186	
+   187	
+   188		/* Data Synchronization Barrier completes all instructions before this */
+   189		__DSB();
+   190	
+   191		/*
+   192		 * Instruction Synchronization Barrier flushes the pipeline in the
+   193		 * processor, so that all instructions following the ISB are fetched
+   194		 * from cache or memory
+   195		 */
+   196		__ISB();
+   197	#if DT_NODE_HAS_STATUS(DT_NODELABEL(lpgpio), okay)
+   198		/*
+   199		 * If we enabled the LPGPIO combined interrupt while going to deep sleep,
+   200		 * disable it.
+   201		 */
+   202		pm_restore_lpgpio_nvic_mask(lpgpio_nvic_mask_state);
+   203	#endif
+   204	}
+   205	
+   206	/**
+   207	 * @fn       void pm_core_enter_deep_sleep(void)
+   208	 * @brief    Power management API which performs deep sleep operation
+   209	 * @note     This function should be called with interrupts disabled
+   210	 *           This enters the deepest possible CPU sleep state, without
+   211	 *           losing CPU state. All CPU clocks can be stopped, including
+   212	 *           SysTick. CPU and subsystem power will remain on, and the
+   213	 *           clock continues to run to the Internal Wakeup Interrupt
+   214	 *           Controller (IWIC), which manages the wakeup.
+   215	 * @note     Possible IWIC wake sources are events, NMI, debug events
+   216	 *           and interrupts 0-63 only, subject to NVIC interrupt
+   217	 *           enable controls.
+   218	 * @return   This function returns nothing
+   219	 */
+   220	void pm_core_enter_deep_sleep(void)
+   221	{
+   222		/* Entering any WIC sleep could potentially cause state loss,
+   223		 * as it enables power saving on PDCORE. Unlike the other domains,
+   224		 * there is no separate mechanism to indicate "retention" beyond
+   225		 * setting CLPSTATE, so as we want a sleep call we need to
+   226		 * ensure CLPSTATE is RET or higher. (See M55 TRM section 7.5)
+   227		 *
+   228		 * Further, in our design, the IWIC is actually in the same power domain
+   229		 * as the CPU, so we need the IWIC+CPU to stay on to be able to wake,
+   230		 * which means our minimum is actually ON with clock off.
+   231		 *
+   232		 * If caller has set CLPSTATE to RET or OFF (deeper sleep states),
+   233		 * we temporarily raise it to ON_CLK_OFF to prevent state loss.
+   234		 * After wakeup, we restore the original setting.
+   235		 *
+   236		 */
+   237		uint32_t old_cpdlpstate = PWRMODCTL->CPDLPSTATE;
+   238	
+   239		PWRMODCTL->CPDLPSTATE = (old_cpdlpstate & ~PWRMODCTL_CPDLPSTATE_CLPSTATE_Msk) |
+   240			_VAL2FLD(PWRMODCTL_CPDLPSTATE_CLPSTATE, PM_LPSTATE_ON_CLK_OFF);
+   241	
+   242		/* Trigger the IWIC sleep */
+   243		pm_core_enter_wic_sleep(PM_WIC_IS_IWIC);
+   244	
+   245		/* Restore low power state (probably to all OFF) */
+   246		PWRMODCTL->CPDLPSTATE = old_cpdlpstate;
+   247	}
+   248	
+   249	/**
+   250	 * @fn       int pm_core_enter_deep_sleep_request_subsys_off(void)
+   251	 * @brief    Power management API which performs subsystem off operation
+   252	 *           This enters a deep sleep and indicates that it is okay for
+   253	 *           the CPU power, and hence potentially the entire subsystem's
+   254	 *           power, to be removed. Whether power actually is removed will
+   255	 *           depend on other factors - the CPU is not the only input
+   256	 *           to the decision.
+   257	 *
+   258	 *           If a wake-up source is signaled before power is removed,
+   259	 *           the function returns from its deep sleep.
+   260	 *
+   261	 *           If power is removed from the subsystem, the function does not
+   262	 *           return, and the CPU will reboot when/if the subsystem is next
+   263	 *           powered up, which could either be due to the local wakeup
+   264	 *           controller, or some other power-on request. Any wake-up sources
+   265	 *           will be indicated by a pending interrupt in the NVIC.
+   266	 *
+   267	 *           As there are many reasons the subsystem could wake, applications
+   268	 *           should be written to call this again on reboot when they find there
+   269	 *           are no wake reasons.
+   270	 *
+   271	 *           Where the system reboots from, can be controlled using the secure
+   272	 *           enclave APIs to set the initial vector table.
+   273	 *
+   274	 *           The RTSS-HE core can arrange for some or all of its TCM to be
+   275	 *           retained when the power is turned off by making calls to the
+   276	 *           secure enclave to configure the retention power.
+   277	 *
+   278	 *           The secure enclave can also arrange for various deep SoC sleep
+   279	 *           states to be entered if all subsystems have configured this, and
+   280	 *           enter sleep. So this call can lead to overall SoC sleep.
+   281	 *
+   282	 * @note     This function should be called with interrupts disabled.
+   283	 *           A cache clean operation is performed if necessary.
+   284	 * @note     This function will not return if the system goes off
+   285	 *           before a wake event. It will return if a wake event
+   286	 *           occurs before power off is possible.
+   287	 * @note     Possible EWIC wake sources are a limited selection
+   288	 *           of interrupts 0-63 - see the HWRM for details.
+   289	 *           The CPU may also reboot if power is automatically
+   290	 *           applied to the subsystem for other reasons aside from
+   291	 *           EWIC wakeup.
+   292	 *           The pending information from EWIC is transferred
+   293	 *           into the NVIC on startup, so interrupt handlers
+   294	 *           can respond to the cause as soon as they're
+   295	 *           unmasked by drivers.
+   296	 * @return   This function does not return for successful OFF,
+   297	 *           otherwise it will return -EBUSY.
+   298	 */
+   299	static int pm_core_enter_deep_sleep_request_subsys_off(void)
+   300	{
+   301		uint32_t orig_ccr, orig_mscr, orig_demcr, orig_cppwr;
+   302	
+   303		/*
+   304		 * We attempt to power off the subsystem by turning off all active
+   305		 * indications from the CPU, taking its power domains PDCORE, PDEPU,
+   306		 * PDRAMS and PDDEBUG to OFF. See Power chapter of M55 TRM for details.
+   307		 *
+   308		 * We assume all the LPSTATE indications are OFF as at boot, which will
+   309		 * permit everything to go off. We assume that if it's set higher, it's
+   310		 * because someone wants to block this. If they have modified it, and
+   311		 * don't intend to block this, they should put it back to OFF before
+   312		 * calling this.
+   313		 */
+   314	
+   315		/*
+   316		 * PDEPU OFF requires that we set the State Unknown 10 flag indicating
+   317		 * it's okay to forget the FP/MVE state (S/D/Q registers, FPSR and VPR)
+   318		 */
+   319		orig_cppwr = ICB->CPPWR;
+   320		if (!(orig_cppwr & ICB_CPPWR_SU10_Msk)) {
+   321			/*
+   322			 * Indicate we're okay to lose MVE/FP state. Note that MVE/FP
+   323			 * instructions will fault after this, so we hope we're not doing
+   324			 * anything that prompts the compiler to generate MVE/FP code
+   325			 * during this function.
+   326			 */
+   327			ICB->CPPWR = orig_cppwr | (ICB_CPPWR_SU11_Msk |
+   328						   ICB_CPPWR_SU10_Msk);
+   329		}
+   330	
+   331		/* Stop new data cache allocations */
+   332		orig_ccr = SCB->CCR;
+   333		SCB->CCR = orig_ccr & (~SCB_CCR_DC_Msk);
+   334		__DSB();
+   335		__ISB();
+   336	
+   337		/* Check cache status */
+   338		orig_mscr = MEMSYSCTL->MSCR;
+   339		if (orig_mscr & MEMSYSCTL_MSCR_DCACTIVE_Msk) {
+   340			/*
+   341			 * Make sure nothing gets dirty any more -
+   342			 * this should stabilize DCCLEAN
+   343			 */
+   344			MEMSYSCTL->MSCR = orig_mscr | MEMSYSCTL_MSCR_FORCEWT_Msk;
+   345			__DSB();
+   346			__ISB();
+   347	
+   348			if (!(MEMSYSCTL->MSCR & MEMSYSCTL_MSCR_DCCLEAN_Msk)) {
+   349				/*
+   350				 * Clean if data cache is active, and not known to be
+   351				 * clean. This could be done earlier by
+   352				 * pm_shut_down_dcache, before disabling IRQs. But if
+   353				 * we're making this call, we're resigned to bad
+   354				 * interrupt latency - we might be needing a full reboot
+   355				 * to respond.
+
+===== 2. SEARCH AIPM DEVICETREE PROFILE CONSUMERS =====
+
+--- ROOT: /home/user/sdk-alif/zephyr ---
+/home/user/sdk-alif/zephyr/soc/alif/common/rtss/cpu_freq_scale.c:34:#define RUN_DEF DT_NODELABEL(aipm_run_default)
+/home/user/sdk-alif/zephyr/samples/subsys/usb/cdc_acm/boards/alif_usb.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/zephyr/samples/subsys/usb/hid-joystick/snippets/alif-hid-joystick/alif_ensemble_dk.overlay:9:&aipm_run_default {
+/home/user/sdk-alif/zephyr/samples/subsys/usb/hid-joystick/snippets/alif-hid-joystick/alif_balletto_dk.overlay:9:&aipm_run_default {
+/home/user/sdk-alif/zephyr/samples/subsys/usb/mass/boards/alif_e4_e8_dk.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/zephyr/samples/subsys/usb/mass/boards/alif_e1c_dk.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/zephyr/samples/subsys/usb/mass/boards/alif_usb.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/zephyr/samples/subsys/usb/mass/boards/alif_e3_e7_dk.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/zephyr/samples/subsys/usb/mass/boards/alif_b1_dk.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/zephyr/samples/net/sockets/echo_server/boards/alif-cdc-ncm-common.overlay:9:&aipm_run_default {
+/home/user/sdk-alif/zephyr/dts/arm/alif/balletto/common/aipm_balletto_b1.dtsi:9: * B1 is HE-only, so cpu-clk-freq and vtor-address are included
+/home/user/sdk-alif/zephyr/dts/arm/alif/balletto/common/aipm_balletto_b1.dtsi:16:	aipm_run: aipm-run {
+/home/user/sdk-alif/zephyr/dts/arm/alif/balletto/common/aipm_balletto_b1.dtsi:17:		compatible = "alif,aipm-run";
+/home/user/sdk-alif/zephyr/dts/arm/alif/balletto/common/aipm_balletto_b1.dtsi:20:		aipm_run_default: run-profile-default {
+/home/user/sdk-alif/zephyr/dts/arm/alif/balletto/common/aipm_balletto_b1.dtsi:38:	aipm_off: aipm-off {
+/home/user/sdk-alif/zephyr/dts/arm/alif/balletto/common/aipm_balletto_b1.dtsi:39:		compatible = "alif,aipm-off";
+/home/user/sdk-alif/zephyr/dts/arm/alif/balletto/common/aipm_balletto_b1.dtsi:41:		vtor-address = <0x80000000>;
+/home/user/sdk-alif/zephyr/dts/arm/alif/balletto/common/aipm_balletto_b1.dtsi:43:		off_profile_standby: off-profile-standby {
+/home/user/sdk-alif/zephyr/dts/arm/alif/balletto/common/aipm_balletto_b1.dtsi:61:		off_profile_stop: off-profile-stop {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen1.dtsi:9: * CPU-specific properties (cpu-clk-freq, vtor-address) and the
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen1.dtsi:17:	aipm_run: aipm-run {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen1.dtsi:18:		compatible = "alif,aipm-run";
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen1.dtsi:21:		aipm_run_default: run-profile-default {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen1.dtsi:38:	aipm_off: aipm-off {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen1.dtsi:39:		compatible = "alif,aipm-off";
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen1.dtsi:42:		off_profile_standby: off-profile-standby {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen1.dtsi:60:		off_profile_stop: off-profile-stop {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_e1c.dtsi:9: * E1C is HE-only, so cpu-clk-freq and vtor-address are included
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_e1c.dtsi:16:	aipm_run: aipm-run {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_e1c.dtsi:17:		compatible = "alif,aipm-run";
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_e1c.dtsi:20:		aipm_run_default: run-profile-default {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_e1c.dtsi:38:	aipm_off: aipm-off {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_e1c.dtsi:39:		compatible = "alif,aipm-off";
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_e1c.dtsi:41:		vtor-address = <0x80000000>;
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_e1c.dtsi:43:		off_profile_standby: off-profile-standby {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_e1c.dtsi:61:		off_profile_stop: off-profile-stop {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/ensemble_rtss_he.dtsi:244:&aipm_run_default {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/ensemble_rtss_he.dtsi:248:&aipm_off {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/ensemble_rtss_he.dtsi:249:	vtor-address = <0x80000000>; /* Default MRAM boot address */
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/ensemble_rtss_hp.dtsi:184:&aipm_run_default {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/ensemble_rtss_hp.dtsi:188:&aipm_off {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/ensemble_rtss_hp.dtsi:189:	vtor-address = <0x80200000>; /* Default MRAM boot address */
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen2.dtsi:9: * CPU-specific properties (cpu-clk-freq, vtor-address) and the
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen2.dtsi:17:	aipm_run: aipm-run {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen2.dtsi:18:		compatible = "alif,aipm-run";
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen2.dtsi:21:		aipm_run_default: run-profile-default {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen2.dtsi:38:	aipm_off: aipm-off {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen2.dtsi:39:		compatible = "alif,aipm-off";
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen2.dtsi:42:		off_profile_standby: off-profile-standby {
+/home/user/sdk-alif/zephyr/dts/arm/alif/ensemble/common/aipm_ensemble_gen2.dtsi:60:		off_profile_stop: off-profile-stop {
+/home/user/sdk-alif/zephyr/dts/bindings/p_state/alif,rtss-pstate.yaml:8:  onto the compile-time aipm_run_default run profile. cpu_freq_pstate_set()
+/home/user/sdk-alif/zephyr/dts/bindings/p_state/alif,rtss-pstate.yaml:11:  Properties use the same names and values as alif,aipm-run children.
+/home/user/sdk-alif/zephyr/dts/bindings/p_state/alif,rtss-pstate.yaml:12:  Omit a property to keep aipm_run_default's value. Memory-block, gating,
+/home/user/sdk-alif/zephyr/dts/bindings/misc/alif,aipm-off.yaml:11:  The parent node carries vtor-address: the vector-table base address the SE
+/home/user/sdk-alif/zephyr/dts/bindings/misc/alif,aipm-off.yaml:13:  one image, so vtor-address is the same for every state.  SoC DTSI defaults:
+/home/user/sdk-alif/zephyr/dts/bindings/misc/alif,aipm-off.yaml:19:  compile-time lookup table (aipm_off_profiles[]).  At runtime, matching is by
+/home/user/sdk-alif/zephyr/dts/bindings/misc/alif,aipm-off.yaml:28:compatible: "alif,aipm-off"
+/home/user/sdk-alif/zephyr/dts/bindings/misc/alif,aipm-off.yaml:31:  vtor-address:
+/home/user/sdk-alif/zephyr/dts/bindings/misc/alif,aipm-off.yaml:35:      Vector table base address (off_profile_t.vtor_address).
+/home/user/sdk-alif/zephyr/dts/bindings/misc/alif,aipm-run.yaml:34:compatible: "alif,aipm-run"
+
+--- ROOT: /home/user/sdk-alif/modules ---
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/include/services_lib_protocol.h:196:	volatile uint32_t send_vtor_address;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/include/services_lib_protocol.h:197:	volatile uint32_t send_vtor_address_ns;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/include/services_lib_protocol.h:219:	volatile uint32_t resp_vtor_address;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/include/services_lib_protocol.h:220:	volatile uint32_t resp_vtor_address_ns;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/include/aipm.h:510:	uint32_t vtor_address;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/include/aipm.h:511:	uint32_t vtor_address_ns;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/services_lib/services_host_power.c:157:  wp->vtor_address      = p_svc->resp_vtor_address;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/services_lib/services_host_power.c:158:  wp->vtor_address_ns   = p_svc->resp_vtor_address_ns;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/services_lib/services_host_power.c:195:  p_svc->send_vtor_address     = wp->vtor_address;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/services_lib/services_lib/services_host_power.c:196:  p_svc->send_vtor_address_ns  = wp->vtor_address_ns;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/source/platform_drivers.c:220:        default_offprof.vtor_address    = 0x80000000;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/source/platform_drivers.c:221:        default_offprof.vtor_address_ns = 0x80000000;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/source/platform_drivers.c:223:        default_offprof.vtor_address    = 0x80480000;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/source/platform_drivers.c:224:        default_offprof.vtor_address_ns = 0x80480000;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/source/platform_drivers.c:227:        default_offprof.vtor_address    = 0x80008000;
+/home/user/sdk-alif/modules/alif-mlek/source/hal/source/platform/alif/source/platform_drivers.c:228:        default_offprof.vtor_address_ns = 0x80008000;
+/home/user/sdk-alif/modules/hal/alif/se_services/include/services_lib_protocol.h:155:	volatile uint32_t send_vtor_address;
+/home/user/sdk-alif/modules/hal/alif/se_services/include/services_lib_protocol.h:156:	volatile uint32_t send_vtor_address_ns;
+/home/user/sdk-alif/modules/hal/alif/se_services/include/services_lib_protocol.h:174:	volatile uint32_t resp_vtor_address;
+/home/user/sdk-alif/modules/hal/alif/se_services/include/services_lib_protocol.h:175:	volatile uint32_t resp_vtor_address_ns;
+/home/user/sdk-alif/modules/hal/alif/se_services/include/aipm.h:461:	uint32_t vtor_address;
+/home/user/sdk-alif/modules/hal/alif/se_services/include/aipm.h:462:	uint32_t vtor_address_ns;
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:74:#define AIPM_RUN_NODE DT_NODELABEL(aipm_run)
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:84: * Expand one aipm-run child node into an aipm_profile_entry
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:182:#define AIPM_OFF_NODE DT_NODELABEL(aipm_off)
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:184:struct aipm_off_profile_entry {
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:198: * Expand one aipm-off child node into an aipm_off_profile_entry initialiser.
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:199: * vtor_address is read from the parent node property — a compile-time
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:229:		.vtor_address    = DT_PROP(DT_PARENT(node_id),		\
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:230:				       vtor_address),			\
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:231:		.vtor_address_ns = 0,					\
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:238:static const struct aipm_off_profile_entry aipm_off_profiles[] = {
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:251:	for (int i = 0; i < ARRAY_SIZE(aipm_off_profiles); i++) {
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:252:		if (aipm_off_profiles[i].state   == state &&
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:253:		    aipm_off_profiles[i].substate == substate_id) {
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:254:			off_profile_t p = aipm_off_profiles[i].profile;
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1429:	wp->vtor_address = se_service_all_svc_d.get_off_d.resp_vtor_address;
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1430:	wp->vtor_address_ns = se_service_all_svc_d.get_off_d.resp_vtor_address_ns;
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1468:	se_service_all_svc_d.set_off_d.send_vtor_address = wp->vtor_address;
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1469:	se_service_all_svc_d.set_off_d.send_vtor_address_ns = wp->vtor_address_ns;
+
+--- ROOT: /home/user/sdk-alif/alif ---
+/home/user/sdk-alif/alif/tests/drivers/jpeg/app.overlay:19:&aipm_run_default {
+/home/user/sdk-alif/alif/tests/drivers/usb/msc-ramdisk/app.overlay:12:&aipm_run_default {
+/home/user/sdk-alif/alif/tests/drivers/usb/cdc-acm/boards/alif_usb.overlay:12:&aipm_run_default {
+/home/user/sdk-alif/alif/tests/drivers/usb/msc-sd/app.overlay:12:&aipm_run_default {
+/home/user/sdk-alif/alif/tests/drivers/pm/spi/src/main.c:180:	offp.vtor_address = SCB->VTOR;
+/home/user/sdk-alif/alif/tests/drivers/pm/i2s/src/main.c:407:	offp.vtor_address = SCB->VTOR;
+/home/user/sdk-alif/alif/tests/drivers/display/boards/serial_display_2lane.overlay:51:&aipm_run_default {
+/home/user/sdk-alif/alif/tests/drivers/display/boards/serial_display_1lane.overlay:66:&aipm_run_default {
+/home/user/sdk-alif/alif/subsys/bluetooth/common/power_mgr.c:122:		.vtor_address = SCB->VTOR,
+/home/user/sdk-alif/alif/subsys/bluetooth/common/power_mgr.c:123:		.vtor_address_ns = SCB->VTOR,
+/home/user/sdk-alif/alif/samples/drivers/video_uvc/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay:43:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/jpeg/snippets/alif-dk-ak/alif_e8_dk_ak.overlay:19:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/ipm/ipm_arm_mhu_doorbell/lpuart.overlay:42: * (off_profile_standby / off_profile_stop -> LPRTC wake) and leaves
+/home/user/sdk-alif/alif/samples/drivers/ipm/ipm_arm_mhu_doorbell/lpuart.overlay:57: * The pm-system-off-he snippet sets aipm_off vtor-address = 0x0, i.e. it tells
+/home/user/sdk-alif/alif/samples/drivers/ipm/ipm_arm_mhu_doorbell/lpuart.overlay:64: * whose snippet does not override vtor-address).
+/home/user/sdk-alif/alif/samples/drivers/ipm/ipm_arm_mhu_doorbell/lpuart.overlay:66:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/ipm/ipm_arm_mhu_doorbell/lpuart.overlay:67:	vtor-address = <0x80000000>;
+/home/user/sdk-alif/alif/samples/drivers/ipm/ipm_arm_mhu_doorbell/lpm_shared_sram1.overlay:41:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/spi_flash_to_psram_copy/boards/alif_e1c_dk_ae1c1f4051920hh_rtss_he.overlay:14:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/spi_flash_to_psram_copy/boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.overlay:14:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/pm_tcm_ensemble.overlay:18:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/pm_tcm_ensemble.overlay:24:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/pm_tcm_common.overlay:48:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/pm_tcm_common.overlay:53:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/pm_tcm_common.overlay:54:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/pm_tcm_common.overlay:58:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/pm_tcm_common.overlay:64:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/pm_tcm_b1.overlay:17:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/pm_tcm_b1.overlay:26:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-mram/pm_mram_common.overlay:28:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-mram/pm_mram_common.overlay:33:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/pm_tcm_ensemble.overlay:18:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/pm_tcm_ensemble.overlay:24:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/pm_tcm_common.overlay:48:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/pm_tcm_common.overlay:53:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/pm_tcm_common.overlay:54:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/pm_tcm_common.overlay:58:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/pm_tcm_common.overlay:64:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/pm_tcm_b1.overlay:17:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/pm_tcm_b1.overlay:26:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-mram/pm_mram_common.overlay:28:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-mram/pm_mram_common.overlay:33:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-mram/pm_mram_common.overlay:24:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-mram/pm_mram_common.overlay:29:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-mram/display_e7_he.overlay:13:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-mram/display_e8_he.overlay:13:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-mram/display_e7_hp.overlay:13:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-mram/display_e8_hp.overlay:13:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_ensemble.overlay:18:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_ensemble.overlay:22:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_ensemble.overlay:29:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_common.overlay:43:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_common.overlay:48:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_common.overlay:49:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_common.overlay:53:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_common.overlay:59:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_e1c_b1.overlay:17:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/pm_tcm_e1c_b1.overlay:26:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/serial_display_2lane.overlay:65:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/serial_display_1lane.overlay:79:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-mram/pm_mram_common.overlay:28:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-mram/pm_mram_common.overlay:33:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_he.overlay:13: * The aipm_off vtor-address points to the first-stage loader at MRAM
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_common.overlay:50:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_common.overlay:56:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_common.overlay:60:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_common.overlay:71:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_hp.overlay:14: * The aipm_off vtor-address points to the first-stage loader at MRAM
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_hp.overlay:29:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_hp.overlay:30:	vtor-address = <0x80100000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/pm_tcm_ensemble.overlay:18:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/pm_tcm_ensemble.overlay:24:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/pm_tcm_common.overlay:47:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/pm_tcm_common.overlay:52:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/pm_tcm_common.overlay:53:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/pm_tcm_common.overlay:57:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/pm_tcm_common.overlay:63:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/pm_tcm_e1c_b1.overlay:17:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/pm_tcm_e1c_b1.overlay:26:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/cam_pm/snippets/common/he_platform.overlay:39:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/cam_pm/snippets/common/he_platform.overlay:48:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/cam_pm/snippets/common/he_platform.overlay:49:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/cam_pm/snippets/common/he_platform.overlay:53:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/cam_pm/snippets/common/he_platform.overlay:63:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/cam_pm/snippets/common/hp_platform.overlay:25:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/cam_pm/snippets/common/hp_platform.overlay:34:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_ensemble.overlay:18:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_ensemble.overlay:24:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_common.overlay:47:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_common.overlay:52:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_common.overlay:53:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_common.overlay:57:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_common.overlay:63:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_e1c_b1.overlay:17:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_e1c_b1.overlay:26:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_he.overlay:13: * The aipm_off vtor-address points to the first-stage loader at MRAM
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay:50:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay:56:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay:60:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay:71:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay:14: * The aipm_off vtor-address points to the first-stage loader at MRAM
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay:29:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay:30:	vtor-address = <0x80100000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/pm_mram_common.overlay:28:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/pm_mram_common.overlay:33:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/pm_tcm_ensemble.overlay:18:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/pm_tcm_ensemble.overlay:24:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/pm_tcm_common.overlay:48:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/pm_tcm_common.overlay:53:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/pm_tcm_common.overlay:54:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/pm_tcm_common.overlay:58:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/pm_tcm_common.overlay:64:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/pm_tcm_b1.overlay:17:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/pm_tcm_b1.overlay:26:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-mram/pm_mram_common.overlay:28:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-mram/pm_mram_common.overlay:33:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/pm_tcm_ensemble.overlay:18:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/pm_tcm_ensemble.overlay:24:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/pm_tcm_common.overlay:48:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/pm_tcm_common.overlay:53:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/pm_tcm_common.overlay:54:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/pm_tcm_common.overlay:58:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/pm_tcm_common.overlay:64:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/pm_tcm_b1.overlay:17:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/pm_tcm_b1.overlay:26:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-mram/pm_mram_common.overlay:28:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-mram/pm_mram_common.overlay:33:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/pm_tcm_ensemble.overlay:18:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/pm_tcm_ensemble.overlay:24:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/pm_tcm_common.overlay:48:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/pm_tcm_common.overlay:53:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/pm_tcm_common.overlay:54:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/pm_tcm_common.overlay:58:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/pm_tcm_common.overlay:64:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/pm_tcm_b1.overlay:17:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/pm_tcm_b1.overlay:26:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-mram/pm_mram_common.overlay:28:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-mram/pm_mram_common.overlay:33:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-mram/pm_mram_common.overlay:28:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-mram/pm_mram_common.overlay:33:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/pm_tcm_ensemble.overlay:18:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/pm_tcm_ensemble.overlay:24:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/pm_tcm_common.overlay:47:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/pm_tcm_common.overlay:52:&aipm_off {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/pm_tcm_common.overlay:53:	vtor-address = <0x00000000>;
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/pm_tcm_common.overlay:57:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/pm_tcm_common.overlay:63:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/pm_tcm_e1c_b1.overlay:17:&off_profile_standby {
+/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/pm_tcm_e1c_b1.overlay:26:&off_profile_stop {
+/home/user/sdk-alif/alif/samples/drivers/display/snippets/serial-display-1lane/serial_display_1lane.overlay:68:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/drivers/display/snippets/serial-display-2lane/serial_display_2lane.overlay:61:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/subsys/usb/mass/snippets/alif-msc-ramdisk-ospi-sd/alif_e1c_dk.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/subsys/usb/mass/snippets/alif-msc-ramdisk-ospi-sd/alif_e7_dk.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/subsys/usb/mass/snippets/alif-msc-ramdisk-ospi-sd/alif_e8_dk.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/subsys/usb/mass/snippets/alif-msc-ramdisk-ospi-sd/alif_b1_dk.overlay:8:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/sensor/bmi323_pm/src/main.c:185:	offp.vtor_address  = SCB->VTOR;
+/home/user/sdk-alif/alif/samples/bluetooth/le_periph_pm/src/main.c:546:	offp.vtor_address = SCB->VTOR;
+/home/user/sdk-alif/alif/samples/bluetooth/le_periph_pm/src/main.c:547:	offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/samples/modules/lvgl/benchmark/boards/alif_ensemble_dk.overlay:71:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/modules/lvgl/gui/boards/alif_ensemble_dk.overlay:59:&aipm_run_default {
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/power/power_mgr.c:133:		.vtor_address = SCB->VTOR,
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/power/power_mgr.c:134:		.vtor_address_ns = SCB->VTOR,
+/home/user/sdk-alif/alif/samples/modules/executorch/alif_asr/boards/common.overlay:96:&aipm_run_default {
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:156:		current_offp.vtor_address    = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:157:		current_offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:172:		current_offp.vtor_address    = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:173:		current_offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:190:		current_offp.vtor_address    = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:191:		current_offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:207:		current_offp.vtor_address    = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:208:		current_offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:223:		current_offp.vtor_address    = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:224:		current_offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:239:		current_offp.vtor_address    = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:240:		current_offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:255:		current_offp.vtor_address    = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:256:		current_offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:271:		current_offp.vtor_address    = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:272:		current_offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:300:		", vtor_address = 0x%08" PRIX32 "\n         vtor_address_ns = 0x%08" PRIX32
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:306:		offp->vtor_address, offp->vtor_address_ns, err, err);
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:393:	current_offp.vtor_address = param_get_int(argc, argv, "--vtor_address",
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:394:		current_offp.vtor_address);
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:395:	current_offp.vtor_address_ns = param_get_int(argc, argv, "--vtor_address_ns",
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:396:		current_offp.vtor_address_ns);
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_shell.c:491:"<hex value>\n --ewic_cfg <hex value> --vtor_address <vtor addr in hex> --vtor_address_ns" \
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_mgr.c:209:	current_offp.vtor_address = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_mgr.c:210:	current_offp.vtor_address_ns = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_mgr.c:276:	offp->vtor_address = SCB->VTOR;
+/home/user/sdk-alif/alif/applications/bletestapp/src/power_mgr.c:277:	offp->vtor_address_ns = SCB->VTOR;
+
+===== 3. CHECK GENERATED HP LPM TIMER CONFIGURATION =====
+26:CONFIG_COUNTER=y
+28:CONFIG_PM_DEVICE=y
+38:CONFIG_PM=y
+50:CONFIG_PM_DEVICE_SYSTEM_MANAGED=y
+73:CONFIG_PM_DEVICE_POWER_DOMAIN=y
+87:# CONFIG_PM_NEED_ALL_DEVICES_IDLE is not set
+934:CONFIG_COUNTER_INIT_PRIORITY=60
+935:# CONFIG_COUNTER_LOG_LEVEL_OFF is not set
+936:# CONFIG_COUNTER_LOG_LEVEL_ERR is not set
+937:# CONFIG_COUNTER_LOG_LEVEL_WRN is not set
+938:# CONFIG_COUNTER_LOG_LEVEL_INF is not set
+939:# CONFIG_COUNTER_LOG_LEVEL_DBG is not set
+940:CONFIG_COUNTER_LOG_LEVEL_DEFAULT=y
+941:CONFIG_COUNTER_LOG_LEVEL=3
+942:CONFIG_COUNTER_RTC_SNPS_DW=y
+1081:# CONFIG_PM_CPU_OPS is not set
+1096:# CONFIG_RTC is not set
+1151:CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER=y
+1293:CONFIG_POWEROFF=y
+1645:CONFIG_PM_POLICY_DEFAULT=y
+1646:# CONFIG_PM_POLICY_CUSTOM is not set
+1647:# CONFIG_PM_POLICY_DEVICE_CONSTRAINTS is not set
+1648:# CONFIG_PM_LOG_LEVEL_OFF is not set
+1649:# CONFIG_PM_LOG_LEVEL_ERR is not set
+1650:# CONFIG_PM_LOG_LEVEL_WRN is not set
+1651:# CONFIG_PM_LOG_LEVEL_INF is not set
+1652:# CONFIG_PM_LOG_LEVEL_DBG is not set
+1653:CONFIG_PM_LOG_LEVEL_DEFAULT=y
+1654:CONFIG_PM_LOG_LEVEL=3
+1655:CONFIG_PM_S2RAM=y
+1656:# CONFIG_PM_S2RAM_CUSTOM_MARKING is not set
+1657:CONFIG_PM_SAU_SAVE_RESTORE=y
+1658:# CONFIG_PM_DEVICE_LOG_LEVEL_OFF is not set
+1659:# CONFIG_PM_DEVICE_LOG_LEVEL_ERR is not set
+1660:# CONFIG_PM_DEVICE_LOG_LEVEL_WRN is not set
+1661:# CONFIG_PM_DEVICE_LOG_LEVEL_INF is not set
+1662:# CONFIG_PM_DEVICE_LOG_LEVEL_DBG is not set
+1663:CONFIG_PM_DEVICE_LOG_LEVEL_DEFAULT=y
+1664:CONFIG_PM_DEVICE_LOG_LEVEL=3
+1665:# CONFIG_PM_DEVICE_RUNTIME is not set
+
+===== 4. GENERATED RTC DEVICETREE =====
+13-		zephyr,sram = &sram0;
+14-		zephyr,console = &uart4;
+15-		zephyr,shell-uart = &uart4;
+16-		zephyr,uart-mcumgr = &uart4;
+17:		zephyr,cortex-m-idle-timer = &rtc0;
+18-	};
+19-	aliases {
+20-		mipi-dsi = &mipi_dsi;
+21-		panel = &mw405;
+22-		led0 = &aled0;
+23-		sw0 = &button0;
+24-		watchdog0 = &wdog0;
+25-		rtsshemhu0r = &rtsshp_rtsshe_mhu0_r;
+26-		rtsshemhu0s = &rtsshe_rtsshp_mhu0_s;
+27-		rtsshemhu1r = &rtsshp_rtsshe_mhu1_r;
+28-		rtsshemhu1s = &rtsshe_rtsshp_mhu1_s;
+29-		audio-codec = &wm8904;
+30-		spi-flash0 = &ospi_flash;
+31-	};
+32-	soc {
+33-		#address-cells = < 0x1 >;
+34-		#size-cells = < 0x1 >;
+35-		compatible = "simple-bus";
+36-		interrupt-parent = < &nvic >;
+37-		ranges;
+38-		nvic: interrupt-controller@e000e100 {
+39-			#address-cells = < 0x1 >;
+40-			compatible = "arm,v8.1m-nvic";
+41-			reg = < 0xe000e100 0xc00 >;
+--
+1122-					slew-rate = < 0x1 >;
+1123-				};
+1124-			};
+1125-		};
+1126:		rtc0: lprtc@42000000 {
+1127-			compatible = "snps,dw-apb-rtc";
+1128-			reg = < 0x42000000 0x1000 >;
+1129-			interrupts = < 0x3a 0x0 >;
+1130-			clock-frequency = < 0x8000 >;
+1131-			prescaler = < 0x1 >;
+1132-			load-value = < 0x0 >;
+1133-			status = "okay";
+1134-		};
+1135-		sdhc: sdhc@48102000 {
+1136-			compatible = "snps,dwc-sdhc";
+1137-			reg = < 0x48102000 0xf70 >;
+1138-			interrupt-parent = < &nvic >;
+1139-			interrupts = < 0x66 0x0 >, < 0x67 0x0 >;
+1140-			interrupt-names = "sdmmc", "sdmmc_wakeup";
+1141-			max-bus-freq = < 0x2faf080 >;
+1142-			min-bus-freq = < 0x61a80 >;
+1143-			power-delay-ms = < 0x1f4 >;
+1144-			pinctrl-0 = < &pinctrl_sdmmc >;
+1145-			pinctrl-names = "default";
+1146-			cd-gpios = < &gpio3 0x3 0x1 >;
+1147-			status = "disabled";
+1148-			vmmc-supply = < &sd_pwr >;
+1149-			vqmmc-supply = < &sd_vsel >;
+1150-			mmc {
+--
+3180-			zephyr,pm-device-disabled;
+3181-			status = "okay";
+3182-			phandle = < 0x8c >;
+3183-		};
+3184:		standby_s2ram: standby_s2ram {
+3185-			compatible = "zephyr,power-state";
+3186-			power-state-name = "suspend-to-ram";
+3187-			min-residency-us = < 0x4c4b40 >;
+3188-			exit-latency-us = < 0x2710 >;
+3189-			substate-id = < 0x0 >;
+3190-			status = "okay";
+3191-			phandle = < 0x8d >;
+3192-		};
+3193:		stop_s2ram: stop_s2ram {
+3194-			compatible = "zephyr,power-state";
+3195-			power-state-name = "suspend-to-ram";
+3196-			min-residency-us = < 0x7a1200 >;
+3197-			exit-latency-us = < 0x4e20 >;
+3198-			substate-id = < 0x1 >;
+3199-			status = "okay";
+3200-			phandle = < 0x8e >;
+3201-		};
+3202-		subsys_off: subsys_off {
+3203-			compatible = "zephyr,power-state";
+3204-			power-state-name = "soft-off";
+3205-			min-residency-us = < 0x4c4b40 >;
+3206-			exit-latency-us = < 0xea60 >;
+3207-			status = "disabled";
+3208-			phandle = < 0x8f >;
+3209-		};
+3210-	};
+3211-	cpus {
+3212-		#address-cells = < 0x1 >;
+3213-		#size-cells = < 0x0 >;
+3214-		cpu0: cpu@0 {
+3215-			device_type = "cpu";
+3216-			compatible = "arm,cortex-m55";
+3217-			d-cache-line-size = < 0x20 >;
+
+===== 5. WORK-DEMAND RTC AND TIMER SOURCE =====
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:114:    k_timer_init(
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:127:    k_timer_start(
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:129:        K_SECONDS(1),
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:130:        K_SECONDS(1));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:730:        k_sleep(K_SECONDS(1));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc:200:		k_sleep(K_MSEC(500));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc:329:		k_sleep(K_MSEC(queued_blocks * block_ms + 200U));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:38:#if !DT_NODE_HAS_COMPAT_STATUS(DT_NODELABEL(rtc0), snps_dw_apb_rtc, okay)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:109:		k_sleep(K_MSEC(1));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:283:	const struct device *const wakeup_dev = DEVICE_DT_GET(DT_NODELABEL(rtc0));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:290:	int ret = counter_start(wakeup_dev);
+
+===== 6. WORK-DEMAND IDLE LOOP =====
+   630	    WorkDemandRunner workDemandRunner;
+   631	
+   632	    if (!workDemandRunner.Init()) {
+   633	        LOG_ERR("Work-Demand model initialisation failed");
+   634	        return;
+   635	    }
+   636	
+   637	    const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+   638	    if (wdVectorCount == 0U) {
+   639	        LOG_ERR("Work-Demand test vector count is zero");
+   640	        return;
+   641	    }
+   642	
+   643	    constexpr std::size_t kWarmupRuns = 5U;
+   644	    constexpr std::size_t kMeasuredRuns = 50U;
+   645	
+   646	    std::uint32_t wdCycles[kMeasuredRuns]{};
+   647	
+   648	    const std::uint32_t cycleHz = sys_clock_hw_cycles_per_sec();
+   649	    if (cycleHz == 0U) {
+   650	        LOG_ERR("System cycle-counter frequency is zero");
+   651	        return;
+   652	    }
+   653	
+   654	    LOG_INF("WD_BENCH_VECTOR_COUNT=%u",
+   655	            static_cast<unsigned int>(wdVectorCount));
+   656	    LOG_INF("WD_BENCH_WARMUP_RUNS=%u",
+   657	            static_cast<unsigned int>(kWarmupRuns));
+   658	    LOG_INF("WD_BENCH_MEASURED_RUNS=%u",
+   659	            static_cast<unsigned int>(kMeasuredRuns));
+   660	    LOG_INF("WD_BENCH_CYCLE_HZ=%u",
+   661	            static_cast<unsigned int>(cycleHz));
+   662	
+   663	    // Warm-up executions are excluded from the reported statistics.
+   664	    for (std::size_t i = 0U; i < kWarmupRuns; ++i) {
+   665	        const std::size_t slot = i % wdVectorCount;
+   666	        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+   667	            LOG_ERR("Work-Demand warm-up failed at run %u",
+   668	                    static_cast<unsigned int>(i));
+   669	            return;
+   670	        }
+   671	    }
+   672	
+   673	    LOG_INF("WD_BENCH_WARMUP_COMPLETE");
+   674	
+   675	    // Each timed sample measures only RunInference().
+   676	    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+   677	        const std::size_t slot = (kWarmupRuns + i) % wdVectorCount;
+   678	
+   679	        if (!workDemandRunner.RunOnce(slot, &wdCycles[i], true)) {
+   680	            LOG_ERR("Work-Demand measured inference failed at run %u",
+   681	                    static_cast<unsigned int>(i));
+   682	            return;
+   683	        }
+   684	    }
+   685	
+   686	    std::uint64_t totalCycles = 0ULL;
+   687	    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+   688	        totalCycles += wdCycles[i];
+   689	    }
+   690	
+   691	    std::sort(wdCycles, wdCycles + kMeasuredRuns);
+   692	
+   693	    const std::uint32_t minCycles = wdCycles[0U];
+   694	    const std::uint32_t medianCycles = static_cast<std::uint32_t>(
+   695	        (static_cast<std::uint64_t>(wdCycles[24U]) +
+   696	         static_cast<std::uint64_t>(wdCycles[25U])) / 2ULL);
+   697	    const std::uint32_t meanCycles = static_cast<std::uint32_t>(
+   698	        totalCycles / kMeasuredRuns);
+   699	    const std::uint32_t p95Cycles = wdCycles[47U];
+   700	    const std::uint32_t maxCycles = wdCycles[kMeasuredRuns - 1U];
+   701	
+   702	    const auto cyclesToUs = [cycleHz](const std::uint32_t cycles) {
+   703	        return (static_cast<std::uint64_t>(cycles) * 1000000ULL) /
+   704	               static_cast<std::uint64_t>(cycleHz);
+   705	    };
+   706	
+   707	    LOG_INF("WD_BENCH_CYCLES min=%u median=%u mean=%u p95=%u max=%u",
+   708	            static_cast<unsigned int>(minCycles),
+   709	            static_cast<unsigned int>(medianCycles),
+   710	            static_cast<unsigned int>(meanCycles),
+   711	            static_cast<unsigned int>(p95Cycles),
+   712	            static_cast<unsigned int>(maxCycles));
+   713	
+   714	    LOG_INF("WD_BENCH_LATENCY_US min=%llu median=%llu mean=%llu p95=%llu max=%llu",
+   715	            static_cast<unsigned long long>(cyclesToUs(minCycles)),
+   716	            static_cast<unsigned long long>(cyclesToUs(medianCycles)),
+   717	            static_cast<unsigned long long>(cyclesToUs(meanCycles)),
+   718	            static_cast<unsigned long long>(cyclesToUs(p95Cycles)),
+   719	            static_cast<unsigned long long>(cyclesToUs(maxCycles)));
+   720	
+   721	    LOG_INF("WD_BENCH_SCOPE=FOUR_CNN_COMBINED_MODEL_RUNINFERENCE_ONLY");
+   722	    LOG_INF("WD_BENCH_INPUT=SYNTHETIC_TEST_VECTORS");
+   723	    LOG_INF("WD_BENCH_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+   724	    LOG_INF("WD_BENCH_HEATSTROKE_INFERENCE=NOT_RUN");
+   725	    LOG_INF("WD_BENCH_PASS");
+   726	
+   727	    // Keep the firmware alive without running additional inference.
+   728	    LOG_INF("Work-Demand benchmark completed; entering idle wait.");
+   729	    while (true) {
+   730	        k_sleep(K_SECONDS(1));
+   731	    }
+   732	
+   733	
+   734	
+   735	}
+
+===== 7. WORK-DEMAND ORIGINAL POWER-MANAGER HP GUARDS =====
+    20	#include "power_mgr.h"
+    21	
+    22	static int se_service_status;
+    23	
+    24	void power_mgr_disable_sleep(void)
+    25	{
+    26		// uses reference counting!!
+    27		pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+    28		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+    29	}
+    30	
+    31	void power_mgr_allow_sleep(void)
+    32	{
+    33		pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+    34		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+    35	}
+    36	
+    37	#if !defined(CONFIG_ARM_ETHOS_U55_256)
+    38	#if !DT_NODE_HAS_COMPAT_STATUS(DT_NODELABEL(rtc0), snps_dw_apb_rtc, okay)
+    39	#error "RTC device not enabled in the dts. It is mandatory for wakeup from low power modes."
+    40	#endif
+    41	
+    42	#if !DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(stop_s2ram))
+    43	#error "stop_s2ram node not enabled in the dts. It is mandatory for low power mode."
+    44	#endif
+    45	
+    46	#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+    47	
+    48	LOG_MODULE_REGISTER(common_ble_power_mgr, LOG_LEVEL_INF);
+    49	
+    50	/**
+   155		ret = se_service_set_off_cfg(&offp);
+   156		if (ret) {
+   157			LOG_ERR("SE: set_off_cfg failed = %d", ret);
+   158		}
+   159	
+   160		return ret;
+   161	}
+   162	#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+   163	
+   164	
+   165	
+   166	static int set_run_params(void)
+   167	{
+   168		run_profile_t runp = {
+   169			.power_domains =
+   170				(PD_VBAT_AON_MASK | PD_SYST_MASK | PD_SSE700_AON_MASK | PD_SESS_MASK
+   171	#if CONFIG_DEBUG || 1
+   172				 | PD_DBSS_MASK
+   173	#endif
+   174				 ),
+   175			.aon_clk_src = CLK_SRC_LFXO,
+   176			.run_clk_src = CLK_SRC_PLL,
+   177			.cpu_clk_freq = CLOCK_FREQUENCY_160MHZ,
+   178			.phy_pwr_gating = LDO_PHY_MASK,
+   179			.ip_clock_gating = LP_PERIPH_MASK,
+   180			.vdd_ioflex_3V3 = IOFLEX_LEVEL_1V8,
+   181			.scaled_clk_freq = SCALED_FREQ_RC_ACTIVE_76_8_MHZ,
+   182			.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+   183	#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+   184			.dcdc_mode = DCDC_MODE_PFM_FORCED,
+   185			.memory_blocks = MEMORY_RETENTION_CONFIG,
+   186	#else
+   187			.dcdc_mode = DCDC_MODE_PWM,
+   188			.memory_blocks = MEMORY_RETENTION_CONFIG | SRAM0_MASK | SRAM1_MASK,
+   189	#endif
+   190		};
+   191	
+   192		se_service_status = se_service_set_run_cfg(&runp);
+   193	
+   194		if (se_service_status) {
+   195			return -ENOEXEC;
+   196		}
+   197	
+   198		/* Default value is 0 so ignore it */
+   199	#if CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE
+   200		se_service_status = se_service_clock_set_divider(
+   201			DIVIDER_ACLK, CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE);
+   202	
+   203		if (se_service_status) {
+   204			return -ENOEXEC;
+   205		}
+   206	#endif
+   207	
+   208		return 0;
+   209	}
+   210	
+   211	static int pre_configure_profiles(void)
+   212	{
+   213		return set_run_params();
+   214	}
+   215	
+   216	SYS_INIT(pre_configure_profiles, PRE_KERNEL_1, 3);
+   217	
+   218	/**
+   219	 * PM Notifier callback called BEFORE devices are resumed
+   220	 *
+   221	 * This restores SE run configuration when resuming from S2RAM states.
+   222	 * Note: For SOFT_OFF, the system resets completely and set_run_params()
+   223	 * runs during normal PRE_KERNEL_1 initialization, so this callback is not needed.
+   224	 */
+   225	static void pm_notify_pre_device_resume(const enum pm_state state)
+   226	{
+   227		switch (state) {
+   228		case PM_STATE_SUSPEND_TO_IDLE:
+   229			/* No action needed */
+   230			break;
+   231		case PM_STATE_SOFT_OFF:
+   232		case PM_STATE_SUSPEND_TO_RAM: {
+   233			set_run_params();
+   234			break;
+   235		}
+   236		default: {
+   237			__ASSERT(false, "Pre-resume for unknown power state %d", state);
+   238			LOG_ERR("Pre-resume for unknown power state %d", state);
+   239			break;
+   240		}
+   241		}
+   242	}
+   243	
+   244	static struct pm_notifier notifier = {
+   245		.pre_device_resume = pm_notify_pre_device_resume,
+   246	};
+   247	
+   248	/*
+   249	 * This function will be invoked in the PRE_KERNEL_1 phase of the init
+   250	 * routine to prevent sleep during startup.
+   251	 */
+   252	static int app_pre_kernel_init(void)
+   253	{
+   254		pm_notifier_register(&notifier);
+   255	
+   256	#if PREKERNEL_DISABLE_SLEEP
+   257		power_mgr_disable_sleep();
+   258		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+   259	#endif
+   260	
+   261		return 0;
+   262	}
+   263	SYS_INIT(app_pre_kernel_init, PRE_KERNEL_1, 39);
+   264	
+   265	void print_se_err()
+   266	{
+   267		if (se_service_status) {
+   268			LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+   269		}
+   270	}
+   271	
+   272	#if !defined(CONFIG_ARM_ETHOS_U55_256)
+   273	/*
+   274	 * Prepare configuration at application initialization
+   275	 */
+   276	static int prepare_application_config(void)
+   277	{
+   278		if (se_service_status) {
+   279			LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+   280			return se_service_status;
+   281		}
+   282	
+   283		const struct device *const wakeup_dev = DEVICE_DT_GET(DT_NODELABEL(rtc0));
+   284	
+   285		if (!device_is_ready(wakeup_dev)) {
+   286			LOG_ERR("device '%s' not ready", wakeup_dev->name);
+   287			return -1;
+   288		}
+   289	
+   290		int ret = counter_start(wakeup_dev);
+   291	
+   292		if (ret && ret != -EALREADY) {
+   293			LOG_ERR("Counter '%s' start failed!", wakeup_dev->name);
+   294			return -1;
+   295		}
+   296	
+   297		ret = set_off_profile(OFF_STATE_STOP);
+   298	
+   299	#if PREKERNEL_DISABLE_SLEEP
+   300		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+   301	#endif
+   302	
+   303		return ret;
+   304	}
+   305	SYS_INIT(prepare_application_config, APPLICATION, 0);
+   306	#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+===== 8. AUDIT COMPLETE =====
+Read-only inspection only.
+No source files modified.
+No build, flash, erase or OSPI operation performed.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

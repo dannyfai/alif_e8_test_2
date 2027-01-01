@@ -1,0 +1,231 @@
+============================================================
+E8 HP WORK-DEMAND SRAM0 CONFIGURATION-ONLY CHECK
+DATE=Fri Jan  1 11:09:48 AM HKT 2027
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+OFFICIAL_SNIPPET=/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0
+LOCAL_SNIPPET_ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets
+BUILD=/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_cfgonly_20270101_110948
+============================================================
+
+===== 1. VERIFY EXACT OFFICIAL INPUT FILES =====
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/prj.conf
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c
+[PASS] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm_s2ram_common.conf
+[PASS] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/snippet.yml
+[PASS] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay
+[PASS] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+
+===== 2. AUDIT SLEEP-LOCK MACRO AND APPLICATION CALLS =====
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc.bak_20261108_203013:234:// 	power_mgr_allow_sleep();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc.bak_20261108_203013:250:// 		power_mgr_disable_sleep();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc.bak_20261108_203013:255:// 		power_mgr_allow_sleep();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:21:#define PREKERNEL_DISABLE_SLEEP 1
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:26:void power_mgr_disable_sleep(void);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:31:void power_mgr_allow_sleep(void);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:24:void power_mgr_disable_sleep(void)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:27:	pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:28:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:31:void power_mgr_allow_sleep(void)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:33:	pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:34:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:256:#if PREKERNEL_DISABLE_SLEEP
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:257:	power_mgr_disable_sleep();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:258:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:299:#if PREKERNEL_DISABLE_SLEEP
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:300:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+
+===== 3. CREATE A CLEAN LOCAL COPY OF THE OFFICIAL SNIPPET =====
+
+===== 4. ENABLE LPGPIO IN THE LOCAL COMMON OVERLAY =====
+
+&lpgpio {
+	status = "okay";
+};
+
+[PASS] LPGPIO enabled in custom common overlay
+
+===== 5. SET HP UART4 AS THE STANDALONE CONSOLE =====
+[PASS] HP UART4 enabled; UART2 disabled in HP overlay
+
+===== 6. SHOW FINAL LOCAL SNIPPET FILES =====
+--- snippet.yml ---
+name: pm-system-off-s2ram-sram0-hp-wd-cfg
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e8.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_sram0_hp.overlay
+--- pm_sram0_common.overlay relevant settings ---
+22-};
+23-
+24:&lpgpio {
+25-	status = "okay";
+26-};
+27-
+28:&uart4 {
+29-	status = "disabled";
+30-};
+31-
+32:&uart2 {
+33-	status = "okay";
+34-};
+35-
+36:&standby_s2ram {
+37-	min-residency-us = <5000000>;
+38-	status = "okay";
+39-};
+40-
+41:&stop_s2ram {
+42-	min-residency-us = <8000000>;
+43-	status = "okay";
+44-};
+45-
+--
+82-/ {
+83-	chosen {
+84:		zephyr,sram              = &sram0;
+85-		zephyr,cortex-m-idle-timer = &rtc0;
+86:		zephyr,console           = &uart2;
+87-	};
+88-};
+--- pm_sram0_hp.overlay ---
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HP core with SRAM0 as data RAM.
+ *
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80100000 so the SE restores execution there on wakeup.
+ *
+ */
+
+#include "pm_sram0_common.overlay"
+
+&timer0 {
+	status = "disabled";
+};
+
+&utimer5 {
+	status = "disabled";
+};
+
+&aipm_off {
+	vtor-address = <0x80100000>;
+};
+
+/* Standalone HP diagnostic console: use UART4. */
+&uart4 {
+    status = "okay";
+};
+
+&uart2 {
+    status = "disabled";
+};
+
+/ {
+    chosen {
+        zephyr,console = &uart4;
+    };
+};
+--- pm_s2ram_common.conf ---
+# Common Kconfig for all S2RAM-capable snippets (TCM and SRAM0 retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+===== 7. RUN WEST CMAKE-ONLY CONFIGURATION =====
+[INFO] --cmake-only is a West option and appears before the -- separator.
+[INFO] No Ninja compilation will be run.
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_hp
+CMake Error at /home/user/sdk-alif/zephyr/cmake/modules/snippets.cmake:110 (message):
+    snippets: error: snippets not found: pm-system-off-s2ram-sram0-hp-wd-cfg
+    Please choose from among the following snippets:
+      alif-blinky-pwm
+      alif-button
+      alif-dhcpv4-client
+      alif-fade-led
+      alif-i2s-echo
+      alif-i2s-output
+      alif-lfs-mram
+      alif-lfs-ospi
+      alif-qdec
+      alif-wdt
+      bt-ll-sw-split
+      cdc-acm-console
+      ethos-u55-enable
+      ethos-u85-apss-enable
+      ethos-u85-enable
+      i2s-codec
+      i2s-duplex
+      lpuart
+      nordic-flpr
+      nordic-flpr-xip
+      nordic-log-stm
+      nordic-log-stm-dict
+      nordic-ppr
+      nordic-ppr-xip
+      nus-console
+      openthread-shell
+      ospi-flash
+      pm-ble
+      ram-console
+      rtt-console
+      rtt-tracing
+      serial-console
+      uart0-rts-cts
+      uart2-hfosc-clk
+      usbip-native-sim
+      wifi-ipv4
+      xen_dom0
+      zephyr-bluetooth-shell
+
+  Snippet roots for application:
+
+      /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets
+      /home/user/sdk-alif/alif
+      /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+      /home/user/sdk-alif/zephyr
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/cmake/modules/snippets.cmake:139 (zephyr_process_snippets)
+  /home/user/sdk-alif/zephyr/cmake/modules/zephyr_default.cmake:133 (include)
+  /home/user/sdk-alif/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /home/user/sdk-alif/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:92 (include_boilerplate)
+  CMakeLists.txt:79 (find_package)
+
+
+-- Configuring incomplete, errors occurred!
+FATAL ERROR: command exited with status 1: /home/user/zephyrproject/.py3.12_venv/bin/cmake -DWEST_PYTHON=/home/user/zephyrproject/.py3.12_venv/bin/python3.12 -B/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_cfgonly_20270101_110948 -GNinja -DBOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp -DSNIPPET_ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets -DDTC_OVERLAY_FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay -DSNIPPET=pm-system-off-s2ram-sram0-hp-wd-cfg -S/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+
+============================================================
+HP WORK-DEMAND SRAM0 CONFIGURATION CHECK FINISHED
+EXIT_CODE=1
+BUILD=/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_cfgonly_20270101_110948
+WORKROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948
+LOGFILE=/home/user/sdk-alif/beeinventor/test_heatstroke/log/power_retention_work_demand_sram0_hp_cfgonly_20270101_110948.log
+COMPILE=NO
+FLASH=NO
+OSPI1_WRITE=NO
+ERASE=NO
+============================================================
+
+Entering interactive shell to keep this terminal open.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

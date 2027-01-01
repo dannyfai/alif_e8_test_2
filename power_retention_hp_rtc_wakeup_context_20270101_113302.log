@@ -1,0 +1,1049 @@
+============================================================
+HP RTC WAKEUP AND PM INITIALIZATION SOURCE CONTEXT
+DATE=Fri Jan  1 11:33:02 AM HKT 2027
+============================================================
+
+===== 1. WORK-DEMAND POWER MANAGER: COMPLETE SOURCE =====
+/* Copyright (C) Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ */
+
+#include <zephyr/drivers/counter.h>
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+#include <zephyr/logging/log_ctrl.h>
+#include <zephyr/pm/pm.h>
+#include <zephyr/pm/policy.h>
+#include <zephyr/sys/poweroff.h>
+#include <zephyr/sys/__assert.h>
+#include <se_service.h>
+#include <soc_common.h>
+#include "power_mgr.h"
+
+static int se_service_status;
+
+void power_mgr_disable_sleep(void)
+{
+	// uses reference counting!!
+	pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+}
+
+void power_mgr_allow_sleep(void)
+{
+	pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+}
+
+#if !defined(CONFIG_ARM_ETHOS_U55_256)
+#if !DT_NODE_HAS_COMPAT_STATUS(DT_NODELABEL(rtc0), snps_dw_apb_rtc, okay)
+#error "RTC device not enabled in the dts. It is mandatory for wakeup from low power modes."
+#endif
+
+#if !DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(stop_s2ram))
+#error "stop_s2ram node not enabled in the dts. It is mandatory for low power mode."
+#endif
+
+#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+LOG_MODULE_REGISTER(common_ble_power_mgr, LOG_LEVEL_INF);
+
+/**
+ * SRAM4 == SRAM0
+ * SRAM5 == SRAM1
+ *
+ * See HWRM Figure 9-1 M55-HE TCM Retention
+ *
+ * MB_SRAM4_1 : M55-HE ITCM RET1 itcm 64kb
+ * MB_SRAM4_2 : M55-HE ITCM RET2 itcm 64kb
+ * MB_SRAM4_3 : M55-HE ITCM RET3 itcm 128kb
+ * MB_SRAM4_4 : M55-HE ITCM RET4 itcm 256kb
+ * MB_SRAM5_1 : M55-HE DTCM RET1 dtcm 64kb
+ * MB_SRAM5_2 : M55-HE DTCM RET2 dtcm 64kb
+ * MB_SRAM5_3 : M55-HE DTCM RET3 dtcm 128kb
+ * MB_SRAM5_4 : M55-HE DTCM RET4 dtcm 256kb
+ * MB_SRAM5_5 : M55-HE DTCM RET5 dtcm 1024kb
+ */
+
+#define RET_A1 SRAM4_1_MASK
+#define RET_A2 SRAM5_1_MASK
+#define RET_B  (SRAM4_2_MASK | SRAM5_2_MASK)
+#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+#define RET_C (SRAM4_3_MASK | SRAM5_3_MASK)
+#define RET_D (SRAM4_4_MASK | SRAM5_4_MASK)
+#define RET_E (SRAM5_5_MASK)
+
+#define MEMORY_RETENTION_CONFIG                                                                    \
+	(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | RET_C |    \
+	 RET_D | RET_E | SERAM_MASK)
+
+#elif defined(CONFIG_ENSEMBLE_GEN2)
+#define MEMORY_RETENTION_CONFIG                                                                    \
+	(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B |            \
+	 SERAM_MASK | SRAM0_1_RET_MASK | SRAM0_2_RET_MASK | SRAM0_3_RET_MASK | SRAM0_4_RET_MASK)
+#else
+#define MEMORY_RETENTION_CONFIG                                                                    \
+	(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | SERAM_MASK)
+#endif
+
+#define DEFAULT_DCDC_VOLTAGE 825
+
+#if !defined(CONFIG_ARM_ETHOS_U55_256)
+enum off_state {
+	OFF_STATE_IDLE = 0,
+	OFF_STATE_STANDBY,
+	OFF_STATE_STOP,
+	OFF_STATE_OFF,
+};
+
+
+#if CONFIG_PM && CONFIG_LOG
+/**
+ * Flush log buffer
+ */
+void power_mgr_log_flush(void)
+{
+#if CONFIG_LOG_MODE_DEFERRED
+	log_flush();
+#else
+	while (log_process()) {
+		k_sleep(K_MSEC(1));
+	}
+#endif
+}
+#endif
+
+static int set_off_profile(enum off_state const mode)
+{
+	uint32_t ewic = EWIC_RTC_A;
+	uint32_t wakeup = WE_LPRTC;
+
+#if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(lpgpio))
+	ewic |= EWIC_VBAT_GPIO;
+	wakeup |= WE_LPGPIO;
+#endif
+
+	int ret;
+	off_profile_t offp = {
+		.power_domains = 0,
+		.memory_blocks = MEMORY_RETENTION_CONFIG,
+		.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+		.dcdc_mode = DCDC_MODE_OFF,
+		.stby_clk_freq = SCALED_FREQ_RC_STDBY_0_075_MHZ,
+		.aon_clk_src = CLK_SRC_LFXO,
+		.stby_clk_src = CLK_SRC_HFRC,
+		.ip_clock_gating = 0,
+		.phy_pwr_gating = 0,
+		.ewic_cfg = ewic,
+		.wakeup_events = wakeup,
+		.vtor_address = SCB->VTOR,
+		.vtor_address_ns = SCB->VTOR,
+	};
+
+	switch (mode) {
+	case OFF_STATE_IDLE:
+		return 0;
+	case OFF_STATE_STANDBY:
+		offp.power_domains = PD_SSE700_AON_MASK;
+		offp.stby_clk_freq = SCALED_FREQ_RC_STDBY_76_8_MHZ;
+		break;
+	case OFF_STATE_STOP:
+		break;
+	case OFF_STATE_OFF:
+		break;
+	}
+
+	ret = se_service_set_off_cfg(&offp);
+	if (ret) {
+		LOG_ERR("SE: set_off_cfg failed = %d", ret);
+	}
+
+	return ret;
+}
+#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+
+
+static int set_run_params(void)
+{
+	run_profile_t runp = {
+		.power_domains =
+			(PD_VBAT_AON_MASK | PD_SYST_MASK | PD_SSE700_AON_MASK | PD_SESS_MASK
+#if CONFIG_DEBUG || 1
+			 | PD_DBSS_MASK
+#endif
+			 ),
+		.aon_clk_src = CLK_SRC_LFXO,
+		.run_clk_src = CLK_SRC_PLL,
+		.cpu_clk_freq = CLOCK_FREQUENCY_160MHZ,
+		.phy_pwr_gating = LDO_PHY_MASK,
+		.ip_clock_gating = LP_PERIPH_MASK,
+		.vdd_ioflex_3V3 = IOFLEX_LEVEL_1V8,
+		.scaled_clk_freq = SCALED_FREQ_RC_ACTIVE_76_8_MHZ,
+		.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+		.dcdc_mode = DCDC_MODE_PFM_FORCED,
+		.memory_blocks = MEMORY_RETENTION_CONFIG,
+#else
+		.dcdc_mode = DCDC_MODE_PWM,
+		.memory_blocks = MEMORY_RETENTION_CONFIG | SRAM0_MASK | SRAM1_MASK,
+#endif
+	};
+
+	se_service_status = se_service_set_run_cfg(&runp);
+
+	if (se_service_status) {
+		return -ENOEXEC;
+	}
+
+	/* Default value is 0 so ignore it */
+#if CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE
+	se_service_status = se_service_clock_set_divider(
+		DIVIDER_ACLK, CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE);
+
+	if (se_service_status) {
+		return -ENOEXEC;
+	}
+#endif
+
+	return 0;
+}
+
+static int pre_configure_profiles(void)
+{
+	return set_run_params();
+}
+
+SYS_INIT(pre_configure_profiles, PRE_KERNEL_1, 3);
+
+/**
+ * PM Notifier callback called BEFORE devices are resumed
+ *
+ * This restores SE run configuration when resuming from S2RAM states.
+ * Note: For SOFT_OFF, the system resets completely and set_run_params()
+ * runs during normal PRE_KERNEL_1 initialization, so this callback is not needed.
+ */
+static void pm_notify_pre_device_resume(const enum pm_state state)
+{
+	switch (state) {
+	case PM_STATE_SUSPEND_TO_IDLE:
+		/* No action needed */
+		break;
+	case PM_STATE_SOFT_OFF:
+	case PM_STATE_SUSPEND_TO_RAM: {
+		set_run_params();
+		break;
+	}
+	default: {
+		__ASSERT(false, "Pre-resume for unknown power state %d", state);
+		LOG_ERR("Pre-resume for unknown power state %d", state);
+		break;
+	}
+	}
+}
+
+static struct pm_notifier notifier = {
+	.pre_device_resume = pm_notify_pre_device_resume,
+};
+
+/*
+ * This function will be invoked in the PRE_KERNEL_1 phase of the init
+ * routine to prevent sleep during startup.
+ */
+static int app_pre_kernel_init(void)
+{
+	pm_notifier_register(&notifier);
+
+#if PREKERNEL_DISABLE_SLEEP
+	power_mgr_disable_sleep();
+	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+#endif
+
+	return 0;
+}
+SYS_INIT(app_pre_kernel_init, PRE_KERNEL_1, 39);
+
+void print_se_err()
+{
+	if (se_service_status) {
+		LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+	}
+}
+
+#if !defined(CONFIG_ARM_ETHOS_U55_256)
+/*
+ * Prepare configuration at application initialization
+ */
+static int prepare_application_config(void)
+{
+	if (se_service_status) {
+		LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+		return se_service_status;
+	}
+
+	const struct device *const wakeup_dev = DEVICE_DT_GET(DT_NODELABEL(rtc0));
+
+	if (!device_is_ready(wakeup_dev)) {
+		LOG_ERR("device '%s' not ready", wakeup_dev->name);
+		return -1;
+	}
+
+	int ret = counter_start(wakeup_dev);
+
+	if (ret && ret != -EALREADY) {
+		LOG_ERR("Counter '%s' start failed!", wakeup_dev->name);
+		return -1;
+	}
+
+	ret = set_off_profile(OFF_STATE_STOP);
+
+#if PREKERNEL_DISABLE_SLEEP
+	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+#endif
+
+	return ret;
+}
+SYS_INIT(prepare_application_config, APPLICATION, 0);
+#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+===== 2. WORK-DEMAND POWER MANAGER HEADER =====
+/* Copyright (C) Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ */
+
+#ifndef __POWER_MGR_H__
+#define __POWER_MGR_H__
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* TODO/FIXME: this is a temporary workaround to disable sleep
+ * during pre-kernel initialization.
+ * Remove this when proper PM integration is done.
+ */
+#define PREKERNEL_DISABLE_SLEEP 1
+
+/**
+ * Disable sleep mode.
+ */
+void power_mgr_disable_sleep(void);
+
+/**
+ * Allow sleep mode.
+ */
+void power_mgr_allow_sleep(void);
+
+#if CONFIG_PM && CONFIG_LOG
+/**
+ * Flush log buffer
+ */
+void power_mgr_log_flush(void);
+
+void print_se_err(void);
+#else
+#define power_mgr_log_flush()
+#endif
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* __POWER_MGR_H__ */
+
+===== 3. OFFICIAL SAMPLE: LOCK MANAGEMENT =====
+#define SOFT_OFF_SUPPORTED (!S2RAM_SUPPORTED)
+
+/* Validate ordering of deep-sleep durations at compile time */
+BUILD_ASSERT(S2RAM_STOP_SLEEP_USEC > S2RAM_STANDBY_SLEEP_USEC,
+	"STOP sleep duration must be greater than STANDBY sleep duration");
+BUILD_ASSERT(SOFT_OFF_SLEEP_USEC > S2RAM_STOP_SLEEP_USEC,
+	"SOFT_OFF sleep duration must be greater than STOP sleep duration");
+
+/**
+ * Helper function to lock/unlock deeper power states.
+ * @param lock true → lock all deep states (allow RUNTIME_IDLE only)
+ *             false → unlock the applicable state; keep the other locked
+ */
+static void app_pm_lock_deeper_states(bool lock)
+{
+	if (lock) {
+		/*
+		 * Lock both deep states unconditionally so PM policy cannot
+		 * accidentally enter them during the RUNTIME_IDLE phase, where
+		 * the 18 s sleep exceeds the reduced min-residency values.
+		 */
+		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+		pm_policy_state_lock_get(PM_STATE_SOFT_OFF,       PM_ALL_SUBSTATES);
+	} else if (S2RAM_SUPPORTED) {
+		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+		/* SOFT_OFF stays locked for the entire demo */
+	} else {
+		pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+		/* S2RAM stays locked for the entire demo */
+	}
+}
+
+/*
+ * This function will be invoked in the PRE_KERNEL_2 phase of the init routine.
+ */
+static int app_pre_kernel_init(void)
+{
+	/* Lock deeper power states to allow only RUNTIME_IDLE */
+	app_pm_lock_deeper_states(true);
+
+	return 0;
+
+===== 4. OFFICIAL SAMPLE: RTC ALARM AND SLEEP FUNCTIONS =====
+static volatile uint32_t alarm_cb_status;
+static void alarm_callback_fn(const struct device *wakeup_dev,
+				uint8_t chan_id, uint32_t ticks,
+				void *user_data)
+{
+	LOG_DBG("%s: Alarm triggered", wakeup_dev->name);
+	alarm_cb_status = 1;
+}
+#endif
+
+static int app_enter_normal_sleep(uint32_t sleep_usec)
+{
+#if defined(CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER)
+	k_sleep(K_USEC(sleep_usec));
+#else
+	const struct device *const wakeup_dev = DEVICE_DT_GET(WAKEUP_SOURCE);
+	struct counter_alarm_cfg alarm_cfg;
+	int ret;
+
+	alarm_cfg.flags = 0;
+	alarm_cfg.ticks = counter_us_to_ticks(wakeup_dev, sleep_usec);
+	alarm_cfg.callback = alarm_callback_fn;
+	alarm_cfg.user_data = &alarm_cfg;
+
+	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+	if (ret) {
+		LOG_ERR("Could not set the alarm");
+		return ret;
+	}
+	LOG_DBG("Set alarm for %u microseconds", sleep_usec);
+
+	k_sleep(K_USEC(sleep_usec));
+
+	if (!alarm_cb_status) {
+		return -1;
+	}
+	alarm_cb_status = 0;
+
+
+#endif
+	return 0;
+}
+
+#if !defined(CONFIG_POWEROFF)
+static int app_enter_deep_sleep(uint32_t sleep_usec)
+{
+#if defined(CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER)
+	/**
+	 * Set a delay more than the min-residency-us configured so that
+	 * the sub-system will go to OFF state.
+	 */
+	k_sleep(K_USEC(sleep_usec));
+#else
+	const struct device *const wakeup_dev = DEVICE_DT_GET(WAKEUP_SOURCE);
+	struct counter_alarm_cfg alarm_cfg = {0};
+	int ret;
+	/*
+	 * Set the alarm and delay so that idle thread can run
+	 */
+	alarm_cfg.ticks = counter_us_to_ticks(wakeup_dev, sleep_usec);
+	alarm_cfg.callback = alarm_callback_fn;
+	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+	if (ret) {
+		LOG_ERR("Failed to set the alarm (err %d)", ret);
+		return ret;
+	}
+
+	LOG_DBG("Set alarm for %u microseconds", sleep_usec);
+	/*
+	 * Wait for the alarm to trigger. The idle thread will
+	 * take care of entering the deep sleep state via PM framework.
+	 */
+	k_sleep(K_USEC(sleep_usec));
+#endif
+
+	return 0;
+
+===== 5. OFFICIAL SAMPLE: RTC INITIALIZATION AND TEST LOOP =====
+	__ASSERT(device_is_ready(cons), "%s: device not ready", cons->name);
+	__ASSERT(device_is_ready(wakeup_dev), "%s: device not ready", wakeup_dev->name);
+
+	pm_notifier_register(&app_pm_notifier);
+
+	if (S2RAM_SUPPORTED) {
+		LOG_INF("%s (S2RAM): PM states demo "
+			"(RUNTIME_IDLE, SUSPEND_TO_IDLE, S2RAM STANDBY, S2RAM STOP)",
+			CONFIG_BOARD);
+	} else {
+		LOG_INF("%s (SOFT_OFF): PM states demo "
+			"(RUNTIME_IDLE, SUSPEND_TO_IDLE, SOFT_OFF)",
+			CONFIG_BOARD);
+	}
+
+	ret = counter_start(wakeup_dev);
+	__ASSERT(!ret || ret == -EALREADY, "Failed to start counter (err %d)", ret);
+
+	LOG_INF("POWER STATE SEQUENCE:");
+#if defined(CONFIG_POWEROFF)
+	LOG_INF("  1. PM_STATE_RUNTIME_IDLE");
+	LOG_INF("  2. PM_STATE_SUSPEND_TO_IDLE");
+	LOG_INF("  3. Power off (sys_poweroff)");
+#else
+	LOG_INF("  1. PM_STATE_RUNTIME_IDLE");
+	LOG_INF("  2. PM_STATE_SUSPEND_TO_IDLE");
+	if (S2RAM_SUPPORTED) {
+		LOG_INF("  3. PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY)");
+		LOG_INF("  4. PM_STATE_SUSPEND_TO_RAM (substate 1: STOP)");
+	} else {
+		LOG_INF("  3. PM_STATE_SOFT_OFF");
+	}
+#endif
+
+	/* Lock SUSPEND_IDLE to force PM policy to select RUNTIME_IDLE only */
+	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+	LOG_INF("Enter RUNTIME_IDLE sleep for (%d microseconds)", RUNTIME_IDLE_SLEEP_USEC);
+	ret = app_enter_normal_sleep(RUNTIME_IDLE_SLEEP_USEC);
+	__ASSERT(ret == 0, "Could not enter RUNTIME_IDLE sleep (err %d)", ret);
+
+	LOG_INF("Exited from RUNTIME_IDLE sleep");
+	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+
+#if defined(CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER)
+	LOG_INF("Enter PM_STATE_SUSPEND_TO_IDLE for (%d microseconds)",
+		SUSPEND_IDLE_SLEEP_USEC);
+	k_sleep(K_USEC(SUSPEND_IDLE_SLEEP_USEC));
+	LOG_INF("Exited from PM_STATE_SUSPEND_TO_IDLE");
+	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+#else
+	/* Lock SUSPEND_TO_IDLE when LPM timer support is not configured */
+	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+	LOG_INF("PM_STATE_SUSPEND_TO_IDLE (skipped - LPM timer not enabled)");
+#endif
+
+#if defined(CONFIG_POWEROFF)
+	/* Configure wakeup source for permanent power off */
+	struct counter_alarm_cfg alarm_cfg;
+
+	LOG_INF("=== Enter (sys_poweroff) ===");
+	LOG_INF("System will power off and can only wake via external event (RTC/Timer)");
+	k_sleep(K_SECONDS(2));
+
+	/* Set alarm for wakeup from power off */
+	alarm_cfg.ticks = counter_us_to_ticks(wakeup_dev, POWEROFF_WAKEUP_USEC);
+	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+	if (ret) {
+		LOG_ERR("Failed to set wakeup alarm (err %d)", ret);
+	} else {
+		LOG_INF("Wakeup alarm set for %u seconds", POWEROFF_WAKEUP_USEC / 1000000);
+	}
+
+	LOG_INF("Calling sys_poweroff() - system will power off permanently");
+	sys_poweroff();
+
+	/* Should never reach here */
+	LOG_ERR("Failed to execute sys_poweroff()");
+
+	return -1;
+#else
+	/* Unlock deeper power states to allow S2RAM and/or SOFT_OFF */
+	app_pm_lock_deeper_states(false);
+
+	if (S2RAM_SUPPORTED) {
+		LOG_INF("Enter PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY) for (%d microseconds)",
+			S2RAM_STANDBY_SLEEP_USEC);
+		ret = app_enter_deep_sleep(S2RAM_STANDBY_SLEEP_USEC);
+		__ASSERT(ret == 0, "Could not enter PM_STATE_SUSPEND_TO_RAM (err %d)", ret);
+
+		LOG_INF("=== Resumed from PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY) ===");
+
+		for (int i = 0; i < 3; i++) {
+			LOG_INF("Main thread running - iteration %d - tick: %llu",
+				i, k_uptime_ticks());
+			k_sleep(K_SECONDS(2));
+		}
+
+		LOG_INF("Enter PM_STATE_SUSPEND_TO_RAM (substate 1: STOP) for (%d microseconds)",
+			S2RAM_STOP_SLEEP_USEC);
+		ret = app_enter_deep_sleep(S2RAM_STOP_SLEEP_USEC);
+		__ASSERT(ret == 0, "Could not enter PM_STATE_SUSPEND_TO_RAM (err %d)", ret);
+
+		LOG_INF("=== Resumed from PM_STATE_SUSPEND_TO_RAM (substate 1: STOP) ===");
+
+		for (int i = 0; i < 3; i++) {
+			LOG_INF("Main thread running - iteration %d - tick: %llu",
+				i, k_uptime_ticks());
+			k_sleep(K_SECONDS(2));
+		}
+	}
+
+	if (SOFT_OFF_SUPPORTED) {
+		LOG_INF("Enter PM_STATE_SOFT_OFF for (%d microseconds)", SOFT_OFF_SLEEP_USEC);
+		LOG_INF("Note: SOFT_OFF has no retention - system will reset on wakeup");
+		ret = app_enter_deep_sleep(SOFT_OFF_SLEEP_USEC);
+		__ASSERT(ret == 0, "Could not enter PM_STATE_SOFT_OFF (err %d)", ret);
+
+		/* Should never reach here - SOFT_OFF causes full reset on wakeup */
+		LOG_ERR("ERROR: Resumed after PM_STATE_SOFT_OFF - this should not happen!");
+		__ASSERT(false, "PM_STATE_SOFT_OFF should have caused a reset");
+	}
+
+	LOG_INF("=== POWER STATE SEQUENCE COMPLETED ===");
+
+	app_pm_lock_deeper_states(true);
+
+	while (true) {
+		/* spin here */
+		k_sleep(K_SECONDS(1));
+	}
+#endif
+
+===== 6. WORK-DEMAND ETHOS-U MONITOR IMPLEMENTATION =====
+    LOG_INF(
+        "ETHOSU_DIAG: status=0x%08x run=%u irq=%u bus=%u reset=%u "
+        "parse=%u end=%u pmu=%u wd=%u ecc=%u "
+        "IRQ55[en=%u pend=%u active=%u]",
+        static_cast<unsigned int>(status),
+        static_cast<unsigned int>((status >> 0U) & 1U),
+        static_cast<unsigned int>((status >> 1U) & 1U),
+        static_cast<unsigned int>((status >> 2U) & 1U),
+        static_cast<unsigned int>((status >> 3U) & 1U),
+        static_cast<unsigned int>((status >> 4U) & 1U),
+        static_cast<unsigned int>((status >> 5U) & 1U),
+        static_cast<unsigned int>((status >> 6U) & 1U),
+        static_cast<unsigned int>((status >> 7U) & 1U),
+        static_cast<unsigned int>((status >> 8U) & 1U),
+        enabled, pending, active);
+}
+
+void HeatstrokeEthosuMonitorTimerHandler(struct k_timer* timer)
+{
+    (void)timer;
+    (void)k_work_submit(&g_heatstrokeEthosuMonitorWork);
+}
+
+void StartHeatstrokeEthosuMonitor()
+{
+    k_work_init(
+        &g_heatstrokeEthosuMonitorWork,
+        HeatstrokeEthosuMonitorWorkHandler);
+
+    k_timer_init(
+        &g_heatstrokeEthosuMonitorTimer,
+        HeatstrokeEthosuMonitorTimerHandler,
+        nullptr);
+
+    const int initialSubmit =
+        k_work_submit(&g_heatstrokeEthosuMonitorWork);
+
+    if (initialSubmit < 0) {
+        LOG_WRN("ETHOSU_DIAG: initial snapshot submission failed: %d",
+                initialSubmit);
+    }
+
+    k_timer_start(
+        &g_heatstrokeEthosuMonitorTimer,
+        K_SECONDS(1),
+        K_SECONDS(1));
+
+    LOG_INF("ETHOSU_DIAG: runtime monitor started; interval=1000ms");
+}
+
+void StopHeatstrokeEthosuMonitor()
+{
+    k_timer_stop(&g_heatstrokeEthosuMonitorTimer);
+    LOG_INF("ETHOSU_DIAG: runtime monitor stopped");
+}
+
+} /* namespace */
+
+#define LPGPIO_NODE           DT_NODELABEL(lpgpio)
+#define LPGPIO_WAKEUP_ENABLED DT_NODE_HAS_STATUS_OKAY(LPGPIO_NODE)
+
+
+===== 7. WORK-DEMAND MONITOR CALL-SITE CONTEXT =====
+
+        if (!BindSmokeInputTensor(
+                model, 0U, "x_values", sample.x_values_bits,
+                5400U * sizeof(std::uint32_t),
+                std::vector<size_t>{1U, 900U, 6U})) {
+            return false;
+        }
+        if (!BindSmokeInputTensor(
+                model, 1U, "missing_mask", sample.missing_mask_bits,
+                5400U * sizeof(std::uint32_t),
+                std::vector<size_t>{1U, 900U, 6U})) {
+            return false;
+        }
+        if (!BindSmokeInputTensor(
+                model, 2U, "x_mark", sample.x_mark_bits,
+                2700U * sizeof(std::uint32_t),
+                std::vector<size_t>{1U, 900U, 3U})) {
+            return false;
+        }
+        if (!BindSmokeInputTensor(
+                model, 3U, "worker_features", sample.worker_features_bits,
+                30U * sizeof(std::uint32_t),
+                std::vector<size_t>{1U, 30U})) {
+            return false;
+        }
+
+        arm::app::fwk::tflm::ResetHeatstrokeOperatorTiming();
+        const std::int64_t startMs = k_uptime_get();
+        LOG_INF("HEATSTROKE_DIAG: entering TFLM RunInference()");
+        StartHeatstrokeEthosuMonitor();
+        const bool inferenceOk = model.RunInference();
+        StopHeatstrokeEthosuMonitor();
+        arm::app::fwk::tflm::LogHeatstrokeOperatorTiming();
+
+        if (!inferenceOk) {
+            LOG_ERR("TFLM RunInference() returned false for slot %u",
+                    static_cast<unsigned int>(slot));
+            return false;
+        }
+        const std::int64_t elapsedMs = k_uptime_get() - startMs;
+
+        auto rpeTensor = model.GetOutputTensor(0U);
+        auto psiTensor = model.GetOutputTensor(1U);
+        if (!VerifyOneTensor("Output rpe_logits", 0U, rpeTensor,
+                             std::vector<size_t>{1U, 4U}) ||
+            !VerifyOneTensor("Output psi_logits", 1U, psiTensor,
+
+===== 8. WORK-DEMAND BENCHMARK COMPLETION AND IDLE LOOP =====
+    const std::uint32_t maxCycles = wdCycles[kMeasuredRuns - 1U];
+
+    const auto cyclesToUs = [cycleHz](const std::uint32_t cycles) {
+        return (static_cast<std::uint64_t>(cycles) * 1000000ULL) /
+               static_cast<std::uint64_t>(cycleHz);
+    };
+
+    LOG_INF("WD_BENCH_CYCLES min=%u median=%u mean=%u p95=%u max=%u",
+            static_cast<unsigned int>(minCycles),
+            static_cast<unsigned int>(medianCycles),
+            static_cast<unsigned int>(meanCycles),
+            static_cast<unsigned int>(p95Cycles),
+            static_cast<unsigned int>(maxCycles));
+
+    LOG_INF("WD_BENCH_LATENCY_US min=%llu median=%llu mean=%llu p95=%llu max=%llu",
+            static_cast<unsigned long long>(cyclesToUs(minCycles)),
+            static_cast<unsigned long long>(cyclesToUs(medianCycles)),
+            static_cast<unsigned long long>(cyclesToUs(meanCycles)),
+            static_cast<unsigned long long>(cyclesToUs(p95Cycles)),
+            static_cast<unsigned long long>(cyclesToUs(maxCycles)));
+
+    LOG_INF("WD_BENCH_SCOPE=FOUR_CNN_COMBINED_MODEL_RUNINFERENCE_ONLY");
+    LOG_INF("WD_BENCH_INPUT=SYNTHETIC_TEST_VECTORS");
+    LOG_INF("WD_BENCH_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+    LOG_INF("WD_BENCH_HEATSTROKE_INFERENCE=NOT_RUN");
+    LOG_INF("WD_BENCH_PASS");
+
+    // Keep the firmware alive without running additional inference.
+    LOG_INF("Work-Demand benchmark completed; entering idle wait.");
+    while (true) {
+        k_sleep(K_SECONDS(1));
+    }
+
+
+
+}
+
+===== 9. RTC DEVICE AND TIMER CONFIGURATION IN GENERATED DTS =====
+1-/dts-v1/;
+2-
+3-/ {
+4-	#address-cells = < 0x1 >;
+5-	#size-cells = < 0x1 >;
+6-	compatible = "arm,alif-e8-dk-ae822fa0e5597xx0-rtss-hp";
+7:	chosen {
+8-		zephyr,entropy = &rng;
+9-		zephyr,flash-controller = &mram_flash;
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13-		zephyr,sram = &sram0;
+14-		zephyr,console = &uart4;
+15-		zephyr,shell-uart = &uart4;
+16-		zephyr,uart-mcumgr = &uart4;
+17:		zephyr,cortex-m-idle-timer = &rtc0;
+18-	};
+19-	aliases {
+20-		mipi-dsi = &mipi_dsi;
+21-		panel = &mw405;
+22-		led0 = &aled0;
+23-		sw0 = &button0;
+24-		watchdog0 = &wdog0;
+25-		rtsshemhu0r = &rtsshp_rtsshe_mhu0_r;
+26-		rtsshemhu0s = &rtsshe_rtsshp_mhu0_s;
+27-		rtsshemhu1r = &rtsshp_rtsshe_mhu1_r;
+28-		rtsshemhu1s = &rtsshe_rtsshp_mhu1_s;
+29-		audio-codec = &wm8904;
+30-		spi-flash0 = &ospi_flash;
+31-	};
+32-	soc {
+33-		#address-cells = < 0x1 >;
+34-		#size-cells = < 0x1 >;
+35-		compatible = "simple-bus";
+36-		interrupt-parent = < &nvic >;
+37-		ranges;
+38-		nvic: interrupt-controller@e000e100 {
+39-			#address-cells = < 0x1 >;
+40-			compatible = "arm,v8.1m-nvic";
+41-			reg = < 0xe000e100 0xc00 >;
+42-			interrupt-controller;
+43-			#interrupt-cells = < 0x2 >;
+44-			arm,num-irq-priority-bits = < 0x8 >;
+45-			phandle = < 0x1 >;
+46-		};
+47-		systick: timer@e000e010 {
+48-			compatible = "arm,armv8.1m-systick";
+49-			reg = < 0xe000e010 0x10 >;
+50-		};
+51-		ethosu0: ethosu55@400e1000 {
+52-			compatible = "arm,ethos-u";
+--
+1114-					read-enable = < 0x0 >;
+1115-					drive-strength = < 0xc >;
+1116-					slew-rate = < 0x1 >;
+1117-				};
+1118-				group1 {
+1119-					pinmux = < 0x269 >, < 0x271 >, < 0x279 >, < 0x281 >, < 0x289 >, < 0x291 >, < 0x299 >, < 0x2a1 >, < 0x2bf >;
+1120-					read-enable = < 0x1 >;
+1121-					drive-strength = < 0xc >;
+1122-					slew-rate = < 0x1 >;
+1123-				};
+1124-			};
+1125-		};
+1126:		rtc0: lprtc@42000000 {
+1127-			compatible = "snps,dw-apb-rtc";
+1128-			reg = < 0x42000000 0x1000 >;
+1129-			interrupts = < 0x3a 0x0 >;
+1130-			clock-frequency = < 0x8000 >;
+1131-			prescaler = < 0x1 >;
+1132-			load-value = < 0x0 >;
+1133-			status = "okay";
+1134-		};
+1135-		sdhc: sdhc@48102000 {
+1136-			compatible = "snps,dwc-sdhc";
+1137-			reg = < 0x48102000 0xf70 >;
+1138-			interrupt-parent = < &nvic >;
+1139-			interrupts = < 0x66 0x0 >, < 0x67 0x0 >;
+1140-			interrupt-names = "sdmmc", "sdmmc_wakeup";
+1141-			max-bus-freq = < 0x2faf080 >;
+1142-			min-bus-freq = < 0x61a80 >;
+1143-			power-delay-ms = < 0x1f4 >;
+1144-			pinctrl-0 = < &pinctrl_sdmmc >;
+1145-			pinctrl-names = "default";
+1146-			cd-gpios = < &gpio3 0x3 0x1 >;
+1147-			status = "disabled";
+1148-			vmmc-supply = < &sd_pwr >;
+1149-			vqmmc-supply = < &sd_vsel >;
+1150-			mmc {
+1151-				compatible = "zephyr,sdmmc-disk";
+1152-				bus-width = < 0x4 >;
+1153-				status = "disabled";
+1154-			};
+1155-		};
+1156-		peripheral@40000000 {
+1157-			#address-cells = < 0x1 >;
+1158-			#size-cells = < 0x1 >;
+1159-			ranges = < 0x0 0x40000000 0x2000000 >;
+1160-			seservice0r: mhu@40040000 {
+1161-				compatible = "arm,mhuv2";
+
+===== 10. OFFICIAL SAMPLE RTC AND POWER CONFIGURATION =====
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_ensemble.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_common.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_e1c_b1.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/snippet.yml
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm_s2ram_common.conf
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_he.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/snippet.yml
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/pm_mram_he.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/pm_mram_common.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/prj.conf
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/snippet.yml
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/pm_mram_hp.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/prj.conf
+
+===== 11. GENERATED TIMER AND PM CONFIG =====
+16:CONFIG_SYS_CLOCK_TICKS_PER_SEC=1000
+26:CONFIG_COUNTER=y
+38:CONFIG_PM=y
+942:CONFIG_COUNTER_RTC_SNPS_DW=y
+1151:CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER=y
+1655:CONFIG_PM_S2RAM=y
+1657:CONFIG_PM_SAU_SAVE_RESTORE=y
+
+===== 12. S2RAM PROFILE THRESHOLDS AND WAKE SOURCE =====
+3113-			phy-pwr-gating = < 0x0 >;
+3114-			vdd-ioflex = < 0x1 >;
+3115-			cpu-clk-freq = < 0x1 >;
+3116-		};
+3117-	};
+3118-	aipm_off: aipm-off {
+3119-		compatible = "alif,aipm-off";
+3120-		status = "okay";
+3121:		vtor-address = < 0x80100000 >;
+3122-		off_profile_standby: off-profile-standby {
+3123-			status = "okay";
+3124-			pm-state = < 0x4 >;
+3125-			pm-substate = < 0x0 >;
+3126-			aipm-power-domains = < 0x5 >;
+3127-			dcdc-voltage = < 0x339 >;
+3128-			dcdc-mode = "pwm";
+3129-			aon-clk-src = "lfxo";
+3130-			stby-clk-src = "hfrc";
+3131-			stby-clk-freq = < 0x8 >;
+3132-			memory-blocks = < 0x7cc8003 >;
+3133-			ip-clock-gating = < 0x0 >;
+3134-			phy-pwr-gating = < 0x0 >;
+3135-			vdd-ioflex = < 0x1 >;
+3136:			wakeup-events = < 0x20 >;
+3137-			ewic-cfg = < 0x40 >;
+3138-		};
+3139-		off_profile_stop: off-profile-stop {
+3140-			status = "okay";
+3141-			pm-state = < 0x4 >;
+3142-			pm-substate = < 0x1 >;
+3143-			aipm-power-domains = < 0x1 >;
+3144-			dcdc-voltage = < 0x339 >;
+3145-			dcdc-mode = "pwm";
+3146-			aon-clk-src = "lfxo";
+3147-			stby-clk-src = "hfrc";
+3148-			stby-clk-freq = < 0x8 >;
+3149-			memory-blocks = < 0x7cc8003 >;
+3150-			ip-clock-gating = < 0x0 >;
+3151-			phy-pwr-gating = < 0x0 >;
+3152-			vdd-ioflex = < 0x1 >;
+3153:			wakeup-events = < 0x20 >;
+3154-			ewic-cfg = < 0x40 >;
+3155-		};
+3156-		off_profile_soft_off: off-profile-soft-off {
+3157-			status = "disabled";
+3158-			pm-state = < 0x6 >;
+3159-			aipm-power-domains = < 0x1 >;
+3160-			dcdc-voltage = < 0x339 >;
+3161-			dcdc-mode = "pwm";
+3162-			aon-clk-src = "lfxo";
+3163-			stby-clk-src = "hfrc";
+3164-			stby-clk-freq = < 0x8 >;
+3165-			memory-blocks = < 0x8000 >;
+3166-			ip-clock-gating = < 0x0 >;
+3167-			phy-pwr-gating = < 0x0 >;
+3168-			vdd-ioflex = < 0x1 >;
+3169:			wakeup-events = < 0x0 >;
+3170-			ewic-cfg = < 0x0 >;
+3171-		};
+3172-	};
+3173-	power-states {
+3174-		suspend_idle: suspend_idle {
+3175-			compatible = "zephyr,power-state";
+3176-			power-state-name = "suspend-to-idle";
+3177:			min-residency-us = < 0x9c4 >;
+3178-			exit-latency-us = < 0x1f4 >;
+3179-			substate-id = < 0x0 >;
+3180-			zephyr,pm-device-disabled;
+3181-			status = "okay";
+3182-			phandle = < 0x8c >;
+3183-		};
+3184:		standby_s2ram: standby_s2ram {
+3185-			compatible = "zephyr,power-state";
+3186-			power-state-name = "suspend-to-ram";
+3187:			min-residency-us = < 0x4c4b40 >;
+3188-			exit-latency-us = < 0x2710 >;
+3189-			substate-id = < 0x0 >;
+3190-			status = "okay";
+3191-			phandle = < 0x8d >;
+3192-		};
+3193:		stop_s2ram: stop_s2ram {
+3194-			compatible = "zephyr,power-state";
+3195-			power-state-name = "suspend-to-ram";
+3196:			min-residency-us = < 0x7a1200 >;
+3197-			exit-latency-us = < 0x4e20 >;
+3198-			substate-id = < 0x1 >;
+3199-			status = "okay";
+3200-			phandle = < 0x8e >;
+3201-		};
+3202-		subsys_off: subsys_off {
+3203-			compatible = "zephyr,power-state";
+3204-			power-state-name = "soft-off";
+3205:			min-residency-us = < 0x4c4b40 >;
+3206-			exit-latency-us = < 0xea60 >;
+3207-			status = "disabled";
+3208-			phandle = < 0x8f >;
+3209-		};
+3210-	};
+3211-	cpus {
+3212-		#address-cells = < 0x1 >;
+3213-		#size-cells = < 0x0 >;
+3214-		cpu0: cpu@0 {
+3215-			device_type = "cpu";
+3216-			compatible = "arm,cortex-m55";
+3217-			d-cache-line-size = < 0x20 >;
+3218-			i-cache-line-size = < 0x20 >;
+3219-			reg = < 0x0 >;
+3220-			cpu-power-states = < &suspend_idle &standby_s2ram &stop_s2ram &subsys_off >;
+3221-		};
+3222-	};
+3223-	performance-states {
+3224-		pstate_pll_400: pstate-pll-400 {
+3225-			compatible = "alif,rtss-pstate";
+3226-			load-threshold = < 0x0 >;
+3227-			cpu-clk-freq = < 0x1 >;
+3228-			clk-src = "pll";
+3229-		};
+3230-		pstate_pll_200: pstate-pll-200 {
+3231-			compatible = "alif,rtss-pstate";
+3232-			status = "disabled";
+3233-			load-threshold = < 0x0 >;
+3234-			cpu-clk-freq = < 0x3 >;
+3235-			clk-src = "pll";
+3236-		};
+3237-		pstate_pll_100: pstate-pll-100 {
+3238-			compatible = "alif,rtss-pstate";
+3239-			status = "disabled";
+3240-			load-threshold = < 0x0 >;
+3241-			cpu-clk-freq = < 0x8 >;
+3242-			clk-src = "pll";
+3243-		};
+3244-		pstate_scaled_hfrc_76p8: pstate-scaled-hfrc-76p8 {
+3245-			compatible = "alif,rtss-pstate";
+3246-			status = "disabled";
+3247-			load-threshold = < 0x0 >;
+3248-			cpu-clk-freq = < 0xc >;
+3249-			clk-src = "hfrc";
+3250-			scaled-clk-freq = < 0x0 >;
+3251-		};
+3252-		pstate_scaled_hfrc_38p4: pstate-scaled-hfrc-38p4 {
+3253-			compatible = "alif,rtss-pstate";
+3254-			status = "disabled";
+3255-			load-threshold = < 0x0 >;
+3256-			cpu-clk-freq = < 0xc >;
+3257-			clk-src = "hfrc";
+3258-			scaled-clk-freq = < 0x1 >;
+3259-		};
+3260-		pstate_scaled_hfrc_19p2: pstate-scaled-hfrc-19p2 {
+
+===== AUDIT SCOPE =====
+Read-only source and generated-build inspection.
+No source files modified.
+No compilation, flashing, erasing, or OSPI operation.

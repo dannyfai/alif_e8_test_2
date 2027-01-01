@@ -1,0 +1,231 @@
+============================================================
+HP S2RAM PROFILE ENABLEMENT AND TIMER AUDIT
+DATE=Fri Jan  1 11:31:35 AM HKT 2027
+============================================================
+
+===== 1. GENERATED CONFIG: SE AIPM PROFILE OPTIONS =====
+--- /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/.config
+341:CONFIG_ALIF_SE_DTS_RUN_PROFILE=y
+342:CONFIG_ALIF_SE_DTS_OFF_PROFILE=y
+942:CONFIG_COUNTER_RTC_SNPS_DW=y
+1151:CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER=y
+1655:CONFIG_PM_S2RAM=y
+1656:# CONFIG_PM_S2RAM_CUSTOM_MARKING is not set
+1657:CONFIG_PM_SAU_SAVE_RESTORE=y
+--- /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/include/generated/zephyr/autoconf.h
+150:#define CONFIG_ALIF_SE_DTS_RUN_PROFILE 1
+151:#define CONFIG_ALIF_SE_DTS_OFF_PROFILE 1
+342:#define CONFIG_COUNTER_RTC_SNPS_DW 1
+395:#define CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER 1
+482:#define CONFIG_PM_S2RAM 1
+483:#define CONFIG_PM_SAU_SAVE_RESTORE 1
+
+===== 2. KCONFIG DEFINITIONS AND DEFAULTS =====
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/Kconfig:21:config ALIF_SE_DTS_RUN_PROFILE
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/Kconfig:34:config ALIF_SE_DTS_OFF_PROFILE
+
+===== 3. SE-SERVICE PM NOTIFIER REGISTRATION =====
+1968-	if (resp_err) {
+1969-		LOG_ERR("%s: received response error = %d\n", __func__, resp_err);
+1970-		return resp_err;
+1971-	}
+1972-
+1973-	return 0;
+1974-}
+1975-
+1976-/**
+1977- * @brief PM notifier callback for SE service state entry
+1978- *
+1979- * Clears the se_ready flag and run profile cache when entering suspend states
+1980- * to ensure the SE is re-synchronized and application reinitializes the profile
+1981- * after system resume.
+1982- *
+1983- * parameters,
+1984- * @state - Target power state
+1985- */
+1986:static void se_service_pm_notify_entry(enum pm_state state)
+1987-{
+1988-#ifdef CONFIG_ALIF_SE_DTS_OFF_PROFILE
+1989-	{
+1990-		const struct pm_state_info *info = pm_state_next_get(0);
+1991-
+1992-		se_service_apply_off_profile_for_state(info->state,
+1993-						       info->substate_id);
+1994-	}
+1995-#endif
+1996-
+1997-	switch (state) {
+1998-	case PM_STATE_SUSPEND_TO_RAM:
+1999-	case PM_STATE_SOFT_OFF:
+2000-		/*
+2001-		 * System is entering suspend/off. Clear:
+2002-		 * 1. SE ready flag - will re-sync on resume
+2003-		 * 2. Run profile cache - application must reinitialize
+2004-		 *
+2005-		 * This ensures clean state after waking from low-power modes.
+2006-		 * Power domain refcounting is managed by the power domain driver.
+2007-		 */
+2008-		atomic_set(&se_ready, 0);
+2009-		run_profile_initialized = false;
+2010-
+2011-		break;
+2012-	default:
+2013-		/* No action needed for other states */
+2014-		break;
+2015-	}
+2016-}
+--
+2068- * -ENODEV - if the MHUv2 devices are not ready.
+2069- */
+2070-static int se_service_mhuv2_nodes_init(void)
+2071-{
+2072-	send_dev = DEVICE_DT_GET_OR_NULL(DT_PHANDLE(DT_NODELABEL(se_service), mhuv2_send_node));
+2073-	recv_dev = DEVICE_DT_GET_OR_NULL(DT_PHANDLE(DT_NODELABEL(se_service), mhuv2_recv_node));
+2074-
+2075-	if (!device_is_ready(recv_dev) || !device_is_ready(send_dev)) {
+2076-		printk("MHU devices not ready\n");
+2077-		return -ENODEV;
+2078-	}
+2079-
+2080-	ipm_register_callback(recv_dev, callback_for_receive_msg, &se_service_recv_data);
+2081-	ipm_register_callback(send_dev, callback_for_send_msg, NULL);
+2082-
+2083-	ipm_set_enabled(recv_dev, true);
+2084-
+2085-	/* Register PM notifier to handle suspend/resume */
+2086:	se_pm_notifier.state_entry = se_service_pm_notify_entry;
+2087-#ifdef CONFIG_ALIF_SE_DTS_RUN_PROFILE
+2088-	se_pm_notifier.pre_device_resume = se_service_run_profile_pre_device_resume;
+2089-#endif
+2090:	pm_notifier_register(&se_pm_notifier);
+2091-
+2092-#ifdef CONFIG_ALIF_SE_DTS_RUN_PROFILE
+2093-	/* Cold boot: apply the DTS default run profile now that MHUv2 is up. */
+2094-	se_service_apply_run_profile_for_state(PM_STATE_ACTIVE, 0);
+2095-#endif
+2096-
+2097-	return 0;
+2098-}
+2099-
+2100:SYS_INIT(se_service_mhuv2_nodes_init, PRE_KERNEL_1, CONFIG_SE_SERVICE_INIT_PRIORITY);
+
+===== 4. SE-SERVICE INIT AND CONFIG GUARDS =====
+50:#if defined(CONFIG_ALIF_SE_DTS_RUN_PROFILE) || defined(CONFIG_ALIF_SE_DTS_OFF_PROFILE)
+64:#endif /* CONFIG_ALIF_SE_DTS_RUN_PROFILE || CONFIG_ALIF_SE_DTS_OFF_PROFILE */
+66:#ifdef CONFIG_ALIF_SE_DTS_RUN_PROFILE
+178:#endif /* CONFIG_ALIF_SE_DTS_RUN_PROFILE */
+180:#ifdef CONFIG_ALIF_SE_DTS_OFF_PROFILE
+269:#endif /* CONFIG_ALIF_SE_DTS_OFF_PROFILE */
+1988:#ifdef CONFIG_ALIF_SE_DTS_OFF_PROFILE
+2087:#ifdef CONFIG_ALIF_SE_DTS_RUN_PROFILE
+2092:#ifdef CONFIG_ALIF_SE_DTS_RUN_PROFILE
+2100:SYS_INIT(se_service_mhuv2_nodes_init, PRE_KERNEL_1, CONFIG_SE_SERVICE_INIT_PRIORITY);
+
+===== 5. ETHOS-U MONITOR START/STOP CALL SITES =====
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:108:void StartHeatstrokeEthosuMonitor()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:135:void StopHeatstrokeEthosuMonitor()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:484:        StartHeatstrokeEthosuMonitor();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:486:        StopHeatstrokeEthosuMonitor();
+
+===== 6. ALL WORK-DEMAND TIMER AND SLEEP CALL SITES =====
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:127:    k_timer_start(
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:129:        K_SECONDS(1),
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:130:        K_SECONDS(1));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:137:    k_timer_stop(&g_heatstrokeEthosuMonitorTimer);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:730:        k_sleep(K_SECONDS(1));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc:200:		k_sleep(K_MSEC(500));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc:289:		if (k_mem_slab_alloc(&mem_slab, &slab_block, K_MSEC(2000)) < 0) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc:329:		k_sleep(K_MSEC(queued_blocks * block_ms + 200U));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:109:		k_sleep(K_MSEC(1));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:290:	int ret = counter_start(wakeup_dev);
+
+===== 7. ALL APPLICATION PM LOCK/UNLOCK CALL SITES =====
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:26:void power_mgr_disable_sleep(void);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:31:void power_mgr_allow_sleep(void);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:24:void power_mgr_disable_sleep(void)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:27:	pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:28:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:31:void power_mgr_allow_sleep(void)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:33:	pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:34:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:257:	power_mgr_disable_sleep();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:258:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:300:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+
+===== 8. OFFICIAL SYSTEM-OFF SAMPLE PM INITIALIZATION =====
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:49:/* Sleep duration for PM_STATE_SUSPEND_TO_RAM substate 0 (STANDBY) */
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:51:/* Sleep duration for PM_STATE_SUSPEND_TO_RAM substate 1 (STOP) */
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:111:		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:112:		pm_policy_state_lock_get(PM_STATE_SOFT_OFF,       PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:114:		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:117:		pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:148:	k_sleep(K_USEC(sleep_usec));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:159:	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:166:	k_sleep(K_USEC(sleep_usec));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:186:	k_sleep(K_USEC(sleep_usec));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:196:	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:207:	k_sleep(K_USEC(sleep_usec));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:220:	[PM_STATE_SUSPEND_TO_RAM]  = "SUSPEND_TO_RAM",
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:300:	ret = counter_start(wakeup_dev);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:312:		LOG_INF("  3. PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY)");
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:313:		LOG_INF("  4. PM_STATE_SUSPEND_TO_RAM (substate 1: STOP)");
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:320:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:326:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:331:	k_sleep(K_USEC(SUSPEND_IDLE_SLEEP_USEC));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:333:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:336:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:346:	k_sleep(K_SECONDS(2));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:350:	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:369:		LOG_INF("Enter PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY) for (%d microseconds)",
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:372:		__ASSERT(ret == 0, "Could not enter PM_STATE_SUSPEND_TO_RAM (err %d)", ret);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:374:		LOG_INF("=== Resumed from PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY) ===");
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:379:			k_sleep(K_SECONDS(2));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:382:		LOG_INF("Enter PM_STATE_SUSPEND_TO_RAM (substate 1: STOP) for (%d microseconds)",
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:385:		__ASSERT(ret == 0, "Could not enter PM_STATE_SUSPEND_TO_RAM (err %d)", ret);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:387:		LOG_INF("=== Resumed from PM_STATE_SUSPEND_TO_RAM (substate 1: STOP) ===");
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:392:			k_sleep(K_SECONDS(2));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:413:		k_sleep(K_SECONDS(1));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:49:/* Sleep duration for PM_STATE_SUSPEND_TO_RAM substate 0 (STANDBY) */
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:51:/* Sleep duration for PM_STATE_SUSPEND_TO_RAM substate 1 (STOP) */
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:111:		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:112:		pm_policy_state_lock_get(PM_STATE_SOFT_OFF,       PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:114:		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:117:		pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:148:	k_sleep(K_USEC(sleep_usec));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:159:	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:166:	k_sleep(K_USEC(sleep_usec));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:186:	k_sleep(K_USEC(sleep_usec));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:196:	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:207:	k_sleep(K_USEC(sleep_usec));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:220:	[PM_STATE_SUSPEND_TO_RAM]  = "SUSPEND_TO_RAM",
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:300:	ret = counter_start(wakeup_dev);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:312:		LOG_INF("  3. PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY)");
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:313:		LOG_INF("  4. PM_STATE_SUSPEND_TO_RAM (substate 1: STOP)");
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:320:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:326:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:331:	k_sleep(K_USEC(SUSPEND_IDLE_SLEEP_USEC));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:333:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:336:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:346:	k_sleep(K_SECONDS(2));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:350:	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:369:		LOG_INF("Enter PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY) for (%d microseconds)",
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:372:		__ASSERT(ret == 0, "Could not enter PM_STATE_SUSPEND_TO_RAM (err %d)", ret);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:374:		LOG_INF("=== Resumed from PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY) ===");
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:379:			k_sleep(K_SECONDS(2));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:382:		LOG_INF("Enter PM_STATE_SUSPEND_TO_RAM (substate 1: STOP) for (%d microseconds)",
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:385:		__ASSERT(ret == 0, "Could not enter PM_STATE_SUSPEND_TO_RAM (err %d)", ret);
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:387:		LOG_INF("=== Resumed from PM_STATE_SUSPEND_TO_RAM (substate 1: STOP) ===");
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:392:			k_sleep(K_SECONDS(2));
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c:413:		k_sleep(K_SECONDS(1));
+
+===== 9. GENERATED HP POWER CONFIGURATION =====
+38:CONFIG_PM=y
+942:CONFIG_COUNTER_RTC_SNPS_DW=y
+1151:CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER=y
+1293:CONFIG_POWEROFF=y
+1655:CONFIG_PM_S2RAM=y
+1657:CONFIG_PM_SAU_SAVE_RESTORE=y
+
+===== 10. AUDIT SCOPE =====
+Read-only inspection only.
+No source changes, build, flash, erase, or OSPI operation.

@@ -1,0 +1,1145 @@
+============================================================
+E8 HP SRAM0 S2RAM IMPLEMENTATION AUDIT
+DATE=Fri Jan  1 11:12:54 AM HKT 2027
+============================================================
+
+===== 1. POWER MANAGER HEADER =====
+     1	/* Copyright (C) Alif Semiconductor - All Rights Reserved.
+     2	 * Use, distribution and modification of this code is permitted under the
+     3	 * terms stated in the Alif Semiconductor Software License Agreement
+     4	 *
+     5	 * You should have received a copy of the Alif Semiconductor Software
+     6	 * License Agreement with this file. If not, please write to:
+     7	 * contact@alifsemi.com, or visit: https://alifsemi.com/license
+     8	 */
+     9	
+    10	#ifndef __POWER_MGR_H__
+    11	#define __POWER_MGR_H__
+    12	
+    13	#ifdef __cplusplus
+    14	extern "C" {
+    15	#endif
+    16	
+    17	/* TODO/FIXME: this is a temporary workaround to disable sleep
+    18	 * during pre-kernel initialization.
+    19	 * Remove this when proper PM integration is done.
+    20	 */
+    21	#define PREKERNEL_DISABLE_SLEEP 1
+    22	
+    23	/**
+    24	 * Disable sleep mode.
+    25	 */
+    26	void power_mgr_disable_sleep(void);
+    27	
+    28	/**
+    29	 * Allow sleep mode.
+    30	 */
+    31	void power_mgr_allow_sleep(void);
+    32	
+    33	#if CONFIG_PM && CONFIG_LOG
+    34	/**
+    35	 * Flush log buffer
+    36	 */
+    37	void power_mgr_log_flush(void);
+    38	
+    39	void print_se_err(void);
+    40	#else
+    41	#define power_mgr_log_flush()
+    42	#endif
+    43	
+    44	#ifdef __cplusplus
+    45	}
+    46	#endif
+    47	
+    48	#endif /* __POWER_MGR_H__ */
+
+===== 2. POWER MANAGER INITIALIZATION =====
+    20	#include "power_mgr.h"
+    21	
+    22	static int se_service_status;
+    23	
+    24	void power_mgr_disable_sleep(void)
+    25	{
+    26		// uses reference counting!!
+    27		pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+    28		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+    29	}
+    30	
+    31	void power_mgr_allow_sleep(void)
+    32	{
+    33		pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+    34		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+    35	}
+    36	
+    37	#if !defined(CONFIG_ARM_ETHOS_U55_256)
+    38	#if !DT_NODE_HAS_COMPAT_STATUS(DT_NODELABEL(rtc0), snps_dw_apb_rtc, okay)
+    39	#error "RTC device not enabled in the dts. It is mandatory for wakeup from low power modes."
+    40	#endif
+    41	
+    42	#if !DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(stop_s2ram))
+    43	#error "stop_s2ram node not enabled in the dts. It is mandatory for low power mode."
+    44	#endif
+    45	
+    46	#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+    47	
+    48	LOG_MODULE_REGISTER(common_ble_power_mgr, LOG_LEVEL_INF);
+    49	
+    50	/**
+    51	 * SRAM4 == SRAM0
+    52	 * SRAM5 == SRAM1
+    53	 *
+    54	 * See HWRM Figure 9-1 M55-HE TCM Retention
+    55	 *
+    56	 * MB_SRAM4_1 : M55-HE ITCM RET1 itcm 64kb
+    57	 * MB_SRAM4_2 : M55-HE ITCM RET2 itcm 64kb
+    58	 * MB_SRAM4_3 : M55-HE ITCM RET3 itcm 128kb
+    59	 * MB_SRAM4_4 : M55-HE ITCM RET4 itcm 256kb
+    60	 * MB_SRAM5_1 : M55-HE DTCM RET1 dtcm 64kb
+    61	 * MB_SRAM5_2 : M55-HE DTCM RET2 dtcm 64kb
+    62	 * MB_SRAM5_3 : M55-HE DTCM RET3 dtcm 128kb
+    63	 * MB_SRAM5_4 : M55-HE DTCM RET4 dtcm 256kb
+    64	 * MB_SRAM5_5 : M55-HE DTCM RET5 dtcm 1024kb
+    65	 */
+    66	
+    67	#define RET_A1 SRAM4_1_MASK
+    68	#define RET_A2 SRAM5_1_MASK
+    69	#define RET_B  (SRAM4_2_MASK | SRAM5_2_MASK)
+    70	#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+    71	#define RET_C (SRAM4_3_MASK | SRAM5_3_MASK)
+    72	#define RET_D (SRAM4_4_MASK | SRAM5_4_MASK)
+    73	#define RET_E (SRAM5_5_MASK)
+    74	
+    75	#define MEMORY_RETENTION_CONFIG                                                                    \
+    76		(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | RET_C |    \
+    77		 RET_D | RET_E | SERAM_MASK)
+    78	
+    79	#elif defined(CONFIG_ENSEMBLE_GEN2)
+    80	#define MEMORY_RETENTION_CONFIG                                                                    \
+    81		(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B |            \
+    82		 SERAM_MASK | SRAM0_1_RET_MASK | SRAM0_2_RET_MASK | SRAM0_3_RET_MASK | SRAM0_4_RET_MASK)
+    83	#else
+    84	#define MEMORY_RETENTION_CONFIG                                                                    \
+    85		(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | SERAM_MASK)
+    86	#endif
+    87	
+    88	#define DEFAULT_DCDC_VOLTAGE 825
+    89	
+    90	#if !defined(CONFIG_ARM_ETHOS_U55_256)
+    91	enum off_state {
+    92		OFF_STATE_IDLE = 0,
+    93		OFF_STATE_STANDBY,
+    94		OFF_STATE_STOP,
+    95		OFF_STATE_OFF,
+    96	};
+    97	
+    98	
+    99	#if CONFIG_PM && CONFIG_LOG
+   100	/**
+   101	 * Flush log buffer
+   102	 */
+   103	void power_mgr_log_flush(void)
+   104	{
+   105	#if CONFIG_LOG_MODE_DEFERRED
+   106		log_flush();
+   107	#else
+   108		while (log_process()) {
+   109			k_sleep(K_MSEC(1));
+   110		}
+   111	#endif
+   112	}
+   113	#endif
+   114	
+   115	static int set_off_profile(enum off_state const mode)
+   116	{
+   117		uint32_t ewic = EWIC_RTC_A;
+   118		uint32_t wakeup = WE_LPRTC;
+   119	
+   120	#if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(lpgpio))
+   121		ewic |= EWIC_VBAT_GPIO;
+   122		wakeup |= WE_LPGPIO;
+   123	#endif
+   124	
+   125		int ret;
+   126		off_profile_t offp = {
+   127			.power_domains = 0,
+   128			.memory_blocks = MEMORY_RETENTION_CONFIG,
+   129			.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+   130			.dcdc_mode = DCDC_MODE_OFF,
+   131			.stby_clk_freq = SCALED_FREQ_RC_STDBY_0_075_MHZ,
+   132			.aon_clk_src = CLK_SRC_LFXO,
+   133			.stby_clk_src = CLK_SRC_HFRC,
+   134			.ip_clock_gating = 0,
+   135			.phy_pwr_gating = 0,
+   136			.ewic_cfg = ewic,
+   137			.wakeup_events = wakeup,
+   138			.vtor_address = SCB->VTOR,
+   139			.vtor_address_ns = SCB->VTOR,
+   140		};
+   141	
+   142		switch (mode) {
+   143		case OFF_STATE_IDLE:
+   144			return 0;
+   145		case OFF_STATE_STANDBY:
+   146			offp.power_domains = PD_SSE700_AON_MASK;
+   147			offp.stby_clk_freq = SCALED_FREQ_RC_STDBY_76_8_MHZ;
+   148			break;
+   149		case OFF_STATE_STOP:
+   150			break;
+   151		case OFF_STATE_OFF:
+   152			break;
+   153		}
+   154	
+   155		ret = se_service_set_off_cfg(&offp);
+   156		if (ret) {
+   157			LOG_ERR("SE: set_off_cfg failed = %d", ret);
+   158		}
+   159	
+   160		return ret;
+   161	}
+   162	#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+   163	
+   164	
+   165	
+   166	static int set_run_params(void)
+   167	{
+   168		run_profile_t runp = {
+   169			.power_domains =
+   170				(PD_VBAT_AON_MASK | PD_SYST_MASK | PD_SSE700_AON_MASK | PD_SESS_MASK
+   171	#if CONFIG_DEBUG || 1
+   172				 | PD_DBSS_MASK
+   173	#endif
+   174				 ),
+   175			.aon_clk_src = CLK_SRC_LFXO,
+   176			.run_clk_src = CLK_SRC_PLL,
+   177			.cpu_clk_freq = CLOCK_FREQUENCY_160MHZ,
+   178			.phy_pwr_gating = LDO_PHY_MASK,
+   179			.ip_clock_gating = LP_PERIPH_MASK,
+   180			.vdd_ioflex_3V3 = IOFLEX_LEVEL_1V8,
+   181			.scaled_clk_freq = SCALED_FREQ_RC_ACTIVE_76_8_MHZ,
+   182			.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+   183	#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+   184			.dcdc_mode = DCDC_MODE_PFM_FORCED,
+   185			.memory_blocks = MEMORY_RETENTION_CONFIG,
+   186	#else
+   187			.dcdc_mode = DCDC_MODE_PWM,
+   188			.memory_blocks = MEMORY_RETENTION_CONFIG | SRAM0_MASK | SRAM1_MASK,
+   189	#endif
+   190		};
+   191	
+   192		se_service_status = se_service_set_run_cfg(&runp);
+   193	
+   194		if (se_service_status) {
+   195			return -ENOEXEC;
+   196		}
+   197	
+   198		/* Default value is 0 so ignore it */
+   199	#if CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE
+   200		se_service_status = se_service_clock_set_divider(
+   201			DIVIDER_ACLK, CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE);
+   202	
+   203		if (se_service_status) {
+   204			return -ENOEXEC;
+   205		}
+   206	#endif
+   207	
+   208		return 0;
+   209	}
+   210	
+   211	static int pre_configure_profiles(void)
+   212	{
+   213		return set_run_params();
+   214	}
+   215	
+   216	SYS_INIT(pre_configure_profiles, PRE_KERNEL_1, 3);
+   217	
+   218	/**
+   219	 * PM Notifier callback called BEFORE devices are resumed
+   220	 *
+   221	 * This restores SE run configuration when resuming from S2RAM states.
+   222	 * Note: For SOFT_OFF, the system resets completely and set_run_params()
+   223	 * runs during normal PRE_KERNEL_1 initialization, so this callback is not needed.
+   224	 */
+   225	static void pm_notify_pre_device_resume(const enum pm_state state)
+   226	{
+   227		switch (state) {
+   228		case PM_STATE_SUSPEND_TO_IDLE:
+   229			/* No action needed */
+   230			break;
+   231		case PM_STATE_SOFT_OFF:
+   232		case PM_STATE_SUSPEND_TO_RAM: {
+   233			set_run_params();
+   234			break;
+   235		}
+   236		default: {
+   237			__ASSERT(false, "Pre-resume for unknown power state %d", state);
+   238			LOG_ERR("Pre-resume for unknown power state %d", state);
+   239			break;
+   240		}
+   241		}
+   242	}
+   243	
+   244	static struct pm_notifier notifier = {
+   245		.pre_device_resume = pm_notify_pre_device_resume,
+   246	};
+   247	
+   248	/*
+   249	 * This function will be invoked in the PRE_KERNEL_1 phase of the init
+   250	 * routine to prevent sleep during startup.
+   251	 */
+   252	static int app_pre_kernel_init(void)
+   253	{
+   254		pm_notifier_register(&notifier);
+   255	
+   256	#if PREKERNEL_DISABLE_SLEEP
+   257		power_mgr_disable_sleep();
+   258		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+   259	#endif
+   260	
+   261		return 0;
+   262	}
+   263	SYS_INIT(app_pre_kernel_init, PRE_KERNEL_1, 39);
+   264	
+   265	void print_se_err()
+   266	{
+   267		if (se_service_status) {
+   268			LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+   269		}
+   270	}
+   271	
+   272	#if !defined(CONFIG_ARM_ETHOS_U55_256)
+   273	/*
+   274	 * Prepare configuration at application initialization
+   275	 */
+   276	static int prepare_application_config(void)
+   277	{
+   278		if (se_service_status) {
+   279			LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+   280			return se_service_status;
+   281		}
+   282	
+   283		const struct device *const wakeup_dev = DEVICE_DT_GET(DT_NODELABEL(rtc0));
+   284	
+   285		if (!device_is_ready(wakeup_dev)) {
+   286			LOG_ERR("device '%s' not ready", wakeup_dev->name);
+   287			return -1;
+   288		}
+   289	
+   290		int ret = counter_start(wakeup_dev);
+   291	
+   292		if (ret && ret != -EALREADY) {
+   293			LOG_ERR("Counter '%s' start failed!", wakeup_dev->name);
+   294			return -1;
+   295		}
+   296	
+   297		ret = set_off_profile(OFF_STATE_STOP);
+   298	
+   299	#if PREKERNEL_DISABLE_SLEEP
+   300		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+   301	#endif
+   302	
+   303		return ret;
+   304	}
+   305	SYS_INIT(prepare_application_config, APPLICATION, 0);
+   306	#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+===== 3. ACTIVE APPLICATION POWER CALLS =====
+Command 'rg' not found, but can be installed with:
+sudo snap install ripgrep  # version 12.1.0, or
+sudo apt  install ripgrep  # version 15.1.0-1ubuntu1
+See 'snap info ripgrep' for additional versions.
+
+===== 4. OFFICIAL SYSTEM-OFF SAMPLE FILES =====
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/README.rst
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/prj.conf
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/README.rst
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm_s2ram_common.conf
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/pm_mram_common.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/pm_mram_he.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/pm_mram_hp.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/prj.conf
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/snippet.yml
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_he.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/snippet.yml
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_common.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_e1c_b1.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/pm_tcm_ensemble.overlay
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/snippet.yml
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c
+
+===== 5. OFFICIAL SAMPLE MAIN SOURCE =====
+
+----- /home/user/sdk-alif/alif/samples/drivers/pm/system_off/src/main.c -----
+/* Copyright (C) 2024 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https: //alifsemi.com/license
+ *
+ */
+
+#include <stdio.h>
+#include <zephyr/kernel.h>
+#include <zephyr/device.h>
+#include <zephyr/init.h>
+#include <zephyr/pm/pm.h>
+#include <zephyr/pm/policy.h>
+#if defined(CONFIG_POWEROFF)
+#include <zephyr/sys/poweroff.h>
+#endif
+#include <zephyr/drivers/counter.h>
+#include <zephyr/sys/util.h>
+
+#include <zephyr/logging/log.h>
+LOG_MODULE_REGISTER(pm_system_off, LOG_LEVEL_INF);
+
+/* Set to 1 to dump full NVIC ISPR state on wakeup */
+#define APP_PM_WAKEUP_DEBUG 0
+
+#if DT_NODE_HAS_COMPAT_STATUS(DT_NODELABEL(rtc0), snps_dw_apb_rtc, okay)
+	#define WAKEUP_SOURCE DT_NODELABEL(rtc0)
+#elif DT_NODE_HAS_COMPAT_STATUS(DT_NODELABEL(timer0), snps_dw_timers, okay)
+	#define WAKEUP_SOURCE DT_NODELABEL(timer0)
+#else
+#error "Wakeup Device not enabled in the dts"
+#endif
+
+
+/*
+ * Sleep duration constants for each PM state.
+ *
+ * Upper bound: at 400 MHz, ticks to cycles calculation in PM driver
+ * overflows uint32 max for values > 10.7s (2^32 / 400). All deep-sleep
+ * durations and overlay min-residency-us values must stay below this ceiling.
+ */
+/* Sleep duration for PM_STATE_RUNTIME_IDLE */
+#define RUNTIME_IDLE_SLEEP_USEC (18 * 1000 * 1000)
+/* Sleep duration for PM_STATE_SUSPEND_TO_IDLE */
+#define SUSPEND_IDLE_SLEEP_USEC (10 * 1000)
+/* Sleep duration for PM_STATE_SUSPEND_TO_RAM substate 0 (STANDBY) */
+#define S2RAM_STANDBY_SLEEP_USEC (6 * 1000 * 1000)
+/* Sleep duration for PM_STATE_SUSPEND_TO_RAM substate 1 (STOP) */
+#define S2RAM_STOP_SLEEP_USEC (9 * 1000 * 1000)
+/* Sleep duration for PM_STATE_SOFT_OFF */
+#define SOFT_OFF_SLEEP_USEC (10 * 1000 * 1000)
+/* Wakeup duration for sys_poweroff (permanent power off) */
+#define POWEROFF_WAKEUP_USEC (10 * 1000 * 1000)
+
+/*
+ * MRAM base address - used to determine boot location
+ * TCM boot: VTOR = 0x0
+ * MRAM boot: VTOR >= 0x80000000
+ */
+#define MRAM_BASE_ADDRESS 0x80000000
+
+#define IS_BOOTING_FROM_MRAM() (SCB->VTOR >= MRAM_BASE_ADDRESS)
+
+/*
+ * True when the DTS chosen zephyr,sram points at sram0. The snippet overlay
+ * is responsible for ensuring SRAM0 has retention support on the target board.
+ */
+#if DT_NODE_EXISTS(DT_NODELABEL(sram0)) && DT_HAS_CHOSEN(zephyr_sram)
+#define IS_SRAM0_CONFIGURED_AS_RAM() \
+	DT_SAME_NODE(DT_CHOSEN(zephyr_sram), DT_NODELABEL(sram0))
+#else
+#define IS_SRAM0_CONFIGURED_AS_RAM() 0
+#endif
+
+/*
+ * S2RAM_SUPPORTED — retention-capable sleep is possible when:
+ *   - SRAM0 is the configured data RAM (HE or HP, E8 only), OR
+ *   - HE core booting from TCM (TCM has hardware retention)
+ *
+ * SOFT_OFF_SUPPORTED — mutually exclusive with S2RAM: used when no
+ * retained RAM is available (HP-TCM, HE-MRAM boot without SRAM0).
+ */
+#define S2RAM_SUPPORTED \
+	(IS_SRAM0_CONFIGURED_AS_RAM() || \
+	 (IS_ENABLED(CONFIG_RTSS_HE) && !IS_BOOTING_FROM_MRAM()))
+
+#define SOFT_OFF_SUPPORTED (!S2RAM_SUPPORTED)
+
+/* Validate ordering of deep-sleep durations at compile time */
+BUILD_ASSERT(S2RAM_STOP_SLEEP_USEC > S2RAM_STANDBY_SLEEP_USEC,
+	"STOP sleep duration must be greater than STANDBY sleep duration");
+BUILD_ASSERT(SOFT_OFF_SLEEP_USEC > S2RAM_STOP_SLEEP_USEC,
+	"SOFT_OFF sleep duration must be greater than STOP sleep duration");
+
+/**
+ * Helper function to lock/unlock deeper power states.
+ * @param lock true → lock all deep states (allow RUNTIME_IDLE only)
+ *             false → unlock the applicable state; keep the other locked
+ */
+static void app_pm_lock_deeper_states(bool lock)
+{
+	if (lock) {
+		/*
+		 * Lock both deep states unconditionally so PM policy cannot
+		 * accidentally enter them during the RUNTIME_IDLE phase, where
+		 * the 18 s sleep exceeds the reduced min-residency values.
+		 */
+		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+		pm_policy_state_lock_get(PM_STATE_SOFT_OFF,       PM_ALL_SUBSTATES);
+	} else if (S2RAM_SUPPORTED) {
+		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+		/* SOFT_OFF stays locked for the entire demo */
+	} else {
+		pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+		/* S2RAM stays locked for the entire demo */
+	}
+}
+
+/*
+ * This function will be invoked in the PRE_KERNEL_2 phase of the init routine.
+ */
+static int app_pre_kernel_init(void)
+{
+	/* Lock deeper power states to allow only RUNTIME_IDLE */
+	app_pm_lock_deeper_states(true);
+
+	return 0;
+}
+SYS_INIT(app_pre_kernel_init, PRE_KERNEL_2, 0);
+
+#if !defined(CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER)
+static volatile uint32_t alarm_cb_status;
+static void alarm_callback_fn(const struct device *wakeup_dev,
+				uint8_t chan_id, uint32_t ticks,
+				void *user_data)
+{
+	LOG_DBG("%s: Alarm triggered", wakeup_dev->name);
+	alarm_cb_status = 1;
+}
+#endif
+
+static int app_enter_normal_sleep(uint32_t sleep_usec)
+{
+#if defined(CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER)
+	k_sleep(K_USEC(sleep_usec));
+#else
+	const struct device *const wakeup_dev = DEVICE_DT_GET(WAKEUP_SOURCE);
+	struct counter_alarm_cfg alarm_cfg;
+	int ret;
+
+	alarm_cfg.flags = 0;
+	alarm_cfg.ticks = counter_us_to_ticks(wakeup_dev, sleep_usec);
+	alarm_cfg.callback = alarm_callback_fn;
+	alarm_cfg.user_data = &alarm_cfg;
+
+	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+	if (ret) {
+		LOG_ERR("Could not set the alarm");
+		return ret;
+	}
+	LOG_DBG("Set alarm for %u microseconds", sleep_usec);
+
+	k_sleep(K_USEC(sleep_usec));
+
+	if (!alarm_cb_status) {
+		return -1;
+	}
+	alarm_cb_status = 0;
+
+
+#endif
+	return 0;
+}
+
+#if !defined(CONFIG_POWEROFF)
+static int app_enter_deep_sleep(uint32_t sleep_usec)
+{
+#if defined(CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER)
+	/**
+	 * Set a delay more than the min-residency-us configured so that
+	 * the sub-system will go to OFF state.
+	 */
+	k_sleep(K_USEC(sleep_usec));
+#else
+	const struct device *const wakeup_dev = DEVICE_DT_GET(WAKEUP_SOURCE);
+	struct counter_alarm_cfg alarm_cfg = {0};
+	int ret;
+	/*
+	 * Set the alarm and delay so that idle thread can run
+	 */
+	alarm_cfg.ticks = counter_us_to_ticks(wakeup_dev, sleep_usec);
+	alarm_cfg.callback = alarm_callback_fn;
+	ret = counter_set_channel_alarm(wakeup_dev, 0, &alarm_cfg);
+	if (ret) {
+		LOG_ERR("Failed to set the alarm (err %d)", ret);
+		return ret;
+	}
+
+	LOG_DBG("Set alarm for %u microseconds", sleep_usec);
+	/*
+	 * Wait for the alarm to trigger. The idle thread will
+	 * take care of entering the deep sleep state via PM framework.
+	 */
+	k_sleep(K_USEC(sleep_usec));
+#endif
+
+	return 0;
+}
+#endif /* !CONFIG_POWEROFF */
+
+/* PM state name lookup for notifier logging */
+static const char * const pm_state_names[] = {
+	[PM_STATE_ACTIVE]          = "ACTIVE",
+	[PM_STATE_RUNTIME_IDLE]    = "RUNTIME_IDLE",
+	[PM_STATE_SUSPEND_TO_IDLE] = "SUSPEND_TO_IDLE",
+	[PM_STATE_STANDBY]         = "STANDBY",
+	[PM_STATE_SUSPEND_TO_RAM]  = "SUSPEND_TO_RAM",
+	[PM_STATE_SUSPEND_TO_DISK] = "SUSPEND_TO_DISK",
+	[PM_STATE_SOFT_OFF]        = "SOFT_OFF",
+};
+
+#define PM_STATE_STR(s) \
+	((s) < ARRAY_SIZE(pm_state_names) ? pm_state_names[(s)] : "UNKNOWN")
+
+static void pm_notify_entry(enum pm_state state)
+{
+	const struct pm_state_info *info = pm_state_next_get(0);
+	uint8_t substate_id = info ? info->substate_id : 0U;
+
+	LOG_INF("PM enter: %s (substate %u)", PM_STATE_STR(state), substate_id);
+}
+
+/*
+ * With CONFIG_LOG_MODE_DEFERRED, LOG_INF here only writes to the ring buffer
+ * — no UART access — so this is safe even before devices are resumed.
+ */
+static void pm_notify_pre_resume(enum pm_state state)
+{
+	const struct pm_state_info *info = pm_state_next_get(0);
+	uint8_t substate_id = info ? info->substate_id : 0U;
+	uint32_t active_exc = SCB->ICSR & SCB_ICSR_VECTACTIVE_Msk;
+
+	if (active_exc >= 16U) {
+		LOG_INF("PM wakeup: %s (substate %u) IRQ %u",
+			PM_STATE_STR(state), substate_id, active_exc - 16U);
+	} else if (active_exc != 0U) {
+		LOG_INF("PM wakeup: %s (substate %u) exception %u",
+			PM_STATE_STR(state), substate_id, active_exc);
+	} else {
+		LOG_INF("PM wakeup: %s (substate %u)",
+			PM_STATE_STR(state), substate_id);
+	}
+#if APP_PM_WAKEUP_DEBUG
+	for (int i = 0; i < 16; i++) {
+		if (NVIC->ISPR[i]) {
+			LOG_INF("PM wakeup: NVIC ISPR[%d] = 0x%08x", i, NVIC->ISPR[i]);
+		}
+	}
+#endif
+}
+
+static void pm_notify_exit(enum pm_state state)
+{
+	const struct pm_state_info *info = pm_state_next_get(0);
+	uint8_t substate_id = info ? info->substate_id : 0U;
+
+	LOG_INF("PM exit:  %s (substate %u)", PM_STATE_STR(state), substate_id);
+}
+
+static struct pm_notifier app_pm_notifier = {
+	.state_entry       = pm_notify_entry,
+	.pre_device_resume = pm_notify_pre_resume,
+	.state_exit        = pm_notify_exit,
+};
+
+int main(void)
+{
+	const struct device *const cons = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
+	const struct device *const wakeup_dev = DEVICE_DT_GET(WAKEUP_SOURCE);
+	int ret;
+
+	__ASSERT(device_is_ready(cons), "%s: device not ready", cons->name);
+	__ASSERT(device_is_ready(wakeup_dev), "%s: device not ready", wakeup_dev->name);
+
+	pm_notifier_register(&app_pm_notifier);
+
+	if (S2RAM_SUPPORTED) {
+		LOG_INF("%s (S2RAM): PM states demo "
+			"(RUNTIME_IDLE, SUSPEND_TO_IDLE, S2RAM STANDBY, S2RAM STOP)",
+			CONFIG_BOARD);
+	} else {
+		LOG_INF("%s (SOFT_OFF): PM states demo "
+			"(RUNTIME_IDLE, SUSPEND_TO_IDLE, SOFT_OFF)",
+			CONFIG_BOARD);
+	}
+
+	ret = counter_start(wakeup_dev);
+	__ASSERT(!ret || ret == -EALREADY, "Failed to start counter (err %d)", ret);
+
+	LOG_INF("POWER STATE SEQUENCE:");
+#if defined(CONFIG_POWEROFF)
+	LOG_INF("  1. PM_STATE_RUNTIME_IDLE");
+	LOG_INF("  2. PM_STATE_SUSPEND_TO_IDLE");
+	LOG_INF("  3. Power off (sys_poweroff)");
+#else
+	LOG_INF("  1. PM_STATE_RUNTIME_IDLE");
+	LOG_INF("  2. PM_STATE_SUSPEND_TO_IDLE");
+	if (S2RAM_SUPPORTED) {
+		LOG_INF("  3. PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY)");
+		LOG_INF("  4. PM_STATE_SUSPEND_TO_RAM (substate 1: STOP)");
+	} else {
+		LOG_INF("  3. PM_STATE_SOFT_OFF");
+	}
+#endif
+
+	/* Lock SUSPEND_IDLE to force PM policy to select RUNTIME_IDLE only */
+	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+
+----- /home/user/sdk-alif/alif/samples/drivers/pm/system_off/CMakeLists.txt -----
+# Copyright (C) 2024 Alif Semiconductor - All Rights Reserved.
+# Use, distribution and modification of this code is permitted under the
+# terms stated in the Alif Semiconductor Software License Agreement
+#
+# You should have received a copy of the Alif Semiconductor Software
+# License Agreement with this file. If not, please write to:
+# contact@alifsemi.com, or visit: https://alifsemi.com/license
+
+
+cmake_minimum_required(VERSION 3.20.0)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(alif_system_off)
+
+target_sources(app PRIVATE src/main.c)
+
+----- /home/user/sdk-alif/alif/samples/drivers/pm/system_off/Kconfig -----
+# Copyright (C) 2024 Alif Semiconductor - All Rights Reserved.
+# Use, distribution and modification of this code is permitted under the
+# terms stated in the Alif Semiconductor Software License Agreement
+#
+# You should have received a copy of the Alif Semiconductor Software
+# License Agreement with this file. If not, please write to:
+# contact@alifsemi.com, or visit: https://alifsemi.com/license
+
+
+mainmenu "Alif Power Management States Demo"
+
+source "Kconfig.zephyr"
+
+----- /home/user/sdk-alif/alif/samples/drivers/pm/system_off/README.rst -----
+.. _alif-pm-states-sample:
+
+Alif Power Management States Demo
+##################################
+
+Overview
+********
+
+This sample demonstrates Zephyr power management states on Alif RTSS cores,
+showcasing different PM state transitions with RTC/Timer wakeup capabilities.
+The PM states exercised depend on the *capability* of the target, selected via
+the build snippet:
+
+* **PM_STATE_RUNTIME_IDLE**: Light sleep (WFI); all clocks and retention intact
+* **PM_STATE_SUSPEND_TO_IDLE**: CPU sleep with IWIC; devices stay active
+* **PM_STATE_SUSPEND_TO_RAM (S2RAM)**: Deep sleep with retention(SERAM & TCM/SRAM0)
+
+  * Substate 0 (STANDBY): PD0, PD1 & PD2 will be ON
+  * Substate 1 (STOP): Deeper power savings, VBAT-AON(PD0) only
+
+* **PM_STATE_SOFT_OFF**: Deepest sleep; no retention, full system reset on wakeup
+
+Two compile-time predicates drive the state machine in ``main.c``;
+
+``S2RAM_SUPPORTED``
+  True when the DTS ``chosen`` node ``zephyr,sram`` points at ``sram0``
+  (set by the snippet overlay) OR when the HE core boots from TCM (with retention).
+  The snippet overlay is responsible for ensuring the target has SRAM0 retention capability.
+
+``SOFT_OFF_SUPPORTED``
+  True when ``S2RAM_SUPPORTED`` is false (mutually exclusive).
+
+Capability Matrix
+=================
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 15 15 40
+
+   * - Snippet
+     - Core(s)
+     - Data RAM
+     - PM states exercised
+   * - ``pm-system-off-s2ram-tcm``
+     - HE only
+     - TCM (SRAM4/5)
+     - RUNTIME_IDLE → SUSPEND_TO_IDLE → S2RAM STANDBY → S2RAM STOP
+   * - ``pm-system-off-mram``
+     - HE + HP
+     - TCM / MRAM boot
+     - RUNTIME_IDLE → SUSPEND_TO_IDLE → SOFT_OFF
+   * - ``pm-system-off-s2ram-sram0``
+     - HE + HP
+     - SRAM0 (E8 only)
+     - RUNTIME_IDLE → SUSPEND_TO_IDLE → S2RAM STANDBY → S2RAM STOP
+
+Requirements
+************
+
+* Alif Ensemble or Balletto development board
+* RTC or LPTIMER0 peripheral enabled for wakeup (configured by snippet)
+* SE Services for power profile configuration (configured via DTS overlay)
+
+Building and Running
+********************
+
+HE Core — TCM boot S2RAM (E7/E8/E1C/B1)
+=========================================
+
+.. zephyr-app-commands::
+   :zephyr-app: ../alif/samples/drivers/pm/system_off
+   :board: alif_e7_dk/ae722f80f55d5xx/rtss_he
+   :goals: build
+   :west-args: -p auto
+   :snippets: pm-system-off-s2ram-tcm
+   :gen-args: -DCONFIG_FLASH_BASE_ADDRESS=0x0 -DCONFIG_FLASH_LOAD_OFFSET=0x0 -DCONFIG_FLASH_SIZE=256
+
+HE Core — MRAM boot SOFT_OFF
+=============================
+
+.. zephyr-app-commands::
+   :zephyr-app: ../alif/samples/drivers/pm/system_off
+   :board: alif_e7_dk/ae722f80f55d5xx/rtss_he
+   :goals: build
+   :west-args: -p auto
+   :snippets: pm-system-off-mram
+
+HP Core — MRAM boot SOFT_OFF
+=============================
+
+.. zephyr-app-commands::
+   :zephyr-app: ../alif/samples/drivers/pm/system_off
+   :board: alif_e7_dk/ae722f80f55d5xx/rtss_hp
+   :goals: build
+   :west-args: -p auto
+   :snippets: pm-system-off-mram
+
+HE Core — SRAM0 S2RAM (E8 only)
+================================
+
+.. zephyr-app-commands::
+   :zephyr-app: ../alif/samples/drivers/pm/system_off
+   :board: alif_e8_dk/ae822fa0e5597xx0/rtss_he
+   :goals: build
+   :west-args: -p auto
+   :snippets: pm-system-off-s2ram-sram0
+
+HP Core — SRAM0 S2RAM (E8 only)
+================================
+
+Both HE and HP require a first-stage loader in MRAM to power up SRAM0
+before the Zephyr image runs.  The loader placement is user-defined; the
+``aipm_off`` ``vtor-address`` must be set to the address where the loader
+is placed so the SE restores execution there on wakeup.  The Zephyr
+application uses RTC as the idle timer; ensure no other core is using RTC
+when this application runs.
+
+.. zephyr-app-commands::
+   :zephyr-app: ../alif/samples/drivers/pm/system_off
+   :board: alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+   :goals: build
+   :west-args: -p auto
+   :snippets: pm-system-off-s2ram-sram0
+
+Flash the binary using SE Tools. See :ref:`programming_an_application` for
+details.
+
+Sample Output
+*************
+
+HE Core — TCM boot (S2RAM STANDBY → STOP)
+==========================================
+
+The output below is from an E7 DK HE core TCM-boot run (``APP_PM_WAKEUP_DEBUG 0``,
+the default). Setting ``APP_PM_WAKEUP_DEBUG 1`` in ``main.c`` additionally prints
+``PM wakeup: NVIC ISPR[x] = 0x...`` lines on each resume.
+
+.. code-block:: console
+
+   *** Booting Zephyr OS build v4.1.0-607-g7fafce9cf3ee ***
+   [00:00:00.000,000] <inf> pm_system_off: alif_e7_dk (S2RAM): PM states demo (RUNTIME_IDLE, SUSPEND_TO_IDLE, S2RAM STANDBY, S2RAM STOP)
+   [00:00:00.000,000] <inf> pm_system_off: POWER STATE SEQUENCE:
+   [00:00:00.000,000] <inf> pm_system_off:   1. PM_STATE_RUNTIME_IDLE
+   [00:00:00.000,000] <inf> pm_system_off:   2. PM_STATE_SUSPEND_TO_IDLE
+   [00:00:00.000,000] <inf> pm_system_off:   3. PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY)
+   [00:00:00.000,000] <inf> pm_system_off:   4. PM_STATE_SUSPEND_TO_RAM (substate 1: STOP)
+   [00:00:00.000,000] <inf> pm_system_off: Enter RUNTIME_IDLE sleep for (18000000 microseconds)
+   [00:00:18.001,000] <inf> pm_system_off: Exited from RUNTIME_IDLE sleep
+   [00:00:18.001,000] <inf> pm_system_off: Enter PM_STATE_SUSPEND_TO_IDLE for (10000 microseconds)
+   [00:00:18.002,000] <inf> pm_system_off: PM enter: SUSPEND_TO_IDLE (substate 0)
+   [00:00:18.002,000] <inf> pm_system_off: PM wakeup: SUSPEND_TO_IDLE (substate 0)
+   [00:00:18.002,000] <inf> pm_system_off: PM exit:  SUSPEND_TO_IDLE (substate 0)
+   [00:00:18.012,000] <inf> pm_system_off: Exited from PM_STATE_SUSPEND_TO_IDLE
+   [00:00:18.012,000] <inf> pm_system_off: Enter PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY) for (6000000 microseconds)
+   [00:00:18.130,000] <inf> pm_system_off: PM enter: SUSPEND_TO_RAM (substate 0)
+   [00:00:18.130,000] <inf> pm_system_off: PM wakeup: SUSPEND_TO_RAM (substate 0)
+   [00:00:18.130,000] <inf> pm_system_off: PM exit:  SUSPEND_TO_RAM (substate 0)
+   [00:00:24.077,000] <inf> pm_system_off: === Resumed from PM_STATE_SUSPEND_TO_RAM (substate 0: STANDBY) ===
+   [00:00:24.077,000] <inf> pm_system_off: Main thread running - iteration 0 - tick: 24077
+   [00:00:26.078,000] <inf> pm_system_off: Main thread running - iteration 1 - tick: 26078
+   [00:00:28.079,000] <inf> pm_system_off: Main thread running - iteration 2 - tick: 28079
+   [00:00:30.080,000] <inf> pm_system_off: Enter PM_STATE_SUSPEND_TO_RAM (substate 1: STOP) for (9000000 microseconds)
+   [00:00:30.121,000] <inf> pm_system_off: PM enter: SUSPEND_TO_RAM (substate 1)
+   [00:00:30.121,000] <inf> pm_system_off: PM wakeup: SUSPEND_TO_RAM (substate 1)
+   [00:00:30.121,000] <inf> pm_system_off: PM exit:  SUSPEND_TO_RAM (substate 1)
+   [00:00:39.098,000] <inf> pm_system_off: === Resumed from PM_STATE_SUSPEND_TO_RAM (substate 1: STOP) ===
+   [00:00:39.098,000] <inf> pm_system_off: Main thread running - iteration 0 - tick: 39098
+   [00:00:41.099,000] <inf> pm_system_off: Main thread running - iteration 1 - tick: 41099
+   [00:00:43.100,000] <inf> pm_system_off: Main thread running - iteration 2 - tick: 43100
+   [00:00:45.101,000] <inf> pm_system_off: === POWER STATE SEQUENCE COMPLETED ===
+
+HP Core — MRAM boot (SOFT_OFF)
+===============================
+
+.. code-block:: console
+
+   *** Booting Zephyr OS build v4.1.0 ***
+   [00:00:00.005,000] <inf> pm_system_off: alif_e7_dk (SOFT_OFF): PM states demo (RUNTIME_IDLE, SUSPEND_TO_IDLE, SOFT_OFF)
+   [00:00:00.017,000] <inf> pm_system_off: POWER STATE SEQUENCE:
+   [00:00:00.023,000] <inf> pm_system_off:   1. PM_STATE_RUNTIME_IDLE
+   [00:00:00.030,000] <inf> pm_system_off:   2. PM_STATE_SUSPEND_TO_IDLE
+   [00:00:00.037,000] <inf> pm_system_off:   3. PM_STATE_SOFT_OFF
+   [00:00:00.043,000] <inf> pm_system_off: Enter RUNTIME_IDLE sleep for (18000000 microseconds)
+   [00:00:18.054,000] <inf> pm_system_off: Exited from RUNTIME_IDLE sleep
+   [00:00:18.060,000] <inf> pm_system_off: PM_STATE_SUSPEND_TO_IDLE (skipped - LPM timer not enabled)
+   [00:00:18.070,000] <inf> pm_system_off: Enter PM_STATE_SOFT_OFF for (10000000 microseconds)
+   [00:00:18.078,000] <inf> pm_system_off: Note: SOFT_OFF has no retention - system will reset on wakeup
+
+   <-- System resets after 10 seconds -->
+
+   *** Booting Zephyr OS build v4.1.0 ***
+   [00:00:00.005,000] <inf> pm_system_off: alif_e7_dk (SOFT_OFF): PM states demo (RUNTIME_IDLE, SUSPEND_TO_IDLE, SOFT_OFF)
+   [Cycle repeats...]
+
+Notes
+*****
+
+* **Debugger**: Disconnect the debugger before testing — it prevents cores
+  from entering OFF states.
+* **UART Hub**: If using a USB hub for UART, set ``CONFIG_BOOT_DELAY`` to
+  avoid missing logs after a power cycle.
+* **Sleep durations** (all below the 10.7 s uint32 overflow ceiling at
+  400 MHz):
+
+  * RUNTIME_IDLE: 18 s (WFI, not subject to overflow)
+  * SUSPEND_TO_IDLE: 10 ms
+  * S2RAM STANDBY: 6 s
+  * S2RAM STOP: 9 s
+  * SOFT_OFF: 10 s
+
+* **SUSPEND_TO_IDLE**:
+
+  * Requires ``CONFIG_CORTEX_M_SYSTICK_LPM_TIMER_COUNTER`` (LPM timer).
+  * HE core: enabled by default with RTC as LPM timer.
+  * HP core: skipped by default (enabled when ``-S pm-system-off-s2ram-sram0``
+    is used, with RTC as idle timer).
+  * Uses IWIC (Internal WIC) — lighter than EWIC.
+  * Only interrupts 0–63 can wake from IWIC mode.
+  * Devices remain active (no suspend/resume overhead).
+
+* **SRAM0 S2RAM — E8 only**: SRAM0 retention masks
+  (``ALIF_SRAM0_*_RET_MASK``) are defined only in the Ensemble Gen2
+  DT-bindings header.  Using ``-S pm-system-off-s2ram-sram0`` on E7 or
+  earlier will fail with a DTS compile error.
+* **SRAM0 S2RAM — RTC as idle timer**: This application configures RTC as
+  the idle timer (``zephyr,cortex-m-idle-timer``).  Ensure no other core
+  is using RTC while this application runs.
+* **CONFIG_POWEROFF**: Alternative mode to test ``sys_poweroff()`` instead
+  of the PM state sequence.
+* **Power measurement**: Disable all unused peripherals for accurate numbers.
+
+===== 6. FIRST-STAGE LOADER REFERENCES =====
+Command 'rg' not found, but can be installed with:
+sudo snap install ripgrep  # version 12.1.0, or
+sudo apt  install ripgrep  # version 15.1.0-1ubuntu1
+See 'snap info ripgrep' for additional versions.
+
+===== 7. FIND ALIF AIPM AND S2RAM IMPLEMENTATION =====
+
+----- SEARCHING /home/user/sdk-alif/zephyr/soc/alif -----
+Command 'rg' not found, but can be installed with:
+sudo snap install ripgrep  # version 12.1.0, or
+sudo apt  install ripgrep  # version 15.1.0-1ubuntu1
+See 'snap info ripgrep' for additional versions.
+
+----- SEARCHING /home/user/sdk-alif/alif -----
+Command 'rg' not found, but can be installed with:
+sudo snap install ripgrep  # version 12.1.0, or
+sudo apt  install ripgrep  # version 15.1.0-1ubuntu1
+See 'snap info ripgrep' for additional versions.
+
+===== 8. CURRENT GENERATED HP CONFIGURATION =====
+--- Kconfig ---
+28:CONFIG_PM_DEVICE=y
+38:CONFIG_PM=y
+50:CONFIG_PM_DEVICE_SYSTEM_MANAGED=y
+73:CONFIG_PM_DEVICE_POWER_DOMAIN=y
+87:# CONFIG_PM_NEED_ALL_DEVICES_IDLE is not set
+356:CONFIG_ARM_ETHOS_U55_256=y
+1081:# CONFIG_PM_CPU_OPS is not set
+1293:CONFIG_POWEROFF=y
+1645:CONFIG_PM_POLICY_DEFAULT=y
+1646:# CONFIG_PM_POLICY_CUSTOM is not set
+1647:# CONFIG_PM_POLICY_DEVICE_CONSTRAINTS is not set
+1648:# CONFIG_PM_LOG_LEVEL_OFF is not set
+1649:# CONFIG_PM_LOG_LEVEL_ERR is not set
+1650:# CONFIG_PM_LOG_LEVEL_WRN is not set
+1651:# CONFIG_PM_LOG_LEVEL_INF is not set
+1652:# CONFIG_PM_LOG_LEVEL_DBG is not set
+1653:CONFIG_PM_LOG_LEVEL_DEFAULT=y
+1654:CONFIG_PM_LOG_LEVEL=3
+1655:CONFIG_PM_S2RAM=y
+1656:# CONFIG_PM_S2RAM_CUSTOM_MARKING is not set
+1657:CONFIG_PM_SAU_SAVE_RESTORE=y
+1658:# CONFIG_PM_DEVICE_LOG_LEVEL_OFF is not set
+1659:# CONFIG_PM_DEVICE_LOG_LEVEL_ERR is not set
+1660:# CONFIG_PM_DEVICE_LOG_LEVEL_WRN is not set
+1661:# CONFIG_PM_DEVICE_LOG_LEVEL_INF is not set
+1662:# CONFIG_PM_DEVICE_LOG_LEVEL_DBG is not set
+1663:CONFIG_PM_DEVICE_LOG_LEVEL_DEFAULT=y
+1664:CONFIG_PM_DEVICE_LOG_LEVEL=3
+1665:# CONFIG_PM_DEVICE_RUNTIME is not set
+1858:CONFIG_LPGPIO_M55_IRQ_ENABLED=y
+
+--- AIPM and PM states in generated DTS ---
+  3100		};
+  3101		aipm_run: aipm-run {
+  3102			compatible = "alif,aipm-run";
+  3103			status = "okay";
+  3104			aipm_run_default: run-profile-default {
+  3105				aipm-power-domains = < 0x44 >;
+  3106				dcdc-voltage = < 0x339 >;
+  3107				dcdc-mode = "pwm";
+  3108				aon-clk-src = "lfxo";
+  3109				clk-src = "pll";
+  3110				scaled-clk-freq = < 0x0 >;
+  3111				memory-blocks = < 0xc8003 >;
+  3112				ip-clock-gating = < 0x0 >;
+  3113				phy-pwr-gating = < 0x0 >;
+  3114				vdd-ioflex = < 0x1 >;
+  3115				cpu-clk-freq = < 0x1 >;
+  3116			};
+  3117		};
+  3118		aipm_off: aipm-off {
+  3119			compatible = "alif,aipm-off";
+  3120			status = "okay";
+  3121			vtor-address = < 0x80100000 >;
+  3122			off_profile_standby: off-profile-standby {
+  3123				status = "okay";
+  3124				pm-state = < 0x4 >;
+  3125				pm-substate = < 0x0 >;
+  3126				aipm-power-domains = < 0x5 >;
+  3127				dcdc-voltage = < 0x339 >;
+  3128				dcdc-mode = "pwm";
+  3129				aon-clk-src = "lfxo";
+  3130				stby-clk-src = "hfrc";
+  3131				stby-clk-freq = < 0x8 >;
+  3132				memory-blocks = < 0x7cc8003 >;
+  3133				ip-clock-gating = < 0x0 >;
+  3134				phy-pwr-gating = < 0x0 >;
+  3135				vdd-ioflex = < 0x1 >;
+  3136				wakeup-events = < 0x20 >;
+  3137				ewic-cfg = < 0x40 >;
+  3138			};
+  3139			off_profile_stop: off-profile-stop {
+  3140				status = "okay";
+  3141				pm-state = < 0x4 >;
+  3142				pm-substate = < 0x1 >;
+  3143				aipm-power-domains = < 0x1 >;
+  3144				dcdc-voltage = < 0x339 >;
+  3145				dcdc-mode = "pwm";
+  3146				aon-clk-src = "lfxo";
+  3147				stby-clk-src = "hfrc";
+  3148				stby-clk-freq = < 0x8 >;
+  3149				memory-blocks = < 0x7cc8003 >;
+  3150				ip-clock-gating = < 0x0 >;
+  3151				phy-pwr-gating = < 0x0 >;
+  3152				vdd-ioflex = < 0x1 >;
+  3153				wakeup-events = < 0x20 >;
+  3154				ewic-cfg = < 0x40 >;
+  3155			};
+  3156			off_profile_soft_off: off-profile-soft-off {
+  3157				status = "disabled";
+  3158				pm-state = < 0x6 >;
+  3159				aipm-power-domains = < 0x1 >;
+  3160				dcdc-voltage = < 0x339 >;
+  3161				dcdc-mode = "pwm";
+  3162				aon-clk-src = "lfxo";
+  3163				stby-clk-src = "hfrc";
+  3164				stby-clk-freq = < 0x8 >;
+  3165				memory-blocks = < 0x8000 >;
+  3166				ip-clock-gating = < 0x0 >;
+  3167				phy-pwr-gating = < 0x0 >;
+  3168				vdd-ioflex = < 0x1 >;
+  3169				wakeup-events = < 0x0 >;
+  3170				ewic-cfg = < 0x0 >;
+  3171			};
+  3172		};
+  3173		power-states {
+  3174			suspend_idle: suspend_idle {
+  3175				compatible = "zephyr,power-state";
+  3176				power-state-name = "suspend-to-idle";
+  3177				min-residency-us = < 0x9c4 >;
+  3178				exit-latency-us = < 0x1f4 >;
+  3179				substate-id = < 0x0 >;
+  3180				zephyr,pm-device-disabled;
+  3181				status = "okay";
+  3182				phandle = < 0x8c >;
+  3183			};
+  3184			standby_s2ram: standby_s2ram {
+  3185				compatible = "zephyr,power-state";
+  3186				power-state-name = "suspend-to-ram";
+  3187				min-residency-us = < 0x4c4b40 >;
+  3188				exit-latency-us = < 0x2710 >;
+  3189				substate-id = < 0x0 >;
+  3190				status = "okay";
+  3191				phandle = < 0x8d >;
+  3192			};
+  3193			stop_s2ram: stop_s2ram {
+  3194				compatible = "zephyr,power-state";
+  3195				power-state-name = "suspend-to-ram";
+  3196				min-residency-us = < 0x7a1200 >;
+  3197				exit-latency-us = < 0x4e20 >;
+  3198				substate-id = < 0x1 >;
+  3199				status = "okay";
+  3200				phandle = < 0x8e >;
+  3201			};
+  3202			subsys_off: subsys_off {
+  3203				compatible = "zephyr,power-state";
+  3204				power-state-name = "soft-off";
+  3205				min-residency-us = < 0x4c4b40 >;
+  3206				exit-latency-us = < 0xea60 >;
+  3207				status = "disabled";
+  3208				phandle = < 0x8f >;
+  3209			};
+  3210		};
+  3211		cpus {
+  3212			#address-cells = < 0x1 >;
+  3213			#size-cells = < 0x0 >;
+  3214			cpu0: cpu@0 {
+  3215				device_type = "cpu";
+  3216				compatible = "arm,cortex-m55";
+  3217				d-cache-line-size = < 0x20 >;
+  3218				i-cache-line-size = < 0x20 >;
+  3219				reg = < 0x0 >;
+  3220				cpu-power-states = < &suspend_idle &standby_s2ram &stop_s2ram &subsys_off >;
+
+===== 9. CHECK HP BUILD MEMORY AND LOADER OPTIONS =====
+320:// listed, e.g. CONF_FILE="prj1.conf;prj2.conf" The CACHED_CONF_FILE
+322:// CONF_FILE, use the CONF_FILE variable.
+323:CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/prj.conf;/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+334:// board's .dts file. Multiple files may be listed, e.g. DTC_OVERLAY_FILE="dts1.overlay
+336:DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+451:SNIPPET_ROOT:UNINITIALIZED=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948
+
+===== 10. AUDIT COMPLETE =====
+This was a read-only source and configuration audit.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

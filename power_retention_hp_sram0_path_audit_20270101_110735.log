@@ -1,0 +1,1404 @@
+============================================================
+E8 HP WORK-DEMAND SRAM0 PATH AND POWER AUDIT
+DATE=Fri Jan  1 11:07:35 AM HKT 2027
+SDK=/home/user/sdk-alif
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+WORKROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002
+============================================================
+
+===== 1. VERIFY APPLICATION =====
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/prj.conf
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c
+
+===== 2. FIND OFFICIAL S2RAM SNIPPET AND COMPANION FILES =====
+Searching under /home/user/sdk-alif ...
+
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/qdec-pm-s2ram-tcm/snippet.yml
+----- contents -----
+name: qdec-pm-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: qdec_b1_e1c.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: qdec_b1_e1c.overlay
+  /alif_e7.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: qdec_ensemble_he_hp.overlay
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: qdec_ensemble_he_hp.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/qdec_alif/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM  retention paths)
+
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/crc-pm-s2ram-tcm/snippet.yml
+----- contents -----
+name: crc-pm-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: crc_b1_e1c.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: crc_b1_e1c.overlay
+  /alif_e7.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: crc_ensemble_he.overlay
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: crc_ensemble_he.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/alif_crc/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM  retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM and SRAM0 retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets/display-pm-s2ram-tcm/snippet.yml
+----- contents -----
+name: display-pm-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: display_e1c.overlay
+      EXTRA_CONF_FILE: display_e1c.conf
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: display_b1.overlay
+      EXTRA_CONF_FILE: display_b1.conf
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: display_e8_he.overlay
+      EXTRA_CONF_FILE: display_e8_he.conf
+  /alif_e7.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: display_e7_he.overlay
+      EXTRA_CONF_FILE: display_e7_he.conf
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/display_pm/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_common.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * Common PM S2RAM overlay for SRAM0 retention builds (HE and HP cores).
+ *
+ * Both cores require a first-stage loader (placed at MRAM before the Zephyr
+ * app image) to power up SRAM0 before execution reaches the application.
+ * SRAM0 retention masks (ALIF_SRAM0_*_RET_MASK) are Ensemble Gen2 specific.
+ */
+
+&rtc0 {
+	prescaler = <1>;
+	status = "okay";
+};
+
+&lpgpio {
+	status = "disabled";
+};
+
+&uart4 {
+	status = "disabled";
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&standby_s2ram {
+	min-residency-us = <5000000>;
+	status = "okay";
+};
+
+&stop_s2ram {
+	min-residency-us = <8000000>;
+	status = "okay";
+};
+
+&suspend_idle {
+	status = "okay";
+};
+
+&aipm_run_default {
+	aipm-power-domains = <(ALIF_PD_SSE700_AON_MASK | ALIF_PD_SYST_MASK)>;
+	memory-blocks      = <(ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+				ALIF_SRAM0_MASK | ALIF_SRAM1_MASK)>;
+};
+
+&aipm_off {
+	status = "okay";
+};
+
+&off_profile_standby {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+&off_profile_stop {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+/ {
+	chosen {
+		zephyr,sram                = &sram0;
+		zephyr,cortex-m-idle-timer = &rtc0;
+		zephyr,console             = &uart2;
+	};
+};
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/snippet.yml
+----- contents -----
+name: spi-dw-pm-s2ram-sram0
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: spi_dw_e8_he.overlay
+  /alif_e8.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: spi_dw_e8_hp.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-sram0/pm_sram0_hp.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HP core with SRAM0 as data RAM.
+ *
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80100000 so the SE restores execution there on wakeup.
+ *
+ */
+
+#include "pm_sram0_common.overlay"
+
+&timer0 {
+	status = "disabled";
+};
+
+&utimer5 {
+	status = "disabled";
+};
+
+&aipm_off {
+	vtor-address = <0x80100000>;
+};
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM and SRAM0 retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets/spi-dw-pm-s2ram-tcm/snippet.yml
+----- contents -----
+name: spi-dw-pm-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: spi_dw_e1c.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: spi_dw_b1.overlay
+  /alif_e7.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: spi_dw_e7_he.overlay
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: spi_dw_e8_he.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/spi_dw/snippets
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-tcm/snippet.yml
+----- contents -----
+name: pm-system-off-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_tcm_e1c_b1.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_tcm_e1c_b1.overlay
+  /alif_(e7|e8).*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_tcm_ensemble.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM and SRAM0 retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * Common PM S2RAM overlay for SRAM0 retention builds (HE and HP cores).
+ *
+ * Both cores require a first-stage loader (placed at MRAM before the Zephyr
+ * app image) to power up SRAM0 before execution reaches the application.
+ * SRAM0 retention masks (ALIF_SRAM0_*_RET_MASK) are Ensemble Gen2 specific.
+ */
+
+&rtc0 {
+	prescaler = <1>;
+	status = "okay";
+};
+
+&lpgpio {
+	status = "disabled";
+};
+
+&uart4 {
+	status = "disabled";
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&standby_s2ram {
+	min-residency-us = <5000000>;
+	status = "okay";
+};
+
+&stop_s2ram {
+	min-residency-us = <8000000>;
+	status = "okay";
+};
+
+&suspend_idle {
+	status = "okay";
+};
+
+&aipm_run_default {
+	aipm-power-domains = <(ALIF_PD_SSE700_AON_MASK | ALIF_PD_SYST_MASK)>;
+	memory-blocks      = <(ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+				ALIF_SRAM0_MASK | ALIF_SRAM1_MASK)>;
+};
+
+&aipm_off {
+	status = "okay";
+};
+
+&off_profile_standby {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+&off_profile_stop {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+/ {
+	chosen {
+		zephyr,sram              = &sram0;
+		zephyr,cortex-m-idle-timer = &rtc0;
+		zephyr,console           = &uart2;
+	};
+};
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/snippet.yml
+----- contents -----
+name: pm-system-off-s2ram-sram0
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_sram0_he.overlay
+  /alif_e8.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_sram0_hp.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HP core with SRAM0 as data RAM.
+ *
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80100000 so the SE restores execution there on wakeup.
+ *
+ */
+
+#include "pm_sram0_common.overlay"
+
+&timer0 {
+	status = "disabled";
+};
+
+&utimer5 {
+	status = "disabled";
+};
+
+&aipm_off {
+	vtor-address = <0x80100000>;
+};
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-mram/snippet.yml
+----- contents -----
+name: pm-system-off-mram
+append:
+  EXTRA_CONF_FILE: prj.conf
+boards:
+  /.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_mram_he.overlay
+  /.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_mram_hp.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/counter-pm-s2ram-tcm/snippet.yml
+----- contents -----
+name: counter-pm-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: counter_b1_e1c.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: counter_b1_e1c.overlay
+  /alif_e7.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: counter_ensemble_he.overlay
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: counter_ensemble_he.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/counter_alif/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM  retention paths)
+
+CONFIG_PM_S2RAM=y
+
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM  retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets/pwm-pm-s2ram-tcm/snippet.yml
+----- contents -----
+name: pwm-pm-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pwm_b1_e1c.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pwm_b1_e1c.overlay
+  /alif_e7.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pwm_ensemble_he.overlay
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pwm_ensemble_he.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/pwm-alif/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM  retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets/pdm-pm-s2ram-tcm/snippet.yml
+----- contents -----
+name: pdm-pm-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pdm_b1_e1c.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pdm_b1_e1c.overlay
+  /alif_e7.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pdm_ensemble_he.overlay
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pdm_ensemble_he.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/alif_pdm/snippets
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/i2s-dw-pm-s2ram-tcm/snippet.yml
+----- contents -----
+name: i2s-dw-pm-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: i2s_dw_e1c.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: i2s_dw_b1.overlay
+  /alif_e7.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: i2s_dw_e7_he.overlay
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: i2s_dw_e8_he.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/alif/samples/drivers/pm/i2s_dw/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for the S2RAM TCM retention snippet
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[COMPANION FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM and SRAM0 retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[COMPANION FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002/snippets/pm-system-off-s2ram-sram0-hp-app/pm_sram0_common.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * Common PM S2RAM overlay for SRAM0 retention builds (HE and HP cores).
+ *
+ * Both cores require a first-stage loader (placed at MRAM before the Zephyr
+ * app image) to power up SRAM0 before execution reaches the application.
+ * SRAM0 retention masks (ALIF_SRAM0_*_RET_MASK) are Ensemble Gen2 specific.
+ */
+
+&rtc0 {
+	prescaler = <1>;
+	status = "okay";
+};
+
+&lpgpio {
+	status = "okay";
+};
+
+&uart4 {
+	status = "disabled";
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&standby_s2ram {
+	min-residency-us = <5000000>;
+	status = "okay";
+};
+
+&stop_s2ram {
+	min-residency-us = <8000000>;
+	status = "okay";
+};
+
+&suspend_idle {
+	status = "okay";
+};
+
+&aipm_run_default {
+	aipm-power-domains = <(ALIF_PD_SSE700_AON_MASK | ALIF_PD_SYST_MASK)>;
+	memory-blocks      = <(ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+				ALIF_SRAM0_MASK | ALIF_SRAM1_MASK)>;
+};
+
+&aipm_off {
+	status = "okay";
+};
+
+&off_profile_standby {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+&off_profile_stop {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+/ {
+	chosen {
+		zephyr,sram              = &sram0;
+		zephyr,cortex-m-idle-timer = &rtc0;
+		zephyr,console           = &uart2;
+	};
+};
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002/snippets/pm-system-off-s2ram-sram0-hp-app/snippet.yml
+----- contents -----
+name: pm-system-off-s2ram-sram0-hp-app
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e8.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_sram0_hp.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002/snippets/pm-system-off-s2ram-sram0-hp-app/pm_sram0_hp.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HP core with SRAM0 as data RAM.
+ *
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80100000 so the SE restores execution there on wakeup.
+ *
+ */
+
+#include "pm_sram0_common.overlay"
+
+&timer0 {
+	status = "disabled";
+};
+
+&utimer5 {
+	status = "disabled";
+};
+
+&aipm_off {
+	vtor-address = <0x80100000>;
+};
+
+/* Standalone HP test: use HP UART4, not HE UART2. */
+&uart4 {
+    status = "okay";
+};
+
+&uart2 {
+    status = "disabled";
+};
+
+/ {
+    chosen {
+        zephyr,console = &uart4;
+    };
+};
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets/pm-system-off-s2ram-tcm/snippet.yml
+----- contents -----
+name: pm-system-off-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_tcm_e1c_b1.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_tcm_e1c_b1.overlay
+  /alif_(e7|e8).*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_tcm_ensemble.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM and SRAM0 retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[COMPANION FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * Common PM S2RAM overlay for SRAM0 retention builds (HE and HP cores).
+ *
+ * Both cores require a first-stage loader (placed at MRAM before the Zephyr
+ * app image) to power up SRAM0 before execution reaches the application.
+ * SRAM0 retention masks (ALIF_SRAM0_*_RET_MASK) are Ensemble Gen2 specific.
+ */
+
+&rtc0 {
+	prescaler = <1>;
+	status = "okay";
+};
+
+&lpgpio {
+	status = "disabled";
+};
+
+&uart4 {
+	status = "disabled";
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&standby_s2ram {
+	min-residency-us = <5000000>;
+	status = "okay";
+};
+
+&stop_s2ram {
+	min-residency-us = <8000000>;
+	status = "okay";
+};
+
+&suspend_idle {
+	status = "okay";
+};
+
+&aipm_run_default {
+	aipm-power-domains = <(ALIF_PD_SSE700_AON_MASK | ALIF_PD_SYST_MASK)>;
+	memory-blocks      = <(ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+				ALIF_SRAM0_MASK | ALIF_SRAM1_MASK)>;
+};
+
+&aipm_off {
+	status = "okay";
+};
+
+&off_profile_standby {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+&off_profile_stop {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+/ {
+	chosen {
+		zephyr,sram              = &sram0;
+		zephyr,cortex-m-idle-timer = &rtc0;
+		zephyr,console           = &uart2;
+	};
+};
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets/pm-system-off-s2ram-sram0/snippet.yml
+----- contents -----
+name: pm-system-off-s2ram-sram0
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_sram0_he.overlay
+  /alif_e8.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_sram0_hp.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HP core with SRAM0 as data RAM.
+ *
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80100000 so the SE restores execution there on wakeup.
+ *
+ */
+
+#include "pm_sram0_common.overlay"
+
+&timer0 {
+	status = "disabled";
+};
+
+&utimer5 {
+	status = "disabled";
+};
+
+&aipm_off {
+	vtor-address = <0x80100000>;
+};
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets/pm-system-off-mram/snippet.yml
+----- contents -----
+name: pm-system-off-mram
+append:
+  EXTRA_CONF_FILE: prj.conf
+boards:
+  /.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_mram_he.overlay
+  /.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_mram_hp.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/snippets
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets/pm-system-off-s2ram-tcm/snippet.yml
+----- contents -----
+name: pm-system-off-s2ram-tcm
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e1c.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_tcm_e1c_b1.overlay
+  /alif_b.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_tcm_e1c_b1.overlay
+  /alif_(e7|e8).*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_tcm_ensemble.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets/pm_s2ram_common.conf
+----- contents -----
+# Common Kconfig for all S2RAM-capable snippets (TCM and SRAM0 retention paths)
+CONFIG_PM_S2RAM=y
+CONFIG_PM_SAU_SAVE_RESTORE=y
+
+[COMPANION FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * Common PM S2RAM overlay for SRAM0 retention builds (HE and HP cores).
+ *
+ * Both cores require a first-stage loader (placed at MRAM before the Zephyr
+ * app image) to power up SRAM0 before execution reaches the application.
+ * SRAM0 retention masks (ALIF_SRAM0_*_RET_MASK) are Ensemble Gen2 specific.
+ */
+
+&rtc0 {
+	prescaler = <1>;
+	status = "okay";
+};
+
+&lpgpio {
+	status = "disabled";
+};
+
+&uart4 {
+	status = "disabled";
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&standby_s2ram {
+	min-residency-us = <5000000>;
+	status = "okay";
+};
+
+&stop_s2ram {
+	min-residency-us = <8000000>;
+	status = "okay";
+};
+
+&suspend_idle {
+	status = "okay";
+};
+
+&aipm_run_default {
+	aipm-power-domains = <(ALIF_PD_SSE700_AON_MASK | ALIF_PD_SYST_MASK)>;
+	memory-blocks      = <(ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+				ALIF_SRAM0_MASK | ALIF_SRAM1_MASK)>;
+};
+
+&aipm_off {
+	status = "okay";
+};
+
+&off_profile_standby {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+&off_profile_stop {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+/ {
+	chosen {
+		zephyr,sram              = &sram0;
+		zephyr,cortex-m-idle-timer = &rtc0;
+		zephyr,console           = &uart2;
+	};
+};
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets/pm-system-off-s2ram-sram0/snippet.yml
+----- contents -----
+name: pm-system-off-s2ram-sram0
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e8.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_sram0_he.overlay
+  /alif_e8.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_sram0_hp.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets
+
+[COMPANION FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+----- contents -----
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HP core with SRAM0 as data RAM.
+ *
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80100000 so the SE restores execution there on wakeup.
+ *
+ */
+
+#include "pm_sram0_common.overlay"
+
+&timer0 {
+	status = "disabled";
+};
+
+&utimer5 {
+	status = "disabled";
+};
+
+&aipm_off {
+	vtor-address = <0x80100000>;
+};
+
+[S2RAM SNIPPET CANDIDATE] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets/pm-system-off-mram/snippet.yml
+----- contents -----
+name: pm-system-off-mram
+append:
+  EXTRA_CONF_FILE: prj.conf
+boards:
+  /.*rtss_he.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_mram_he.overlay
+  /.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_mram_hp.overlay
+SNIPPET_ROOT_CANDIDATE=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/snippets
+
+===== 3. FIND THE CUSTOM SNIPPET CREATED BY THE PREVIOUS RUN =====
+/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002/snippets/pm_s2ram_common.conf
+/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002/snippets/pm-system-off-s2ram-sram0-hp-app/pm_sram0_common.overlay
+/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002/snippets/pm-system-off-s2ram-sram0-hp-app/snippet.yml
+/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_work_demand_sram0_hp_lpgpio_20270101_110002/snippets/pm-system-off-s2ram-sram0-hp-app/pm_sram0_hp.overlay
+
+===== 4. INSPECT COMPLETE POWER MANAGER =====
+     1	/* Copyright (C) Alif Semiconductor - All Rights Reserved.
+     2	 * Use, distribution and modification of this code is permitted under the
+     3	 * terms stated in the Alif Semiconductor Software License Agreement
+     4	 *
+     5	 * You should have received a copy of the Alif Semiconductor Software
+     6	 * License Agreement with this file. If not, please write to:
+     7	 * contact@alifsemi.com, or visit: https://alifsemi.com/license
+     8	 */
+     9	
+    10	#include <zephyr/drivers/counter.h>
+    11	#include <zephyr/kernel.h>
+    12	#include <zephyr/logging/log.h>
+    13	#include <zephyr/logging/log_ctrl.h>
+    14	#include <zephyr/pm/pm.h>
+    15	#include <zephyr/pm/policy.h>
+    16	#include <zephyr/sys/poweroff.h>
+    17	#include <zephyr/sys/__assert.h>
+    18	#include <se_service.h>
+    19	#include <soc_common.h>
+    20	#include "power_mgr.h"
+    21	
+    22	static int se_service_status;
+    23	
+    24	void power_mgr_disable_sleep(void)
+    25	{
+    26		// uses reference counting!!
+    27		pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+    28		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+    29	}
+    30	
+    31	void power_mgr_allow_sleep(void)
+    32	{
+    33		pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+    34		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+    35	}
+    36	
+    37	#if !defined(CONFIG_ARM_ETHOS_U55_256)
+    38	#if !DT_NODE_HAS_COMPAT_STATUS(DT_NODELABEL(rtc0), snps_dw_apb_rtc, okay)
+    39	#error "RTC device not enabled in the dts. It is mandatory for wakeup from low power modes."
+    40	#endif
+    41	
+    42	#if !DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(stop_s2ram))
+    43	#error "stop_s2ram node not enabled in the dts. It is mandatory for low power mode."
+    44	#endif
+    45	
+    46	#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+    47	
+    48	LOG_MODULE_REGISTER(common_ble_power_mgr, LOG_LEVEL_INF);
+    49	
+    50	/**
+    51	 * SRAM4 == SRAM0
+    52	 * SRAM5 == SRAM1
+    53	 *
+    54	 * See HWRM Figure 9-1 M55-HE TCM Retention
+    55	 *
+    56	 * MB_SRAM4_1 : M55-HE ITCM RET1 itcm 64kb
+    57	 * MB_SRAM4_2 : M55-HE ITCM RET2 itcm 64kb
+    58	 * MB_SRAM4_3 : M55-HE ITCM RET3 itcm 128kb
+    59	 * MB_SRAM4_4 : M55-HE ITCM RET4 itcm 256kb
+    60	 * MB_SRAM5_1 : M55-HE DTCM RET1 dtcm 64kb
+    61	 * MB_SRAM5_2 : M55-HE DTCM RET2 dtcm 64kb
+    62	 * MB_SRAM5_3 : M55-HE DTCM RET3 dtcm 128kb
+    63	 * MB_SRAM5_4 : M55-HE DTCM RET4 dtcm 256kb
+    64	 * MB_SRAM5_5 : M55-HE DTCM RET5 dtcm 1024kb
+    65	 */
+    66	
+    67	#define RET_A1 SRAM4_1_MASK
+    68	#define RET_A2 SRAM5_1_MASK
+    69	#define RET_B  (SRAM4_2_MASK | SRAM5_2_MASK)
+    70	#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+    71	#define RET_C (SRAM4_3_MASK | SRAM5_3_MASK)
+    72	#define RET_D (SRAM4_4_MASK | SRAM5_4_MASK)
+    73	#define RET_E (SRAM5_5_MASK)
+    74	
+    75	#define MEMORY_RETENTION_CONFIG                                                                    \
+    76		(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | RET_C |    \
+    77		 RET_D | RET_E | SERAM_MASK)
+    78	
+    79	#elif defined(CONFIG_ENSEMBLE_GEN2)
+    80	#define MEMORY_RETENTION_CONFIG                                                                    \
+    81		(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B |            \
+    82		 SERAM_MASK | SRAM0_1_RET_MASK | SRAM0_2_RET_MASK | SRAM0_3_RET_MASK | SRAM0_4_RET_MASK)
+    83	#else
+    84	#define MEMORY_RETENTION_CONFIG                                                                    \
+    85		(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | SERAM_MASK)
+    86	#endif
+    87	
+    88	#define DEFAULT_DCDC_VOLTAGE 825
+    89	
+    90	#if !defined(CONFIG_ARM_ETHOS_U55_256)
+    91	enum off_state {
+    92		OFF_STATE_IDLE = 0,
+    93		OFF_STATE_STANDBY,
+    94		OFF_STATE_STOP,
+    95		OFF_STATE_OFF,
+    96	};
+    97	
+    98	
+    99	#if CONFIG_PM && CONFIG_LOG
+   100	/**
+   101	 * Flush log buffer
+   102	 */
+   103	void power_mgr_log_flush(void)
+   104	{
+   105	#if CONFIG_LOG_MODE_DEFERRED
+   106		log_flush();
+   107	#else
+   108		while (log_process()) {
+   109			k_sleep(K_MSEC(1));
+   110		}
+   111	#endif
+   112	}
+   113	#endif
+   114	
+   115	static int set_off_profile(enum off_state const mode)
+   116	{
+   117		uint32_t ewic = EWIC_RTC_A;
+   118		uint32_t wakeup = WE_LPRTC;
+   119	
+   120	#if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(lpgpio))
+   121		ewic |= EWIC_VBAT_GPIO;
+   122		wakeup |= WE_LPGPIO;
+   123	#endif
+   124	
+   125		int ret;
+   126		off_profile_t offp = {
+   127			.power_domains = 0,
+   128			.memory_blocks = MEMORY_RETENTION_CONFIG,
+   129			.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+   130			.dcdc_mode = DCDC_MODE_OFF,
+   131			.stby_clk_freq = SCALED_FREQ_RC_STDBY_0_075_MHZ,
+   132			.aon_clk_src = CLK_SRC_LFXO,
+   133			.stby_clk_src = CLK_SRC_HFRC,
+   134			.ip_clock_gating = 0,
+   135			.phy_pwr_gating = 0,
+   136			.ewic_cfg = ewic,
+   137			.wakeup_events = wakeup,
+   138			.vtor_address = SCB->VTOR,
+   139			.vtor_address_ns = SCB->VTOR,
+   140		};
+   141	
+   142		switch (mode) {
+   143		case OFF_STATE_IDLE:
+   144			return 0;
+   145		case OFF_STATE_STANDBY:
+   146			offp.power_domains = PD_SSE700_AON_MASK;
+   147			offp.stby_clk_freq = SCALED_FREQ_RC_STDBY_76_8_MHZ;
+   148			break;
+   149		case OFF_STATE_STOP:
+   150			break;
+   151		case OFF_STATE_OFF:
+   152			break;
+   153		}
+   154	
+   155		ret = se_service_set_off_cfg(&offp);
+   156		if (ret) {
+   157			LOG_ERR("SE: set_off_cfg failed = %d", ret);
+   158		}
+   159	
+   160		return ret;
+   161	}
+   162	#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+   163	
+   164	
+   165	
+   166	static int set_run_params(void)
+   167	{
+   168		run_profile_t runp = {
+   169			.power_domains =
+   170				(PD_VBAT_AON_MASK | PD_SYST_MASK | PD_SSE700_AON_MASK | PD_SESS_MASK
+   171	#if CONFIG_DEBUG || 1
+   172				 | PD_DBSS_MASK
+   173	#endif
+   174				 ),
+   175			.aon_clk_src = CLK_SRC_LFXO,
+   176			.run_clk_src = CLK_SRC_PLL,
+   177			.cpu_clk_freq = CLOCK_FREQUENCY_160MHZ,
+   178			.phy_pwr_gating = LDO_PHY_MASK,
+   179			.ip_clock_gating = LP_PERIPH_MASK,
+   180			.vdd_ioflex_3V3 = IOFLEX_LEVEL_1V8,
+   181			.scaled_clk_freq = SCALED_FREQ_RC_ACTIVE_76_8_MHZ,
+   182			.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+   183	#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+   184			.dcdc_mode = DCDC_MODE_PFM_FORCED,
+   185			.memory_blocks = MEMORY_RETENTION_CONFIG,
+   186	#else
+   187			.dcdc_mode = DCDC_MODE_PWM,
+   188			.memory_blocks = MEMORY_RETENTION_CONFIG | SRAM0_MASK | SRAM1_MASK,
+   189	#endif
+   190		};
+   191	
+   192		se_service_status = se_service_set_run_cfg(&runp);
+   193	
+   194		if (se_service_status) {
+   195			return -ENOEXEC;
+   196		}
+   197	
+   198		/* Default value is 0 so ignore it */
+   199	#if CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE
+   200		se_service_status = se_service_clock_set_divider(
+   201			DIVIDER_ACLK, CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE);
+   202	
+   203		if (se_service_status) {
+   204			return -ENOEXEC;
+   205		}
+   206	#endif
+   207	
+   208		return 0;
+   209	}
+   210	
+   211	static int pre_configure_profiles(void)
+   212	{
+   213		return set_run_params();
+   214	}
+   215	
+   216	SYS_INIT(pre_configure_profiles, PRE_KERNEL_1, 3);
+   217	
+   218	/**
+   219	 * PM Notifier callback called BEFORE devices are resumed
+   220	 *
+   221	 * This restores SE run configuration when resuming from S2RAM states.
+   222	 * Note: For SOFT_OFF, the system resets completely and set_run_params()
+   223	 * runs during normal PRE_KERNEL_1 initialization, so this callback is not needed.
+   224	 */
+   225	static void pm_notify_pre_device_resume(const enum pm_state state)
+   226	{
+   227		switch (state) {
+   228		case PM_STATE_SUSPEND_TO_IDLE:
+   229			/* No action needed */
+   230			break;
+   231		case PM_STATE_SOFT_OFF:
+   232		case PM_STATE_SUSPEND_TO_RAM: {
+   233			set_run_params();
+   234			break;
+   235		}
+   236		default: {
+   237			__ASSERT(false, "Pre-resume for unknown power state %d", state);
+   238			LOG_ERR("Pre-resume for unknown power state %d", state);
+   239			break;
+   240		}
+   241		}
+   242	}
+   243	
+   244	static struct pm_notifier notifier = {
+   245		.pre_device_resume = pm_notify_pre_device_resume,
+   246	};
+   247	
+   248	/*
+   249	 * This function will be invoked in the PRE_KERNEL_1 phase of the init
+   250	 * routine to prevent sleep during startup.
+   251	 */
+   252	static int app_pre_kernel_init(void)
+   253	{
+   254		pm_notifier_register(&notifier);
+   255	
+   256	#if PREKERNEL_DISABLE_SLEEP
+   257		power_mgr_disable_sleep();
+   258		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+   259	#endif
+   260	
+   261		return 0;
+   262	}
+   263	SYS_INIT(app_pre_kernel_init, PRE_KERNEL_1, 39);
+   264	
+   265	void print_se_err()
+   266	{
+   267		if (se_service_status) {
+   268			LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+   269		}
+   270	}
+   271	
+   272	#if !defined(CONFIG_ARM_ETHOS_U55_256)
+   273	/*
+   274	 * Prepare configuration at application initialization
+   275	 */
+   276	static int prepare_application_config(void)
+   277	{
+   278		if (se_service_status) {
+   279			LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+   280			return se_service_status;
+   281		}
+   282	
+   283		const struct device *const wakeup_dev = DEVICE_DT_GET(DT_NODELABEL(rtc0));
+   284	
+   285		if (!device_is_ready(wakeup_dev)) {
+   286			LOG_ERR("device '%s' not ready", wakeup_dev->name);
+   287			return -1;
+   288		}
+   289	
+   290		int ret = counter_start(wakeup_dev);
+   291	
+   292		if (ret && ret != -EALREADY) {
+   293			LOG_ERR("Counter '%s' start failed!", wakeup_dev->name);
+   294			return -1;
+   295		}
+   296	
+   297		ret = set_off_profile(OFF_STATE_STOP);
+   298	
+   299	#if PREKERNEL_DISABLE_SLEEP
+   300		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+   301	#endif
+   302	
+   303		return ret;
+   304	}
+   305	SYS_INIT(prepare_application_config, APPLICATION, 0);
+   306	#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+===== 5. FIND POWER-MANAGER CALL SITES AND SLEEP REQUESTS =====
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:46:#include "power_mgr.h"             /* power management APIs */
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/application/main/Main.cc:24:#include "power_mgr.h"             /* power management APIs */
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:26:void power_mgr_disable_sleep(void);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:31:void power_mgr_allow_sleep(void);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:37:void power_mgr_log_flush(void);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:41:#define power_mgr_log_flush()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:20:#include "power_mgr.h"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:24:void power_mgr_disable_sleep(void)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:27:	pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:28:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:31:void power_mgr_allow_sleep(void)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:33:	pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:34:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:48:LOG_MODULE_REGISTER(common_ble_power_mgr, LOG_LEVEL_INF);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:103:void power_mgr_log_flush(void)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:231:	case PM_STATE_SOFT_OFF:
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:232:	case PM_STATE_SUSPEND_TO_RAM: {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:257:	power_mgr_disable_sleep();
+
+===== 6. APPLICATION POWER CONFIGURATION =====
+9:CONFIG_HEAP_MEM_POOL_SIZE=163840
+55:CONFIG_PM=y
+56:CONFIG_PM_DEVICE=y
+59:CONFIG_PM_S2RAM=y
+60:CONFIG_PM_SAU_SAVE_RESTORE=y
+67:CONFIG_POWEROFF=y
+74:CONFIG_LPGPIO_M55_IRQ_ENABLED=y
+
+===== 7. END OF READ-ONLY AUDIT =====
+No West configure command was run.
+No compiler or linker was invoked.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

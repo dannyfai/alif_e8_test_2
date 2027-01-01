@@ -1,0 +1,1648 @@
+============================================================
+E8 HP AIPM OFF-PROFILE SUBMISSION AND WAKE-PATH TRACE
+DATE=Fri Jan  1 11:29:44 AM HKT 2027
+SDK=/home/user/sdk-alif
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+BUILD=/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110
+============================================================
+
+===== 1. SE-SERVICE AIPM OFF-PROFILE TABLE AND LOOKUP =====
+	se_service_apply_run_profile_for_state(info->state, info->substate_id);
+}
+
+#endif /* CONFIG_ALIF_SE_DTS_RUN_PROFILE */
+
+#ifdef CONFIG_ALIF_SE_DTS_OFF_PROFILE
+
+#define AIPM_OFF_NODE DT_NODELABEL(aipm_off)
+
+struct aipm_off_profile_entry {
+	enum pm_state state;
+	uint8_t       substate;
+	off_profile_t profile;
+};
+
+/* stby-clk-src */
+#define _SE_DT_CAT_STBY_CLK(t)     _SE_DT_STBY_CLK_##t
+#define SE_DT_STBY_CLK(t)          _SE_DT_CAT_STBY_CLK(t)
+#define _SE_DT_STBY_CLK_hfrc       CLK_SRC_HFRC
+#define _SE_DT_STBY_CLK_hfxo       CLK_SRC_HFXO
+#define _SE_DT_STBY_CLK_pll        CLK_SRC_PLL
+
+/*
+ * Expand one aipm-off child node into an aipm_off_profile_entry initialiser.
+ * vtor_address is read from the parent node property — a compile-time
+ * constant set to the image's default boot address in the SoC DTSI.
+ */
+#define AIPM_OFF_CHILD_ENTRY(node_id) {					\
+	.state    = (enum pm_state)DT_PROP(node_id, pm_state),		\
+	.substate = (uint8_t)DT_PROP_OR(node_id, pm_substate, 0),	\
+	.profile  = {							\
+		.power_domains   = DT_PROP_OR(node_id,			\
+				       aipm_power_domains, 0),		\
+		.dcdc_voltage    = DT_PROP_OR(node_id,			\
+				       dcdc_voltage, 825),		\
+		.dcdc_mode       = SE_DT_DCDC_MODE(DT_STRING_TOKEN_OR(	\
+				       node_id, dcdc_mode, off)),	\
+		.aon_clk_src     = SE_DT_AON_CLK(DT_STRING_TOKEN_OR(	\
+				       node_id, aon_clk_src, lfxo)),	\
+		.stby_clk_src    = SE_DT_STBY_CLK(DT_STRING_TOKEN_OR(	\
+				       node_id, stby_clk_src, hfrc)),	\
+		.stby_clk_freq   = (scaled_clk_freq_t)DT_PROP_OR(	\
+				       node_id, stby_clk_freq,		\
+				       ALIF_SCALED_FREQ_RC_STDBY_76_8_MHZ), \
+		.memory_blocks   = DT_PROP_OR(node_id, memory_blocks, 0), \
+		.ip_clock_gating = DT_PROP_OR(node_id,			\
+				       ip_clock_gating, 0),		\
+		.phy_pwr_gating  = DT_PROP_OR(node_id,			\
+				       phy_pwr_gating, 0),		\
+		.vdd_ioflex_3V3  = (ioflex_mode_t)DT_PROP_OR(node_id,	\
+				       vdd_ioflex, ALIF_IOFLEX_LEVEL_1V8), \
+		.wakeup_events   = DT_PROP_OR(node_id,			\
+				       wakeup_events, 0),		\
+		.ewic_cfg        = DT_PROP_OR(node_id, ewic_cfg, 0),	\
+		.vtor_address    = DT_PROP(DT_PARENT(node_id),		\
+				       vtor_address),			\
+		.vtor_address_ns = 0,					\
+	},								\
+},
+
+/*
+ * Compile-time lookup table for off profiles.
+ */
+static const struct aipm_off_profile_entry aipm_off_profiles[] = {
+	DT_FOREACH_CHILD_STATUS_OKAY(AIPM_OFF_NODE, AIPM_OFF_CHILD_ENTRY)
+};
+
+/*
+ * Find and apply the DTS off profile matching (state, substate_id).
+ * Called from the state_entry PM notifier before the CPU enters low-power.
+ * Copies the const entry to a local so se_service_set_off_cfg (non-const ptr)
+ * can be called cleanly.
+ */
+static void se_service_apply_off_profile_for_state(enum pm_state state,
+						   uint8_t substate_id)
+{
+	for (int i = 0; i < ARRAY_SIZE(aipm_off_profiles); i++) {
+		if (aipm_off_profiles[i].state   == state &&
+		    aipm_off_profiles[i].substate == substate_id) {
+			off_profile_t p = aipm_off_profiles[i].profile;
+			int err = se_service_set_off_cfg(&p);
+
+			if (err) {
+				LOG_ERR("aipm: set_off_cfg failed"
+					" (state %d/%d): %d",
+					state, substate_id, err);
+			}
+			return;
+		}
+	}
+	LOG_DBG("aipm: no off profile for state %d/%d; skipping",
+		state, substate_id);
+}
+
+#endif /* CONFIG_ALIF_SE_DTS_OFF_PROFILE */
+
+/* Manufacturing data for older Ensemble Family revision <= REV_B2 */
+typedef struct {
+	uint8_t x_loc: 7;
+	uint8_t y_loc: 7;
+	uint8_t wfr_id: 5;
+
+===== 2. SE-SERVICE OFF-PROFILE API IMPLEMENTATION =====
+166-/*
+167- * PM resume: re-apply the run profile before peripheral drivers wake up.
+168- * Called from pm_state_notify_pre_resume() before pm_resume_devices().
+169- */
+170-static void se_service_run_profile_pre_device_resume(enum pm_state state)
+171-{
+172-	ARG_UNUSED(state);
+173-	const struct pm_state_info *info = pm_state_next_get(0);
+174-
+175-	se_service_apply_run_profile_for_state(info->state, info->substate_id);
+176-}
+177-
+178-#endif /* CONFIG_ALIF_SE_DTS_RUN_PROFILE */
+179-
+180-#ifdef CONFIG_ALIF_SE_DTS_OFF_PROFILE
+181-
+182-#define AIPM_OFF_NODE DT_NODELABEL(aipm_off)
+183-
+184:struct aipm_off_profile_entry {
+185-	enum pm_state state;
+186-	uint8_t       substate;
+187:	off_profile_t profile;
+188-};
+189-
+190-/* stby-clk-src */
+191-#define _SE_DT_CAT_STBY_CLK(t)     _SE_DT_STBY_CLK_##t
+192-#define SE_DT_STBY_CLK(t)          _SE_DT_CAT_STBY_CLK(t)
+193-#define _SE_DT_STBY_CLK_hfrc       CLK_SRC_HFRC
+194-#define _SE_DT_STBY_CLK_hfxo       CLK_SRC_HFXO
+195-#define _SE_DT_STBY_CLK_pll        CLK_SRC_PLL
+196-
+197-/*
+198: * Expand one aipm-off child node into an aipm_off_profile_entry initialiser.
+199- * vtor_address is read from the parent node property — a compile-time
+200- * constant set to the image's default boot address in the SoC DTSI.
+201- */
+202-#define AIPM_OFF_CHILD_ENTRY(node_id) {					\
+203-	.state    = (enum pm_state)DT_PROP(node_id, pm_state),		\
+204-	.substate = (uint8_t)DT_PROP_OR(node_id, pm_substate, 0),	\
+205-	.profile  = {							\
+206-		.power_domains   = DT_PROP_OR(node_id,			\
+207-				       aipm_power_domains, 0),		\
+208-		.dcdc_voltage    = DT_PROP_OR(node_id,			\
+209-				       dcdc_voltage, 825),		\
+210-		.dcdc_mode       = SE_DT_DCDC_MODE(DT_STRING_TOKEN_OR(	\
+211-				       node_id, dcdc_mode, off)),	\
+212-		.aon_clk_src     = SE_DT_AON_CLK(DT_STRING_TOKEN_OR(	\
+213-				       node_id, aon_clk_src, lfxo)),	\
+214-		.stby_clk_src    = SE_DT_STBY_CLK(DT_STRING_TOKEN_OR(	\
+215-				       node_id, stby_clk_src, hfrc)),	\
+216-		.stby_clk_freq   = (scaled_clk_freq_t)DT_PROP_OR(	\
+217-				       node_id, stby_clk_freq,		\
+218-				       ALIF_SCALED_FREQ_RC_STDBY_76_8_MHZ), \
+219-		.memory_blocks   = DT_PROP_OR(node_id, memory_blocks, 0), \
+220-		.ip_clock_gating = DT_PROP_OR(node_id,			\
+221-				       ip_clock_gating, 0),		\
+222-		.phy_pwr_gating  = DT_PROP_OR(node_id,			\
+223-				       phy_pwr_gating, 0),		\
+224-		.vdd_ioflex_3V3  = (ioflex_mode_t)DT_PROP_OR(node_id,	\
+225-				       vdd_ioflex, ALIF_IOFLEX_LEVEL_1V8), \
+226-		.wakeup_events   = DT_PROP_OR(node_id,			\
+227-				       wakeup_events, 0),		\
+228-		.ewic_cfg        = DT_PROP_OR(node_id, ewic_cfg, 0),	\
+229-		.vtor_address    = DT_PROP(DT_PARENT(node_id),		\
+230-				       vtor_address),			\
+231-		.vtor_address_ns = 0,					\
+232-	},								\
+233-},
+234-
+235-/*
+236- * Compile-time lookup table for off profiles.
+237- */
+238:static const struct aipm_off_profile_entry aipm_off_profiles[] = {
+239-	DT_FOREACH_CHILD_STATUS_OKAY(AIPM_OFF_NODE, AIPM_OFF_CHILD_ENTRY)
+240-};
+241-
+242-/*
+243- * Find and apply the DTS off profile matching (state, substate_id).
+244- * Called from the state_entry PM notifier before the CPU enters low-power.
+245: * Copies the const entry to a local so se_service_set_off_cfg (non-const ptr)
+246- * can be called cleanly.
+247- */
+248:static void se_service_apply_off_profile_for_state(enum pm_state state,
+249-						   uint8_t substate_id)
+250-{
+251:	for (int i = 0; i < ARRAY_SIZE(aipm_off_profiles); i++) {
+252:		if (aipm_off_profiles[i].state   == state &&
+253:		    aipm_off_profiles[i].substate == substate_id) {
+254:			off_profile_t p = aipm_off_profiles[i].profile;
+255:			int err = se_service_set_off_cfg(&p);
+256-
+257-			if (err) {
+258-				LOG_ERR("aipm: set_off_cfg failed"
+259-					" (state %d/%d): %d",
+260-					state, substate_id, err);
+261-			}
+262-			return;
+263-		}
+264-	}
+265-	LOG_DBG("aipm: no off profile for state %d/%d; skipping",
+266-		state, substate_id);
+267-}
+268-
+269-#endif /* CONFIG_ALIF_SE_DTS_OFF_PROFILE */
+270-
+271-/* Manufacturing data for older Ensemble Family revision <= REV_B2 */
+272-typedef struct {
+273-	uint8_t x_loc: 7;
+274-	uint8_t y_loc: 7;
+275-	uint8_t wfr_id: 5;
+276-	uint8_t year: 6;
+277-	uint8_t fab_id: 1;
+278-	uint8_t week: 6;
+279-	uint8_t lot_no: 8;
+280-} mfg_data_v1_t;
+281-
+282-/* Manufacturing data for Ensemble Family revision >= REV_B3 */
+283-typedef struct {
+284-	uint8_t year: 6;
+285-	uint8_t zero_1: 2;
+286-	uint8_t wfr_id: 5;
+287-	uint8_t zero_2: 2;
+288-	uint8_t fab_id: 1;
+289-	uint8_t y_loc: 7;
+290-	uint8_t zero_3: 1;
+--
+295-	uint8_t lot_no: 8;
+296-	uint8_t week: 6;
+297-	uint8_t zero_7: 2;
+298-} mfg_data_v2_t;
+299-
+300-typedef union {
+301-	service_header_t service_header;
+302-	get_rnd_svc_t get_rnd_svc_d;
+303-	get_se_revision_t get_se_revision_svc_d;
+304-	get_toc_number_svc_t get_toc_number_svc_d;
+305-	get_toc_version_svc_t get_toc_version_svc_d;
+306-	get_device_part_svc_t get_device_part_svc_d;
+307-	get_device_revision_data_t get_device_revision_data_d;
+308-	net_proc_boot_svc_t boot_svc_d;
+309-	net_proc_shutdown_svc_t shutdown_svc_d;
+310-	set_services_capabilities_t set_services_capabilities_d;
+311-	aipm_get_run_profile_svc_t get_run_d;
+312-	aipm_set_run_profile_svc_t set_run_d;
+313:	aipm_set_off_profile_svc_t set_off_d;
+314:	aipm_get_off_profile_svc_t get_off_d;
+315-	control_cpu_svc_t cpu_reboot_d;
+316-	se_sleep_svc_t se_sleep_d;
+317-	update_stoc_svc_t update_stoc_svc_d;
+318-	clk_set_clk_divider_svc_t set_clk_divider_d;
+319-	process_toc_entry_svc_t process_toc_entry_svc_d;
+320-	otp_data_t otp_svc_d;
+321-	boot_cpu_svc_t boot_cpu_svc_d;
+322-	power_setting_svc_t power_setting_svc_d;
+323-	lp_cmp_configure_svc_t lp_cmp_configure_svc_d;
+324-	clock_setting_svc_t clock_setting_svc_d;
+325-} se_service_all_svc_t;
+326-
+327-/*
+328- * The SE communication buffer is shared with the Secure Enclave over MHUv2 and
+329- * kept coherent with explicit cache maintenance (flush before send, invalidate
+330- * after receive). It must therefore occupy whole cache lines of its own: if a
+331- * neighbouring variable shares a boundary cache line, that line can be written
+332- * back over the SE response, corrupting it (seen as all-zero data when e.g.
+333- * CONFIG_THREAD_MONITOR changes the .bss layout).
+334- */
+335-#if defined(CONFIG_DCACHE_LINE_SIZE) && (CONFIG_DCACHE_LINE_SIZE > 0)
+336-#define SE_SVC_BUF_ALIGN CONFIG_DCACHE_LINE_SIZE
+337-#else
+338-#define SE_SVC_BUF_ALIGN sizeof(uint32_t)
+339-#endif
+340-
+341-static union {
+342-	se_service_all_svc_t svc;
+343-	uint8_t pad[ROUND_UP(sizeof(se_service_all_svc_t), SE_SVC_BUF_ALIGN)];
+344-} se_service_all_svc_buf __aligned(SE_SVC_BUF_ALIGN);
+345-#define se_service_all_svc_d (se_service_all_svc_buf.svc)
+346-
+347-static uint32_t global_address;
+348-static uint32_t se_service_recv_data;
+349-
+--
+1364-	/* Update cache on success */
+1365-	memcpy(&cached_run_profile, pp, sizeof(run_profile_t));
+1366-	run_profile_initialized = true;
+1367-
+1368-	k_mutex_unlock(&svc_mutex);
+1369-	return 0;
+1370-}
+1371-
+1372-int se_service_set_run_cfg(run_profile_t *pp)
+1373-{
+1374-	return se_service_set_run_cfg_common(pp, false);
+1375-}
+1376-
+1377-int se_service_set_run_cfg_poll(run_profile_t *pp)
+1378-{
+1379-	return se_service_set_run_cfg_common(pp, true);
+1380-}
+1381-
+1382:int se_service_get_off_cfg(off_profile_t *wp)
+1383-{
+1384-	int err, resp_err = -1;
+1385-
+1386-	if (!wp) {
+1387-		LOG_ERR("Invalid argument\n");
+1388-		return -EINVAL;
+1389-	}
+1390-
+1391-	/* Ensure SE is ready to receive service calls */
+1392-	err = se_service_ensure_ready();
+1393-	if (err) {
+1394-		return err;
+1395-	}
+1396-
+1397-	err = k_mutex_lock(&svc_mutex, K_MSEC(MUTEX_TIMEOUT));
+1398-	if (err) {
+1399-		LOG_ERR("Unable to lock mutex (error = %d)\n", err);
+1400-		return err;
+1401-	}
+1402-	memset(&se_service_all_svc_d, 0, sizeof(se_service_all_svc_d));
+1403-	se_service_all_svc_d.get_off_d.header.hdr_service_id = SERVICE_POWER_GET_OFF_REQ_ID;
+1404-
+1405-	err = send_msg_to_se((uint32_t *)&se_service_all_svc_d.get_off_d,
+1406-			     sizeof(se_service_all_svc_d.get_off_d), SERVICE_TIMEOUT);
+1407-	resp_err = se_service_all_svc_d.get_off_d.resp_error_code;
+1408-
+1409-	if (err) {
+1410-		LOG_ERR("%s failed with %d\n", __func__, err);
+1411-		k_mutex_unlock(&svc_mutex);
+1412-		return err;
+1413-	}
+1414-	if (resp_err) {
+1415-		LOG_ERR("%s: received response error = %d\n", __func__, resp_err);
+1416-		k_mutex_unlock(&svc_mutex);
+1417-		return resp_err;
+--
+1419-
+1420-	wp->dcdc_voltage = se_service_all_svc_d.get_off_d.resp_dcdc_voltage;
+1421-	wp->memory_blocks = se_service_all_svc_d.get_off_d.resp_memory_blocks;
+1422-	wp->power_domains = se_service_all_svc_d.get_off_d.resp_power_domains;
+1423-	wp->aon_clk_src = se_service_all_svc_d.get_off_d.resp_aon_clk_src;
+1424-	wp->stby_clk_src = se_service_all_svc_d.get_off_d.resp_stby_clk_src;
+1425-	wp->stby_clk_freq = se_service_all_svc_d.get_off_d.resp_stby_clk_freq;
+1426-	wp->ip_clock_gating = se_service_all_svc_d.get_off_d.resp_ip_clock_gating;
+1427-	wp->phy_pwr_gating = se_service_all_svc_d.get_off_d.resp_phy_pwr_gating;
+1428-	wp->vdd_ioflex_3V3 = se_service_all_svc_d.get_off_d.resp_vdd_ioflex_3V3;
+1429-	wp->vtor_address = se_service_all_svc_d.get_off_d.resp_vtor_address;
+1430-	wp->vtor_address_ns = se_service_all_svc_d.get_off_d.resp_vtor_address_ns;
+1431-	wp->wakeup_events = se_service_all_svc_d.get_off_d.resp_wakeup_events;
+1432-	wp->ewic_cfg = se_service_all_svc_d.get_off_d.resp_ewic_cfg;
+1433-	k_mutex_unlock(&svc_mutex);
+1434-	return 0;
+1435-}
+1436-
+1437:int se_service_set_off_cfg(off_profile_t *wp)
+1438-{
+1439-	int err, resp_err = -1;
+1440-
+1441-	if (!wp) {
+1442-		LOG_ERR("Invalid argument\n");
+1443-		return -EINVAL;
+1444-	}
+1445-
+1446-	/* Ensure SE is ready to receive service calls */
+1447-	err = se_service_ensure_ready();
+1448-	if (err) {
+1449-		return err;
+1450-	}
+1451-
+1452-	err = k_mutex_lock(&svc_mutex, K_MSEC(MUTEX_TIMEOUT));
+1453-	if (err) {
+1454-		LOG_ERR("Unable to lock mutex (error = %d)\n", err);
+1455-		return err;
+1456-	}
+1457-	memset(&se_service_all_svc_d, 0, sizeof(se_service_all_svc_d));
+1458-	se_service_all_svc_d.set_off_d.header.hdr_service_id = SERVICE_POWER_SET_OFF_REQ_ID;
+1459-	se_service_all_svc_d.set_off_d.send_dcdc_voltage = wp->dcdc_voltage;
+1460-	se_service_all_svc_d.set_off_d.send_memory_blocks = wp->memory_blocks;
+1461-	se_service_all_svc_d.set_off_d.send_power_domains = wp->power_domains;
+1462-	se_service_all_svc_d.set_off_d.send_aon_clk_src = wp->aon_clk_src;
+1463-	se_service_all_svc_d.set_off_d.send_stby_clk_src = wp->stby_clk_src;
+1464-	se_service_all_svc_d.set_off_d.send_stby_clk_freq = wp->stby_clk_freq;
+1465-	se_service_all_svc_d.set_off_d.send_ip_clock_gating = wp->ip_clock_gating;
+1466-	se_service_all_svc_d.set_off_d.send_phy_pwr_gating = wp->phy_pwr_gating;
+1467-	se_service_all_svc_d.set_off_d.send_vdd_ioflex_3V3 = wp->vdd_ioflex_3V3;
+1468-	se_service_all_svc_d.set_off_d.send_vtor_address = wp->vtor_address;
+1469-	se_service_all_svc_d.set_off_d.send_vtor_address_ns = wp->vtor_address_ns;
+1470-	se_service_all_svc_d.set_off_d.send_wakeup_events = wp->wakeup_events;
+1471-	se_service_all_svc_d.set_off_d.send_ewic_cfg = wp->ewic_cfg;
+1472-
+--
+1974-}
+1975-
+1976-/**
+1977- * @brief PM notifier callback for SE service state entry
+1978- *
+1979- * Clears the se_ready flag and run profile cache when entering suspend states
+1980- * to ensure the SE is re-synchronized and application reinitializes the profile
+1981- * after system resume.
+1982- *
+1983- * parameters,
+1984- * @state - Target power state
+1985- */
+1986-static void se_service_pm_notify_entry(enum pm_state state)
+1987-{
+1988-#ifdef CONFIG_ALIF_SE_DTS_OFF_PROFILE
+1989-	{
+1990-		const struct pm_state_info *info = pm_state_next_get(0);
+1991-
+1992:		se_service_apply_off_profile_for_state(info->state,
+1993-						       info->substate_id);
+1994-	}
+1995-#endif
+1996-
+1997-	switch (state) {
+1998-	case PM_STATE_SUSPEND_TO_RAM:
+1999-	case PM_STATE_SOFT_OFF:
+2000-		/*
+2001-		 * System is entering suspend/off. Clear:
+2002-		 * 1. SE ready flag - will re-sync on resume
+2003-		 * 2. Run profile cache - application must reinitialize
+2004-		 *
+2005-		 * This ensures clean state after waking from low-power modes.
+2006-		 * Power domain refcounting is managed by the power domain driver.
+2007-		 */
+2008-		atomic_set(&se_ready, 0);
+2009-		run_profile_initialized = false;
+2010-
+2011-		break;
+2012-	default:
+2013-		/* No action needed for other states */
+2014-		break;
+2015-	}
+2016-}
+2017-
+2018-int se_service_boot_cpu(uint32_t cpu_id, uint32_t address)
+2019-{
+2020-	int err, resp_err = 0;
+2021-
+2022-	/* Ensure SE is ready to receive service calls */
+2023-	err = se_service_ensure_ready();
+2024-	if (err) {
+2025-		return err;
+2026-	}
+2027-
+
+===== 3. ALL OFF-PROFILE API CALL SITES =====
+--- ROOT: /home/user/sdk-alif/zephyr/soc/alif
+--- ROOT: /home/user/sdk-alif/modules/hal/alif/se_services
+/home/user/sdk-alif/modules/hal/alif/se_services/include/services_lib_protocol.h:158:} aipm_set_off_profile_svc_t;
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include/se_service.h:252:int se_service_get_off_cfg(off_profile_t *wp);
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include/se_service.h:264:int se_service_set_off_cfg(off_profile_t *wp);
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:238:static const struct aipm_off_profile_entry aipm_off_profiles[] = {
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:245: * Copies the const entry to a local so se_service_set_off_cfg (non-const ptr)
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:251:	for (int i = 0; i < ARRAY_SIZE(aipm_off_profiles); i++) {
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:252:		if (aipm_off_profiles[i].state   == state &&
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:253:		    aipm_off_profiles[i].substate == substate_id) {
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:254:			off_profile_t p = aipm_off_profiles[i].profile;
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:255:			int err = se_service_set_off_cfg(&p);
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:313:	aipm_set_off_profile_svc_t set_off_d;
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1382:int se_service_get_off_cfg(off_profile_t *wp)
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1437:int se_service_set_off_cfg(off_profile_t *wp)
+--- ROOT: /home/user/sdk-alif/alif/subsys
+/home/user/sdk-alif/alif/subsys/bluetooth/common/power_mgr.c:99:static int set_off_profile(enum off_state const mode)
+/home/user/sdk-alif/alif/subsys/bluetooth/common/power_mgr.c:144:	ret = se_service_set_off_cfg(&offp);
+/home/user/sdk-alif/alif/subsys/bluetooth/common/power_mgr.c:270:	ret = set_off_profile(OFF_STATE_STOP);
+--- ROOT: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:115:static int set_off_profile(enum off_state const mode)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:155:	ret = se_service_set_off_cfg(&offp);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:297:	ret = set_off_profile(OFF_STATE_STOP);
+
+===== 4. WORK-DEMAND HP SET_OFF_PROFILE IMPLEMENTATION =====
+
+#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+LOG_MODULE_REGISTER(common_ble_power_mgr, LOG_LEVEL_INF);
+
+/**
+ * SRAM4 == SRAM0
+ * SRAM5 == SRAM1
+ *
+ * See HWRM Figure 9-1 M55-HE TCM Retention
+ *
+ * MB_SRAM4_1 : M55-HE ITCM RET1 itcm 64kb
+ * MB_SRAM4_2 : M55-HE ITCM RET2 itcm 64kb
+ * MB_SRAM4_3 : M55-HE ITCM RET3 itcm 128kb
+ * MB_SRAM4_4 : M55-HE ITCM RET4 itcm 256kb
+ * MB_SRAM5_1 : M55-HE DTCM RET1 dtcm 64kb
+ * MB_SRAM5_2 : M55-HE DTCM RET2 dtcm 64kb
+ * MB_SRAM5_3 : M55-HE DTCM RET3 dtcm 128kb
+ * MB_SRAM5_4 : M55-HE DTCM RET4 dtcm 256kb
+ * MB_SRAM5_5 : M55-HE DTCM RET5 dtcm 1024kb
+ */
+
+#define RET_A1 SRAM4_1_MASK
+#define RET_A2 SRAM5_1_MASK
+#define RET_B  (SRAM4_2_MASK | SRAM5_2_MASK)
+#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+#define RET_C (SRAM4_3_MASK | SRAM5_3_MASK)
+#define RET_D (SRAM4_4_MASK | SRAM5_4_MASK)
+#define RET_E (SRAM5_5_MASK)
+
+#define MEMORY_RETENTION_CONFIG                                                                    \
+	(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | RET_C |    \
+	 RET_D | RET_E | SERAM_MASK)
+
+#elif defined(CONFIG_ENSEMBLE_GEN2)
+#define MEMORY_RETENTION_CONFIG                                                                    \
+	(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B |            \
+	 SERAM_MASK | SRAM0_1_RET_MASK | SRAM0_2_RET_MASK | SRAM0_3_RET_MASK | SRAM0_4_RET_MASK)
+#else
+#define MEMORY_RETENTION_CONFIG                                                                    \
+	(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | SERAM_MASK)
+#endif
+
+#define DEFAULT_DCDC_VOLTAGE 825
+
+#if !defined(CONFIG_ARM_ETHOS_U55_256)
+enum off_state {
+	OFF_STATE_IDLE = 0,
+	OFF_STATE_STANDBY,
+	OFF_STATE_STOP,
+	OFF_STATE_OFF,
+};
+
+
+#if CONFIG_PM && CONFIG_LOG
+/**
+ * Flush log buffer
+ */
+void power_mgr_log_flush(void)
+{
+#if CONFIG_LOG_MODE_DEFERRED
+	log_flush();
+#else
+	while (log_process()) {
+		k_sleep(K_MSEC(1));
+	}
+#endif
+}
+#endif
+
+static int set_off_profile(enum off_state const mode)
+{
+	uint32_t ewic = EWIC_RTC_A;
+	uint32_t wakeup = WE_LPRTC;
+
+#if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(lpgpio))
+	ewic |= EWIC_VBAT_GPIO;
+	wakeup |= WE_LPGPIO;
+#endif
+
+	int ret;
+	off_profile_t offp = {
+		.power_domains = 0,
+		.memory_blocks = MEMORY_RETENTION_CONFIG,
+		.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+		.dcdc_mode = DCDC_MODE_OFF,
+		.stby_clk_freq = SCALED_FREQ_RC_STDBY_0_075_MHZ,
+		.aon_clk_src = CLK_SRC_LFXO,
+		.stby_clk_src = CLK_SRC_HFRC,
+		.ip_clock_gating = 0,
+		.phy_pwr_gating = 0,
+		.ewic_cfg = ewic,
+		.wakeup_events = wakeup,
+		.vtor_address = SCB->VTOR,
+		.vtor_address_ns = SCB->VTOR,
+	};
+
+	switch (mode) {
+	case OFF_STATE_IDLE:
+		return 0;
+	case OFF_STATE_STANDBY:
+		offp.power_domains = PD_SSE700_AON_MASK;
+		offp.stby_clk_freq = SCALED_FREQ_RC_STDBY_76_8_MHZ;
+		break;
+	case OFF_STATE_STOP:
+		break;
+	case OFF_STATE_OFF:
+		break;
+	}
+
+	ret = se_service_set_off_cfg(&offp);
+	if (ret) {
+		LOG_ERR("SE: set_off_cfg failed = %d", ret);
+	}
+
+	return ret;
+}
+#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+
+
+static int set_run_params(void)
+{
+	run_profile_t runp = {
+		.power_domains =
+			(PD_VBAT_AON_MASK | PD_SYST_MASK | PD_SSE700_AON_MASK | PD_SESS_MASK
+	.pre_device_resume = pm_notify_pre_device_resume,
+};
+
+/*
+ * This function will be invoked in the PRE_KERNEL_1 phase of the init
+ * routine to prevent sleep during startup.
+ */
+static int app_pre_kernel_init(void)
+{
+	pm_notifier_register(&notifier);
+
+#if PREKERNEL_DISABLE_SLEEP
+	power_mgr_disable_sleep();
+	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+#endif
+
+	return 0;
+}
+SYS_INIT(app_pre_kernel_init, PRE_KERNEL_1, 39);
+
+void print_se_err()
+{
+	if (se_service_status) {
+		LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+	}
+}
+
+#if !defined(CONFIG_ARM_ETHOS_U55_256)
+/*
+ * Prepare configuration at application initialization
+ */
+static int prepare_application_config(void)
+{
+	if (se_service_status) {
+		LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+		return se_service_status;
+	}
+
+	const struct device *const wakeup_dev = DEVICE_DT_GET(DT_NODELABEL(rtc0));
+
+	if (!device_is_ready(wakeup_dev)) {
+		LOG_ERR("device '%s' not ready", wakeup_dev->name);
+		return -1;
+	}
+
+	int ret = counter_start(wakeup_dev);
+
+	if (ret && ret != -EALREADY) {
+		LOG_ERR("Counter '%s' start failed!", wakeup_dev->name);
+		return -1;
+	}
+
+	ret = set_off_profile(OFF_STATE_STOP);
+
+#if PREKERNEL_DISABLE_SLEEP
+	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+#endif
+
+	return ret;
+}
+SYS_INIT(prepare_application_config, APPLICATION, 0);
+#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+===== 5. RTSS SUBSYSTEM-OFF IMPLEMENTATION =====
+	/* Restore low power state (probably to all OFF) */
+	PWRMODCTL->CPDLPSTATE = old_cpdlpstate;
+}
+
+/**
+ * @fn       int pm_core_enter_deep_sleep_request_subsys_off(void)
+ * @brief    Power management API which performs subsystem off operation
+ *           This enters a deep sleep and indicates that it is okay for
+ *           the CPU power, and hence potentially the entire subsystem's
+ *           power, to be removed. Whether power actually is removed will
+ *           depend on other factors - the CPU is not the only input
+ *           to the decision.
+ *
+ *           If a wake-up source is signaled before power is removed,
+ *           the function returns from its deep sleep.
+ *
+ *           If power is removed from the subsystem, the function does not
+ *           return, and the CPU will reboot when/if the subsystem is next
+ *           powered up, which could either be due to the local wakeup
+ *           controller, or some other power-on request. Any wake-up sources
+ *           will be indicated by a pending interrupt in the NVIC.
+ *
+ *           As there are many reasons the subsystem could wake, applications
+ *           should be written to call this again on reboot when they find there
+ *           are no wake reasons.
+ *
+ *           Where the system reboots from, can be controlled using the secure
+ *           enclave APIs to set the initial vector table.
+ *
+ *           The RTSS-HE core can arrange for some or all of its TCM to be
+ *           retained when the power is turned off by making calls to the
+ *           secure enclave to configure the retention power.
+ *
+ *           The secure enclave can also arrange for various deep SoC sleep
+ *           states to be entered if all subsystems have configured this, and
+ *           enter sleep. So this call can lead to overall SoC sleep.
+ *
+ * @note     This function should be called with interrupts disabled.
+ *           A cache clean operation is performed if necessary.
+ * @note     This function will not return if the system goes off
+ *           before a wake event. It will return if a wake event
+ *           occurs before power off is possible.
+ * @note     Possible EWIC wake sources are a limited selection
+ *           of interrupts 0-63 - see the HWRM for details.
+ *           The CPU may also reboot if power is automatically
+ *           applied to the subsystem for other reasons aside from
+ *           EWIC wakeup.
+ *           The pending information from EWIC is transferred
+ *           into the NVIC on startup, so interrupt handlers
+ *           can respond to the cause as soon as they're
+ *           unmasked by drivers.
+ * @return   This function does not return for successful OFF,
+ *           otherwise it will return -EBUSY.
+ */
+static int pm_core_enter_deep_sleep_request_subsys_off(void)
+{
+	uint32_t orig_ccr, orig_mscr, orig_demcr, orig_cppwr;
+
+	/*
+	 * We attempt to power off the subsystem by turning off all active
+	 * indications from the CPU, taking its power domains PDCORE, PDEPU,
+	 * PDRAMS and PDDEBUG to OFF. See Power chapter of M55 TRM for details.
+	 *
+	 * We assume all the LPSTATE indications are OFF as at boot, which will
+	 * permit everything to go off. We assume that if it's set higher, it's
+	 * because someone wants to block this. If they have modified it, and
+	 * don't intend to block this, they should put it back to OFF before
+	 * calling this.
+	 */
+
+	/*
+	 * PDEPU OFF requires that we set the State Unknown 10 flag indicating
+	 * it's okay to forget the FP/MVE state (S/D/Q registers, FPSR and VPR)
+	 */
+	orig_cppwr = ICB->CPPWR;
+	if (!(orig_cppwr & ICB_CPPWR_SU10_Msk)) {
+		/*
+		 * Indicate we're okay to lose MVE/FP state. Note that MVE/FP
+		 * instructions will fault after this, so we hope we're not doing
+		 * anything that prompts the compiler to generate MVE/FP code
+		 * during this function.
+		 */
+		ICB->CPPWR = orig_cppwr | (ICB_CPPWR_SU11_Msk |
+					   ICB_CPPWR_SU10_Msk);
+	}
+
+	/* Stop new data cache allocations */
+	orig_ccr = SCB->CCR;
+	SCB->CCR = orig_ccr & (~SCB_CCR_DC_Msk);
+	__DSB();
+	__ISB();
+
+	/* Check cache status */
+	orig_mscr = MEMSYSCTL->MSCR;
+	if (orig_mscr & MEMSYSCTL_MSCR_DCACTIVE_Msk) {
+		/*
+		 * Make sure nothing gets dirty any more -
+		 * this should stabilize DCCLEAN
+		 */
+		MEMSYSCTL->MSCR = orig_mscr | MEMSYSCTL_MSCR_FORCEWT_Msk;
+		__DSB();
+		__ISB();
+
+		if (!(MEMSYSCTL->MSCR & MEMSYSCTL_MSCR_DCCLEAN_Msk)) {
+			/*
+			 * Clean if data cache is active, and not known to be
+			 * clean. This could be done earlier by
+			 * pm_shut_down_dcache, before disabling IRQs. But if
+			 * we're making this call, we're resigned to bad
+			 * interrupt latency - we might be needing a full reboot
+			 * to respond.
+			 */
+			SCB_CleanDCache();
+
+			/*
+			 * Should be good to manually mark clean now - M55 TRM
+			 * tells us not to, but after some discussion with Arm,
+			 * I believe we've taken enough care that this is valid
+			 * at this point. (If the cache ISN'T clean, then we've
+			 * failed on the shutdown).
+			 */
+			MEMSYSCTL->MSCR |= MEMSYSCTL_MSCR_DCCLEAN_Msk;
+		}
+	}
+
+	/*
+	 * Fully disable the caches, allowing PDRAMS OFF. (On B1 silicon it
+	 * is important that we don't let the M55 request MEM_RET state by
+	 * having PDRAMS at RET and PDCORE at OFF - the PPU will grant this,
+	 * and the M55 will wrongly think its cache has been retained, and skip
+	 * necessary auto-invalidation on the subsequent reset.) Restore FORCEWT
+	 * now
+	 */
+	SCB->CCR = orig_ccr & ~(SCB_CCR_IC_Msk | SCB_CCR_DC_Msk);
+	MEMSYSCTL->MSCR = (MEMSYSCTL->MSCR &
+			   ~(MEMSYSCTL_MSCR_ICACTIVE_Msk |
+			     MEMSYSCTL_MSCR_DCACTIVE_Msk  |
+			     MEMSYSCTL_MSCR_FORCEWT_Msk)) |
+			  (orig_mscr & MEMSYSCTL_MSCR_FORCEWT_Msk);
+	/*
+	 * Disable PMU/DWT - we know this is enabled at boot by system code
+	 * using PMU timers, so we could never permit PDDEBUG OFF otherwise.
+	 * When/if this is resolved, we should consider removing this, so
+	 * as not to interfere with deliberate debugging.
+	 */
+	orig_demcr = DCB->DEMCR;
+	DCB->DEMCR = orig_demcr & ~DCB_DEMCR_TRCENA_Msk;
+
+	/*
+	 * Assume automatic EWIC sequencing - NVIC masks transferred and EWIC
+	 * enabled by M55.
+	 */
+
+	/* Trigger the EWIC sleep - may or may not return */
+	pm_core_enter_wic_sleep(PM_WIC_IS_EWIC);
+
+	/* If we return, restore enables */
+	MEMSYSCTL->MSCR |= orig_mscr &
+			   (MEMSYSCTL_MSCR_ICACTIVE_Msk |
+			    MEMSYSCTL_MSCR_DCACTIVE_Msk);
+	SCB->CCR = orig_ccr;
+	DCB->DEMCR = orig_demcr;
+	ICB->CPPWR = orig_cppwr;
+
+	/* Make sure enables are synchronized */
+	__DSB();
+	__ISB();
+
+	return -EBUSY;
+}
+
+#if defined(CONFIG_PM_S2RAM)
+static int pm_suspend_to_ram(void)
+{
+	int ret;
+
+	ret = pm_core_enter_deep_sleep_request_subsys_off();
+	if (ret == -EBUSY) {
+		LOG_DBG("Subsystem did not go to OFF state");
+	}
+
+	return ret;
+}
+#endif
+
+#if defined(CONFIG_PM)
+/* Handle PM specific states */
+__weak void pm_state_set(enum pm_state state, uint8_t substate_id)
+{
+	ARG_UNUSED(substate_id);
+
+	switch (state) {
+#if defined(CONFIG_PM_S2RAM)
+	case PM_STATE_SUSPEND_TO_RAM:
+		__disable_irq();
+		__set_BASEPRI(0);
+
+		/* Save context and enter Standby mode */
+		pm_s2ram_save_ext_regs();
+
+		arch_pm_s2ram_suspend(pm_suspend_to_ram);
+
+		/* Restore context */
+		pm_s2ram_restore_ext_regs();
+
+		/* Clear the WIC Sleep */
+		sys_write32(_VAL2FLD(WICCONTROL_WIC, 0), WICCONTROL);
+
+		break;
+#endif
+	case PM_STATE_SUSPEND_TO_IDLE:
+
+--- S2RAM callback and state-operation call sites ---
+228-	 * Further, in our design, the IWIC is actually in the same power domain
+229-	 * as the CPU, so we need the IWIC+CPU to stay on to be able to wake,
+230-	 * which means our minimum is actually ON with clock off.
+231-	 *
+232-	 * If caller has set CLPSTATE to RET or OFF (deeper sleep states),
+233-	 * we temporarily raise it to ON_CLK_OFF to prevent state loss.
+234-	 * After wakeup, we restore the original setting.
+235-	 *
+236-	 */
+237-	uint32_t old_cpdlpstate = PWRMODCTL->CPDLPSTATE;
+238-
+239-	PWRMODCTL->CPDLPSTATE = (old_cpdlpstate & ~PWRMODCTL_CPDLPSTATE_CLPSTATE_Msk) |
+240-		_VAL2FLD(PWRMODCTL_CPDLPSTATE_CLPSTATE, PM_LPSTATE_ON_CLK_OFF);
+241-
+242-	/* Trigger the IWIC sleep */
+243-	pm_core_enter_wic_sleep(PM_WIC_IS_IWIC);
+244-
+245-	/* Restore low power state (probably to all OFF) */
+246-	PWRMODCTL->CPDLPSTATE = old_cpdlpstate;
+247-}
+248-
+249-/**
+250: * @fn       int pm_core_enter_deep_sleep_request_subsys_off(void)
+251- * @brief    Power management API which performs subsystem off operation
+252- *           This enters a deep sleep and indicates that it is okay for
+253- *           the CPU power, and hence potentially the entire subsystem's
+254- *           power, to be removed. Whether power actually is removed will
+255- *           depend on other factors - the CPU is not the only input
+256- *           to the decision.
+257- *
+258- *           If a wake-up source is signaled before power is removed,
+259- *           the function returns from its deep sleep.
+260- *
+261- *           If power is removed from the subsystem, the function does not
+262- *           return, and the CPU will reboot when/if the subsystem is next
+263- *           powered up, which could either be due to the local wakeup
+264- *           controller, or some other power-on request. Any wake-up sources
+265- *           will be indicated by a pending interrupt in the NVIC.
+266- *
+267- *           As there are many reasons the subsystem could wake, applications
+268- *           should be written to call this again on reboot when they find there
+269- *           are no wake reasons.
+270- *
+271- *           Where the system reboots from, can be controlled using the secure
+272- *           enclave APIs to set the initial vector table.
+273- *
+274- *           The RTSS-HE core can arrange for some or all of its TCM to be
+275- *           retained when the power is turned off by making calls to the
+276- *           secure enclave to configure the retention power.
+277- *
+278- *           The secure enclave can also arrange for various deep SoC sleep
+279- *           states to be entered if all subsystems have configured this, and
+280- *           enter sleep. So this call can lead to overall SoC sleep.
+281- *
+282- * @note     This function should be called with interrupts disabled.
+283- *           A cache clean operation is performed if necessary.
+284- * @note     This function will not return if the system goes off
+285- *           before a wake event. It will return if a wake event
+286- *           occurs before power off is possible.
+287- * @note     Possible EWIC wake sources are a limited selection
+288- *           of interrupts 0-63 - see the HWRM for details.
+289- *           The CPU may also reboot if power is automatically
+290- *           applied to the subsystem for other reasons aside from
+291- *           EWIC wakeup.
+292- *           The pending information from EWIC is transferred
+293- *           into the NVIC on startup, so interrupt handlers
+294- *           can respond to the cause as soon as they're
+295- *           unmasked by drivers.
+296- * @return   This function does not return for successful OFF,
+297- *           otherwise it will return -EBUSY.
+298- */
+299:static int pm_core_enter_deep_sleep_request_subsys_off(void)
+300-{
+301-	uint32_t orig_ccr, orig_mscr, orig_demcr, orig_cppwr;
+302-
+303-	/*
+304-	 * We attempt to power off the subsystem by turning off all active
+305-	 * indications from the CPU, taking its power domains PDCORE, PDEPU,
+306-	 * PDRAMS and PDDEBUG to OFF. See Power chapter of M55 TRM for details.
+307-	 *
+308-	 * We assume all the LPSTATE indications are OFF as at boot, which will
+309-	 * permit everything to go off. We assume that if it's set higher, it's
+310-	 * because someone wants to block this. If they have modified it, and
+311-	 * don't intend to block this, they should put it back to OFF before
+312-	 * calling this.
+313-	 */
+314-
+315-	/*
+316-	 * PDEPU OFF requires that we set the State Unknown 10 flag indicating
+317-	 * it's okay to forget the FP/MVE state (S/D/Q registers, FPSR and VPR)
+318-	 */
+319-	orig_cppwr = ICB->CPPWR;
+320-	if (!(orig_cppwr & ICB_CPPWR_SU10_Msk)) {
+321-		/*
+322-		 * Indicate we're okay to lose MVE/FP state. Note that MVE/FP
+323-		 * instructions will fault after this, so we hope we're not doing
+324-		 * anything that prompts the compiler to generate MVE/FP code
+325-		 * during this function.
+326-		 */
+327-		ICB->CPPWR = orig_cppwr | (ICB_CPPWR_SU11_Msk |
+328-					   ICB_CPPWR_SU10_Msk);
+329-	}
+330-
+331-	/* Stop new data cache allocations */
+332-	orig_ccr = SCB->CCR;
+333-	SCB->CCR = orig_ccr & (~SCB_CCR_DC_Msk);
+334-	__DSB();
+335-	__ISB();
+336-
+337-	/* Check cache status */
+338-	orig_mscr = MEMSYSCTL->MSCR;
+339-	if (orig_mscr & MEMSYSCTL_MSCR_DCACTIVE_Msk) {
+340-		/*
+341-		 * Make sure nothing gets dirty any more -
+--
+395-	 * enabled by M55.
+396-	 */
+397-
+398-	/* Trigger the EWIC sleep - may or may not return */
+399-	pm_core_enter_wic_sleep(PM_WIC_IS_EWIC);
+400-
+401-	/* If we return, restore enables */
+402-	MEMSYSCTL->MSCR |= orig_mscr &
+403-			   (MEMSYSCTL_MSCR_ICACTIVE_Msk |
+404-			    MEMSYSCTL_MSCR_DCACTIVE_Msk);
+405-	SCB->CCR = orig_ccr;
+406-	DCB->DEMCR = orig_demcr;
+407-	ICB->CPPWR = orig_cppwr;
+408-
+409-	/* Make sure enables are synchronized */
+410-	__DSB();
+411-	__ISB();
+412-
+413-	return -EBUSY;
+414-}
+415-
+416-#if defined(CONFIG_PM_S2RAM)
+417:static int pm_suspend_to_ram(void)
+418-{
+419-	int ret;
+420-
+421:	ret = pm_core_enter_deep_sleep_request_subsys_off();
+422-	if (ret == -EBUSY) {
+423-		LOG_DBG("Subsystem did not go to OFF state");
+424-	}
+425-
+426-	return ret;
+427-}
+428-#endif
+429-
+430-#if defined(CONFIG_PM)
+431-/* Handle PM specific states */
+432-__weak void pm_state_set(enum pm_state state, uint8_t substate_id)
+433-{
+434-	ARG_UNUSED(substate_id);
+435-
+436-	switch (state) {
+437-#if defined(CONFIG_PM_S2RAM)
+438:	case PM_STATE_SUSPEND_TO_RAM:
+439-		__disable_irq();
+440-		__set_BASEPRI(0);
+441-
+442-		/* Save context and enter Standby mode */
+443-		pm_s2ram_save_ext_regs();
+444-
+445:		arch_pm_s2ram_suspend(pm_suspend_to_ram);
+446-
+447-		/* Restore context */
+448-		pm_s2ram_restore_ext_regs();
+449-
+450-		/* Clear the WIC Sleep */
+451-		sys_write32(_VAL2FLD(WICCONTROL_WIC, 0), WICCONTROL);
+452-
+453-		break;
+454-#endif
+455-	case PM_STATE_SUSPEND_TO_IDLE:
+456-		__disable_irq();
+457-		__set_BASEPRI(0);
+458-
+459-		/* Enter IWIC sleep - lighter than EWIC, no context save needed */
+460-		pm_core_enter_deep_sleep();
+461-
+462-		break;
+463-	case PM_STATE_SOFT_OFF:
+464-		__disable_irq();
+465-		__set_BASEPRI(0);
+466-
+467:		if (pm_core_enter_deep_sleep_request_subsys_off() == -EBUSY) {
+468-			LOG_DBG("Subsystem did not go to OFF state %u", state);
+469-		}
+470-		break;
+471-	default:
+472-		LOG_DBG("Unsupported power state %u", state);
+473-		break;
+474-	}
+475-}
+476-
+477-/* Handle tasks after Low Power Mode Exit */
+478-__weak void pm_state_exit_post_ops(enum pm_state state, uint8_t substate_id)
+479-{
+480-	ARG_UNUSED(substate_id);
+481-
+482-	switch (state) {
+483-#if defined(CONFIG_PM_S2RAM)
+484:	case PM_STATE_SUSPEND_TO_RAM:
+485-		__enable_irq();
+486-		break;
+487-#endif
+488-	case PM_STATE_SUSPEND_TO_IDLE:
+489-		__enable_irq();
+490-		break;
+491-	case PM_STATE_SOFT_OFF:
+492-		__enable_irq();
+493-		break;
+494-	default:
+495-		LOG_DBG("Unsupported power state %u", state);
+496-		break;
+497-	}
+498-
+499-	/*
+500-	 * System is now in active mode. Re-enable interrupts which were
+501-	 * disabled when OS started idling code.
+502-	 */
+503-	irq_unlock(0);
+504-}
+505-#endif
+506-
+507-#if defined(CONFIG_POWEROFF)
+508-void z_sys_poweroff(void)
+509-{
+510-	__disable_irq();
+511-	__set_BASEPRI(0);
+512-
+513:	if (pm_core_enter_deep_sleep_request_subsys_off() == -EBUSY) {
+514-		LOG_DBG("Subsystem did not go to OFF state");
+515-	}
+516-
+517-	CODE_UNREACHABLE;
+518-}
+519-#endif
+
+===== 6. SE-SERVICE OFF-PROFILE API DECLARATIONS =====
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include/se_service.h:252:int se_service_get_off_cfg(off_profile_t *wp);
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include/se_service.h:264:int se_service_set_off_cfg(off_profile_t *wp);
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:245: * Copies the const entry to a local so se_service_set_off_cfg (non-const ptr)
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:255:			int err = se_service_set_off_cfg(&p);
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1382:int se_service_get_off_cfg(off_profile_t *wp)
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1437:int se_service_set_off_cfg(off_profile_t *wp)
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include/se_service.h:252:int se_service_get_off_cfg(off_profile_t *wp);
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/include/se_service.h:264:int se_service_set_off_cfg(off_profile_t *wp);
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:245: * Copies the const entry to a local so se_service_set_off_cfg (non-const ptr)
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:255:			int err = se_service_set_off_cfg(&p);
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1382:int se_service_get_off_cfg(off_profile_t *wp)
+/home/user/sdk-alif/modules/hal/alif/se_services/zephyr/src/se_service.c:1437:int se_service_set_off_cfg(off_profile_t *wp)
+
+===== 7. OFFICIAL SRAM0 S2RAM PROFILE OVERLAYS =====
+
+--- /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_common.overlay
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * Common PM S2RAM overlay for SRAM0 retention builds (HE and HP cores).
+ *
+ * Both cores require a first-stage loader (placed at MRAM before the Zephyr
+ * app image) to power up SRAM0 before execution reaches the application.
+ * SRAM0 retention masks (ALIF_SRAM0_*_RET_MASK) are Ensemble Gen2 specific.
+ */
+
+&rtc0 {
+	prescaler = <1>;
+	status = "okay";
+};
+
+&lpgpio {
+	status = "disabled";
+};
+
+&uart4 {
+	status = "disabled";
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&standby_s2ram {
+	min-residency-us = <5000000>;
+	status = "okay";
+};
+
+&stop_s2ram {
+	min-residency-us = <8000000>;
+	status = "okay";
+};
+
+&suspend_idle {
+	status = "okay";
+};
+
+&aipm_run_default {
+	aipm-power-domains = <(ALIF_PD_SSE700_AON_MASK | ALIF_PD_SYST_MASK)>;
+	memory-blocks      = <(ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+				ALIF_SRAM0_MASK | ALIF_SRAM1_MASK)>;
+};
+
+&aipm_off {
+	status = "okay";
+};
+
+&off_profile_standby {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+&off_profile_stop {
+	status = "okay";
+	memory-blocks = <(ALIF_SRAM0_MASK | ALIF_SRAM1_MASK |
+			  ALIF_MRAM_MASK | ALIF_SERAM_MASK |
+			  ALIF_SRAM0_1_RET_MASK | ALIF_SRAM0_2_RET_MASK |
+			  ALIF_SRAM0_3_RET_MASK | ALIF_SRAM0_4_RET_MASK |
+			  ALIF_SRAM1_RET_MASK)>;
+	wakeup-events = <ALIF_WE_LPRTC>;
+	ewic-cfg      = <ALIF_EWIC_RTC_A>;
+};
+
+/ {
+	chosen {
+		zephyr,sram              = &sram0;
+		zephyr,cortex-m-idle-timer = &rtc0;
+		zephyr,console           = &uart2;
+	};
+};
+
+--- /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_hp.overlay
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HP core with SRAM0 as data RAM.
+ *
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80100000 so the SE restores execution there on wakeup.
+ *
+ */
+
+#include "pm_sram0_common.overlay"
+
+&timer0 {
+	status = "disabled";
+};
+
+&utimer5 {
+	status = "disabled";
+};
+
+&aipm_off {
+	vtor-address = <0x80100000>;
+};
+
+--- /home/user/sdk-alif/alif/samples/drivers/pm/system_off/snippets/pm-system-off-s2ram-sram0/pm_sram0_he.overlay
+/* Copyright (C) 2026 Alif Semiconductor - All Rights Reserved.
+ * Use, distribution and modification of this code is permitted under the
+ * terms stated in the Alif Semiconductor Software License Agreement
+ *
+ * You should have received a copy of the Alif Semiconductor Software
+ * License Agreement with this file. If not, please write to:
+ * contact@alifsemi.com, or visit: https://alifsemi.com/license
+ *
+ */
+
+/*
+ * PM S2RAM overlay for HE core with SRAM0 as data RAM.
+ * The aipm_off vtor-address points to the first-stage loader at MRAM
+ * 0x80000000 so the SE restores execution there on wakeup.
+ */
+
+#include "pm_sram0_common.overlay"
+
+===== 8. WORK-DEMAND ONE-SECOND TIMER IMPLEMENTATION =====
+            kHeatstrokeEthosuStatusAddress);
+    const std::uint32_t status = *statusRegister;
+
+    const unsigned int enabled = static_cast<unsigned int>(
+        NVIC_GetEnableIRQ(kHeatstrokeEthosuIrq));
+    const unsigned int pending = static_cast<unsigned int>(
+        NVIC_GetPendingIRQ(kHeatstrokeEthosuIrq));
+    const unsigned int active = static_cast<unsigned int>(
+        NVIC_GetActive(kHeatstrokeEthosuIrq));
+
+    LOG_INF(
+        "ETHOSU_DIAG: status=0x%08x run=%u irq=%u bus=%u reset=%u "
+        "parse=%u end=%u pmu=%u wd=%u ecc=%u "
+        "IRQ55[en=%u pend=%u active=%u]",
+        static_cast<unsigned int>(status),
+        static_cast<unsigned int>((status >> 0U) & 1U),
+        static_cast<unsigned int>((status >> 1U) & 1U),
+        static_cast<unsigned int>((status >> 2U) & 1U),
+        static_cast<unsigned int>((status >> 3U) & 1U),
+        static_cast<unsigned int>((status >> 4U) & 1U),
+        static_cast<unsigned int>((status >> 5U) & 1U),
+        static_cast<unsigned int>((status >> 6U) & 1U),
+        static_cast<unsigned int>((status >> 7U) & 1U),
+        static_cast<unsigned int>((status >> 8U) & 1U),
+        enabled, pending, active);
+}
+
+void HeatstrokeEthosuMonitorTimerHandler(struct k_timer* timer)
+{
+    (void)timer;
+    (void)k_work_submit(&g_heatstrokeEthosuMonitorWork);
+}
+
+void StartHeatstrokeEthosuMonitor()
+{
+    k_work_init(
+        &g_heatstrokeEthosuMonitorWork,
+        HeatstrokeEthosuMonitorWorkHandler);
+
+    k_timer_init(
+        &g_heatstrokeEthosuMonitorTimer,
+        HeatstrokeEthosuMonitorTimerHandler,
+        nullptr);
+
+    const int initialSubmit =
+        k_work_submit(&g_heatstrokeEthosuMonitorWork);
+
+    if (initialSubmit < 0) {
+        LOG_WRN("ETHOSU_DIAG: initial snapshot submission failed: %d",
+                initialSubmit);
+    }
+
+    k_timer_start(
+        &g_heatstrokeEthosuMonitorTimer,
+        K_SECONDS(1),
+        K_SECONDS(1));
+
+    LOG_INF("ETHOSU_DIAG: runtime monitor started; interval=1000ms");
+}
+
+void StopHeatstrokeEthosuMonitor()
+{
+    k_timer_stop(&g_heatstrokeEthosuMonitorTimer);
+    LOG_INF("ETHOSU_DIAG: runtime monitor stopped");
+}
+
+} /* namespace */
+
+#define LPGPIO_NODE           DT_NODELABEL(lpgpio)
+#define LPGPIO_WAKEUP_ENABLED DT_NODE_HAS_STATUS_OKAY(LPGPIO_NODE)
+
+#if LPGPIO_WAKEUP_ENABLED
+/* LPGPIO wake up source is used */
+#define LPGPIO_EWIC_CFG EWIC_VBAT_GPIO
+
+#if CONFIG_LPGPIO_WAKEUP_SOURCE == 4
+
+96-        static_cast<unsigned int>((status >> 6U) & 1U),
+97-        static_cast<unsigned int>((status >> 7U) & 1U),
+98-        static_cast<unsigned int>((status >> 8U) & 1U),
+99-        enabled, pending, active);
+100-}
+101-
+102-void HeatstrokeEthosuMonitorTimerHandler(struct k_timer* timer)
+103-{
+104-    (void)timer;
+105-    (void)k_work_submit(&g_heatstrokeEthosuMonitorWork);
+106-}
+107-
+108-void StartHeatstrokeEthosuMonitor()
+109-{
+110-    k_work_init(
+111-        &g_heatstrokeEthosuMonitorWork,
+112-        HeatstrokeEthosuMonitorWorkHandler);
+113-
+114:    k_timer_init(
+115-        &g_heatstrokeEthosuMonitorTimer,
+116-        HeatstrokeEthosuMonitorTimerHandler,
+117-        nullptr);
+118-
+119-    const int initialSubmit =
+120-        k_work_submit(&g_heatstrokeEthosuMonitorWork);
+121-
+122-    if (initialSubmit < 0) {
+123-        LOG_WRN("ETHOSU_DIAG: initial snapshot submission failed: %d",
+124-                initialSubmit);
+125-    }
+126-
+127:    k_timer_start(
+128-        &g_heatstrokeEthosuMonitorTimer,
+129-        K_SECONDS(1),
+130-        K_SECONDS(1));
+131-
+132-    LOG_INF("ETHOSU_DIAG: runtime monitor started; interval=1000ms");
+133-}
+134-
+135-void StopHeatstrokeEthosuMonitor()
+136-{
+137:    k_timer_stop(&g_heatstrokeEthosuMonitorTimer);
+138-    LOG_INF("ETHOSU_DIAG: runtime monitor stopped");
+139-}
+140-
+141-} /* namespace */
+142-
+143-#define LPGPIO_NODE           DT_NODELABEL(lpgpio)
+144-#define LPGPIO_WAKEUP_ENABLED DT_NODE_HAS_STATUS_OKAY(LPGPIO_NODE)
+145-
+146-#if LPGPIO_WAKEUP_ENABLED
+147-/* LPGPIO wake up source is used */
+148-#define LPGPIO_EWIC_CFG EWIC_VBAT_GPIO
+149-
+150-#if CONFIG_LPGPIO_WAKEUP_SOURCE == 4
+151-#define LPGPIO_WAKEUP_EVENT WE_LPGPIO4
+152-#elif CONFIG_LPGPIO_WAKEUP_SOURCE == 1
+153-#define LPGPIO_WAKEUP_EVENT WE_LPGPIO1
+154-#else
+155-#define LPGPIO_WAKEUP_EVENT WE_LPGPIO0
+156-#endif
+157-#else
+158-#define LPGPIO_EWIC_CFG 0
+159-#define LPGPIO_WAKEUP_EVENT 0
+160-#endif
+161-
+162-namespace arm {
+163-namespace app {
+164-
+165-
+
+            static_cast<unsigned int>(meanCycles),
+            static_cast<unsigned int>(p95Cycles),
+            static_cast<unsigned int>(maxCycles));
+
+    LOG_INF("WD_BENCH_LATENCY_US min=%llu median=%llu mean=%llu p95=%llu max=%llu",
+            static_cast<unsigned long long>(cyclesToUs(minCycles)),
+            static_cast<unsigned long long>(cyclesToUs(medianCycles)),
+            static_cast<unsigned long long>(cyclesToUs(meanCycles)),
+            static_cast<unsigned long long>(cyclesToUs(p95Cycles)),
+            static_cast<unsigned long long>(cyclesToUs(maxCycles)));
+
+    LOG_INF("WD_BENCH_SCOPE=FOUR_CNN_COMBINED_MODEL_RUNINFERENCE_ONLY");
+    LOG_INF("WD_BENCH_INPUT=SYNTHETIC_TEST_VECTORS");
+    LOG_INF("WD_BENCH_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+    LOG_INF("WD_BENCH_HEATSTROKE_INFERENCE=NOT_RUN");
+    LOG_INF("WD_BENCH_PASS");
+
+    // Keep the firmware alive without running additional inference.
+    LOG_INF("Work-Demand benchmark completed; entering idle wait.");
+    while (true) {
+        k_sleep(K_SECONDS(1));
+    }
+
+
+
+}
+
+===== 9. GENERATED HP AIPM AND POWER-STATE CONFIGURATION =====
+3110-			scaled-clk-freq = < 0x0 >;
+3111-			memory-blocks = < 0xc8003 >;
+3112-			ip-clock-gating = < 0x0 >;
+3113-			phy-pwr-gating = < 0x0 >;
+3114-			vdd-ioflex = < 0x1 >;
+3115-			cpu-clk-freq = < 0x1 >;
+3116-		};
+3117-	};
+3118:	aipm_off: aipm-off {
+3119-		compatible = "alif,aipm-off";
+3120-		status = "okay";
+3121-		vtor-address = < 0x80100000 >;
+3122:		off_profile_standby: off-profile-standby {
+3123-			status = "okay";
+3124-			pm-state = < 0x4 >;
+3125-			pm-substate = < 0x0 >;
+3126-			aipm-power-domains = < 0x5 >;
+3127-			dcdc-voltage = < 0x339 >;
+3128-			dcdc-mode = "pwm";
+3129-			aon-clk-src = "lfxo";
+3130-			stby-clk-src = "hfrc";
+3131-			stby-clk-freq = < 0x8 >;
+3132-			memory-blocks = < 0x7cc8003 >;
+3133-			ip-clock-gating = < 0x0 >;
+3134-			phy-pwr-gating = < 0x0 >;
+3135-			vdd-ioflex = < 0x1 >;
+3136-			wakeup-events = < 0x20 >;
+3137-			ewic-cfg = < 0x40 >;
+3138-		};
+3139:		off_profile_stop: off-profile-stop {
+3140-			status = "okay";
+3141-			pm-state = < 0x4 >;
+3142-			pm-substate = < 0x1 >;
+3143-			aipm-power-domains = < 0x1 >;
+3144-			dcdc-voltage = < 0x339 >;
+3145-			dcdc-mode = "pwm";
+3146-			aon-clk-src = "lfxo";
+3147-			stby-clk-src = "hfrc";
+3148-			stby-clk-freq = < 0x8 >;
+3149-			memory-blocks = < 0x7cc8003 >;
+3150-			ip-clock-gating = < 0x0 >;
+3151-			phy-pwr-gating = < 0x0 >;
+3152-			vdd-ioflex = < 0x1 >;
+3153-			wakeup-events = < 0x20 >;
+3154-			ewic-cfg = < 0x40 >;
+3155-		};
+3156-		off_profile_soft_off: off-profile-soft-off {
+3157-			status = "disabled";
+3158-			pm-state = < 0x6 >;
+3159-			aipm-power-domains = < 0x1 >;
+3160-			dcdc-voltage = < 0x339 >;
+3161-			dcdc-mode = "pwm";
+3162-			aon-clk-src = "lfxo";
+3163-			stby-clk-src = "hfrc";
+3164-			stby-clk-freq = < 0x8 >;
+3165-			memory-blocks = < 0x8000 >;
+3166-			ip-clock-gating = < 0x0 >;
+3167-			phy-pwr-gating = < 0x0 >;
+3168-			vdd-ioflex = < 0x1 >;
+3169-			wakeup-events = < 0x0 >;
+3170-			ewic-cfg = < 0x0 >;
+3171-		};
+3172-	};
+3173-	power-states {
+3174-		suspend_idle: suspend_idle {
+3175-			compatible = "zephyr,power-state";
+3176-			power-state-name = "suspend-to-idle";
+3177-			min-residency-us = < 0x9c4 >;
+3178-			exit-latency-us = < 0x1f4 >;
+3179-			substate-id = < 0x0 >;
+3180-			zephyr,pm-device-disabled;
+3181-			status = "okay";
+3182-			phandle = < 0x8c >;
+3183-		};
+3184:		standby_s2ram: standby_s2ram {
+3185-			compatible = "zephyr,power-state";
+3186-			power-state-name = "suspend-to-ram";
+3187-			min-residency-us = < 0x4c4b40 >;
+3188-			exit-latency-us = < 0x2710 >;
+3189-			substate-id = < 0x0 >;
+3190-			status = "okay";
+3191-			phandle = < 0x8d >;
+3192-		};
+3193:		stop_s2ram: stop_s2ram {
+3194-			compatible = "zephyr,power-state";
+3195-			power-state-name = "suspend-to-ram";
+3196-			min-residency-us = < 0x7a1200 >;
+3197-			exit-latency-us = < 0x4e20 >;
+3198-			substate-id = < 0x1 >;
+3199-			status = "okay";
+3200-			phandle = < 0x8e >;
+3201-		};
+3202-		subsys_off: subsys_off {
+3203-			compatible = "zephyr,power-state";
+3204-			power-state-name = "soft-off";
+3205-			min-residency-us = < 0x4c4b40 >;
+3206-			exit-latency-us = < 0xea60 >;
+3207-			status = "disabled";
+3208-			phandle = < 0x8f >;
+3209-		};
+3210-	};
+3211-	cpus {
+3212-		#address-cells = < 0x1 >;
+3213-		#size-cells = < 0x0 >;
+3214-		cpu0: cpu@0 {
+3215-			device_type = "cpu";
+3216-			compatible = "arm,cortex-m55";
+3217-			d-cache-line-size = < 0x20 >;
+3218-			i-cache-line-size = < 0x20 >;
+3219-			reg = < 0x0 >;
+3220-			cpu-power-states = < &suspend_idle &standby_s2ram &stop_s2ram &subsys_off >;
+3221-		};
+3222-	};
+3223-	performance-states {
+3224-		pstate_pll_400: pstate-pll-400 {
+3225-			compatible = "alif,rtss-pstate";
+3226-			load-threshold = < 0x0 >;
+3227-			cpu-clk-freq = < 0x1 >;
+3228-			clk-src = "pll";
+3229-		};
+3230-		pstate_pll_200: pstate-pll-200 {
+3231-			compatible = "alif,rtss-pstate";
+3232-			status = "disabled";
+3233-			load-threshold = < 0x0 >;
+3234-			cpu-clk-freq = < 0x3 >;
+3235-			clk-src = "pll";
+3236-		};
+3237-		pstate_pll_100: pstate-pll-100 {
+3238-			compatible = "alif,rtss-pstate";
+3239-			status = "disabled";
+3240-			load-threshold = < 0x0 >;
+3241-			cpu-clk-freq = < 0x8 >;
+3242-			clk-src = "pll";
+3243-		};
+3244-		pstate_scaled_hfrc_76p8: pstate-scaled-hfrc-76p8 {
+3245-			compatible = "alif,rtss-pstate";
+3246-			status = "disabled";
+3247-			load-threshold = < 0x0 >;
+3248-			cpu-clk-freq = < 0xc >;
+3249-			clk-src = "hfrc";
+3250-			scaled-clk-freq = < 0x0 >;
+3251-		};
+3252-		pstate_scaled_hfrc_38p4: pstate-scaled-hfrc-38p4 {
+3253-			compatible = "alif,rtss-pstate";
+3254-			status = "disabled";
+3255-			load-threshold = < 0x0 >;
+3256-			cpu-clk-freq = < 0xc >;
+3257-			clk-src = "hfrc";
+3258-			scaled-clk-freq = < 0x1 >;
+3259-		};
+3260-		pstate_scaled_hfrc_19p2: pstate-scaled-hfrc-19p2 {
+3261-			compatible = "alif,rtss-pstate";
+3262-			status = "disabled";
+3263-			load-threshold = < 0x0 >;
+3264-			cpu-clk-freq = < 0xc >;
+3265-			clk-src = "hfrc";
+3266-			scaled-clk-freq = < 0x2 >;
+3267-		};
+3268-	};
+3269-	sd_pwr: regulator-sd-pwr {
+3270-		compatible = "regulator-fixed";
+3271-		regulator-name = "sd-pwr";
+3272-		enable-gpios = < &gpio14 0x7 0x0 >;
+3273-		startup-delay-us = < 0x7d0 >;
+3274-		phandle = < 0x4 >;
+3275-	};
+3276-	sd_vsel: regulator-sd-vsel {
+3277-		compatible = "regulator-gpio";
+3278-		regulator-name = "sd-vsel";
+3279-		regulator-min-microvolt = < 0x1b7740 >;
+3280-		regulator-max-microvolt = < 0x325aa0 >;
+3281-		gpios = < &gpio6 0x3 0x0 >;
+3282-		states = < 0x1b7740 0x0 >, < 0x325aa0 0x1 >;
+3283-		phandle = < 0x5 >;
+3284-	};
+3285-	leds {
+3286-		compatible = "gpio-leds";
+3287-		aled0: led_0 {
+3288-			gpios = < &gpio6 0x2 0x0 >;
+
+===== 10. AUDIT SCOPE =====
+Read-only source and generated-build inspection.
+No source files modified.
+No build, flash, erase, or OSPI operation performed.

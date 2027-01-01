@@ -1,0 +1,359 @@
+============================================================
+E8 HP WORK-DEMAND SRAM0 SNIPPET ROOT CORRECTION
+DATE=Fri Jan  1 11:11:10 AM HKT 2027
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+SNIPPET_ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948
+BUILD=/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110
+============================================================
+
+===== 1. VERIFY CUSTOM SNIPPET LAYOUT =====
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets/pm-system-off-s2ram-sram0-hp-wd-cfg/snippet.yml
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets/pm-system-off-s2ram-sram0-hp-wd-cfg/pm_sram0_common.overlay
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets/pm-system-off-s2ram-sram0-hp-wd-cfg/pm_sram0_hp.overlay
+[PASS] /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets/pm_s2ram_common.conf
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+[PASS] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/prj.conf
+
+===== 2. VERIFY SNIPPET DISCOVERY ROOT =====
+The root must contain the snippets/ subdirectory.
+SNIPPET_ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948
+[PASS] Correct directory structure
+
+===== 3. CONFIRM LPGPIO AND UART OVERRIDES =====
+&lpgpio {
+	status = "okay";
+};
+
+&uart4 {
+    status = "okay";
+};
+
+--
+        zephyr,console = &uart4;
+    };
+};
+&uart2 {
+    status = "disabled";
+};
+
+
+===== 4. RUN CMAKE-ONLY CONFIGURATION =====
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_hp
+-- Snippet(s): ospi-flash pm-system-off-s2ram-sram0-hp-wd-cfg
+-- ZEPHYR_TOOLCHAIN_VARIANT not set, trying to locate Zephyr SDK
+-- Found host-tools: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found toolchain: zephyr 0.17.0 (/home/user/zephyr-sdk-0.17.0)
+-- Found Dtc: /home/user/zephyr-sdk-0.17.0/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.6.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.dts
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/alif/snippets/ospi-flash/e8_ospi1.overlay
+-- Found devicetree overlay: /home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets/pm-system-off-s2ram-sram0-hp-wd-cfg/pm_sram0_hp.overlay
+-- Generated zephyr.dts: /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/zephyr.dts
+-- Generated pickled edt: /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/dts.cmake
+Parsing /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/Kconfig
+Loaded configuration '/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk/alif_e8_dk_ae822fa0e5597xx0_rtss_hp_defconfig'
+Merged configuration '/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/prj.conf'
+Merged configuration '/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf'
+Merged configuration '/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets/pm-system-off-s2ram-sram0-hp-wd-cfg/../pm_s2ram_common.conf'
+Configuration saved to '/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/.config'
+Kconfig header saved to '/home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+CMake Warning at /home/user/sdk-alif/zephyr/soc/alif/ensemble/common/debug_metadata.cmake:23 (message):
+  Alif SVD file not found:
+  /home/user/sdk-alif/tools/alif_ensemble-cmsis-dfp/Debug/SVD/AE822FA0E5597BS0_CM55_HP_View.svd
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:8 (include)
+
+
+-- *******************************************************
+-- PROJECT_NAME                           : ethosu_core_driver
+-- ETHOSU_TARGET_NPU_CONFIG               : ethos-u55-256
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- CMSIS_PATH                             : /home/user/sdk-alif/modules/hal/ethos_u/../cmsis
+-- ETHOSU_LOG_ENABLE                      : ON
+-- ETHOSU_LOG_SEVERITY                    : warning
+-- ETHOSU_INFERENCE_TIMEOUT               : Default (no timeout)
+-- *******************************************************
+-- Including default API config parameters...
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- MLEK log is disabled
+-- **************************************************
+-- Library:                mlek_log
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- **************************************************
+-- *******************************************************
+-- Library                    : arm_math
+-- CMAKE_SYSTEM_PROCESSOR     : arm
+-- *******************************************************
+-- Adding TensorFlow Lite Micro framework to the build...
+-- *******************************************************
+-- Library: ml_framework_tflm
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library: ml_framework_iface
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                common_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : asr_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : kws_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : noise_reduction_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : img_class_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : object_detection_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : vww_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library                                : ad_api
+-- CMAKE_SYSTEM_PROCESSOR                 : arm
+-- *******************************************************
+-- *******************************************************
+-- Library:                inference_runner_api
+-- CMAKE_SYSTEM_PROCESSOR: arm
+-- *******************************************************
+-- Created interface target: mlek::asr_impl
+-- Created interface target: mlek::kws_impl
+-- Created interface target: mlek::noise_reduction_impl
+-- Created interface target: mlek::img_class_impl
+-- Created interface target: mlek::object_detection_impl
+-- Created interface target: mlek::vww_impl
+-- Created interface target: mlek::ad_impl
+-- Created interface target: mlek::inference_runner_impl
+CMake Warning at /home/user/sdk-alif/zephyr/CMakeLists.txt:1011 (message):
+  No SOURCES given to Zephyr library: drivers__audio
+
+  Excluding target from build.
+
+
+CMake Warning at /home/user/sdk-alif/zephyr/CMakeLists.txt:2193 (message):
+  __ASSERT() statements are globally ENABLED
+
+
+CMake Warning at /home/user/sdk-alif/zephyr/CMakeLists.txt:2224 (message):
+  
+
+        The CMake build type was set to 'Release', but the optimization flag was set to '-Os'.
+        This may be intentional and the warning can be turned off by setting the CMake variable 'NO_BUILD_TYPE_WARNING'
+
+
+-- Using existing python at /home/user/sdk-alif/modules/alif-mlek/resources_downloaded/env/bin/python3
+-- Using SRC_GEN_DIR:    /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/generated/src
+-- Using INC_GEN_DIR:    /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/generated/include
+-- Using combined heat-stress model: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+-- Combined model SHA256: b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3
+-- Using /home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite
+++ Converting qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite to    qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+-- Configuring done (5.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110
+
+===== 5. VERIFY GENERATED CONFIGURATION =====
+[PASS] /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/.config
+[PASS] /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/zephyr/zephyr.dts
+[PASS] /home/user/sdk-alif/build_power_retention_work_demand_sram0_hp_rootfix_20270101_111110/CMakeCache.txt
+
+--- Kconfig ---
+38:CONFIG_PM=y
+356:CONFIG_ARM_ETHOS_U55_256=y
+1293:CONFIG_POWEROFF=y
+1655:CONFIG_PM_S2RAM=y
+1657:CONFIG_PM_SAU_SAVE_RESTORE=y
+1858:CONFIG_LPGPIO_M55_IRQ_ENABLED=y
+[PASS] CONFIG_PM=y
+[PASS] CONFIG_PM_S2RAM=y
+[PASS] CONFIG_PM_SAU_SAVE_RESTORE=y
+[PASS] CONFIG_LPGPIO_M55_IRQ_ENABLED=y
+
+--- Generated devicetree ---
+5-	#size-cells = < 0x1 >;
+6-	compatible = "arm,alif-e8-dk-ae822fa0e5597xx0-rtss-hp";
+7:	chosen {
+8-		zephyr,entropy = &rng;
+9-		zephyr,flash-controller = &mram_flash;
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13-		zephyr,sram = &sram0;
+14-		zephyr,console = &uart4;
+15-		zephyr,shell-uart = &uart4;
+16-		zephyr,uart-mcumgr = &uart4;
+17-		zephyr,cortex-m-idle-timer = &rtc0;
+18-	};
+19-	aliases {
+--
+125-			reg = < 0x1a603000 0x1000 >, < 0x42007000 0x1000 >;
+126-			reg-names = "pinctrl", "lpgpio_pinctrl";
+127:			pinctrl_uart4: pinctrl_uart4 {
+128-				phandle = < 0x10 >;
+129-				group0 {
+130-					pinmux = < 0x30a >, < 0x312 >;
+131-				};
+132-			};
+133-			pinctrl_uart4_sleep: uart4_sleep {
+134-				phandle = < 0x11 >;
+135-				group0 {
+136-					pinmux = < 0x308 >, < 0x310 >;
+137-					read-enable = < 0x1 >;
+138-					driver-state-control = < 0x2 >;
+139-				};
+--
+167-				};
+168-			};
+169:			pinctrl_uart2: pinctrl_uart2 {
+170-				phandle = < 0xc >;
+171-				group0 {
+172-					pinmux = < 0x41 >, < 0x49 >;
+173-				};
+174-			};
+175-			pinctrl_uart2_sleep: uart2_sleep {
+176-				phandle = < 0xd >;
+177-				group0 {
+178-					pinmux = < 0x40 >, < 0x48 >;
+179-					read-enable = < 0x1 >;
+180-					driver-state-control = < 0x2 >;
+181-				};
+--
+664-				};
+665-			};
+666:			pinctrl_lpgpio: pinctrl_lpgpio {
+667-				phandle = < 0x41 >;
+668-				group0 {
+669-					pinmux = < 0x3c4 >;
+670-					read-enable = < 0x1 >;
+671-					driver-state-control = < 0x1 >;
+672-					drive-strength = < 0x8 >;
+673-				};
+674-			};
+675-			pinctrl_gpio16: pinctrl_gpio16 {
+676-				phandle = < 0x7a >;
+677-				group0 {
+678-					pinmux = < 0x400 >, < 0x408 >, < 0x410 >, < 0x418 >, < 0x420 >, < 0x428 >, < 0x430 >, < 0x438 >;
+--
+1353-			status = "disabled";
+1354-		};
+1355:		uart2: uart@4901a000 {
+1356-			compatible = "ns16550";
+1357-			reg = < 0x4901a000 0x100 >;
+1358-			clocks = < &clockctrl 0x14b1043 >;
+1359-			interrupts = < 0x7e 0x0 >;
+1360-			power-domains = < &pd_syst >;
+1361-			reg-shift = < 0x2 >;
+1362-			current-speed = < 0x1c200 >;
+1363-			dlf = < 0x4 >;
+1364-			pinctrl-0 = < &pinctrl_uart2 >;
+1365-			pinctrl-1 = < &pinctrl_uart2_sleep >;
+1366-			pinctrl-names = "default", "sleep";
+1367-			fifo-size = < 0x20 >;
+--
+1383-			status = "disabled";
+1384-		};
+1385:		uart4: uart@4901c000 {
+1386-			compatible = "ns16550";
+1387-			reg = < 0x4901c000 0x100 >;
+1388-			clocks = < &clockctrl 0x18b2043 >;
+1389-			interrupts = < 0x80 0x0 >;
+1390-			power-domains = < &pd_syst >;
+1391-			reg-shift = < 0x2 >;
+1392-			current-speed = < 0x1c200 >;
+1393-			dlf = < 0x4 >;
+1394-			pinctrl-0 = < &pinctrl_uart4 >;
+1395-			pinctrl-1 = < &pinctrl_uart4_sleep >;
+1396-			pinctrl-names = "default", "sleep";
+1397-			fifo-size = < 0x20 >;
+--
+2072-			status = "disabled";
+2073-		};
+2074:		lpgpio: gpio@42002000 {
+2075-			compatible = "snps,designware-gpio";
+2076-			reg = < 0x42002000 0x1000 >;
+2077-			ngpios = < 0x8 >;
+2078-			interrupts = < 0xab 0x0 >, < 0xac 0x0 >, < 0xad 0x0 >, < 0xae 0x0 >, < 0xaf 0x0 >, < 0xb0 0x0 >, < 0xb1 0x0 >, < 0xb2 0x0 >;
+2079-			pinctrl-0 = < &pinctrl_lpgpio >;
+2080-			pinctrl-names = "default";
+2081-			gpio-controller;
+2082-			#gpio-cells = < 0x2 >;
+2083-			status = "okay";
+2084-			phandle = < 0x65 >;
+2085-		};
+2086-		crc0: crc0@48107000 {
+--
+3116-		};
+3117-	};
+3118:	aipm_off: aipm-off {
+3119-		compatible = "alif,aipm-off";
+3120-		status = "okay";
+3121-		vtor-address = < 0x80100000 >;
+3122-		off_profile_standby: off-profile-standby {
+3123-			status = "okay";
+3124-			pm-state = < 0x4 >;
+3125-			pm-substate = < 0x0 >;
+3126-			aipm-power-domains = < 0x5 >;
+3127-			dcdc-voltage = < 0x339 >;
+3128-			dcdc-mode = "pwm";
+3129-			aon-clk-src = "lfxo";
+3130-			stby-clk-src = "hfrc";
+
+--- Selected SRAM, console and loader address ---
+13:		zephyr,sram = &sram0;
+14:		zephyr,console = &uart4;
+3121:		vtor-address = < 0x80100000 >;
+3136:			wakeup-events = < 0x20 >;
+3153:			wakeup-events = < 0x20 >;
+3169:			wakeup-events = < 0x0 >;
+3177:			min-residency-us = < 0x9c4 >;
+3187:			min-residency-us = < 0x4c4b40 >;
+3196:			min-residency-us = < 0x7a1200 >;
+3205:			min-residency-us = < 0x4c4b40 >;
+
+===== 6. CHECK SLEEP-LOCK SOURCE WARNING =====
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:21:#define PREKERNEL_DISABLE_SLEEP 1
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:37:#if !defined(CONFIG_ARM_ETHOS_U55_256)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:46:#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:90:#if !defined(CONFIG_ARM_ETHOS_U55_256)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:162:#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:256:#if PREKERNEL_DISABLE_SLEEP
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:272:#if !defined(CONFIG_ARM_ETHOS_U55_256)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:299:#if PREKERNEL_DISABLE_SLEEP
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:306:#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+
+[IMPORTANT] This original application still has its HP sleep-lock issue.
+[IMPORTANT] This configuration check does not remove those locks.
+
+===== 7. END =====
+CMake configuration only.
+No compilation, linking or firmware generation.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

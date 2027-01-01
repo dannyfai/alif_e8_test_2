@@ -1,0 +1,943 @@
+============================================================
+E8 HP WORK-DEMAND DRIVER CONTEXT AUDIT
+DATE=Fri Jan  1 11:19:37 AM HKT 2027
+============================================================
+
+===== 1. ALIF RTSS S2RAM DRIVER =====
+
+----- /home/user/sdk-alif/zephyr/soc/alif/common/rtss/power.c : lines 350-530 -----
+   350				 * Clean if data cache is active, and not known to be
+   351				 * clean. This could be done earlier by
+   352				 * pm_shut_down_dcache, before disabling IRQs. But if
+   353				 * we're making this call, we're resigned to bad
+   354				 * interrupt latency - we might be needing a full reboot
+   355				 * to respond.
+   356				 */
+   357				SCB_CleanDCache();
+   358	
+   359				/*
+   360				 * Should be good to manually mark clean now - M55 TRM
+   361				 * tells us not to, but after some discussion with Arm,
+   362				 * I believe we've taken enough care that this is valid
+   363				 * at this point. (If the cache ISN'T clean, then we've
+   364				 * failed on the shutdown).
+   365				 */
+   366				MEMSYSCTL->MSCR |= MEMSYSCTL_MSCR_DCCLEAN_Msk;
+   367			}
+   368		}
+   369	
+   370		/*
+   371		 * Fully disable the caches, allowing PDRAMS OFF. (On B1 silicon it
+   372		 * is important that we don't let the M55 request MEM_RET state by
+   373		 * having PDRAMS at RET and PDCORE at OFF - the PPU will grant this,
+   374		 * and the M55 will wrongly think its cache has been retained, and skip
+   375		 * necessary auto-invalidation on the subsequent reset.) Restore FORCEWT
+   376		 * now
+   377		 */
+   378		SCB->CCR = orig_ccr & ~(SCB_CCR_IC_Msk | SCB_CCR_DC_Msk);
+   379		MEMSYSCTL->MSCR = (MEMSYSCTL->MSCR &
+   380				   ~(MEMSYSCTL_MSCR_ICACTIVE_Msk |
+   381				     MEMSYSCTL_MSCR_DCACTIVE_Msk  |
+   382				     MEMSYSCTL_MSCR_FORCEWT_Msk)) |
+   383				  (orig_mscr & MEMSYSCTL_MSCR_FORCEWT_Msk);
+   384		/*
+   385		 * Disable PMU/DWT - we know this is enabled at boot by system code
+   386		 * using PMU timers, so we could never permit PDDEBUG OFF otherwise.
+   387		 * When/if this is resolved, we should consider removing this, so
+   388		 * as not to interfere with deliberate debugging.
+   389		 */
+   390		orig_demcr = DCB->DEMCR;
+   391		DCB->DEMCR = orig_demcr & ~DCB_DEMCR_TRCENA_Msk;
+   392	
+   393		/*
+   394		 * Assume automatic EWIC sequencing - NVIC masks transferred and EWIC
+   395		 * enabled by M55.
+   396		 */
+   397	
+   398		/* Trigger the EWIC sleep - may or may not return */
+   399		pm_core_enter_wic_sleep(PM_WIC_IS_EWIC);
+   400	
+   401		/* If we return, restore enables */
+   402		MEMSYSCTL->MSCR |= orig_mscr &
+   403				   (MEMSYSCTL_MSCR_ICACTIVE_Msk |
+   404				    MEMSYSCTL_MSCR_DCACTIVE_Msk);
+   405		SCB->CCR = orig_ccr;
+   406		DCB->DEMCR = orig_demcr;
+   407		ICB->CPPWR = orig_cppwr;
+   408	
+   409		/* Make sure enables are synchronized */
+   410		__DSB();
+   411		__ISB();
+   412	
+   413		return -EBUSY;
+   414	}
+   415	
+   416	#if defined(CONFIG_PM_S2RAM)
+   417	static int pm_suspend_to_ram(void)
+   418	{
+   419		int ret;
+   420	
+   421		ret = pm_core_enter_deep_sleep_request_subsys_off();
+   422		if (ret == -EBUSY) {
+   423			LOG_DBG("Subsystem did not go to OFF state");
+   424		}
+   425	
+   426		return ret;
+   427	}
+   428	#endif
+   429	
+   430	#if defined(CONFIG_PM)
+   431	/* Handle PM specific states */
+   432	__weak void pm_state_set(enum pm_state state, uint8_t substate_id)
+   433	{
+   434		ARG_UNUSED(substate_id);
+   435	
+   436		switch (state) {
+   437	#if defined(CONFIG_PM_S2RAM)
+   438		case PM_STATE_SUSPEND_TO_RAM:
+   439			__disable_irq();
+   440			__set_BASEPRI(0);
+   441	
+   442			/* Save context and enter Standby mode */
+   443			pm_s2ram_save_ext_regs();
+   444	
+   445			arch_pm_s2ram_suspend(pm_suspend_to_ram);
+   446	
+   447			/* Restore context */
+   448			pm_s2ram_restore_ext_regs();
+   449	
+   450			/* Clear the WIC Sleep */
+   451			sys_write32(_VAL2FLD(WICCONTROL_WIC, 0), WICCONTROL);
+   452	
+   453			break;
+   454	#endif
+   455		case PM_STATE_SUSPEND_TO_IDLE:
+   456			__disable_irq();
+   457			__set_BASEPRI(0);
+   458	
+   459			/* Enter IWIC sleep - lighter than EWIC, no context save needed */
+   460			pm_core_enter_deep_sleep();
+   461	
+   462			break;
+   463		case PM_STATE_SOFT_OFF:
+   464			__disable_irq();
+   465			__set_BASEPRI(0);
+   466	
+   467			if (pm_core_enter_deep_sleep_request_subsys_off() == -EBUSY) {
+   468				LOG_DBG("Subsystem did not go to OFF state %u", state);
+   469			}
+   470			break;
+   471		default:
+   472			LOG_DBG("Unsupported power state %u", state);
+   473			break;
+   474		}
+   475	}
+   476	
+   477	/* Handle tasks after Low Power Mode Exit */
+   478	__weak void pm_state_exit_post_ops(enum pm_state state, uint8_t substate_id)
+   479	{
+   480		ARG_UNUSED(substate_id);
+   481	
+   482		switch (state) {
+   483	#if defined(CONFIG_PM_S2RAM)
+   484		case PM_STATE_SUSPEND_TO_RAM:
+   485			__enable_irq();
+   486			break;
+   487	#endif
+   488		case PM_STATE_SUSPEND_TO_IDLE:
+   489			__enable_irq();
+   490			break;
+   491		case PM_STATE_SOFT_OFF:
+   492			__enable_irq();
+   493			break;
+   494		default:
+   495			LOG_DBG("Unsupported power state %u", state);
+   496			break;
+   497		}
+   498	
+   499		/*
+   500		 * System is now in active mode. Re-enable interrupts which were
+   501		 * disabled when OS started idling code.
+   502		 */
+   503		irq_unlock(0);
+   504	}
+   505	#endif
+   506	
+   507	#if defined(CONFIG_POWEROFF)
+   508	void z_sys_poweroff(void)
+   509	{
+   510		__disable_irq();
+   511		__set_BASEPRI(0);
+   512	
+   513		if (pm_core_enter_deep_sleep_request_subsys_off() == -EBUSY) {
+   514			LOG_DBG("Subsystem did not go to OFF state");
+   515		}
+   516	
+   517		CODE_UNREACHABLE;
+   518	}
+   519	#endif
+
+===== 2. ALIF RTSS POWER DRIVER: FILE INTRODUCTION =====
+
+----- /home/user/sdk-alif/zephyr/soc/alif/common/rtss/power.c : lines 1-180 -----
+     1	/*
+     2	 * Copyright (c) 2025 Alif Semiconductor
+     3	 *
+     4	 * SPDX-License-Identifier: Apache-2.0
+     5	 */
+     6	
+     7	#include <sys/errno.h>
+     8	#include <zephyr/kernel.h>
+     9	#include <zephyr/logging/log.h>
+    10	#include <soc.h>
+    11	#include <soc_common.h>
+    12	#if defined(CONFIG_PM)
+    13	#include <zephyr/pm/pm.h>
+    14	#endif
+    15	#if defined(CONFIG_POWEROFF)
+    16	#include <zephyr/sys/poweroff.h>
+    17	#endif
+    18	#if defined(CONFIG_PM_S2RAM)
+    19	#include <zephyr/arch/common/pm_s2ram.h>
+    20	#endif
+    21	
+    22	LOG_MODULE_DECLARE(soc, CONFIG_SOC_LOG_LEVEL);
+    23	
+    24	/* WICCONTROL register */
+    25	#if defined(CONFIG_RTSS_HP)
+    26	#define WICCONTROL                  (AON_RTSS_HP_CTRL)
+    27	#elif defined(CONFIG_RTSS_HE)
+    28	#define WICCONTROL                  (AON_RTSS_HE_CTRL)
+    29	#endif
+    30	
+    31	/**
+    32	 * @brief LPGPIO Interrupt numbers
+    33	 */
+    34	#define LPGPIO_COMB_IRQ_IRQn	57
+    35	#define LPGPIO_IRQ0_IRQn	171
+    36	
+    37	/**
+    38	 * @brief WakeUp Interrupt Controller(WIC) Type:-
+    39	 */
+    40	#define PM_WIC_IS_EWIC	0	/*!< WIC used is EWIC */
+    41	#define PM_WIC_IS_IWIC	1	/*!< WIC used is IWIC */
+    42	
+    43	/* WIC bit positions in WICCONTROL */
+    44	/*!< WICCONTROL: bit 8 (architecture dependent) */
+    45	#define WICCONTROL_WIC_Pos (8U)
+    46	#define WICCONTROL_WIC_Msk (1U << WICCONTROL_WIC_Pos)
+    47	
+    48	/* IWIC bit positions in WICCONTROL */
+    49	/*!< WICCONTROL: bit 9 (architecture dependent) */
+    50	#define WICCONTROL_IWIC_Pos	(9U)
+    51	#define WICCONTROL_IWIC_Msk	(1U << WICCONTROL_IWIC_Pos)
+    52	
+    53	/**
+    54	 * @brief Low power state values for LPSTATE field
+    55	 */
+    56	enum pm_lpstate {
+    57		PM_LPSTATE_ON,         /* ON */
+    58		PM_LPSTATE_ON_CLK_OFF, /* ON, clock is off */
+    59		PM_LPSTATE_RET,        /* Retention (not supported) */
+    60		PM_LPSTATE_OFF         /* OFF */
+    61	};
+    62	
+    63	#if DT_NODE_HAS_STATUS(DT_NODELABEL(lpgpio), okay)
+    64	/**
+    65	 * @fn           uint32_t pm_prepare_lpgpio_nvic_mask(void)
+    66	 * @brief        Prepare NVIC mask for LPGPIO while going to subsystem off.
+    67	 * @return       LPGPIO NVIC mask state
+    68	 */
+    69	static uint32_t pm_prepare_lpgpio_nvic_mask(void)
+    70	{
+    71		uint32_t lpgpio_nvic_mask_state = 0;
+    72	
+    73		/*
+    74		 * LPGPIOs have to cause wakeup via a combined interrupt, as the
+    75		 * main interrupts are not sent to the EWIC/IWIC
+    76		 *
+    77		 * Enable it transparently.
+    78		 */
+    79	
+    80		/*
+    81		 * We could use NVIC_GetEnableIRQ eight times, but would mean
+    82		 * 8 register reads, instead peek directly to ISER.
+    83		 *
+    84		 *
+    85		 * Read 0-7 interrupt enables depending on alignment of interrupt numbers
+    86		 */
+    87	
+    88		uint32_t lpgpio_enables = NVIC->ISER[LPGPIO_IRQ0_IRQn >> 5]
+    89					  >> (LPGPIO_IRQ0_IRQn & 0x1F);
+    90	
+    91		/*
+    92		 * If split across two registers, combine enables
+    93		 * from the second register
+    94		 */
+    95		if ((LPGPIO_IRQ0_IRQn & 0x1F) > 24) {
+    96			lpgpio_enables |= NVIC->ISER[(LPGPIO_IRQ0_IRQn >> 5) + 1]
+    97					  << (32 - (LPGPIO_IRQ0_IRQn & 0x1F));
+    98		}
+    99	
+   100		lpgpio_enables &= 0xFF;
+   101	
+   102		/*
+   103		 * If any LPGPIO is enabled, and the combined interrupt isn't,
+   104		 * activate the combined one, and we'll restore it later
+   105		 */
+   106		if (lpgpio_enables && !NVIC_GetEnableIRQ(LPGPIO_COMB_IRQ_IRQn)) {
+   107			NVIC_ClearPendingIRQ(LPGPIO_COMB_IRQ_IRQn);
+   108			irq_enable(LPGPIO_COMB_IRQ_IRQn);
+   109			lpgpio_nvic_mask_state |= 1;
+   110		}
+   111	
+   112		return lpgpio_nvic_mask_state;
+   113	}
+   114	
+   115	/**
+   116	 * @fn         void pm_restore_lpgpio_nvic_mask(uint32_t lpgpio_nvic_mask_state)
+   117	 * @brief      If the LPGPIO NVIC mask is set, disable the Combined Interrupt
+   118	 * @param[in]  lpgpio_nvic_mask_state LPGPIO NVIC mask state
+   119	 * @return     none
+   120	 */
+   121	static void pm_restore_lpgpio_nvic_mask(uint32_t lpgpio_nvic_mask_state)
+   122	{
+   123		if (lpgpio_nvic_mask_state & 1) {
+   124			irq_disable(LPGPIO_COMB_IRQ_IRQn);
+   125		}
+   126	}
+   127	#endif
+   128	
+   129	/**
+   130	 * @fn       uint16_t pm_core_enter_normal_sleep(void)
+   131	 * @brief    Power management API which performs normal sleep operation
+   132	 * @note     This function should be called with interrupts disabled.
+   133	 * @note     This function is provided for consistency with the
+   134	 *           deeper sleeps, which require interrupts disabled.
+   135	 *           In interrupt-enabled context, in bare-metal use, direct
+   136	 *           use of __WFE() may be more appropriate.
+   137	 * @return   This function return nothing
+   138	 */
+   139	static inline void pm_core_enter_normal_sleep(void)
+   140	{
+   141		__WFI();
+   142	}
+   143	
+   144	/**
+   145	 * @fn           void pm_core_enter_wic_sleep(PM_WIC wic)
+   146	 * @brief        Enter deep WIC-based sleep subroutine
+   147	 * @param[in]    wic 1 for IWIC sleep, 0 for EWIC.
+   148	 * @return       This function returns nothing, potentially causes power-down.
+   149	 */
+   150	static void pm_core_enter_wic_sleep(uint32_t wic)
+   151	{
+   152		uint32_t regval;
+   153	#if DT_NODE_HAS_STATUS(DT_NODELABEL(lpgpio), okay)
+   154		/*
+   155		 * See if we have any LPGPIO individual interrupts are enabled.
+   156		 * If yes, enable the Combined interrupt.
+   157		 */
+   158		uint32_t lpgpio_nvic_mask_state = pm_prepare_lpgpio_nvic_mask();
+   159	#endif
+   160	
+   161		/* Set up WICCONTROL so that deep sleep is the required WIC sleep type */
+   162		regval = _VAL2FLD(WICCONTROL_WIC, 1) | _VAL2FLD(WICCONTROL_IWIC, wic);
+   163		sys_write32(regval, WICCONTROL);
+   164	
+   165		/* Setting DEEPSLEEP bit */
+   166		SCB->SCR |= SCB_SCR_SLEEPDEEP_Msk;
+   167	
+   168		/*Data Synchronization Barrier completes all instructions before this */
+   169		__DSB();
+   170	
+   171		/* Instruction Synchronization Barrier flushes the pipeline in the
+   172		 * processor, so that all instructions following the ISB are fetched from
+   173		 * cache or memory
+   174		 */
+   175		__ISB();
+   176	
+   177		/* Put System into sleep mode */
+   178		pm_core_enter_normal_sleep();
+   179	
+   180		/* Clearing DEEPSLEEP bit */
+
+===== 3. REFERENCE ML POWER MANAGER =====
+     1	/* Copyright (C) Alif Semiconductor - All Rights Reserved.
+     2	 * Use, distribution and modification of this code is permitted under the
+     3	 * terms stated in the Alif Semiconductor Software License Agreement
+     4	 *
+     5	 * You should have received a copy of the Alif Semiconductor Software
+     6	 * License Agreement with this file. If not, please write to:
+     7	 * contact@alifsemi.com, or visit: https://alifsemi.com/license
+     8	 */
+     9	
+    10	#include <zephyr/drivers/counter.h>
+    11	#include <zephyr/kernel.h>
+    12	#include <zephyr/logging/log.h>
+    13	#include <zephyr/logging/log_ctrl.h>
+    14	#include <zephyr/pm/pm.h>
+    15	#include <zephyr/pm/policy.h>
+    16	#include <zephyr/sys/poweroff.h>
+    17	#include <zephyr/sys/__assert.h>
+    18	#include <se_service.h>
+    19	#include <soc_common.h>
+    20	#include "power_mgr.h"
+    21	
+    22	#if !DT_NODE_HAS_COMPAT_STATUS(DT_NODELABEL(rtc0), snps_dw_apb_rtc, okay)
+    23	#error "RTC device not enabled in the dts. It is mandatory for wakeup from low power modes."
+    24	#endif
+    25	
+    26	#if !DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(stop_s2ram))
+    27	#error "stop_s2ram node not enabled in the dts. It is mandatory for low power mode."
+    28	#endif
+    29	
+    30	LOG_MODULE_REGISTER(common_ble_power_mgr, LOG_LEVEL_INF);
+    31	
+    32	/**
+    33	 * SRAM4 == SRAM0
+    34	 * SRAM5 == SRAM1
+    35	 *
+    36	 * See HWRM Figure 9-1 M55-HE TCM Retention
+    37	 *
+    38	 * MB_SRAM4_1 : M55-HE ITCM RET1 itcm 64kb
+    39	 * MB_SRAM4_2 : M55-HE ITCM RET2 itcm 64kb
+    40	 * MB_SRAM4_3 : M55-HE ITCM RET3 itcm 128kb
+    41	 * MB_SRAM4_4 : M55-HE ITCM RET4 itcm 256kb
+    42	 * MB_SRAM5_1 : M55-HE DTCM RET1 dtcm 64kb
+    43	 * MB_SRAM5_2 : M55-HE DTCM RET2 dtcm 64kb
+    44	 * MB_SRAM5_3 : M55-HE DTCM RET3 dtcm 128kb
+    45	 * MB_SRAM5_4 : M55-HE DTCM RET4 dtcm 256kb
+    46	 * MB_SRAM5_5 : M55-HE DTCM RET5 dtcm 1024kb
+    47	 */
+    48	
+    49	#define RET_A1 SRAM4_1_MASK
+    50	#define RET_A2 SRAM5_1_MASK
+    51	#define RET_B  (SRAM4_2_MASK | SRAM5_2_MASK)
+    52	#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+    53	#define RET_C (SRAM4_3_MASK | SRAM5_3_MASK)
+    54	#define RET_D (SRAM4_4_MASK | SRAM5_4_MASK)
+    55	#define RET_E (SRAM5_5_MASK)
+    56	
+    57	#define MEMORY_RETENTION_CONFIG                                                                    \
+    58		(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | RET_C |    \
+    59		 RET_D | RET_E | SERAM_MASK)
+    60	
+    61	#elif defined(CONFIG_ENSEMBLE_GEN2)
+    62	#define MEMORY_RETENTION_CONFIG                                                                    \
+    63		(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B |            \
+    64		 SERAM_MASK | SRAM0_1_RET_MASK | SRAM0_2_RET_MASK | SRAM0_3_RET_MASK | SRAM0_4_RET_MASK)
+    65	#else
+    66	#define MEMORY_RETENTION_CONFIG                                                                    \
+    67		(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | SERAM_MASK)
+    68	#endif
+    69	
+    70	#define DEFAULT_DCDC_VOLTAGE 825
+    71	
+    72	enum off_state {
+    73		OFF_STATE_IDLE = 0,
+    74		OFF_STATE_STANDBY,
+    75		OFF_STATE_STOP,
+    76		OFF_STATE_OFF,
+    77	};
+    78	
+    79	static int se_service_status;
+    80	
+    81	void power_mgr_disable_sleep(void)
+    82	{
+    83		// uses reference counting!!
+    84		pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+    85		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+    86	}
+    87	
+    88	void power_mgr_allow_sleep(void)
+    89	{
+    90		pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+    91		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+    92	}
+    93	
+    94	#if CONFIG_PM && CONFIG_LOG
+    95	/**
+    96	 * Flush log buffer
+    97	 */
+    98	void power_mgr_log_flush(void)
+    99	{
+   100	#if CONFIG_LOG_MODE_DEFERRED
+   101		log_flush();
+   102	#else
+   103		while (log_process()) {
+   104			k_sleep(K_MSEC(1));
+   105		}
+   106	#endif
+   107	}
+   108	#endif
+   109	
+   110	static int set_off_profile(enum off_state const mode)
+   111	{
+   112		uint32_t ewic = EWIC_RTC_A;
+   113		uint32_t wakeup = WE_LPRTC;
+   114	
+   115	#if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(lpgpio))
+   116		ewic |= EWIC_VBAT_GPIO;
+   117		wakeup |= WE_LPGPIO;
+   118	#endif
+   119	
+   120		int ret;
+   121		off_profile_t offp = {
+   122			.power_domains = 0,
+   123			.memory_blocks = MEMORY_RETENTION_CONFIG,
+   124			.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+   125			.dcdc_mode = DCDC_MODE_OFF,
+   126			.stby_clk_freq = SCALED_FREQ_RC_STDBY_0_075_MHZ,
+   127			.aon_clk_src = CLK_SRC_LFXO,
+   128			.stby_clk_src = CLK_SRC_HFRC,
+   129			.ip_clock_gating = 0,
+   130			.phy_pwr_gating = 0,
+   131			.ewic_cfg = ewic,
+   132			.wakeup_events = wakeup,
+   133			.vtor_address = SCB->VTOR,
+   134			.vtor_address_ns = SCB->VTOR,
+   135		};
+   136	
+   137		switch (mode) {
+   138		case OFF_STATE_IDLE:
+   139			return 0;
+   140		case OFF_STATE_STANDBY:
+   141			offp.power_domains = PD_SSE700_AON_MASK;
+   142			offp.stby_clk_freq = SCALED_FREQ_RC_STDBY_76_8_MHZ;
+   143			break;
+   144		case OFF_STATE_STOP:
+   145			break;
+   146		case OFF_STATE_OFF:
+   147			break;
+   148		}
+   149	
+   150		ret = se_service_set_off_cfg(&offp);
+   151		if (ret) {
+   152			LOG_ERR("SE: set_off_cfg failed = %d", ret);
+   153		}
+   154	
+   155		return ret;
+   156	}
+   157	
+   158	static int set_run_params(void)
+   159	{
+   160		run_profile_t runp = {
+   161			.power_domains =
+   162				(PD_VBAT_AON_MASK | PD_SYST_MASK | PD_SSE700_AON_MASK | PD_SESS_MASK
+   163	#if CONFIG_DEBUG || 1
+   164				 | PD_DBSS_MASK
+   165	#endif
+   166				 ),
+   167			.aon_clk_src = CLK_SRC_LFXO,
+   168			.run_clk_src = CLK_SRC_PLL,
+   169			.cpu_clk_freq = CLOCK_FREQUENCY_160MHZ,
+   170			.phy_pwr_gating = LDO_PHY_MASK,
+   171			.ip_clock_gating = LP_PERIPH_MASK,
+   172			.vdd_ioflex_3V3 = IOFLEX_LEVEL_1V8,
+   173			.scaled_clk_freq = SCALED_FREQ_RC_ACTIVE_76_8_MHZ,
+   174			.dcdc_voltage = DEFAULT_DCDC_VOLTAGE,
+   175	#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+   176			.dcdc_mode = DCDC_MODE_PFM_FORCED,
+   177			.memory_blocks = MEMORY_RETENTION_CONFIG,
+   178	#else
+   179			.dcdc_mode = DCDC_MODE_PWM,
+   180			.memory_blocks = MEMORY_RETENTION_CONFIG | SRAM0_MASK | SRAM1_MASK,
+   181	#endif
+   182		};
+   183	
+   184		se_service_status = se_service_set_run_cfg(&runp);
+   185	
+   186		if (se_service_status) {
+   187			return -ENOEXEC;
+   188		}
+   189	
+   190		/* Default value is 0 so ignore it */
+   191	#if CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE
+   192		se_service_status = se_service_clock_set_divider(
+   193			DIVIDER_ACLK, CONFIG_ALIF_BLUETOOTH_COMMON_ACLK_DIVIDER_VALUE);
+   194	
+   195		if (se_service_status) {
+   196			return -ENOEXEC;
+   197		}
+   198	#endif
+   199	
+   200		return 0;
+   201	}
+   202	
+   203	static int pre_configure_profiles(void)
+   204	{
+   205		return set_run_params();
+   206	}
+   207	
+   208	SYS_INIT(pre_configure_profiles, PRE_KERNEL_1, 3);
+   209	
+   210	/**
+   211	 * PM Notifier callback called BEFORE devices are resumed
+   212	 *
+   213	 * This restores SE run configuration when resuming from S2RAM states.
+   214	 * Note: For SOFT_OFF, the system resets completely and set_run_params()
+   215	 * runs during normal PRE_KERNEL_1 initialization, so this callback is not needed.
+   216	 */
+   217	static void pm_notify_pre_device_resume(const enum pm_state state)
+   218	{
+   219		switch (state) {
+   220		case PM_STATE_SUSPEND_TO_IDLE:
+   221			/* No action needed */
+   222			break;
+   223		case PM_STATE_SOFT_OFF:
+   224		case PM_STATE_SUSPEND_TO_RAM: {
+   225			set_run_params();
+   226			break;
+   227		}
+   228		default: {
+   229			__ASSERT(false, "Pre-resume for unknown power state %d", state);
+   230			LOG_ERR("Pre-resume for unknown power state %d", state);
+   231			break;
+   232		}
+   233		}
+   234	}
+   235	
+   236	static struct pm_notifier notifier = {
+   237		.pre_device_resume = pm_notify_pre_device_resume,
+   238	};
+   239	
+   240	/*
+   241	 * This function will be invoked in the PRE_KERNEL_1 phase of the init
+   242	 * routine to prevent sleep during startup.
+   243	 */
+   244	static int app_pre_kernel_init(void)
+   245	{
+   246		pm_notifier_register(&notifier);
+   247	
+   248	#if PREKERNEL_DISABLE_SLEEP
+   249		power_mgr_disable_sleep();
+   250		pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+   251	#endif
+   252	
+   253		return 0;
+   254	}
+   255	SYS_INIT(app_pre_kernel_init, PRE_KERNEL_1, 39);
+   256	
+   257	void print_se_err()
+   258	{
+   259		if (se_service_status) {
+   260			LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+   261		}
+   262	}
+   263	
+   264	/*
+   265	 * Prepare configuration at application initialization
+   266	 */
+   267	static int prepare_application_config(void)
+   268	{
+   269		if (se_service_status) {
+   270			LOG_ERR("SE service failed to initialize earlier. Error: %d", se_service_status);
+   271			return se_service_status;
+   272		}
+   273	
+   274		const struct device *const wakeup_dev = DEVICE_DT_GET(DT_NODELABEL(rtc0));
+   275	
+   276		if (!device_is_ready(wakeup_dev)) {
+   277			LOG_ERR("device '%s' not ready", wakeup_dev->name);
+   278			return -1;
+   279		}
+   280	
+   281		int ret = counter_start(wakeup_dev);
+   282	
+   283		if (ret && ret != -EALREADY) {
+   284			LOG_ERR("Counter '%s' start failed!", wakeup_dev->name);
+   285			return -1;
+   286		}
+   287	
+   288		ret = set_off_profile(OFF_STATE_STOP);
+   289	
+   290	#if PREKERNEL_DISABLE_SLEEP
+   291		pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+   292	#endif
+   293	
+   294		return ret;
+   295	}
+   296	SYS_INIT(prepare_application_config, APPLICATION, 0);
+
+===== 4. REFERENCE ML POWER MANAGER HEADER =====
+     1	/* Copyright (C) Alif Semiconductor - All Rights Reserved.
+     2	 * Use, distribution and modification of this code is permitted under the
+     3	 * terms stated in the Alif Semiconductor Software License Agreement
+     4	 *
+     5	 * You should have received a copy of the Alif Semiconductor Software
+     6	 * License Agreement with this file. If not, please write to:
+     7	 * contact@alifsemi.com, or visit: https://alifsemi.com/license
+     8	 */
+     9	
+    10	#ifndef __POWER_MGR_H__
+    11	#define __POWER_MGR_H__
+    12	
+    13	#ifdef __cplusplus
+    14	extern "C" {
+    15	#endif
+    16	
+    17	/* TODO/FIXME: this is a temporary workaround to disable sleep
+    18	 * during pre-kernel initialization.
+    19	 * Remove this when proper PM integration is done.
+    20	 */
+    21	#define PREKERNEL_DISABLE_SLEEP 1
+    22	
+    23	/**
+    24	 * Disable sleep mode.
+    25	 */
+    26	void power_mgr_disable_sleep(void);
+    27	
+    28	/**
+    29	 * Allow sleep mode.
+    30	 */
+    31	void power_mgr_allow_sleep(void);
+    32	
+    33	#if CONFIG_PM && CONFIG_LOG
+    34	/**
+    35	 * Flush log buffer
+    36	 */
+    37	void power_mgr_log_flush(void);
+    38	
+    39	void print_se_err(void);
+    40	#else
+    41	#define power_mgr_log_flush()
+    42	#endif
+    43	
+    44	#ifdef __cplusplus
+    45	}
+    46	#endif
+    47	
+    48	#endif /* __POWER_MGR_H__ */
+
+===== 5. WORK-DEMAND MAIN LOOP END =====
+
+----- /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc : lines 650-760 -----
+   650	        LOG_ERR("System cycle-counter frequency is zero");
+   651	        return;
+   652	    }
+   653	
+   654	    LOG_INF("WD_BENCH_VECTOR_COUNT=%u",
+   655	            static_cast<unsigned int>(wdVectorCount));
+   656	    LOG_INF("WD_BENCH_WARMUP_RUNS=%u",
+   657	            static_cast<unsigned int>(kWarmupRuns));
+   658	    LOG_INF("WD_BENCH_MEASURED_RUNS=%u",
+   659	            static_cast<unsigned int>(kMeasuredRuns));
+   660	    LOG_INF("WD_BENCH_CYCLE_HZ=%u",
+   661	            static_cast<unsigned int>(cycleHz));
+   662	
+   663	    // Warm-up executions are excluded from the reported statistics.
+   664	    for (std::size_t i = 0U; i < kWarmupRuns; ++i) {
+   665	        const std::size_t slot = i % wdVectorCount;
+   666	        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+   667	            LOG_ERR("Work-Demand warm-up failed at run %u",
+   668	                    static_cast<unsigned int>(i));
+   669	            return;
+   670	        }
+   671	    }
+   672	
+   673	    LOG_INF("WD_BENCH_WARMUP_COMPLETE");
+   674	
+   675	    // Each timed sample measures only RunInference().
+   676	    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+   677	        const std::size_t slot = (kWarmupRuns + i) % wdVectorCount;
+   678	
+   679	        if (!workDemandRunner.RunOnce(slot, &wdCycles[i], true)) {
+   680	            LOG_ERR("Work-Demand measured inference failed at run %u",
+   681	                    static_cast<unsigned int>(i));
+   682	            return;
+   683	        }
+   684	    }
+   685	
+   686	    std::uint64_t totalCycles = 0ULL;
+   687	    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+   688	        totalCycles += wdCycles[i];
+   689	    }
+   690	
+   691	    std::sort(wdCycles, wdCycles + kMeasuredRuns);
+   692	
+   693	    const std::uint32_t minCycles = wdCycles[0U];
+   694	    const std::uint32_t medianCycles = static_cast<std::uint32_t>(
+   695	        (static_cast<std::uint64_t>(wdCycles[24U]) +
+   696	         static_cast<std::uint64_t>(wdCycles[25U])) / 2ULL);
+   697	    const std::uint32_t meanCycles = static_cast<std::uint32_t>(
+   698	        totalCycles / kMeasuredRuns);
+   699	    const std::uint32_t p95Cycles = wdCycles[47U];
+   700	    const std::uint32_t maxCycles = wdCycles[kMeasuredRuns - 1U];
+   701	
+   702	    const auto cyclesToUs = [cycleHz](const std::uint32_t cycles) {
+   703	        return (static_cast<std::uint64_t>(cycles) * 1000000ULL) /
+   704	               static_cast<std::uint64_t>(cycleHz);
+   705	    };
+   706	
+   707	    LOG_INF("WD_BENCH_CYCLES min=%u median=%u mean=%u p95=%u max=%u",
+   708	            static_cast<unsigned int>(minCycles),
+   709	            static_cast<unsigned int>(medianCycles),
+   710	            static_cast<unsigned int>(meanCycles),
+   711	            static_cast<unsigned int>(p95Cycles),
+   712	            static_cast<unsigned int>(maxCycles));
+   713	
+   714	    LOG_INF("WD_BENCH_LATENCY_US min=%llu median=%llu mean=%llu p95=%llu max=%llu",
+   715	            static_cast<unsigned long long>(cyclesToUs(minCycles)),
+   716	            static_cast<unsigned long long>(cyclesToUs(medianCycles)),
+   717	            static_cast<unsigned long long>(cyclesToUs(meanCycles)),
+   718	            static_cast<unsigned long long>(cyclesToUs(p95Cycles)),
+   719	            static_cast<unsigned long long>(cyclesToUs(maxCycles)));
+   720	
+   721	    LOG_INF("WD_BENCH_SCOPE=FOUR_CNN_COMBINED_MODEL_RUNINFERENCE_ONLY");
+   722	    LOG_INF("WD_BENCH_INPUT=SYNTHETIC_TEST_VECTORS");
+   723	    LOG_INF("WD_BENCH_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+   724	    LOG_INF("WD_BENCH_HEATSTROKE_INFERENCE=NOT_RUN");
+   725	    LOG_INF("WD_BENCH_PASS");
+   726	
+   727	    // Keep the firmware alive without running additional inference.
+   728	    LOG_INF("Work-Demand benchmark completed; entering idle wait.");
+   729	    while (true) {
+   730	        k_sleep(K_SECONDS(1));
+   731	    }
+   732	
+   733	
+   734	
+   735	}
+
+===== 6. WORK-DEMAND MAIN APPLICATION ENTRY =====
+
+----- /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/application/main/Main.cc : lines 1-300 -----
+     1	/*
+     2	 * SPDX-FileCopyrightText: Copyright 2021-2026 Arm Limited and/or its
+     3	 * affiliates <open-source-office@arm.com>
+     4	 * SPDX-License-Identifier: Apache-2.0
+     5	 *
+     6	 * Licensed under the Apache License, Version 2.0 (the "License");
+     7	 * you may not use this file except in compliance with the License.
+     8	 * You may obtain a copy of the License at
+     9	 *
+    10	 *     http://www.apache.org/licenses/LICENSE-2.0
+    11	 *
+    12	 * Unless required by applicable law or agreed to in writing, software
+    13	 * distributed under the License is distributed on an "AS IS" BASIS,
+    14	 * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    15	 * See the License for the specific language governing permissions and
+    16	 * limitations under the License.
+    17	 */
+    18	
+    19	/****************************************************************************\
+    20	 *               Main application file for ARM NPU on MPS3 board             *
+    21	\****************************************************************************/
+    22	
+    23	#include "mlek/fwk/tflm/TensorFlowLiteMicro.hpp" /* our inference logic api */
+    24	#include "power_mgr.h"             /* power management APIs */
+    25	#include <cstdio>
+    26	#include <cstdint>
+    27	#include <new>
+    28	#include <exception>
+    29	
+    30	#include <zephyr/console/console.h>
+    31	#include <zephyr/logging/log.h>
+    32	
+    33	LOG_MODULE_REGISTER(Main);
+    34	
+    35	extern void MainLoop();
+    36	
+    37	#if defined(__ARMCC_VERSION) && (__ARMCC_VERSION >= 6010050)
+    38	__ASM(" .global __ARM_use_no_argv\n");
+    39	#endif
+    40	
+    41	/* Print application information. */
+    42	static void PrintApplicationIntro()
+    43	{
+    44	    #define PRJ_DES_STR     "BeeInventor - PolyU Model1 Test"
+    45	    LOG_INF("%s\n", PRJ_DES_STR);
+    46	    LOG_INF("Version %s Build date: " __DATE__ " @ " __TIME__ "\n", PRJ_VER_STR);
+    47	    //LOG_INF("Compiler: %s\n", PRJ_COMPILER);
+    48	    // LOG_INF("Copyright 2021-2026 Arm Limited and/or "
+    49	    //      "its affiliates <open-source-office@arm.com>\n\n");
+    50	}
+    51	
+    52	static void out_of_heap()
+    53	{
+    54	    LOG_WRN("Out of heap\n");
+    55	    std::terminate();
+    56	}
+    57	
+    58	/* ITGU READ-ONLY DIAGNOSTIC
+    59	 * Reads ITGU registers only. No security configuration is modified.
+    60	 */
+    61	static void PrintItguRegisters()
+    62	{
+    63	    constexpr std::uintptr_t ITGU_BASE = 0xE001E500UL;
+    64	    constexpr std::uintptr_t ITGU_CTRL = ITGU_BASE + 0x00UL;
+    65	    constexpr std::uintptr_t ITGU_CFG  = ITGU_BASE + 0x04UL;
+    66	    constexpr std::uintptr_t ITGU_LUT  = ITGU_BASE + 0x10UL;
+    67	
+    68	    LOG_INF("ITGU READ-ONLY DIAGNOSTIC START");
+    69	    LOG_INF("No ITGU/DTGU/SAU registers will be written.");
+    70	
+    71	    LOG_INF("About to read ITGU_CTRL at 0x%08x",
+    72	            static_cast<unsigned int>(ITGU_CTRL));
+    73	    const auto ctrl = *reinterpret_cast<volatile const std::uint32_t *>(ITGU_CTRL);
+    74	    LOG_INF("ITGU_CTRL = 0x%08x", static_cast<unsigned int>(ctrl));
+    75	
+    76	    LOG_INF("About to read ITGU_CFG at 0x%08x",
+    77	            static_cast<unsigned int>(ITGU_CFG));
+    78	    const auto cfg = *reinterpret_cast<volatile const std::uint32_t *>(ITGU_CFG);
+    79	    LOG_INF("ITGU_CFG = 0x%08x", static_cast<unsigned int>(cfg));
+    80	
+    81	    for (unsigned int i = 0; i < 16; ++i) {
+    82	        const std::uintptr_t address = ITGU_LUT + (i * 4U);
+    83	        LOG_INF("About to read ITGU_LUT[%u] at 0x%08x",
+    84	                i, static_cast<unsigned int>(address));
+    85	        const auto value = *reinterpret_cast<volatile const std::uint32_t *>(address);
+    86	        LOG_INF("ITGU_LUT[%u] = 0x%08x",
+    87	                i, static_cast<unsigned int>(value));
+    88	    }
+    89	
+    90	    LOG_INF("ITGU READ-ONLY DIAGNOSTIC COMPLETE");
+    91	}
+    92	int main ()
+    93	{
+    94		printk("HP_BOOT_TRACE: main entered\r\n");
+    95		console_getline_init();
+    96		printk("HP_BOOT_TRACE: console_getline_init returned\r\n");
+    97	
+    98		/* Application information, UART should have been initialised. */
+    99		PrintApplicationIntro();
+   100		printk("HP_BOOT_TRACE: application intro returned\r\n");
+   101		/* Temporarily bypass direct ITGU register reads during startup diagnosis. */
+   102		printk("HP_BOOT_TRACE: ITGU probe bypassed\r\n");
+   103	
+   104		std::set_new_handler(out_of_heap);
+   105		printk("HP_BOOT_TRACE: calling MainLoop\r\n");
+   106		MainLoop();
+   107		printk("HP_BOOT_TRACE: MainLoop returned\r\n");
+   108	
+   109	    /* This is unreachable without errors. */
+   110	    LOG_INF("program terminating...\n");
+   111	
+   112	    return 0;
+   113	}
+
+===== 7. ACTIVE WORK-DEMAND POWER-STATE REQUESTS =====
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.h:21:#define PREKERNEL_DISABLE_SLEEP 1
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:27:	pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:28:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:33:	pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:34:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:231:	case PM_STATE_SOFT_OFF:
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:232:	case PM_STATE_SUSPEND_TO_RAM: {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:256:#if PREKERNEL_DISABLE_SLEEP
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:258:	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:299:#if PREKERNEL_DISABLE_SLEEP
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:300:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+
+===== 8. APPLICATION PERIODIC SLEEP AND TIMER SETTINGS =====
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:114:    k_timer_init(
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:127:    k_timer_start(
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:730:        k_sleep(K_SECONDS(1));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:109:		k_sleep(K_MSEC(1));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c:290:	int ret = counter_start(wakeup_dev);
+
+===== 9. END OF READ-ONLY AUDIT =====
+No source files were changed.
+No configuration or build was run.
+No flash, erase or OSPI programming was performed.
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

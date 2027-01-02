@@ -1,0 +1,352 @@
+============================================================
+HP OSPI1 IMAGE GENERATION AND PROGRAMMING FORMAT AUDIT
+DATE=Sat Jan  2 10:44:06 AM HKT 2027
+BUILD=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+============================================================
+
+===== 1. IMAGE HASHES AND SIZES =====
+-rwxrwxr-x 1 user user 660K Jan  2 10:31 /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+31771a1ac8fe33b0c333fc8baf6b30f1c7d45573014180c2a6bc1239fa6212f3  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin: data
+-rwxrwxr-x 1 user user 11M Jan  2 10:31 /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin
+b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin: data
+-rw-rw-r-- 1 user user 8.0K Oct 13 18:19 /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin: data
+-rw-rw-r-- 1 user user 9.2K Oct 13 18:19 /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+9c47e4dd34ab4b59369ae47905079a1415242d304142c9b67c6d0ad0e7e48841  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin: data
+
+===== 2. OSPI1 IMAGE HEADER AND TRAILER =====
+FILE: /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin
+SIZE: 11026208
+FIRST_64_BYTES: 20 00 00 00 54 46 4c 33 00 00 00 00 00 00 12 00 1c 00 04 00 08 00 0c 00 10 00 14 00 00 00 18 00 12 00 00 00 03 00 00 00 2c 03 00 00 20 03 00 00 08 03 00 00 10 00 00 00 04 00 00 00 01 00 00 00
+LAST_64_BYTES: 7f 00 00 00 e6 ff ff ff 04 00 00 00 01 00 00 00 7f 00 00 00 00 00 00 00 00 00 00 00 00 00 06 00 08 00 04 00 06 00 00 00 04 00 00 00 01 00 00 00 7f 00 00 00 00 00 00 00 04 00 04 00 04 00 00 00
+ALL_FF: False
+ALL_ZERO: False
+
+===== 3. NINJA OSPI1 IMAGE TARGET QUERY =====
+ninja: error: unknown target 'zephyr/ospi1.bin'
+
+===== 4. NINJA OSPI1 IMAGE GENERATION COMMAND =====
+ninja: error: unknown target 'zephyr/ospi1.bin'
+
+===== 5. BUILD.NINJA OSPI1 RULES =====
+1080-
+1081-
+1082-#############################################
+1083-# Link the executable zephyr/zephyr.elf
+1084-
+1085-build zephyr/zephyr.elf zephyr/zephyr.map zephyr/zephyr.stat | ${cmake_ninja_workdir}zephyr/zephyr.map ${cmake_ninja_workdir}zephyr/zephyr.stat: CXX_EXECUTABLE_LINKER__zephyr_final_Release zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj zephyr/CMakeFiles/zephyr_final.dir/device_deps.c.obj zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj | zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj zephyr/linker.cmd app/libapp.a zephyr/libzephyr.a zephyr/arch/common/libarch__common.a zephyr/arch/arch/arm/core/libarch__arm__core.a zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a zephyr/lib/libc/newlib/liblib__libc__newlib.a zephyr/lib/libc/common/liblib__libc__common.a zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a zephyr/drivers/clock_control/libdrivers__clock_control.a zephyr/drivers/console/libdrivers__console.a zephyr/drivers/counter/libdrivers__counter.a zephyr/drivers/flash/libdrivers__flash.a zephyr/drivers/gpio/libdrivers__gpio.a zephyr/drivers/i2c/libdrivers__i2c.a zephyr/drivers/ipm/libdrivers__ipm.a zephyr/drivers/pinctrl/libdrivers__pinctrl.a zephyr/drivers/power_domain/libdrivers__power_domain.a zephyr/drivers/serial/libdrivers__serial.a zephyr/drivers/timer/libdrivers__timer.a modules/sdk_alif/drivers/codec/wm8904/lib..__alif__drivers__codec__wm8904.a modules/tflite-micro/libmodules__tflite-micro.a modules/cmsis-dsp/libmodules__cmsis-dsp.a modules/alif/drivers/ospi/lib..__modules__hal__alif__drivers__ospi.a modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a modules/alif/se_services/lib..__modules__hal__alif__se_services.a zephyr/kernel/libkernel.a modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a modules/tflite-micro/libmodules__tflite-micro.a zephyr/arch/common/libisr_tables.a modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a zephyr/linker.cmd || app/libapp.a modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a modules/alif/drivers/ospi/lib..__modules__hal__alif__drivers__ospi.a modules/alif/se_services/lib..__modules__hal__alif__se_services.a modules/cmsis-dsp/libmodules__cmsis-dsp.a modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a modules/sdk_alif/drivers/codec/wm8904/lib..__alif__drivers__codec__wm8904.a modules/tflite-micro/libmodules__tflite-micro.a zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a zephyr/arch/arch/arm/core/libarch__arm__core.a zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a zephyr/arch/common/libarch__common.a zephyr/arch/common/libisr_tables.a zephyr/device_api_ld_target zephyr/driver_validation_h_target zephyr/drivers/clock_control/libdrivers__clock_control.a zephyr/drivers/console/libdrivers__console.a zephyr/drivers/counter/libdrivers__counter.a zephyr/drivers/flash/libdrivers__flash.a zephyr/drivers/gpio/libdrivers__gpio.a zephyr/drivers/i2c/libdrivers__i2c.a zephyr/drivers/ipm/libdrivers__ipm.a zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a zephyr/drivers/pinctrl/libdrivers__pinctrl.a zephyr/drivers/power_domain/libdrivers__power_domain.a zephyr/drivers/serial/libdrivers__serial.a zephyr/drivers/timer/libdrivers__timer.a zephyr/kernel/libkernel.a zephyr/kobj_types_h_target zephyr/lib/libc/common/liblib__libc__common.a zephyr/lib/libc/newlib/liblib__libc__newlib.a zephyr/libzephyr.a zephyr/linker_zephyr_final_script_target zephyr/offsets zephyr/syscall_list_h_target zephyr/zephyr_pre0.elf zephyr/zephyr_pre1.elf
+1086-  FLAGS = -O3 -DNDEBUG
+1087-  LINK_FLAGS = -gdwarf-4
+1088-  LINK_LIBRARIES = zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj  -T  zephyr/linker.cmd  -Wl,-Map=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr_final.map  -Wl,--whole-archive  app/libapp.a  zephyr/libzephyr.a  zephyr/arch/common/libarch__common.a  zephyr/arch/arch/arm/core/libarch__arm__core.a  zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a  zephyr/arch/arch/arm/core/cortex_m/cmse/libarch__arm__core__cortex_m__cmse.a  zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a  zephyr/lib/libc/newlib/liblib__libc__newlib.a  zephyr/lib/libc/common/liblib__libc__common.a  zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a  zephyr/drivers/clock_control/libdrivers__clock_control.a  zephyr/drivers/console/libdrivers__console.a  zephyr/drivers/counter/libdrivers__counter.a  zephyr/drivers/flash/libdrivers__flash.a  zephyr/drivers/gpio/libdrivers__gpio.a  zephyr/drivers/i2c/libdrivers__i2c.a  zephyr/drivers/ipm/libdrivers__ipm.a  zephyr/drivers/pinctrl/libdrivers__pinctrl.a  zephyr/drivers/power_domain/libdrivers__power_domain.a  zephyr/drivers/serial/libdrivers__serial.a  zephyr/drivers/timer/libdrivers__timer.a  modules/sdk_alif/drivers/codec/wm8904/lib..__alif__drivers__codec__wm8904.a  modules/tflite-micro/libmodules__tflite-micro.a  modules/cmsis-dsp/libmodules__cmsis-dsp.a  modules/alif/drivers/ospi/lib..__modules__hal__alif__drivers__ospi.a  modules/alif/drivers/ethos_u/lib..__modules__hal__alif__drivers__ethos_u.a  modules/alif/se_services/lib..__modules__hal__alif__se_services.a  -Wl,--no-whole-archive  zephyr/kernel/libkernel.a  -L/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr  -Wl,--print-memory-usage  modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a  modules/tflite-micro/libmodules__tflite-micro.a  zephyr/arch/common/libisr_tables.a  modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a  modules/hal_ethos_u/ethos-u-core-driver/libethosu_core_driver.a  -mcpu=cortex-m55  -mthumb  -mabi=aapcs  -mfpu=auto  -mfloat-abi=hard  -mfp16-format=ieee  -fuse-ld=bfd  -Wl,--gc-sections  -Wl,--build-id=none  -Wl,--sort-common=descending  -Wl,--sort-section=alignment  -Wl,-u,_OffsetAbsSyms  -Wl,-u,_ConfigAbsSyms  -nostdlib  -static  -Wl,-X  -Wl,-N  -Wl,--orphan-handling=warn  -Wl,-no-pie  -L"/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi"/lib/thumb/v8-m.main+dp/hard
+1089-  OBJECT_DIR = zephyr/CMakeFiles/zephyr_final.dir
+1090:  POST_BUILD = cd /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr && /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/cmake/data/bin/cmake -E echo Generating\ files\ from\ /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf\ for\ board:\ alif_e8_dk && /home/user/zephyrproject/.py3.12_venv/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy zephyr_final.map zephyr.map && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-readelf -e zephyr.elf > zephyr.stat && /home/user/zephyrproject/.py3.12_venv/bin/python3.12 /home/user/sdk-alif/zephyr/scripts/build/check_init_priorities.py --elf-file=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objcopy --output-target=binary --only-section=ospi1 /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin && /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objcopy --output-target=binary --remove-section=.comment --remove-section=COMMON --remove-section=.eh_frame --remove-section=ospi1 /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+1091-  PRE_LINK = :
+1092-  RESTAT = 1
+1093-  TARGET_COMPILE_PDB = zephyr/CMakeFiles/zephyr_final.dir/
+1094-  TARGET_FILE = zephyr/zephyr.elf
+1095-  TARGET_PDB = zephyr/zephyr.pdb
+1096-
+1097-
+1098-#############################################
+1099-# Utility command for initlevels
+1100-
+1101-build zephyr/initlevels: phony zephyr/CMakeFiles/initlevels zephyr/zephyr.elf
+1102-
+1103-
+1104-#############################################
+1105-# Utility command for run
+1106-
+1107-build zephyr/run: phony zephyr/CMakeFiles/run
+1108-
+
+===== 6. SDK SOURCE REFERENCES TO OSPI1 BIN GENERATION =====
+--- ROOT=/home/user/sdk-alif/zephyr
+/home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:32:  zephyr_linker_section_configure(SECTION ${CONFIG_OSPI1_XIP_REGION} INPUT ".alif_extflash_OSPI1" )
+/home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:33:  zephyr_linker_section_configure(SECTION ${CONFIG_OSPI1_XIP_REGION} INPUT ".alif_extflash_OSPI1.*" )
+--- ROOT=/home/user/sdk-alif/alif
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/misc/byte_swap_ospi1.py:14:- Convert zephyr/ospi1.bin when target flash reader accesses data as 16-bit words.
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/misc/byte_swap_ospi1.py:42:        help="Input binary file (e.g. ~/alif/ad-2214_2/build/zephyr/ospi1.bin)",
+--- ROOT=/home/user/sdk-alif/modules
+--- ROOT=/home/user/sdk-alif/tools
+
+===== 7. JFLASH / PROGRAMMING EXAMPLES IN SDK =====
+/home/user/sdk-alif/tools/edtt/src/components/GATT Database.xml:132:			<Service type="Primary Service" uuid="0000A00C000000000123456789ABCDEF" name="Service C.1" handle="144">
+/home/user/sdk-alif/tools/edtt/src/components/GATT Database.xml:182:			<Service type="Primary Service" uuid="0000A00C000000000123456789ABCDEF" name="Service C.2" handle="192">
+/home/user/sdk-alif/tools/edtt/src/components/GATT Database.xml:265:			<Service type="Primary Service" uuid="0000A00C000000000123456789ABCDEF" name="Service C.2" handle="16">
+/home/user/sdk-alif/tools/edtt/src/components/GATT Database.xml:276:			<Service type="Primary Service" uuid="0000A00C000000000123456789ABCDEF" name="Service C.1" handle="32">
+/home/user/sdk-alif/tools/edtt/src/components/GATT Database.xml:313:					<Include uuid="0000A00C000000000123456789ABCDEF" name="Service C.1" handle="98" first="32" last="38"/>
+/home/user/sdk-alif/tools/edtt/src/components/GATT Database.xml:385:					<Include uuid="0000A00C000000000123456789ABCDEF" name="Service C.1" handle="33" first="128" last="133"/>
+/home/user/sdk-alif/tools/edtt/src/components/GATT Database.xml:415:					<Include uuid="0000A00C000000000123456789ABCDEF" name="Service C.1" handle="114" first="128" last="133"/>
+/home/user/sdk-alif/tools/edtt/src/components/GATT Database.xml:423:			<Service type="Primary Service" uuid="0000A00C000000000123456789ABCDEF" name="Service C.1" handle="128">
+/home/user/sdk-alif/tools/edtt/src/components/GATT Database.xml:448:			<Service type="Primary Service" uuid="0000A00C000000000123456789ABCDEF" name="Service C.2" handle="160">
+
+===== 8. OSPI FLASH DEVICE CONFIGURATION =====
+532-				phandle = < 0x60 >;
+533-				group0 {
+534-					pinmux = < 0xc1 >, < 0xe1 >, < 0xd1 >, < 0x81 >, < 0x89 >, < 0x91 >, < 0x99 >, < 0xa1 >, < 0xa9 >, < 0xb1 >, < 0xb9 >;
+535-					read-enable = < 0x1 >;
+536-					drive-strength = < 0xc >;
+537-					slew-rate = < 0x1 >;
+538-				};
+539-			};
+540:			pinctrl_ospi1: pinctrl_ospi1 {
+541-				group0 {
+542-					pinmux = < 0x169 >, < 0x241 >, < 0x179 >, < 0x269 >, < 0x271 >, < 0x279 >, < 0x281 >, < 0x289 >, < 0x291 >, < 0x299 >, < 0x2a1 >;
+543-					read-enable = < 0x1 >;
+544-					drive-strength = < 0xc >;
+545-					slew-rate = < 0x1 >;
+546-				};
+547-			};
+548-			pinctrl_s80k2564: pinctrl_s80k2564 {
+549-				group0 {
+550-					pinmux = < 0x269 >, < 0x271 >, < 0x279 >, < 0x281 >, < 0x289 >, < 0x291 >, < 0x299 >, < 0x2a1 >, < 0x441 >, < 0x449 >, < 0x451 >, < 0x459 >, < 0x461 >, < 0x469 >, < 0x471 >, < 0x479 >, < 0x2bf >, < 0x241 >;
+551-					read-enable = < 0x1 >;
+552-					drive-strength = < 0xc >;
+553-					slew-rate = < 0x1 >;
+554-				};
+555-				group1 {
+556-					pinmux = < 0x169 >, < 0x179 >, < 0x3c7 >;
+557-					read-enable = < 0x0 >;
+558-					drive-strength = < 0xc >;
+559-				};
+560-			};
+561-			pinctrl_gpio0: pinctrl_gpio0 {
+562-				phandle = < 0x37 >;
+563-				group0 {
+564-					pinmux = < 0x0 >, < 0x8 >, < 0x10 >, < 0x18 >, < 0x20 >, < 0x28 >, < 0x30 >, < 0x38 >;
+565-					read-enable = < 0x1 >;
+566-				};
+567-			};
+568-			pinctrl_gpio1: pinctrl_gpio1 {
+569-				phandle = < 0x38 >;
+570-				group0 {
+571-					pinmux = < 0x40 >, < 0x48 >, < 0x50 >, < 0x58 >, < 0x60 >, < 0x68 >, < 0x70 >, < 0x78 >;
+572-					read-enable = < 0x1 >;
+573-				};
+574-			};
+575-			pinctrl_gpio2: pinctrl_gpio2 {
+--
+2405-			aes-reg = < 0x83001000 0x100 >;
+2406-			clocks = < &clockctrl 0x901e3 >;
+2407-			bus-speed = < 0x5f5e100 >;
+2408-			cs-pin = < 0x0 >;
+2409-			ddr-drive-edge = < 0x1 >;
+2410-			rx-ds-delay = < 0xb >;
+2411-			tx-fifo-threshold = < 0x0 >;
+2412-			xip-wait-cycles = < 0xff >;
+2413:			xip-base-address = < 0xa0000000 0x10000000 >;
+2414-			status = "disabled";
+2415-			aps512xxn: aps512xxn {
+2416-				compatible = "alif,apmemory-aps512xxn";
+2417-				size = < 0x4000000 >;
+2418-				latency-code = < 0x4 >;
+2419-				status = "disabled";
+2420-			};
+2421-		};
+2422-		ethernet: ethernet@48100000 {
+2423-			compatible = "alif,ethernet", "snps,designware-ethernet";
+2424-			reg = < 0x48100000 0x1000 >;
+2425-			pinctrl-0 = < &pinctrl_eth >;
+2426-			pinctrl-names = "default";
+2427-			interrupts = < 0x94 0x3 >;
+2428-			clocks = < &clockctrl 0x16062 >;
+2429-			local-mac-address = [ 02 01 56 78 43 21 ];
+2430-			status = "disabled";
+2431-			mdio: mdio {
+2432-				compatible = "snps,designware-mdio";
+2433-				#address-cells = < 0x1 >;
+2434-				#size-cells = < 0x0 >;
+2435-				status = "disabled";
+2436-				ethernet_phy: ethernet_phy@1 {
+2437-					compatible = "realtek,rtl8201fr";
+2438-					reg = < 0x1 >;
+2439-					phy_mode = "PHY_AUTO_NEGOTIATE";
+2440-					status = "disabled";
+2441-				};
+2442-			};
+2443-		};
+2444-		cdc200: cdc200@49031000 {
+2445-			compatible = "tes,cdc-2.1";
+2446-			reg = < 0x49031000 0x1000 >;
+2447-			status = "okay";
+2448-			interrupts = < 0x14d 0x0 >, < 0x14e 0x0 >, < 0x14f 0x0 >, < 0x150 0x0 >, < 0x151 0x0 >, < 0x152 0x0 >, < 0x153 0x0 >, < 0x154 0x0 >, < 0x155 0x0 >, < 0x156 0x0 >;
+--
+2704-			csi-hsd = < 0x118 >;
+2705-			csi-hact = < 0x230 >;
+2706-			csi-vsa = < 0x4 >;
+2707-			csi-vbp = < 0x4 >;
+2708-			csi-vfp = < 0x4 >;
+2709-			csi-vact = < 0x230 >;
+2710-			status = "disabled";
+2711-		};
+2712:		ospi1: ospi1@83002000 {
+2713-			compatible = "snps,designware-ospi";
+2714-			#address-cells = < 0x1 >;
+2715-			#size-cells = < 0x0 >;
+2716-			reg = < 0x83002000 0x1000 >;
+2717-			pinctrl-0 = < &pinctrl_flash >;
+2718-			pinctrl-names = "default";
+2719-			interrupt-parent = < &nvic >;
+2720-			interrupts = < 0x61 0x0 >;
+2721-			aes-reg = < 0x83003000 0x100 >;
+2722-			bus-speed = < 0x5f5e100 >;
+2723-			clock-frequency = < 0x17d78400 >;
+2724-			cs-pin = < 0x0 >;
+2725-			ddr-drive-edge = < 0x1 >;
+2726-			rx-ds-delay = < 0xb >;
+2727-			tx-fifo-threshold = < 0x40 >;
+2728-			xip-wait-cycles = < 0x10 >;
+2729:			xip-base-address = < 0xc0000000 0x20000000 >;
+2730-			status = "okay";
+2731:			ospi_flash: ospi_flash@0 {
+2732:				compatible = "issi,xspi-flash-controller";
+2733-				reg = < 0x0 >;
+2734-				erase-value = < 0xff >;
+2735-				num-of-sector = < 0x8000 >;
+2736-				page-size = < 0x1000 >;
+2737-				sector-size = < 0x1000 >;
+2738-				write-block-size = < 0x2 >;
+2739-				#address-cells = < 0x1 >;
+2740-				#size-cells = < 0x1 >;
+2741-				status = "okay";
+2742:				flash_storage: flash_storage@0 {
+2743-					compatible = "soc-nv-flash";
+2744-					reg = < 0x0 0x8000000 >;
+2745-					erase-block-size = < 0x1000 >;
+2746-					write-block-size = < 0x2 >;
+2747-				};
+2748-			};
+2749-		};
+2750-		sram1: sram@2400000 {
+2751-			compatible = "zephyr,memory-region", "mmio-sram";
+2752-			reg = < 0x2400000 0x400000 >;
+2753-			zephyr,memory-region = "SRAM1";
+2754-			zephyr,memory-attr = < 0x100000 >;
+2755-		};
+2756-		ethosu1: ethosu85@49042000 {
+2757-			compatible = "arm,ethos-u";
+2758-			reg = < 0x49042000 0x1000 >;
+2759-			interrupts = < 0x16e 0x3 >;
+2760-			interrupt-parent = < &nvic >;
+2761-			secure-enable;
+2762-			privilege-enable;
+2763-			clocks = < &clockctrl 0x1f8a1 >;
+2764-			status = "disabled";
+2765-		};
+2766-		gpio16: gpio@4300a000 {
+2767-			compatible = "snps,designware-gpio";
+2768-			reg = < 0x4300a000 0x1000 >;
+2769-			ngpios = < 0x8 >;
+2770-			interrupts = < 0x1dc 0x0 >;
+2771-			pinctrl-0 = < &pinctrl_gpio16 >;
+2772-			pinctrl-names = "default";
+2773-			gpio-controller;
+2774-			#gpio-cells = < 0x2 >;
+2775-			status = "disabled";
+2776-		};
+2777-		gpio17: gpio@4300b000 {
+
+===== 9. LINKER MEMORY REGION AND MODEL PAYLOAD =====
+17741-FLASH            0x0000000080200000 0x0000000000380000 xr
+17742-RAM              0x0000000002000000 0x0000000000400000 xw
+17743-SRAM0            0x0000000002000000 0x0000000000400000 rw
+17744-HOST_PERIPHERAL  0x000000001a000000 0x0000000001000000 rw
+17745-SRAM1            0x0000000002400000 0x0000000000400000 rw
+17746:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+17747-IDT_LIST         0x00000000ffff7fff 0x0000000000008000 xw
+17748-*default*        0x0000000000000000 0xffffffffffffffff
+17749-
+17750-Linker script and memory map
+17751-
+17752-LOAD zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+17753-LOAD zephyr/CMakeFiles/zephyr_final.dir/device_deps.c.obj
+17754-LOAD zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+17755-LOAD zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj
+17756-LOAD app/libapp.a
+17757-LOAD zephyr/libzephyr.a
+17758-LOAD zephyr/arch/common/libarch__common.a
+--
+23440-.gcc_except_table
+23441- *(SORT_BY_ALIGNMENT(.gcc_except_table) SORT_BY_ALIGNMENT(.gcc_except_table.*))
+23442-                0x0000000002000c3c                __data_region_end = .
+23443-
+23444-ospi1           0x00000000c0000000   0xa83f20
+23445: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23446: .alif_extflash_OSPI1
+23447-                0x00000000c0000000   0xa83f20 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23448: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+23449-
+23450-/DISCARD/
+23451- *(SORT_BY_ALIGNMENT(.irq_info*))
+23452- *(SORT_BY_ALIGNMENT(.intList*))
+23453-
+23454-.stab
+23455- *(SORT_BY_ALIGNMENT(.stab))
+23456-
+23457-.stabstr
+23458- *(SORT_BY_ALIGNMENT(.stabstr))
+23459-
+23460-.stab.excl
+--
+26739-                0x0000000002400000                __SRAM1_end = .
+26740-                0x0000000000000000                __SRAM1_size = (__SRAM1_end - __SRAM1_start)
+26741-                0x0000000002400000                __SRAM1_load_start = LOADADDR (SRAM1)
+26742-
+26743-OSPI1           0x00000000c0a83f20        0x0
+26744:                0x00000000c0a83f20                __OSPI1_start = .
+26745- *(SORT_BY_ALIGNMENT(OSPI1))
+26746- *(SORT_BY_ALIGNMENT(OSPI1.*))
+26747:                0x00000000c0a83f20                __OSPI1_end = .
+26748:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+26749-                0x00000000c0a83f20                __OSPI1_load_start = LOADADDR (OSPI1)
+26750-
+26751-.last_section   0x00000000802a4df4        0x4
+26752-                0x00000000802a4df4        0x4 LONG 0xe015e015
+26753-                0x00000000000a4df8                _flash_used = ((LOADADDR (.last_section) + SIZEOF (.last_section)) - __rom_region_start)
+26754-
+26755-bss             0x0000000002000c40     0x13cb
+26756-                0x0000000002000c40                . = ALIGN (0x4)
+26757-                0x0000000002000c40                __bss_start = .
+26758-                0x0000000002000c40                __kernel_ram_start = .
+26759- *(SORT_BY_ALIGNMENT(.bss))
+26760- *(SORT_BY_ALIGNMENT(.bss.*))
+
+===== 10. FLASH CONFIGURATION SYMBOLS =====
+8:CONFIG_FLASH_SIZE=5632
+9:CONFIG_FLASH_BASE_ADDRESS=0x80000000
+48:CONFIG_FLASH_LOAD_OFFSET=0x200000
+54:CONFIG_FLASH_FILL_BUFFER_SIZE=32
+84:CONFIG_FLASH_INIT_PRIORITY=50
+531:CONFIG_OSPI1_XIP_REGION="ospi1"
+884:CONFIG_FLASH=y
+961:CONFIG_FLASH_HAS_DRIVER_ENABLED=y
+962:CONFIG_FLASH_HAS_EXPLICIT_ERASE=y
+963:CONFIG_FLASH_HAS_NO_EXPLICIT_ERASE=y
+964:CONFIG_FLASH_HAS_PAGE_LAYOUT=y
+965:CONFIG_FLASH_PAGE_LAYOUT=y
+973:CONFIG_OSPI_FLASH=y
+974:CONFIG_OSPI_FLASH_IS25WX=y
+975:CONFIG_OSPI=y
+976:CONFIG_FLASH_ADDRESS_IN_SINGLE_FIFO_LOCATION=y
+977:CONFIG_FLASH_PREPARE_CMD_LEN=3
+979:# CONFIG_FLASH_LOG_LEVEL_OFF is not set
+980:# CONFIG_FLASH_LOG_LEVEL_ERR is not set
+981:# CONFIG_FLASH_LOG_LEVEL_WRN is not set
+982:# CONFIG_FLASH_LOG_LEVEL_INF is not set
+983:# CONFIG_FLASH_LOG_LEVEL_DBG is not set
+984:CONFIG_FLASH_LOG_LEVEL_DEFAULT=y
+985:CONFIG_FLASH_LOG_LEVEL=3
+1701:# CONFIG_FLASH_MAP is not set
+1742:CONFIG_FLASH_LOAD_SIZE=0
+
+===== 11. DEPLOYMENT CONSTRAINTS =====
+HP loader and application are separate MRAM images.
+OSPI1 payload is a separate generated binary.
+HE auto-off helper is excluded from final coordinator architecture.
+No flash programming address is assumed by this audit.
+No JFlash or SETool invocation.
+No MRAM or OSPI erase/program operation.

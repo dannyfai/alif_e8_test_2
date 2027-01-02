@@ -1,0 +1,1382 @@
+============================================================
+WORK-DEMAND MODEL CALL-PATH / EXECUTION AUDIT
+DATE=2027-01-02T11:55:23+0800
+READ ONLY - NO BUILD - NO SOURCE MODIFICATION - NO FLASHING
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/ospi_work_demand_model_callpath_20270102_115523.log
+============================================================
+OBJDUMP=/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/arm-zephyr-eabi-objdump
+
+############################################################
+APPLICATION 1
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+BUILD=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+############################################################
+
+--- A. Relevant application source files ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/include/PolyUModel1.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/PolyUModel1.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/include/WorkDemandModel.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/include/WorkDemandRunner.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandModel.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+--- B. All model / inference / runner call references ---
+
+--- C. MainLoop source around model initialization ---
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc
+        const unsigned int psiMcuClass = SmokeArgMax4(psi);
+
+        LOG_INF("TFLM RunInference: SUCCESS; elapsed=%u ms",
+                static_cast<unsigned int>(elapsedMs));
+        LOG_INF("RPE reference micro: [%d,%d,%d,%d]",
+                SmokeFloatToMicro(rpeRef[0]), SmokeFloatToMicro(rpeRef[1]),
+                SmokeFloatToMicro(rpeRef[2]), SmokeFloatToMicro(rpeRef[3]));
+        LOG_INF("RPE MCU micro:       [%d,%d,%d,%d]",
+                SmokeFloatToMicro(rpe[0]), SmokeFloatToMicro(rpe[1]),
+                SmokeFloatToMicro(rpe[2]), SmokeFloatToMicro(rpe[3]));
+        LOG_INF("PSI reference micro: [%d,%d,%d,%d]",
+                SmokeFloatToMicro(psiRef[0]), SmokeFloatToMicro(psiRef[1]),
+                SmokeFloatToMicro(psiRef[2]), SmokeFloatToMicro(psiRef[3]));
+        LOG_INF("PSI MCU micro:       [%d,%d,%d,%d]",
+                SmokeFloatToMicro(psi[0]), SmokeFloatToMicro(psi[1]),
+                SmokeFloatToMicro(psi[2]), SmokeFloatToMicro(psi[3]));
+        LOG_INF("RPE max/mean abs error micro: %d / %d",
+                SmokeFloatToMicro(rpeMaxError), SmokeFloatToMicro(rpeMeanError));
+        LOG_INF("PSI max/mean abs error micro: %d / %d",
+                SmokeFloatToMicro(psiMaxError), SmokeFloatToMicro(psiMeanError));
+        LOG_INF("RPE class reference=%u MCU=%u match=%s",
+                rpeRefClass, rpeMcuClass,
+                rpeRefClass == rpeMcuClass ? "yes" : "no");
+        LOG_INF("PSI class reference=%u MCU=%u match=%s",
+                psiRefClass, psiMcuClass,
+                psiRefClass == psiMcuClass ? "yes" : "no");
+        LOG_INF("RPE ground-truth=%u predicted=%u",
+                static_cast<unsigned int>(sample.rpe_label), rpeMcuClass);
+        LOG_INF("PSI ground-truth=%u predicted=%u",
+                static_cast<unsigned int>(sample.psi_label), psiMcuClass);
+        LOG_INF("Activation arena capacity: %u bytes",
+                static_cast<unsigned int>(model.GetComputeBuffer().size));
+        LOG_INF("Model buffer size: %u bytes",
+                static_cast<unsigned int>(model.GetModelBuffer().size));
+        LOG_INF("=== SAMPLE %u COMPLETE ===", static_cast<unsigned int>(slot));
+    }
+
+    LOG_INF("=== THREE-SAMPLE HEATSTROKE INFERENCE COMPLETE ===");
+    return true;
+}
+
+void MainLoop()
+{
+    printk("HP_BOOT_TRACE: MainLoop entered\r\n");
+    por_boot = true;
+    k_sem_init(&button_wait_sem, 0, 1);
+
+    printk("HP_BOOT_TRACE: before configure_lpgpio\r\n");
+    const int lpgpioRet = configure_lpgpio();
+    printk("HP_BOOT_TRACE: configure_lpgpio returned %d\r\n", lpgpioRet);
+    if (lpgpioRet) {
+        LOG_WRN("LPGPIO setup failed (%d); continuing without button input for this benchmark", lpgpioRet);
+    }
+
+    const uint8_t* modelPointer =
+        arm::app::polyu_heatstroke::GetModelPointer();
+    const size_t modelLength =
+        arm::app::polyu_heatstroke::GetModelLen();
+    printk("HP_BOOT_TRACE: model pointer=%p length=%u\r\n",
+           static_cast<const void*>(modelPointer),
+           static_cast<unsigned int>(modelLength));
+
+    if (modelPointer == nullptr || modelLength == 0U) {
+        LOG_ERR("Combined heat-stress model pointer or length is invalid");
+        return;
+    }
+
+    LOG_INF("=====================");
+    LOG_INF("Combined model pointer: %p",
+            static_cast<const void*>(modelPointer));
+    LOG_INF("Combined model size: %u bytes",
+            static_cast<unsigned int>(modelLength));
+
+    // Standalone Work-Demand benchmark: Heat-Stroke model blob is retained in OSPI,
+    // but its interpreter is deliberately not initialised or executed.
+
+    // --------------------------------------------------------
+    // Work-Demand CNN-only latency benchmark.
+    // Heat-Stroke is initialised above to preserve the combined
+    // application memory layout, but no Heat-Stroke inference
+    // is executed in this benchmark.
+    // --------------------------------------------------------
+
+    LOG_INF("============================================================");
+    LOG_INF("WORK-DEMAND FOUR-CNN BENCHMARK START");
+    LOG_INF("Target: E8 RTSS-HE / Ethos-U55-128");
+    LOG_INF("Input: synthetic Work-Demand test vectors");
+    LOG_INF("Timing scope: TFLM RunInference() only");
+    LOG_INF("============================================================");
+
+    WorkDemandRunner workDemandRunner;
+
+    if (!workDemandRunner.Init()) {
+        LOG_ERR("Work-Demand model initialisation failed");
+        return;
+    }
+
+    const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+    if (wdVectorCount == 0U) {
+        LOG_ERR("Work-Demand test vector count is zero");
+        return;
+    }
+
+    constexpr std::size_t kWarmupRuns = 5U;
+    constexpr std::size_t kMeasuredRuns = 50U;
+
+    std::uint32_t wdCycles[kMeasuredRuns]{};
+
+    const std::uint32_t cycleHz = sys_clock_hw_cycles_per_sec();
+    if (cycleHz == 0U) {
+        LOG_ERR("System cycle-counter frequency is zero");
+        return;
+    }
+
+    LOG_INF("WD_BENCH_VECTOR_COUNT=%u",
+            static_cast<unsigned int>(wdVectorCount));
+    LOG_INF("WD_BENCH_WARMUP_RUNS=%u",
+            static_cast<unsigned int>(kWarmupRuns));
+    LOG_INF("WD_BENCH_MEASURED_RUNS=%u",
+            static_cast<unsigned int>(kMeasuredRuns));
+    LOG_INF("WD_BENCH_CYCLE_HZ=%u",
+            static_cast<unsigned int>(cycleHz));
+
+    // Warm-up executions are excluded from the reported statistics.
+    for (std::size_t i = 0U; i < kWarmupRuns; ++i) {
+        const std::size_t slot = i % wdVectorCount;
+        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+            LOG_ERR("Work-Demand warm-up failed at run %u",
+                    static_cast<unsigned int>(i));
+            return;
+        }
+    }
+
+    LOG_INF("WD_BENCH_WARMUP_COMPLETE");
+
+    // Each timed sample measures only RunInference().
+    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+        const std::size_t slot = (kWarmupRuns + i) % wdVectorCount;
+
+        if (!workDemandRunner.RunOnce(slot, &wdCycles[i], true)) {
+            LOG_ERR("Work-Demand measured inference failed at run %u",
+                    static_cast<unsigned int>(i));
+            return;
+        }
+    }
+
+    std::uint64_t totalCycles = 0ULL;
+    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+        totalCycles += wdCycles[i];
+    }
+
+    std::sort(wdCycles, wdCycles + kMeasuredRuns);
+
+    const std::uint32_t minCycles = wdCycles[0U];
+    const std::uint32_t medianCycles = static_cast<std::uint32_t>(
+        (static_cast<std::uint64_t>(wdCycles[24U]) +
+         static_cast<std::uint64_t>(wdCycles[25U])) / 2ULL);
+    const std::uint32_t meanCycles = static_cast<std::uint32_t>(
+        totalCycles / kMeasuredRuns);
+    const std::uint32_t p95Cycles = wdCycles[47U];
+    const std::uint32_t maxCycles = wdCycles[kMeasuredRuns - 1U];
+
+--- D. WorkDemandRunner model setup and inference code ---
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp
+#include "WorkDemandRunner.hpp"
+#include "rf_eval.h"
+#include "BufAttributes.hpp"
+#include "work_demand_test_vectors.hpp"
+
+#include "mlek/fwk/iface/Model.hpp"
+#include "mlek/fwk/tflm/TflmModel.hpp"
+
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+
+LOG_MODULE_REGISTER(WorkDemandRunner);
+
+namespace {
+constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+constexpr std::size_t kWorkDemandModelBytes = 18634560UL;
+
+/* Separate from Heat-Stroke's arena: both interpreters stay initialised. */
+static std::uint8_t g_workDemandActivationBuf[ACTIVATION_BUF_SZ]
+    ACTIVATION_BUF_ATTRIBUTE;
+
+int FloatToMicro(const float value)
+{
+    const double scaled = static_cast<double>(value) * 1000000.0;
+    if (scaled > 2147483647.0) return 2147483647;
+    if (scaled < -2147483648.0) return (-2147483647 - 1);
+    return static_cast<int>(scaled >= 0.0 ? scaled + 0.5 : scaled - 0.5);
+}
+
+bool CheckOutputTensor(const TfLiteTensor* tensor, const std::size_t index)
+{
+    if (tensor == nullptr || tensor->type != kTfLiteFloat32 ||
+        tensor->bytes != (2U * sizeof(float)) || tensor->dims == nullptr ||
+        tensor->dims->size != 2 || tensor->dims->data[0] != 1 ||
+        tensor->dims->data[1] != 2 || tensor->data.f == nullptr) {
+        LOG_ERR("Work-Demand output[%u] is not FP32 [1,2]",
+                static_cast<unsigned int>(index));
+        return false;
+    }
+    return true;
+}
+} // namespace
+
+
+namespace {
+
+static_assert(WD_RF_F32_FEATURE_COUNT == 8,
+              "Work-Demand RF must use exactly eight features");
+
+constexpr std::uint32_t kWdWarmupRuns = 5U;
+
+    LOG_INF("============================================================");
+    LOG_INF("WORK-DEMAND COMPLETE CNN + RF PIPELINE TIMING");
+    LOG_INF("WD_PIPELINE_VECTOR_COUNT=7");
+    LOG_INF("WD_PIPELINE_WARMUP_RUNS=5");
+    LOG_INF("WD_PIPELINE_MEASURED_RUNS=50");
+    LOG_INF("WD_PIPELINE_CLOCK_HZ=%u",
+            static_cast<unsigned int>(
+                CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC));
+
+    WdPrintStats("INPUT_PREP", g_wdSamples.inputPrep);
+    WdPrintStats("CNN", g_wdSamples.cnn);
+    WdPrintStats("CASCADE", g_wdSamples.cascade);
+    WdPrintStats("TEMPORAL", g_wdSamples.temporal);
+    WdPrintStats("RF", g_wdSamples.rf);
+    WdPrintStats("STATE", g_wdSamples.state);
+    WdPrintStats("PIPELINE_TOTAL", g_wdSamples.total);
+
+    LOG_INF("WD_RF_RESULT hrr_milli=%d demand_level=%u",
+            static_cast<int>(std::lround(
+                static_cast<double>(g_wdLastHrr) * 1000.0)),
+            static_cast<unsigned int>(g_wdLastLevel));
+
+    LOG_INF("WD_PIPELINE_SCOPE=RESET_INPUT_COPY_CNN_SOFTMAX_CASCADE_TEMPORAL_RF_STATE_UPDATE");
+    LOG_INF("WD_PIPELINE_INPUT=SYNTHETIC_TEST_VECTORS");
+    LOG_INF("WD_RF_IMPLEMENTATION=100_TREE_FP32_CPU");
+    LOG_INF("WD_PIPELINE_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+    LOG_INF("WD_PIPELINE_PASS");
+    LOG_INF("============================================================");
+}
+
+} // namespace
+
+
+bool WorkDemandRunner::Init()
+{
+    const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+        kWorkDemandModelXipAddress);
+
+    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+        std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+        LOG_ERR("Work-Demand OSPI1 model pointer/FlatBuffer identifier invalid at 0x%08x",
+                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+        return false;
+    }
+
+
+    constexpr std::uintptr_t kSram0Begin = 0x02000000UL;
+    constexpr std::uintptr_t kSram0End   = 0x02400000UL;
+
+    const std::uintptr_t arenaAddress =
+        reinterpret_cast<std::uintptr_t>(g_workDemandActivationBuf);
+
+    if (arenaAddress < kSram0Begin ||
+        arenaAddress >= kSram0End ||
+        sizeof(g_workDemandActivationBuf) > (kSram0End - arenaAddress)) {
+        LOG_ERR("Work-Demand activation buffer outside SRAM0: addr=0x%08x size=%u",
+                static_cast<unsigned int>(arenaAddress),
+                static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+        return false;
+    }
+
+    LOG_INF("WD_ACTIVATION_SRAM0_PASS addr=0x%08x size=%u",
+            static_cast<unsigned int>(arenaAddress),
+            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+
+    arm::app::fwk::iface::MemoryRegion modelMem{
+        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+    arm::app::fwk::iface::MemoryRegion computeMem{
+        g_workDemandActivationBuf, sizeof(g_workDemandActivationBuf)};
+
+    LOG_INF("Initialising Work-Demand model at 0x%08x, length=%u",
+            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+            static_cast<unsigned int>(kWorkDemandModelBytes));
+    LOG_INF("Work-Demand arena=%p bytes=%u",
+            static_cast<void*>(g_workDemandActivationBuf),
+            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+
+    if (!m_model.Init(computeMem, modelMem)) {
+        LOG_ERR("Work-Demand TFLM model.Init() failed");
+        return false;
+    }
+    if (!m_model.ContainsEthosUOperator()) {
+        LOG_ERR("Work-Demand model has no Ethos-U operator");
+        return false;
+    }
+    if (m_model.GetNumInputs() != 1U || m_model.GetNumOutputs() != 4U) {
+        LOG_ERR("Work-Demand I/O count mismatch: inputs=%u outputs=%u",
+                static_cast<unsigned int>(m_model.GetNumInputs()),
+                static_cast<unsigned int>(m_model.GetNumOutputs()));
+        return false;
+    }
+
+    auto* interpreter = m_model.GetBackendData().m_pInterpreter.get();
+    if (interpreter == nullptr) {
+        LOG_ERR("Work-Demand TFLM interpreter pointer is null");
+        return false;
+    }
+
+    const TfLiteTensor* input = interpreter->input(0);
+    if (input == nullptr || input->type != kTfLiteFloat32 ||
+        input->bytes != (1536U * sizeof(float)) || input->dims == nullptr ||
+        input->dims->size != 3 || input->dims->data[0] != 1 ||
+        input->dims->data[1] != 3 || input->dims->data[2] != 512 ||
+        input->data.f == nullptr) {
+        LOG_ERR("Work-Demand input contract is not FP32 [1,3,512]");
+
+--- E. Any application source that constructs or calls the two models ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:31:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:32:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:44:using PolyUModel1 = arm::app::fwk::tflm::PolyUModel1;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:168:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:169:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:359:    PolyUModel1& model,
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:416:static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:483:        LOG_INF("HEATSTROKE_DIAG: entering TFLM RunInference()");
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:485:        const bool inferenceOk = model.RunInference();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:490:            LOG_ERR("TFLM RunInference() returned false for slot %u",
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:542:        LOG_INF("TFLM RunInference: SUCCESS; elapsed=%u ms",
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:595:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:597:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:627:    LOG_INF("Timing scope: TFLM RunInference() only");
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:630:    WorkDemandRunner workDemandRunner;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:666:        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:675:    // Each timed sample measures only RunInference().
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:679:        if (!workDemandRunner.RunOnce(slot, &wdCycles[i], true)) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc:386:		if (!model.RunInference()) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/PolyUModel1.cc:8:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/PolyUModel1.cc:198:arm::app::fwk::tflm::PolyUModel1::GetOpResolver()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/PolyUModel1.cc:882:bool arm::app::fwk::tflm::PolyUModel1::EnlistOperations()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:1:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:17:LOG_MODULE_REGISTER(WorkDemandRunner);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:464:bool WorkDemandRunner::Init()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:550:bool WorkDemandRunner::RunOnce(const std::size_t sampleIndex, std::uint32_t* inferenceCycles, const bool quiet)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:582:    const bool inferenceOk = m_model.RunInference();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:590:        LOG_ERR("Work-Demand RunInference failed on vector %u",
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:729:std::size_t WorkDemandRunner::GetVectorCount() const noexcept
+
+--- F. ELF model and call-path symbols ---
+8001bb07 00000004 T WorkDemandModel::GetOpResolver()
+8001bb3f 00000004 T WorkDemandRunner::GetVectorCount() const
+80022ed8 00000008 R log_const_MainLoop
+80022ef0 00000008 R log_const_WorkDemandRunner
+80005921 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80005919 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+800054e5 00000014 W WorkDemandModel::~WorkDemandModel()
+800054e5 00000014 W WorkDemandModel::~WorkDemandModel()
+8001bb0b 00000016 W WorkDemandModel::~WorkDemandModel()
+80020855 0000001c T arm::app::fwk::tflm::TflmModel::RunInference()
+8002320c 00000058 R vtable for WorkDemandModel
+80005339 000001ac T WorkDemandModel::EnlistOperations()
+80005721 000001f8 T WorkDemandRunner::Init()
+80004df1 0000049c T MainLoop()
+80001c39 00000960 T WorkDemandRunner::RunOnce(unsigned int, unsigned int*, bool)
+c0000000 00a83360 r arm::app::polyu_heatstroke::nn_model
+
+--- G. Raw ELF symbols for disassembly ---
+log_const_MainLoop
+_Z8MainLoopv
+_ZN16WorkDemandRunner4InitEv
+_ZN16WorkDemandRunner7RunOnceEjPjb
+
+DISASSEMBLY_SYMBOL=log_const_MainLoop
+
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+DISASSEMBLY_SYMBOL=_Z8MainLoopv
+
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+DISASSEMBLY_SYMBOL=_ZN16WorkDemandRunner4InitEv
+
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+DISASSEMBLY_SYMBOL=_ZN16WorkDemandRunner7RunOnceEjPjb
+
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+--- H. Generated model source files inside build tree ---
+66484423 bytes /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/generated/src/vela_e8_hp_u55_256_20261117.tflite.cc
+
+############################################################
+APPLICATION 2
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+BUILD=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+############################################################
+
+--- A. Relevant application source files ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/include/PolyUModel1.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/PolyUModel1.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/include/WorkDemandModel.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/include/WorkDemandRunner.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandModel.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+--- B. All model / inference / runner call references ---
+
+--- C. MainLoop source around model initialization ---
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc
+        const unsigned int psiMcuClass = SmokeArgMax4(psi);
+
+        LOG_INF("TFLM RunInference: SUCCESS; elapsed=%u ms",
+                static_cast<unsigned int>(elapsedMs));
+        LOG_INF("RPE reference micro: [%d,%d,%d,%d]",
+                SmokeFloatToMicro(rpeRef[0]), SmokeFloatToMicro(rpeRef[1]),
+                SmokeFloatToMicro(rpeRef[2]), SmokeFloatToMicro(rpeRef[3]));
+        LOG_INF("RPE MCU micro:       [%d,%d,%d,%d]",
+                SmokeFloatToMicro(rpe[0]), SmokeFloatToMicro(rpe[1]),
+                SmokeFloatToMicro(rpe[2]), SmokeFloatToMicro(rpe[3]));
+        LOG_INF("PSI reference micro: [%d,%d,%d,%d]",
+                SmokeFloatToMicro(psiRef[0]), SmokeFloatToMicro(psiRef[1]),
+                SmokeFloatToMicro(psiRef[2]), SmokeFloatToMicro(psiRef[3]));
+        LOG_INF("PSI MCU micro:       [%d,%d,%d,%d]",
+                SmokeFloatToMicro(psi[0]), SmokeFloatToMicro(psi[1]),
+                SmokeFloatToMicro(psi[2]), SmokeFloatToMicro(psi[3]));
+        LOG_INF("RPE max/mean abs error micro: %d / %d",
+                SmokeFloatToMicro(rpeMaxError), SmokeFloatToMicro(rpeMeanError));
+        LOG_INF("PSI max/mean abs error micro: %d / %d",
+                SmokeFloatToMicro(psiMaxError), SmokeFloatToMicro(psiMeanError));
+        LOG_INF("RPE class reference=%u MCU=%u match=%s",
+                rpeRefClass, rpeMcuClass,
+                rpeRefClass == rpeMcuClass ? "yes" : "no");
+        LOG_INF("PSI class reference=%u MCU=%u match=%s",
+                psiRefClass, psiMcuClass,
+                psiRefClass == psiMcuClass ? "yes" : "no");
+        LOG_INF("RPE ground-truth=%u predicted=%u",
+                static_cast<unsigned int>(sample.rpe_label), rpeMcuClass);
+        LOG_INF("PSI ground-truth=%u predicted=%u",
+                static_cast<unsigned int>(sample.psi_label), psiMcuClass);
+        LOG_INF("Activation arena capacity: %u bytes",
+                static_cast<unsigned int>(model.GetComputeBuffer().size));
+        LOG_INF("Model buffer size: %u bytes",
+                static_cast<unsigned int>(model.GetModelBuffer().size));
+        LOG_INF("=== SAMPLE %u COMPLETE ===", static_cast<unsigned int>(slot));
+    }
+
+    LOG_INF("=== THREE-SAMPLE HEATSTROKE INFERENCE COMPLETE ===");
+    return true;
+}
+
+void MainLoop()
+{
+    printk("HP_BOOT_TRACE: MainLoop entered\r\n");
+    por_boot = true;
+    k_sem_init(&button_wait_sem, 0, 1);
+
+    printk("HP_BOOT_TRACE: before configure_lpgpio\r\n");
+    const int lpgpioRet = configure_lpgpio();
+    printk("HP_BOOT_TRACE: configure_lpgpio returned %d\r\n", lpgpioRet);
+    if (lpgpioRet) {
+        LOG_WRN("LPGPIO setup failed (%d); continuing without button input for this benchmark", lpgpioRet);
+    }
+
+    const uint8_t* modelPointer =
+        arm::app::polyu_heatstroke::GetModelPointer();
+    const size_t modelLength =
+        arm::app::polyu_heatstroke::GetModelLen();
+    printk("HP_BOOT_TRACE: model pointer=%p length=%u\r\n",
+           static_cast<const void*>(modelPointer),
+           static_cast<unsigned int>(modelLength));
+
+    if (modelPointer == nullptr || modelLength == 0U) {
+        LOG_ERR("Combined heat-stress model pointer or length is invalid");
+        return;
+    }
+
+    LOG_INF("=====================");
+    LOG_INF("Combined model pointer: %p",
+            static_cast<const void*>(modelPointer));
+    LOG_INF("Combined model size: %u bytes",
+            static_cast<unsigned int>(modelLength));
+
+    // Standalone Work-Demand benchmark: Heat-Stroke model blob is retained in OSPI,
+    // but its interpreter is deliberately not initialised or executed.
+
+    // --------------------------------------------------------
+    // Work-Demand CNN-only latency benchmark.
+    // Heat-Stroke is initialised above to preserve the combined
+    // application memory layout, but no Heat-Stroke inference
+    // is executed in this benchmark.
+    // --------------------------------------------------------
+
+    LOG_INF("============================================================");
+    LOG_INF("WORK-DEMAND FOUR-CNN BENCHMARK START");
+    LOG_INF("Target: E8 RTSS-HP / Ethos-U55-256");
+    LOG_INF("Input: synthetic Work-Demand test vectors");
+    LOG_INF("Timing scope: TFLM RunInference() only");
+    LOG_INF("============================================================");
+
+    WorkDemandRunner workDemandRunner;
+
+    if (!workDemandRunner.Init()) {
+        LOG_ERR("Work-Demand model initialisation failed");
+        return;
+    }
+
+    const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+    if (wdVectorCount == 0U) {
+        LOG_ERR("Work-Demand test vector count is zero");
+        return;
+    }
+
+    constexpr std::size_t kWarmupRuns = 5U;
+    constexpr std::size_t kMeasuredRuns = 50U;
+
+    std::uint32_t wdCycles[kMeasuredRuns]{};
+
+    const std::uint32_t cycleHz = sys_clock_hw_cycles_per_sec();
+    if (cycleHz == 0U) {
+        LOG_ERR("System cycle-counter frequency is zero");
+        return;
+    }
+
+    LOG_INF("WD_BENCH_VECTOR_COUNT=%u",
+            static_cast<unsigned int>(wdVectorCount));
+    LOG_INF("WD_BENCH_WARMUP_RUNS=%u",
+            static_cast<unsigned int>(kWarmupRuns));
+    LOG_INF("WD_BENCH_MEASURED_RUNS=%u",
+            static_cast<unsigned int>(kMeasuredRuns));
+    LOG_INF("WD_BENCH_CYCLE_HZ=%u",
+            static_cast<unsigned int>(cycleHz));
+
+    // Warm-up executions are excluded from the reported statistics.
+    for (std::size_t i = 0U; i < kWarmupRuns; ++i) {
+        const std::size_t slot = i % wdVectorCount;
+        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+            LOG_ERR("Work-Demand warm-up failed at run %u",
+                    static_cast<unsigned int>(i));
+            return;
+        }
+    }
+
+    LOG_INF("WD_BENCH_WARMUP_COMPLETE");
+
+    // Each timed sample measures only RunInference().
+    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+        const std::size_t slot = (kWarmupRuns + i) % wdVectorCount;
+
+        if (!workDemandRunner.RunOnce(slot, &wdCycles[i], true)) {
+            LOG_ERR("Work-Demand measured inference failed at run %u",
+                    static_cast<unsigned int>(i));
+            return;
+        }
+    }
+
+    std::uint64_t totalCycles = 0ULL;
+    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+        totalCycles += wdCycles[i];
+    }
+
+    std::sort(wdCycles, wdCycles + kMeasuredRuns);
+
+    const std::uint32_t minCycles = wdCycles[0U];
+    const std::uint32_t medianCycles = static_cast<std::uint32_t>(
+        (static_cast<std::uint64_t>(wdCycles[24U]) +
+         static_cast<std::uint64_t>(wdCycles[25U])) / 2ULL);
+    const std::uint32_t meanCycles = static_cast<std::uint32_t>(
+        totalCycles / kMeasuredRuns);
+    const std::uint32_t p95Cycles = wdCycles[47U];
+    const std::uint32_t maxCycles = wdCycles[kMeasuredRuns - 1U];
+
+--- D. WorkDemandRunner model setup and inference code ---
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp
+#include "WorkDemandRunner.hpp"
+#include "rf_eval.h"
+#include "BufAttributes.hpp"
+#include "work_demand_test_vectors.hpp"
+
+#include "mlek/fwk/iface/Model.hpp"
+#include "mlek/fwk/tflm/TflmModel.hpp"
+
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+
+LOG_MODULE_REGISTER(WorkDemandRunner);
+
+namespace {
+constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+
+/* Separate from Heat-Stroke's arena: both interpreters stay initialised. */
+static std::uint8_t g_workDemandActivationBuf[ACTIVATION_BUF_SZ]
+    ACTIVATION_BUF_ATTRIBUTE;
+
+int FloatToMicro(const float value)
+{
+    const double scaled = static_cast<double>(value) * 1000000.0;
+    if (scaled > 2147483647.0) return 2147483647;
+    if (scaled < -2147483648.0) return (-2147483647 - 1);
+    return static_cast<int>(scaled >= 0.0 ? scaled + 0.5 : scaled - 0.5);
+}
+
+bool CheckOutputTensor(const TfLiteTensor* tensor, const std::size_t index)
+{
+    if (tensor == nullptr || tensor->type != kTfLiteFloat32 ||
+        tensor->bytes != (2U * sizeof(float)) || tensor->dims == nullptr ||
+        tensor->dims->size != 2 || tensor->dims->data[0] != 1 ||
+        tensor->dims->data[1] != 2 || tensor->data.f == nullptr) {
+        LOG_ERR("Work-Demand output[%u] is not FP32 [1,2]",
+                static_cast<unsigned int>(index));
+        return false;
+    }
+    return true;
+}
+} // namespace
+
+
+namespace {
+
+static_assert(WD_RF_F32_FEATURE_COUNT == 8,
+              "Work-Demand RF must use exactly eight features");
+
+constexpr std::uint32_t kWdWarmupRuns = 5U;
+
+    LOG_INF("============================================================");
+    LOG_INF("WORK-DEMAND COMPLETE CNN + RF PIPELINE TIMING");
+    LOG_INF("WD_PIPELINE_VECTOR_COUNT=7");
+    LOG_INF("WD_PIPELINE_WARMUP_RUNS=5");
+    LOG_INF("WD_PIPELINE_MEASURED_RUNS=50");
+    LOG_INF("WD_PIPELINE_CLOCK_HZ=%u",
+            static_cast<unsigned int>(
+                CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC));
+
+    WdPrintStats("INPUT_PREP", g_wdSamples.inputPrep);
+    WdPrintStats("CNN", g_wdSamples.cnn);
+    WdPrintStats("CASCADE", g_wdSamples.cascade);
+    WdPrintStats("TEMPORAL", g_wdSamples.temporal);
+    WdPrintStats("RF", g_wdSamples.rf);
+    WdPrintStats("STATE", g_wdSamples.state);
+    WdPrintStats("PIPELINE_TOTAL", g_wdSamples.total);
+
+    LOG_INF("WD_RF_RESULT hrr_milli=%d demand_level=%u",
+            static_cast<int>(std::lround(
+                static_cast<double>(g_wdLastHrr) * 1000.0)),
+            static_cast<unsigned int>(g_wdLastLevel));
+
+    LOG_INF("WD_PIPELINE_SCOPE=RESET_INPUT_COPY_CNN_SOFTMAX_CASCADE_TEMPORAL_RF_STATE_UPDATE");
+    LOG_INF("WD_PIPELINE_INPUT=SYNTHETIC_TEST_VECTORS");
+    LOG_INF("WD_RF_IMPLEMENTATION=100_TREE_FP32_CPU");
+    LOG_INF("WD_PIPELINE_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+    LOG_INF("WD_PIPELINE_PASS");
+    LOG_INF("============================================================");
+}
+
+} // namespace
+
+
+bool WorkDemandRunner::Init()
+{
+    const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+        kWorkDemandModelXipAddress);
+
+    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+        std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+        LOG_ERR("Work-Demand OSPI1 model pointer/FlatBuffer identifier invalid at 0x%08x",
+                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+        return false;
+    }
+
+
+    constexpr std::uintptr_t kSram0Begin = 0x02000000UL;
+    constexpr std::uintptr_t kSram0End   = 0x02400000UL;
+
+    const std::uintptr_t arenaAddress =
+        reinterpret_cast<std::uintptr_t>(g_workDemandActivationBuf);
+
+    if (arenaAddress < kSram0Begin ||
+        arenaAddress >= kSram0End ||
+        sizeof(g_workDemandActivationBuf) > (kSram0End - arenaAddress)) {
+        LOG_ERR("Work-Demand activation buffer outside SRAM0: addr=0x%08x size=%u",
+                static_cast<unsigned int>(arenaAddress),
+                static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+        return false;
+    }
+
+    LOG_INF("WD_ACTIVATION_SRAM0_PASS addr=0x%08x size=%u",
+            static_cast<unsigned int>(arenaAddress),
+            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+
+    arm::app::fwk::iface::MemoryRegion modelMem{
+        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+    arm::app::fwk::iface::MemoryRegion computeMem{
+        g_workDemandActivationBuf, sizeof(g_workDemandActivationBuf)};
+
+    LOG_INF("Initialising Work-Demand model at 0x%08x, length=%u",
+            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+            static_cast<unsigned int>(kWorkDemandModelBytes));
+    LOG_INF("Work-Demand arena=%p bytes=%u",
+            static_cast<void*>(g_workDemandActivationBuf),
+            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+
+    if (!m_model.Init(computeMem, modelMem)) {
+        LOG_ERR("Work-Demand TFLM model.Init() failed");
+        return false;
+    }
+    if (!m_model.ContainsEthosUOperator()) {
+        LOG_ERR("Work-Demand model has no Ethos-U operator");
+        return false;
+    }
+    if (m_model.GetNumInputs() != 1U || m_model.GetNumOutputs() != 4U) {
+        LOG_ERR("Work-Demand I/O count mismatch: inputs=%u outputs=%u",
+                static_cast<unsigned int>(m_model.GetNumInputs()),
+                static_cast<unsigned int>(m_model.GetNumOutputs()));
+        return false;
+    }
+
+    auto* interpreter = m_model.GetBackendData().m_pInterpreter.get();
+    if (interpreter == nullptr) {
+        LOG_ERR("Work-Demand TFLM interpreter pointer is null");
+        return false;
+    }
+
+    const TfLiteTensor* input = interpreter->input(0);
+    if (input == nullptr || input->type != kTfLiteFloat32 ||
+        input->bytes != (1536U * sizeof(float)) || input->dims == nullptr ||
+        input->dims->size != 3 || input->dims->data[0] != 1 ||
+        input->dims->data[1] != 3 || input->dims->data[2] != 512 ||
+        input->data.f == nullptr) {
+        LOG_ERR("Work-Demand input contract is not FP32 [1,3,512]");
+
+--- E. Any application source that constructs or calls the two models ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:31:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:32:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:44:using PolyUModel1 = arm::app::fwk::tflm::PolyUModel1;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:168:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:169:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:359:    PolyUModel1& model,
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:416:static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:483:        LOG_INF("HEATSTROKE_DIAG: entering TFLM RunInference()");
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:485:        const bool inferenceOk = model.RunInference();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:490:            LOG_ERR("TFLM RunInference() returned false for slot %u",
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:542:        LOG_INF("TFLM RunInference: SUCCESS; elapsed=%u ms",
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:595:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:597:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:627:    LOG_INF("Timing scope: TFLM RunInference() only");
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:630:    WorkDemandRunner workDemandRunner;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:666:        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:675:    // Each timed sample measures only RunInference().
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:679:        if (!workDemandRunner.RunOnce(slot, &wdCycles[i], true)) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc:386:		if (!model.RunInference()) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/PolyUModel1.cc:8:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/PolyUModel1.cc:198:arm::app::fwk::tflm::PolyUModel1::GetOpResolver()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/PolyUModel1.cc:882:bool arm::app::fwk::tflm::PolyUModel1::EnlistOperations()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:1:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:17:LOG_MODULE_REGISTER(WorkDemandRunner);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:464:bool WorkDemandRunner::Init()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:550:bool WorkDemandRunner::RunOnce(const std::size_t sampleIndex, std::uint32_t* inferenceCycles, const bool quiet)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:582:    const bool inferenceOk = m_model.RunInference();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:590:        LOG_ERR("Work-Demand RunInference failed on vector %u",
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:729:std::size_t WorkDemandRunner::GetVectorCount() const noexcept
+
+--- F. ELF model and call-path symbols ---
+8021bbbf 00000004 T WorkDemandModel::GetOpResolver()
+8021bbf7 00000004 T WorkDemandRunner::GetVectorCount() const
+80222fbc 00000008 R log_const_MainLoop
+80222fd4 00000008 R log_const_WorkDemandRunner
+802059d9 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+802059d1 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+80205631 00000014 W WorkDemandModel::~WorkDemandModel()
+80205631 00000014 W WorkDemandModel::~WorkDemandModel()
+8021bbc3 00000016 W WorkDemandModel::~WorkDemandModel()
+80220929 0000001c T arm::app::fwk::tflm::TflmModel::RunInference()
+8022331c 00000058 R vtable for WorkDemandModel
+80205485 000001ac T WorkDemandModel::EnlistOperations()
+80205741 000001f8 T WorkDemandRunner::Init()
+80201bc9 000004a8 T MainLoop()
+80202219 00000968 T WorkDemandRunner::RunOnce(unsigned int, unsigned int*, bool)
+c0000000 00a83f20 r arm::app::polyu_heatstroke::nn_model
+
+--- G. Raw ELF symbols for disassembly ---
+log_const_MainLoop
+_Z8MainLoopv
+_ZN16WorkDemandRunner4InitEv
+_ZN16WorkDemandRunner7RunOnceEjPjb
+
+DISASSEMBLY_SYMBOL=log_const_MainLoop
+
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+DISASSEMBLY_SYMBOL=_Z8MainLoopv
+
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+DISASSEMBLY_SYMBOL=_ZN16WorkDemandRunner4InitEv
+
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+DISASSEMBLY_SYMBOL=_ZN16WorkDemandRunner7RunOnceEjPjb
+
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+--- H. Generated model source files inside build tree ---
+66502616 bytes /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/generated/src/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+
+############################################################
+APPLICATION 3
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815
+BUILD=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+############################################################
+
+--- A. Relevant application source files ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/include/PolyUModel1.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/PolyUModel1.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/include/WorkDemandModel.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/include/WorkDemandRunner.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandModel.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+--- B. All model / inference / runner call references ---
+
+--- C. MainLoop source around model initialization ---
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc
+        const unsigned int psiMcuClass = SmokeArgMax4(psi);
+
+        LOG_INF("TFLM RunInference: SUCCESS; elapsed=%u ms",
+                static_cast<unsigned int>(elapsedMs));
+        LOG_INF("RPE reference micro: [%d,%d,%d,%d]",
+                SmokeFloatToMicro(rpeRef[0]), SmokeFloatToMicro(rpeRef[1]),
+                SmokeFloatToMicro(rpeRef[2]), SmokeFloatToMicro(rpeRef[3]));
+        LOG_INF("RPE MCU micro:       [%d,%d,%d,%d]",
+                SmokeFloatToMicro(rpe[0]), SmokeFloatToMicro(rpe[1]),
+                SmokeFloatToMicro(rpe[2]), SmokeFloatToMicro(rpe[3]));
+        LOG_INF("PSI reference micro: [%d,%d,%d,%d]",
+                SmokeFloatToMicro(psiRef[0]), SmokeFloatToMicro(psiRef[1]),
+                SmokeFloatToMicro(psiRef[2]), SmokeFloatToMicro(psiRef[3]));
+        LOG_INF("PSI MCU micro:       [%d,%d,%d,%d]",
+                SmokeFloatToMicro(psi[0]), SmokeFloatToMicro(psi[1]),
+                SmokeFloatToMicro(psi[2]), SmokeFloatToMicro(psi[3]));
+        LOG_INF("RPE max/mean abs error micro: %d / %d",
+                SmokeFloatToMicro(rpeMaxError), SmokeFloatToMicro(rpeMeanError));
+        LOG_INF("PSI max/mean abs error micro: %d / %d",
+                SmokeFloatToMicro(psiMaxError), SmokeFloatToMicro(psiMeanError));
+        LOG_INF("RPE class reference=%u MCU=%u match=%s",
+                rpeRefClass, rpeMcuClass,
+                rpeRefClass == rpeMcuClass ? "yes" : "no");
+        LOG_INF("PSI class reference=%u MCU=%u match=%s",
+                psiRefClass, psiMcuClass,
+                psiRefClass == psiMcuClass ? "yes" : "no");
+        LOG_INF("RPE ground-truth=%u predicted=%u",
+                static_cast<unsigned int>(sample.rpe_label), rpeMcuClass);
+        LOG_INF("PSI ground-truth=%u predicted=%u",
+                static_cast<unsigned int>(sample.psi_label), psiMcuClass);
+        LOG_INF("Activation arena capacity: %u bytes",
+                static_cast<unsigned int>(model.GetComputeBuffer().size));
+        LOG_INF("Model buffer size: %u bytes",
+                static_cast<unsigned int>(model.GetModelBuffer().size));
+        LOG_INF("=== SAMPLE %u COMPLETE ===", static_cast<unsigned int>(slot));
+    }
+
+    LOG_INF("=== THREE-SAMPLE HEATSTROKE INFERENCE COMPLETE ===");
+    return true;
+}
+
+void MainLoop()
+{
+    printk("HP_BOOT_TRACE: MainLoop entered\r\n");
+    por_boot = true;
+    k_sem_init(&button_wait_sem, 0, 1);
+
+    printk("HP_BOOT_TRACE: before configure_lpgpio\r\n");
+    const int lpgpioRet = configure_lpgpio();
+    printk("HP_BOOT_TRACE: configure_lpgpio returned %d\r\n", lpgpioRet);
+    if (lpgpioRet) {
+        LOG_WRN("LPGPIO setup failed (%d); continuing without button input for this benchmark", lpgpioRet);
+    }
+
+    const uint8_t* modelPointer =
+        arm::app::polyu_heatstroke::GetModelPointer();
+    const size_t modelLength =
+        arm::app::polyu_heatstroke::GetModelLen();
+    printk("HP_BOOT_TRACE: model pointer=%p length=%u\r\n",
+           static_cast<const void*>(modelPointer),
+           static_cast<unsigned int>(modelLength));
+
+    if (modelPointer == nullptr || modelLength == 0U) {
+        LOG_ERR("Combined heat-stress model pointer or length is invalid");
+        return;
+    }
+
+    LOG_INF("=====================");
+    LOG_INF("Combined model pointer: %p",
+            static_cast<const void*>(modelPointer));
+    LOG_INF("Combined model size: %u bytes",
+            static_cast<unsigned int>(modelLength));
+
+    // Standalone Work-Demand benchmark: Heat-Stroke model blob is retained in OSPI,
+    // but its interpreter is deliberately not initialised or executed.
+
+    // --------------------------------------------------------
+    // Work-Demand CNN-only latency benchmark.
+    // Heat-Stroke is initialised above to preserve the combined
+    // application memory layout, but no Heat-Stroke inference
+    // is executed in this benchmark.
+    // --------------------------------------------------------
+
+    LOG_INF("============================================================");
+    LOG_INF("WORK-DEMAND FOUR-CNN BENCHMARK START");
+    LOG_INF("Target: E8 RTSS-HP / Ethos-U55-256");
+    LOG_INF("Input: synthetic Work-Demand test vectors");
+    LOG_INF("Timing scope: TFLM RunInference() only");
+    LOG_INF("============================================================");
+
+    WorkDemandRunner workDemandRunner;
+
+    if (!workDemandRunner.Init()) {
+        LOG_ERR("Work-Demand model initialisation failed");
+        return;
+    }
+
+    const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+    if (wdVectorCount == 0U) {
+        LOG_ERR("Work-Demand test vector count is zero");
+        return;
+    }
+
+    constexpr std::size_t kWarmupRuns = 5U;
+    constexpr std::size_t kMeasuredRuns = 50U;
+
+    std::uint32_t wdCycles[kMeasuredRuns]{};
+
+    const std::uint32_t cycleHz = sys_clock_hw_cycles_per_sec();
+    if (cycleHz == 0U) {
+        LOG_ERR("System cycle-counter frequency is zero");
+        return;
+    }
+
+    LOG_INF("WD_BENCH_VECTOR_COUNT=%u",
+            static_cast<unsigned int>(wdVectorCount));
+    LOG_INF("WD_BENCH_WARMUP_RUNS=%u",
+            static_cast<unsigned int>(kWarmupRuns));
+    LOG_INF("WD_BENCH_MEASURED_RUNS=%u",
+            static_cast<unsigned int>(kMeasuredRuns));
+    LOG_INF("WD_BENCH_CYCLE_HZ=%u",
+            static_cast<unsigned int>(cycleHz));
+
+    // Warm-up executions are excluded from the reported statistics.
+    for (std::size_t i = 0U; i < kWarmupRuns; ++i) {
+        const std::size_t slot = i % wdVectorCount;
+        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+            LOG_ERR("Work-Demand warm-up failed at run %u",
+                    static_cast<unsigned int>(i));
+            return;
+        }
+    }
+
+    LOG_INF("WD_BENCH_WARMUP_COMPLETE");
+
+    // Each timed sample measures only RunInference().
+    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+        const std::size_t slot = (kWarmupRuns + i) % wdVectorCount;
+
+        if (!workDemandRunner.RunOnce(slot, &wdCycles[i], true)) {
+            LOG_ERR("Work-Demand measured inference failed at run %u",
+                    static_cast<unsigned int>(i));
+            return;
+        }
+    }
+
+    std::uint64_t totalCycles = 0ULL;
+    for (std::size_t i = 0U; i < kMeasuredRuns; ++i) {
+        totalCycles += wdCycles[i];
+    }
+
+    std::sort(wdCycles, wdCycles + kMeasuredRuns);
+
+    const std::uint32_t minCycles = wdCycles[0U];
+    const std::uint32_t medianCycles = static_cast<std::uint32_t>(
+        (static_cast<std::uint64_t>(wdCycles[24U]) +
+         static_cast<std::uint64_t>(wdCycles[25U])) / 2ULL);
+    const std::uint32_t meanCycles = static_cast<std::uint32_t>(
+        totalCycles / kMeasuredRuns);
+    const std::uint32_t p95Cycles = wdCycles[47U];
+    const std::uint32_t maxCycles = wdCycles[kMeasuredRuns - 1U];
+
+--- D. WorkDemandRunner model setup and inference code ---
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp
+#include "WorkDemandRunner.hpp"
+#include "rf_eval.h"
+#include "BufAttributes.hpp"
+#include "work_demand_test_vectors.hpp"
+
+#include "mlek/fwk/iface/Model.hpp"
+#include "mlek/fwk/tflm/TflmModel.hpp"
+
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+
+LOG_MODULE_REGISTER(WorkDemandRunner);
+
+namespace {
+constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+
+/* Separate from Heat-Stroke's arena: both interpreters stay initialised. */
+static std::uint8_t g_workDemandActivationBuf[ACTIVATION_BUF_SZ]
+    ACTIVATION_BUF_ATTRIBUTE;
+
+int FloatToMicro(const float value)
+{
+    const double scaled = static_cast<double>(value) * 1000000.0;
+    if (scaled > 2147483647.0) return 2147483647;
+    if (scaled < -2147483648.0) return (-2147483647 - 1);
+    return static_cast<int>(scaled >= 0.0 ? scaled + 0.5 : scaled - 0.5);
+}
+
+bool CheckOutputTensor(const TfLiteTensor* tensor, const std::size_t index)
+{
+    if (tensor == nullptr || tensor->type != kTfLiteFloat32 ||
+        tensor->bytes != (2U * sizeof(float)) || tensor->dims == nullptr ||
+        tensor->dims->size != 2 || tensor->dims->data[0] != 1 ||
+        tensor->dims->data[1] != 2 || tensor->data.f == nullptr) {
+        LOG_ERR("Work-Demand output[%u] is not FP32 [1,2]",
+                static_cast<unsigned int>(index));
+        return false;
+    }
+    return true;
+}
+} // namespace
+
+
+namespace {
+
+static_assert(WD_RF_F32_FEATURE_COUNT == 8,
+              "Work-Demand RF must use exactly eight features");
+
+constexpr std::uint32_t kWdWarmupRuns = 5U;
+
+    LOG_INF("============================================================");
+    LOG_INF("WORK-DEMAND COMPLETE CNN + RF PIPELINE TIMING");
+    LOG_INF("WD_PIPELINE_VECTOR_COUNT=7");
+    LOG_INF("WD_PIPELINE_WARMUP_RUNS=5");
+    LOG_INF("WD_PIPELINE_MEASURED_RUNS=50");
+    LOG_INF("WD_PIPELINE_CLOCK_HZ=%u",
+            static_cast<unsigned int>(
+                CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC));
+
+    WdPrintStats("INPUT_PREP", g_wdSamples.inputPrep);
+    WdPrintStats("CNN", g_wdSamples.cnn);
+    WdPrintStats("CASCADE", g_wdSamples.cascade);
+    WdPrintStats("TEMPORAL", g_wdSamples.temporal);
+    WdPrintStats("RF", g_wdSamples.rf);
+    WdPrintStats("STATE", g_wdSamples.state);
+    WdPrintStats("PIPELINE_TOTAL", g_wdSamples.total);
+
+    LOG_INF("WD_RF_RESULT hrr_milli=%d demand_level=%u",
+            static_cast<int>(std::lround(
+                static_cast<double>(g_wdLastHrr) * 1000.0)),
+            static_cast<unsigned int>(g_wdLastLevel));
+
+    LOG_INF("WD_PIPELINE_SCOPE=RESET_INPUT_COPY_CNN_SOFTMAX_CASCADE_TEMPORAL_RF_STATE_UPDATE");
+    LOG_INF("WD_PIPELINE_INPUT=SYNTHETIC_TEST_VECTORS");
+    LOG_INF("WD_RF_IMPLEMENTATION=100_TREE_FP32_CPU");
+    LOG_INF("WD_PIPELINE_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+    LOG_INF("WD_PIPELINE_PASS");
+    LOG_INF("============================================================");
+}
+
+} // namespace
+
+
+bool WorkDemandRunner::Init()
+{
+    const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+        kWorkDemandModelXipAddress);
+
+    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+        std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+        LOG_ERR("Work-Demand OSPI1 model pointer/FlatBuffer identifier invalid at 0x%08x",
+                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+        return false;
+    }
+
+
+    constexpr std::uintptr_t kSram0Begin = 0x02000000UL;
+    constexpr std::uintptr_t kSram0End   = 0x02400000UL;
+
+    const std::uintptr_t arenaAddress =
+        reinterpret_cast<std::uintptr_t>(g_workDemandActivationBuf);
+
+    if (arenaAddress < kSram0Begin ||
+        arenaAddress >= kSram0End ||
+        sizeof(g_workDemandActivationBuf) > (kSram0End - arenaAddress)) {
+        LOG_ERR("Work-Demand activation buffer outside SRAM0: addr=0x%08x size=%u",
+                static_cast<unsigned int>(arenaAddress),
+                static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+        return false;
+    }
+
+    LOG_INF("WD_ACTIVATION_SRAM0_PASS addr=0x%08x size=%u",
+            static_cast<unsigned int>(arenaAddress),
+            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+
+    arm::app::fwk::iface::MemoryRegion modelMem{
+        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+    arm::app::fwk::iface::MemoryRegion computeMem{
+        g_workDemandActivationBuf, sizeof(g_workDemandActivationBuf)};
+
+    LOG_INF("Initialising Work-Demand model at 0x%08x, length=%u",
+            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+            static_cast<unsigned int>(kWorkDemandModelBytes));
+    LOG_INF("Work-Demand arena=%p bytes=%u",
+            static_cast<void*>(g_workDemandActivationBuf),
+            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+
+    if (!m_model.Init(computeMem, modelMem)) {
+        LOG_ERR("Work-Demand TFLM model.Init() failed");
+        return false;
+    }
+    if (!m_model.ContainsEthosUOperator()) {
+        LOG_ERR("Work-Demand model has no Ethos-U operator");
+        return false;
+    }
+    if (m_model.GetNumInputs() != 1U || m_model.GetNumOutputs() != 4U) {
+        LOG_ERR("Work-Demand I/O count mismatch: inputs=%u outputs=%u",
+                static_cast<unsigned int>(m_model.GetNumInputs()),
+                static_cast<unsigned int>(m_model.GetNumOutputs()));
+        return false;
+    }
+
+    auto* interpreter = m_model.GetBackendData().m_pInterpreter.get();
+    if (interpreter == nullptr) {
+        LOG_ERR("Work-Demand TFLM interpreter pointer is null");
+        return false;
+    }
+
+    const TfLiteTensor* input = interpreter->input(0);
+    if (input == nullptr || input->type != kTfLiteFloat32 ||
+        input->bytes != (1536U * sizeof(float)) || input->dims == nullptr ||
+        input->dims->size != 3 || input->dims->data[0] != 1 ||
+        input->dims->data[1] != 3 || input->dims->data[2] != 512 ||
+        input->data.f == nullptr) {
+        LOG_ERR("Work-Demand input contract is not FP32 [1,3,512]");
+
+--- E. Any application source that constructs or calls the two models ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:31:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:32:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:44:using PolyUModel1 = arm::app::fwk::tflm::PolyUModel1;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:168:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:169:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:359:    PolyUModel1& model,
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:416:static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:483:        LOG_INF("HEATSTROKE_DIAG: entering TFLM RunInference()");
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:485:        const bool inferenceOk = model.RunInference();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:490:            LOG_ERR("TFLM RunInference() returned false for slot %u",
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:542:        LOG_INF("TFLM RunInference: SUCCESS; elapsed=%u ms",
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:595:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:597:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:627:    LOG_INF("Timing scope: TFLM RunInference() only");
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:630:    WorkDemandRunner workDemandRunner;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:666:        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:675:    // Each timed sample measures only RunInference().
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:679:        if (!workDemandRunner.RunOnce(slot, &wdCycles[i], true)) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/UseCaseHandlerTflm.cc:386:		if (!model.RunInference()) {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/PolyUModel1.cc:8:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/PolyUModel1.cc:198:arm::app::fwk::tflm::PolyUModel1::GetOpResolver()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/PolyUModel1.cc:882:bool arm::app::fwk::tflm::PolyUModel1::EnlistOperations()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:1:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:17:LOG_MODULE_REGISTER(WorkDemandRunner);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:464:bool WorkDemandRunner::Init()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:550:bool WorkDemandRunner::RunOnce(const std::size_t sampleIndex, std::uint32_t* inferenceCycles, const bool quiet)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:582:    const bool inferenceOk = m_model.RunInference();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:590:        LOG_ERR("Work-Demand RunInference failed on vector %u",
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:729:std::size_t WorkDemandRunner::GetVectorCount() const noexcept
+
+--- F. ELF model and call-path symbols ---
+8021c3eb 00000004 T WorkDemandModel::GetOpResolver()
+8021c423 00000004 T WorkDemandRunner::GetVectorCount() const
+802239b0 00000008 R log_const_MainLoop
+802239c8 00000008 R log_const_WorkDemandRunner
+80205a9d 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80205a95 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+80205631 00000014 W WorkDemandModel::~WorkDemandModel()
+80205631 00000014 W WorkDemandModel::~WorkDemandModel()
+8021c3ef 00000016 W WorkDemandModel::~WorkDemandModel()
+802212ed 0000001c T arm::app::fwk::tflm::TflmModel::RunInference()
+80223d14 00000058 R vtable for WorkDemandModel
+80205485 000001ac T WorkDemandModel::EnlistOperations()
+80205741 000001f8 T WorkDemandRunner::Init()
+80201bc9 000004a8 T MainLoop()
+80202219 00000968 T WorkDemandRunner::RunOnce(unsigned int, unsigned int*, bool)
+c0000000 00a83f20 r arm::app::polyu_heatstroke::nn_model
+
+--- G. Raw ELF symbols for disassembly ---
+log_const_MainLoop
+_Z8MainLoopv
+_ZN16WorkDemandRunner4InitEv
+_ZN16WorkDemandRunner7RunOnceEjPjb
+
+DISASSEMBLY_SYMBOL=log_const_MainLoop
+
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+DISASSEMBLY_SYMBOL=_Z8MainLoopv
+
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+DISASSEMBLY_SYMBOL=_ZN16WorkDemandRunner4InitEv
+
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+DISASSEMBLY_SYMBOL=_ZN16WorkDemandRunner7RunOnceEjPjb
+
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+--- H. Generated model source files inside build tree ---
+66502616 bytes /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/generated/src/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+
+============================================================
+FINAL MODEL REGION CROSS-CHECK
+============================================================
+
+BUILD=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+c0a83360 B __OSPI1_end
+c0a83360 A __OSPI1_load_start
+00000000 A __OSPI1_size
+c0a83360 B __OSPI1_start
+80005921 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80005919 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 00a83360 r arm::app::polyu_heatstroke::nn_model
+23334: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23335: .alif_extflash_OSPI1
+23337: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+26607:                0x00000000c0a83360                __OSPI1_start = .
+26610:                0x00000000c0a83360                __OSPI1_end = .
+26611:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+
+BUILD=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+c0a83f20 B __OSPI1_end
+c0a83f20 A __OSPI1_load_start
+00000000 A __OSPI1_size
+c0a83f20 B __OSPI1_start
+802059d9 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+802059d1 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 00a83f20 r arm::app::polyu_heatstroke::nn_model
+23370: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23371: .alif_extflash_OSPI1
+23373: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+26655:                0x00000000c0a83f20                __OSPI1_start = .
+26658:                0x00000000c0a83f20                __OSPI1_end = .
+26659:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+
+BUILD=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+c0a83f20 B __OSPI1_end
+c0a83f20 A __OSPI1_load_start
+00000000 A __OSPI1_size
+c0a83f20 B __OSPI1_start
+80205a9d 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80205a95 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 00a83f20 r arm::app::polyu_heatstroke::nn_model
+23445: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23446: .alif_extflash_OSPI1
+23448: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+26744:                0x00000000c0a83f20                __OSPI1_start = .
+26747:                0x00000000c0a83f20                __OSPI1_end = .
+26748:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+
+============================================================
+AUDIT COMPLETE
+NO BUILD PERFORMED
+NO SOURCE MODIFIED
+NO FLASHING OR ERASING PERFORMED
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/ospi_work_demand_model_callpath_20270102_115523.log
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

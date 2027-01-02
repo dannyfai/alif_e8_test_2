@@ -1,0 +1,81 @@
+﻿**********************
+Windows PowerShell 轉譯開始
+開始時間: 20270102212049
+使用者名稱: WOGO-PC01\User
+RunAs 使用者: WOGO-PC01\User
+設定名稱: 
+電腦: WOGO-PC01 (Microsoft Windows NT 10.0.26300.0)
+主應用程式: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+處理序識別碼: 5072
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+============================================================
+HP DIAGNOSTIC IMAGE - SSH/SCP RECOVERY
+TIME=20270102_212049
+NO TARGET CONNECTION - NO FLASH - NO ERASE - NO OSPI
+============================================================
+SSH_EXE=C:\WINDOWS\System32\OpenSSH\ssh.exe
+SCP_EXE=C:\WINDOWS\System32\OpenSSH\scp.exe
+ssh.exe : OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+位於 線路:43 字元:9
++         & $SshCommand.Source -V 2>&1
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (OpenSSH_for_Win... LibreSSL 3.8.2:Stri
+   ng) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+scp.exe : C:\WINDOWS\System32\OpenSSH\scp.exe: unknown option -- V
+位於 線路:44 字元:9
++         & $ScpCommand.Source -V 2>&1
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\WINDOWS\Syst...own option -- V:Stri
+   ng) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+usage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]
+           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]
+           [-P port] [-S program] [-X sftp_option] source ... target
+
+
+[1] TESTING SSH CONNECTION AND REMOTE FILES
+PS C:\app-release-exec> 終止錯誤(out-file): "由於另一個處理序正在使用檔案 'C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recovery_20270102_212049.log'，所以無法存取該檔案。"
+out-file : 由於另一個處理序正在使用檔案 'C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recovery_20270102_212049.log'，所以無法存取該檔案。
+位於 線路:51 字元:9
++         & $SshCommand.Source `
++         ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OpenError: (:) [out-file], IOException
+    + FullyQualifiedErrorId : FileOpenFailure,Microsoft.PowerShell.Commands.OutFileCommand
+out-file : 由於另一個處理序正在使用檔案 'C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recov
+ery_20270102_212049.log'，所以無法存取該檔案。
+位於 線路:51 字元:9
++         & $SshCommand.Source `
++         ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OpenError: (:) [out-file], IOException
+    + FullyQualifiedErrorId : FileOpenFailure,Microsoft.PowerShell.Commands.OutFile
+   Command
+
+SSH_EXIT_CODE=-1
+STOP: SSH connection or remote file check failed.
+
+============================================================
+RESULT=STOP
+PROBE_DIR=C:\app-release-exec\build\scp_probe_20270102_212049
+APP_GEN_TOC=NOT_INVOKED
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recovery_20270102_212049.log
+============================================================
+**********************
+Windows PowerShell 轉譯結束
+結束時間: 20270102212049
+**********************

@@ -1,0 +1,318 @@
+﻿**********************
+Windows PowerShell 轉譯開始
+開始時間: 20270102201510
+使用者名稱: WOGO-PC01\User
+RunAs 使用者: WOGO-PC01\User
+設定名稱: 
+電腦: WOGO-PC01 (Microsoft Windows NT 10.0.26300.0)
+主應用程式: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+處理序識別碼: 19308
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+已啟動轉譯，輸出檔為 C:\app-release-exec\build\logs\e8_hp_startup_diagnostic_atoc_20270102_201508.log
+PS C:\app-release-exec> try {
+    Write-Host '============================================================'
+    Write-Host 'E8 HP LOADER ATOC DIAGNOSTIC - PACKAGE GENERATION ONLY'
+    Write-Host "TIME=$Stamp"
+    Write-Host "SETOOLS_ROOT=$Root"
+    Write-Host 'NO FLASH - NO ERASE - NO MRAM PROGRAMMING - NO OSPI PROGRAMMING'
+    Write-Host '============================================================'
+
+    if (-not (Test-Path -LiteralPath $GenToc -PathType Leaf)) {
+        throw "app-gen-toc.exe not found: $GenToc"
+    }
+
+    if (-not (Get-Command scp.exe -ErrorAction SilentlyContinue)) {
+        throw 'scp.exe is not available in PATH.'
+    }
+
+    # Preserve previous generated map/package before replacing those
+    # local SETools build artifacts.
+    $BackupDir = Join-Path $BuildDir "previous_atoc_$Stamp"
+    New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
+
+    if (Test-Path -LiteralPath $MapPath -PathType Leaf) {
+        Copy-Item -LiteralPath $MapPath -Destination $BackupDir
+    }
+    if (Test-Path -LiteralPath $PackagePath -PathType Leaf) {
+        Copy-Item -LiteralPath $PackagePath -Destination $BackupDir
+    }
+
+    Write-Host '[1/6] Staging the three firmware images and HP generated DTS...'
+
+    & scp.exe "${RemoteHost}:$RemoteHe" $HePath
+    if ($LASTEXITCODE -ne 0) { throw "SCP failed for HE image: exit $LASTEXITCODE" }
+
+    & scp.exe "${RemoteHost}:$RemoteHp" $HpPath
+    if ($LASTEXITCODE -ne 0) { throw "SCP failed for HP image: exit $LASTEXITCODE" }
+
+    & scp.exe "${RemoteHost}:$RemoteLoader" $LoaderPath
+    if ($LASTEXITCODE -ne 0) { throw "SCP failed for HP loader: exit $LASTEXITCODE" }
+
+    & scp.exe "${RemoteHost}:$RemoteDts" $DtsPath
+    if ($LASTEXITCODE -ne 0) { throw "SCP failed for HP DTS: exit $LASTEXITCODE" }
+
+    Write-Host '[2/6] Checking image sizes and SHA256...'
+
+    function Assert-Image {
+        param(
+            [string]$Path,
+            [long]$ExpectedSize,
+            [string]$ExpectedSha
+        )
+
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+            throw "Image missing: $Path"
+        }
+
+        $Item = Get-Item -LiteralPath $Path
+        $Sha = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        Write-Host "IMAGE=$Path"
+        Write-Host "SIZE=$($Item.Length)"
+        Write-Host "SHA256=$Sha"
+
+        if ($Item.Length -ne $ExpectedSize) {
+            throw "Unexpected image size for $Path"
+        }
+        if ($Sha -ne $ExpectedSha) {
+            throw "SHA256 mismatch for $Path"
+        }
+    }
+
+    Assert-Image $HePath $ExpectedHeSize $ExpectedHeSha
+    Assert-Image $HpPath $ExpectedHpSize $ExpectedHpSha
+    Assert-Image $LoaderPath $ExpectedLoaderSize $ExpectedLoaderSha
+
+    Write-Host '[3/6] Verifying the effective HP Devicetree...'
+
+    $DtsText = Get-Content -LiteralPath $DtsPath -Raw
+
+    if ($DtsText -notmatch '(?i)vtor-address\s*=\s*<\s*0x0*80100000\s*>') {
+        throw 'HP DTS does not show aipm_off vtor-address = 0x80100000. Stop: do not generate this ATOC.'
+    }
+
+    if ($DtsText -notmatch '(?i)zephyr,sram\s*=\s*&sram0') {
+        throw 'HP DTS does not select SRAM0 as the application RAM.'
+    }
+
+    if ($DtsText -notmatch '(?i)zephyr,cortex-m-idle-timer\s*=\s*&rtc0') {
+        throw 'HP DTS does not select RTC as the HP idle timer.'
+    }
+
+    Write-Host 'PASS: HP aipm_off vtor-address = 0x80100000'
+    Write-Host 'PASS: HP application RAM = SRAM0'
+    Write-Host 'PASS: HP idle timer = RTC'
+
+    Write-Host '[4/6] Checking the existing E8 device configuration...'
+
+    $DeviceConfig = Join-Path $ImageDir 'app-device-config-e8.json'
+
+    if (-not (Test-Path -LiteralPath $DeviceConfig -PathType Leaf)) {
+        $Candidates = @(
+            (Join-Path $ConfigDir 'app-device-config-e8.json'),
+            (Join-Path $Root 'app-device-config-e8.json')
+        )
+
+        $Source = $Candidates |
+            Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+            Select-Object -First 1
+
+        if (-not $Source) {
+            throw 'Existing E8 app-device-config-e8.json not found. Do not substitute another device configuration.'
+        }
+
+        Copy-Item -LiteralPath $Source -Destination $DeviceConfig
+    }
+
+    Write-Host "DEVICE_CONFIG=$DeviceConfig"
+
+    Write-Host '[5/6] Writing the three-entry diagnostic ATOC JSON...'
+
+    $Json = @"
+{
+    "DEVICE": {
+        "disabled": false,
+        "binary": "app-device-config-e8.json",
+        "version": "0.5.00",
+        "signed": true
+    },
+    "HP_APP_BL": {
+        "disabled": false,
+        "binary": "$LoaderName",
+        "version": "1.0.0",
+        "signed": true,
+        "mramAddress": "0x80100000",
+        "cpu_id": "M55_HP",
+        "flags": ["boot"]
+    },
+    "HP_APP_Z": {
+        "disabled": false,
+        "binary": "$HpName",
+        "version": "1.0.0",
+        "signed": true,
+        "mramAddress": "0x80200000",
+        "cpu_id": "M55_HP",
+        "flags": ["deferred"]
+    },
+    "HE_COORDINATOR": {
+        "disabled": false,
+        "binary": "$HeName",
+        "version": "1.0.0",
+        "signed": true,
+        "mramAddress": "0x80000000",
+        "cpu_id": "M55_HE",
+        "flags": ["boot"]
+    }
+}
+"@
+
+    $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($ConfigPath, $Json, $Utf8NoBom)
+
+    $Parsed = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
+
+    if ($Parsed.HP_APP_BL.mramAddress -ne '0x80100000' -or
+        $Parsed.HP_APP_BL.cpu_id -ne 'M55_HP' -or
+        $Parsed.HP_APP_BL.flags[0] -ne 'boot') {
+        throw 'HP loader ATOC entry validation failed.'
+    }
+
+    if ($Parsed.HP_APP_Z.mramAddress -ne '0x80200000' -or
+        $Parsed.HP_APP_Z.cpu_id -ne 'M55_HP' -or
+        $Parsed.HP_APP_Z.flags[0] -ne 'deferred') {
+        throw 'HP Zephyr ATOC entry validation failed.'
+    }
+
+    if ($Parsed.HE_COORDINATOR.mramAddress -ne '0x80000000' -or
+        $Parsed.HE_COORDINATOR.cpu_id -ne 'M55_HE' -or
+        $Parsed.HE_COORDINATOR.flags[0] -ne 'boot') {
+        throw 'HE coordinator ATOC entry validation failed.'
+    }
+
+    Write-Host "CONFIG=$ConfigPath"
+
+    Write-Host '[6/6] Running app-gen-toc only...'
+
+    Push-Location $Root
+    try {
+        & $GenToc -f "build/config/$ConfigName"
+        if ($LASTEXITCODE -ne 0) {
+            throw "app-gen-toc failed: exit $LASTEXITCODE"
+        }
+    }
+    finally {
+        Pop-Location
+    }
+
+    if (-not (Test-Path -LiteralPath $MapPath -PathType Leaf)) {
+        throw "Generated package map not found: $MapPath"
+    }
+
+    if (-not (Test-Path -LiteralPath $PackagePath -PathType Leaf)) {
+        throw "Generated ATOC package not found: $PackagePath"
+    }
+
+    $MapText = Get-Content -LiteralPath $MapPath -Raw
+
+    $RequiredEntries = @(
+        @{ Address = '0x80000000'; Name = $HeName },
+        @{ Address = '0x80100000'; Name = $LoaderName },
+        @{ Address = '0x80200000'; Name = $HpName }
+    )
+
+    foreach ($Entry in $RequiredEntries) {
+        $Pattern = "(?im)^\s*$($Entry.Address)\s+\S+\s+\d+\s+signed\s+$([regex]::Escape($Entry.Name))\s*$"
+
+        if ($MapText -notmatch $Pattern) {
+            throw "Generated map does not contain expected image/address: $($Entry.Address) $($Entry.Name)"
+        }
+
+        Write-Host "PASS: $($Entry.Address) -> $($Entry.Name)"
+    }
+
+    if ($MapText -match '(?i)0x[ac][0-9a-f]{7}') {
+        throw 'Unexpected OSPI/external-memory address in the generated ATOC map.'
+    }
+
+    $PackageSha = (Get-FileHash -LiteralPath $PackagePath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $PackageSize = (Get-Item -LiteralPath $PackagePath).Length
+
+    Write-Host '============================================================'
+    Write-Host 'ATOC_GENERATION=PASS'
+    Write-Host "CONFIG=$ConfigPath"
+    Write-Host "MAP=$MapPath"
+    Write-Host "PACKAGE=$PackagePath"
+    Write-Host "PACKAGE_SIZE=$PackageSize"
+    Write-Host "PACKAGE_SHA256=$PackageSha"
+    Write-Host 'THREE_MRAM_ENTRIES=PASS'
+    Write-Host 'HP_LOADER_ADDRESS=0x80100000'
+    Write-Host 'HP_ZEPHYR_ADDRESS=0x80200000 (DEFERRED)'
+    Write-Host 'HE_COORDINATOR_ADDRESS=0x80000000'
+    Write-Host 'APP_WRITE_MRAM=NOT_INVOKED'
+    Write-Host 'TARGET_PROGRAMMING=NOT_PERFORMED'
+    Write-Host 'TARGET_ERASE=NOT_PERFORMED'
+    Write-Host 'OSPI1=NOT_TOUCHED'
+    Write-Host "LOG=$LogPath"
+    Write-Host '============================================================'
+    Write-Host 'STOP HERE. Do not program the board with this diagnostic package yet.'
+}
+catch {
+    Write-Host "RESULT=STOP"
+    Write-Host "ERROR=$($_.Exception.Message)"
+    Write-Host "LOG=$LogPath"
+    throw
+}
+============================================================
+E8 HP LOADER ATOC DIAGNOSTIC - PACKAGE GENERATION ONLY
+TIME=20270102_201508
+SETOOLS_ROOT=C:\app-release-exec
+NO FLASH - NO ERASE - NO MRAM PROGRAMMING - NO OSPI PROGRAMMING
+============================================================
+[1/6] Staging the three firmware images and HP generated DTS...
+
+
+
+
+[2/6] Checking image sizes and SHA256...
+IMAGE=C:\app-release-exec\build\images\zephyr-he-20270102_201508.bin
+SIZE=267692
+SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+IMAGE=C:\app-release-exec\build\images\zephyr-hp-20270102_201508.bin
+SIZE=675036
+SHA256=b966603d0cc9157c11b7cfc3bd1a93a1404a9cdfff9d371960e1a97ad8ffa0e9
+IMAGE=C:\app-release-exec\build\images\demo_pm_M55_HP-20270102_201508.bin
+SIZE=8176
+SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+[3/6] Verifying the effective HP Devicetree...
+PASS: HP aipm_off vtor-address = 0x80100000
+PASS: HP application RAM = SRAM0
+PASS: HP idle timer = RTC
+[4/6] Checking the existing E8 device configuration...
+DEVICE_CONFIG=C:\app-release-exec\build\images\app-device-config-e8.json
+[5/6] Writing the three-entry diagnostic ATOC JSON...
+CONFIG=C:\app-release-exec\build\config\app-cfg-e8-hp-startup-diagnostic_20270102_201508.json
+[6/6] Running app-gen-toc only...
+
+PASS: 0x80000000 -> zephyr-he-20270102_201508.bin
+PASS: 0x80100000 -> demo_pm_M55_HP-20270102_201508.bin
+PASS: 0x80200000 -> zephyr-hp-20270102_201508.bin
+RESULT=STOP
+ERROR=Unexpected OSPI/external-memory address in the generated ATOC map.
+LOG=C:\app-release-exec\build\logs\e8_hp_startup_diagnostic_atoc_20270102_201508.log
+PS C:\app-release-exec> 終止錯誤(): "Unexpected OSPI/external-memory address in the generated ATOC map."
+Unexpected OSPI/external-memory address in the generated ATOC map.
+Unexpected OSPI/external-memory address in the generated ATOC map.
+位於 線路:223 字元:9
++         throw 'Unexpected OSPI/external-memory address in the generat ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Unexpected OSPI...rated ATOC map.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Unexpected OSPI/external-memory address in the generated ATOC map.
+

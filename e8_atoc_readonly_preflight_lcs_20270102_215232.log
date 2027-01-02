@@ -1,0 +1,146 @@
+﻿**********************
+Windows PowerShell 轉譯開始
+開始時間: 20270102215232
+使用者名稱: WOGO-PC01\User
+RunAs 使用者: WOGO-PC01\User
+設定名稱: 
+電腦: WOGO-PC01 (Microsoft Windows NT 10.0.26300.0)
+主應用程式: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File e8_atoc_readonly_preflight_lcs_20270102.ps1
+處理序識別碼: 21512
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+============================================================
+E8 ATOC READ-ONLY PREFLIGHT + TARGET LCS QUERY
+Timestamp : 2027-01-02 21:52:32
+Toolkit   : C:\app-release-exec
+Log       : C:\app-release-exec\build\logs\e8_atoc_readonly_preflight_lcs_20270102_215232.log
+Target writes / erases / OSPI operations: DISABLED
+============================================================
+
+--- 1. Current diagnostic ATOC package ---
+[PASS] ATOC package: size=10752; SHA256=f09723a1855914bf27d2fcf0da8a4da44ee25367e5b6c9a2b35be47f8fa14c43
+[PASS] ATOC package signature: size=2560; SHA256=ba2ca73a92ba5d29d4f9e71e6b3f839717a30937e6ba1ce66b5e8ab5187ed374
+[PASS] ATOC package map: size=1493; SHA256=55b673b2e823b3ca7785172097c83e2dfd4f2198cd0b44cef11a79877f7ebdd2
+[INFO] AppTocPackage.bin.crt is absent at build root. This remains a generator-output discrepancy; it is not substituted with another certificate.
+
+--- 2. Three packaged firmware images ---
+[PASS] HE coordinator binary: size=267692; SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+[PASS] HP first-stage loader binary: size=8176; SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+[PASS] HP startup-diagnostic binary: size=675688; SHA256=cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e
+
+--- 3. Individual image signature files ---
+[PASS] HE coordinator .sign: size=2560; SHA256=db12a50a7858c620bb0a31141967de3e41cf5fece91391377d6cb02ac8f2c58c
+[PASS] HP loader .sign: size=2560; SHA256=55009d10c987e476fea87f57ffa9d423c8637baf03bbd7b93794ef7abd24fe4b
+[PASS] HP diagnostic .sign: size=2560; SHA256=b70f62014f3b8ec770c3f78dceb578c33a9e88c75c5c8a1b1b7502c2963337d9
+
+--- 4. Four mapped content certificates ---
+[PASS] Device-config content certificate: size=868; SHA256=27e126f7df719839c52fe9d24ac4e59d78fd2530509e036651cd9c76f87578a5
+[PASS] HP loader content certificate: size=868; SHA256=69247d2a45bbb660e1c76419c020131f9ea8c65b5d51f9c6183a4eb961922c17
+[PASS] HE coordinator content certificate: size=868; SHA256=84f7f6a5b292f1ff91ccd10482bb5d67fda5b991fe6e76b911d6f599da11ed03
+[PASS] HP diagnostic content certificate: size=868; SHA256=4f27bb36c48ebcccd98a57a8ad47403e3a6726b502bfd5200ddba2632342723c
+
+--- 5. ATOC map structure ---
+[PASS] HE coordinator placement
+[PASS] HP loader placement
+[PASS] HP diagnostic placement
+[PASS] Device-config certificate reference
+[PASS] HP loader certificate reference
+[PASS] HE coordinator certificate reference
+[PASS] HP diagnostic certificate reference
+[PASS] ATOC package start address
+[FAIL] Map missing/mismatch: ATOC package end boundary
+[PASS] ATOC CRC32 record
+[PASS] Device-config address
+[PASS] ATOC header address
+[PASS] Package, signature and map timestamps are aligned (max delta 0.3s).
+
+--- 6. Read-only target lifecycle query ---
+Maintenance utility: C:\app-release-exec\maintenance.exe
+[INFO] Probing USB/FTDI serial ports first.
+Detected candidate serial ports:
+  COM3 | JLink CDC UART Port (COM3) | USB\VID_1366&PID_1024&MI_00\6&23D9FC27&0&0000
+Query issued per candidate: maintenance.exe -c COMx -opt getrevision
+This is a read-only device-information request. No reset/write/erase options are used.
+[PROBE] COM3
+    [INFO] COM3 open Serial port success
+    [INFO] baud rate 57600
+    [INFO] Connecting to target...Device connected
+    [94m Source		=  [0m[94mSERAM
+    [0m[94m Version	=  [0m[94m0x02A1
+    [0m[94m ALIF_PN	=  [0m[94mAE822FA0E5597LS0
+    [0m[94m HBK0		=  [0m[94m1E[0m[94mED[0m[94m60[0m[94m74[0m[94m90[0m[94mC5[0m[94m6D[0m[94m20[0m[94m71[0m[94m68[0m[94mFA[0m[94m63[0m[94mDB[0m[94mB5[0m[94m1C[0m[94mED[0m
+    [94m HBK1		=  [0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m
+    [94m HBK_FW		=  [0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m
+    [94m Wounding	=  [0m[94m0x1[0m[94m
+    	[0m[94mDFT    Disable[0m
+    [94m DCU		=  [0m[94m0x0[0m
+    [94m MfgData	=  [0m[94m05[0m[94m00[0m[94m01[0m[94m23[0m[94m00[0m[94m00[0m[94m04[0m[94m0E[0m[94m00[0m[94m00[0m[94m02[0m[94m23[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m11[0m[94m80[0m[94m38[0m[94mA8[0m[94mBA[0m[94mA4[0m[94m00[0m[94m00[0m[94m00[0m[94m8C[0m[94m00[0m[94m00[0m[94m00[0m[94m80[0m
+    [94m	** Offset 0x154
+    [0m[94m		+ Valid Data     [31:31] = 1	(0x1)
+    [0m[94m		+ BOR Abort      [30:30] = 0	(0x0)
+    [0m[94m		+ Temp Sensor    [29:24] = 0	(0x00)
+    [0m[94m		+ ADC VREF       [23:16] = 17	(0x11)
+    [0m[94m		+ ADC24 Offset   [15:0 ] = 0	(0x0000)
+    [0m[94m	** Offset 0x158
+    [0m[94m		+ AON LDO        [31:28] = 10	(0xA)
+    [0m[94m		+ RET LDO        [27:24] = 4	(0x4)
+    [0m[94m		+ PMU BG         [23:20] = 11	(0xB)
+    [0m[94m		+ PERIPH BG      [19:16] = 10	(0xA)
+    [0m[94m		+ AON BG<4:1>    [15:12] = 10	(0xA)
+    [0m[94m		+ AON BG<0>      [11:11] = 1	(0x1)
+    [0m[94m		+ AON BG (full)  [15:11] = 21	(0x15)
+    [0m[94m		+ Reserved       [10: 8] = 0	(0x0)
+    [0m[94m		+ DCDC Pre-trim  [ 7: 0] = 56	(0x38)
+    [0m[94m	** Offset 0x15C
+    [0m[94m		+ HFRC 76.8MHz   [31:26] = 35	(0x23)
+    [0m[94m		+ ADC120 Offset  [25:16] = 0	(0x000)
+    [0m[94m		+ LFRC 32.7kHz   [15:10] = 0	(0x00)
+    [0m[94m		+ ADC121 Offset  [ 9: 0] = 0	(0x000)
+    [0m[94m	** Offset 0x160
+    [0m[94m		+ DCDC Post-trim [31:26] = 32	(0x20)
+    [0m[94m		+ ADC122 Offset  [25:16] = 0	(0x000)
+    [0m[94m		+ DAC1 Offset    [15: 8] = 0	(0x00)
+    [0m[94m		+ DAC2 Offset    [ 7: 0] = 0	(0x00)
+    [0m
+    [94m	+ x-loc    35
+    [0m[94m	+ y-loc    1
+    [0m[94m	+ Fab      UAS Global
+    [0m[94m	+ Wafer ID 0
+    [0m[94m	+ Year#    2025
+    [0m[94m	+ Week#    14
+    [0m[94m	+ Lot#     4
+    [0m[94m	+ EUI-48 extension: 8C-10-0E
+    [0m[94m	+ EUI-64 extension: 46-04-01-4E-04
+    [0m[94m	+ Device ID64:      46-04-01-4E-04-78-59-94
+    [0m[94m LCS		=  0x1 (DM)[0m
+    [94m SES Alt Load	=  [0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m
+    [94m	Loading options      : 0x0 MRAM Only
+    [0m
+    [94m SES Ext Conf	=  [0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m[94m00[0m
+    [?25h
+    [0m
+[INFO] COM3: no LCS field found in response (exit code ).
+
+============================================================
+FINAL RESULT
+Artifact checks passed : 25
+Artifact check failures: 1
+Informational items    : 3
+ATOC_ARTIFACT_PREFLIGHT=FAIL
+TARGET_LCS_QUERY=NOT_DETERMINED
+NO_MRAM_WRITE=CONFIRMED
+NO_ERASE=CONFIRMED
+NO_OSPI_OPERATION=CONFIRMED
+LOG_FILE=C:\app-release-exec\build\logs\e8_atoc_readonly_preflight_lcs_20270102_215232.log
+============================================================
+**********************
+Windows PowerShell 轉譯結束
+結束時間: 20270102215242
+**********************

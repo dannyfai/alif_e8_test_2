@@ -1,0 +1,163 @@
+▒V45_SUM_MVE_HIT=1
+V45_SUM_MVE_HIT=2
+*** BoV44_TRANSPOSE_MVE_C=32
+oting Zephyr OS build f7f3f548f357 ***
+
+HEATSTROKE TCN V6 E8 RTSS-HE / ETHOS-U55-128
+TCN_V6V17_DEQUANTIZE_MVE_FASTPATH=INT8_1x900x128
+V44_TRANSPOSE_MVE_C=128
+V10_ADD_FASTPATH=FULL_PLUS_TEMPORAL
+V11_EXP_FASTPATH=CMSIS_MVE_ARM_VEXP_F32
+V10_ADD_FASTPATH=FULL_PLUS_SCALAR
+V10_SUB_FASTPATH=FULL_MINUS_SCALAR
+V10_SUB_FASTPATH=SCALAR_MINUS_FULL
+_BOOT: main entered
+TCN_V6: activation_buf=0x2010000 capacity=2621440 bytes
+TCN_V6_MODEL: pointer=0xc0000000 bytes=9690576
+TCN_V6_RESOLVER: builtin_expected=25 custom=ethos-u status=PASS
+TCN_V6: initializing TFLM model
+TCN_V6_SAMPLE317_INPUT_0: type=1 bytes=21600 populated=1
+TCN_V6_SAMPLE317_INPUT_1: type=9 bytes=5400 populated=1
+TCN_V6_SAMPLE317_INPUT_2: type=1 bytes=10800 populated=1
+TCN_V6_SAMPLE317_INPUT_3: type=1 bytes=72 populated=1
+TCN_V6_SAMPLE317_INPUT_4: type=1 bytes=43200 populated=1
+TCN_V6_SAMPLE317_INPUTS: PASS (all five genuine tensors copied)
+TCN_V6_OUTPUT: type=FP32 shape=[1,900,6] bytes=21600
+TCN_V6_ETHOSU: model_contains_ethosu=1
+TCN_V6_ARENA: used=2393472 capacity=2621440 bytes
+TCN_V6_REPEAT_TEST: same_interpreter=1 same_arena=1 repopulate_all_five_inputs=1 runs=3
+TCN_V6_REPEAT_RUN_BEGIN: run=1 expected_first_npu_idx=1
+TCN_V6_SAMPLE317_INPUT_0: type=1 bytes=21600 populated=1
+TCN_V6_SAMPLE317_INPUT_1: type=9 bytes=5400 populated=1
+TCN_V6_SAMPLE317_INPUT_2: type=1 bytes=10800 populV42_ADD_MVE_ACTIVATION=RELU
+ated=1
+TCN_V6_SAMPLE317_INPUT_3: type=1 bytes=72 populated=1
+TCN_V6_SAMPLE317_INPUT_4: type=1 bytes=43200 populated=1
+TCN_V6_SAMPLE317_INPUTS: PASS (all five genuine tensors copied)
+TCN_V6_REPEAT_INFERENCE: run=1 success=1 cycles=130170977 elapsed_us=813568
+TCN_V6_OUTPUT: type=FP32 shape=[1,900,6] bytes=21600
+TCN_V6_REPEAT_FULL_OUTPUT: run=1 bytes=21600 crc=57f506d3
+TCN_V6_REPEAT_RUN_END: run=1 completed=1
+TCN_V6_REPEAT_RUN_BEGIN: run=2 expected_first_npu_idx=17
+TCN_V6_SAMPLE317_INPUT_0: type=1 bytes=21600 populated=1
+TCN_V6_SAMPLE317_INPUT_1: type=9 bytes=5400 populated=1
+TCN_V6_SAMPLE317_INPUT_2: type=1 bytes=10800 populated=1
+TCN_V6_SAMPLE317_INPUT_3: type=1 bytes=72 populated=1
+TCN_V6_SAMPLE317_INPUT_4: type=1 bytes=43200 populated=1
+TCN_V6_SAMPLE317_INPUTS: PASS (all five genuine tensors copied)
+TCN_V6_PATHDIAG op=ADD calls=24 mve=12 shape=5 fallback=7 paths=4,0,1,0 reasons=0,0,0,7,0
+TCN_V6_PATHDIAG op=SUB calls=10 mve=6 shape=3 fallback=1 paths=2,1,0,0 reasons=0,0,0,1,0
+TCN_V6_PATHDIAG op=MUL calls=32 mve=32 shape=0 fallback=0 mve_paths=8,24 shape_paths=0,0 reasons=0,0,0,0,0,0,0,0,0,0
+TCN_V6_PATHDIAG op=TRANSPOSE calls=8 mve=4 shape=0 fallback=4 stock_reference=4
+TCN_V6_SHAPEDIAG op=SUB reason=4 n=1 types=1,1,1 flags=1 i1=0:0,0,0,0,0 i2=3:1,1,6,0,0 out=3:1,1,6,0,0 perm=0:0,0,0,0,0
+TCN_V6_SHAPEDIAG op=TRANSPOSE reason=0 n=2 types=1,2,1 flags=0 i1=3:1,900,32,0,0 i2=1:3,0,0,0,0 out=3:1,32,900,0,0 perm=3:0,2,1,0,0
+TCN_V6_SHAPEDIAG op=ADD reason=4 n=1 types=1,1,1 flags=1 i1=3:1,1,32,0,0 i2=3:1,1,1,0,0 out=3:1,1,32,0,0 perm=0:0,0,0,0,0
+TCN_V6_SHAPEDIAG op=ADD reason=4 n=1 types=1,1,1 flags=1 i1=3:1,900,32,0,0 i2=3:1,900,1,0,0 out=3:1,900,32,0,0 perm=0:0,0,0,0,0
+TCN_V6_SHAPEDIAG op=ADD reason=4 n=4 types=1,1,1 flags=1 i1=3:1,900,32,0,0 i2=3:1,1,1,0,0 out=3:1,900,32,0,0 perm=0:0,0,0,0,0
+TCN_V6_SHAPEDIAG op=TRANSPOSE reason=0 n=2 types=1,2,1 flags=0 i1=3:1,900,128,0,0 i2=1:3,0,0,0,0 out=3:1,128,900,0,0 perm=3:0,2,1,0,0
+TCN_V6_SHAPEDIAG op=ADD reason=4 n=1 types=1,1,1 flags=1 i1=3:1,1,128,0,0 i2=3:1,1,1,0,0 out=3:1,1,128,0,0 perm=0:0,0,0,0,0
+TCN_V6_SHAPEDIAG_SUMMARY signatures=7 capacity=32
+TCN_V6_OPERATOR_PROFILE_SUMMARY: cpu_kernel_ops=185 ethosu_custom_ops=16 cpu_cycles_hi=0 cpu_cycles_lo=106535250 ethosu_call_cycles_hi=0 ethosu_call_cycles_lo=18628048 operator_cycles_hi=0 operator_cycles_lo=125163298 cpu_pct_x100=8511 ethosu_call_pct_x100=1488 graph_elapsed_ms=784 status=0
+TCN_V6_OPERATOR_PROFILE_TOP: rank=1 op_index=118 class=ETHOSU_CALL cycles=14023214 name=ethos-u
+TCN_V6_OPERATOR_PROFILE_TOP: rank=2 op_index=98 class=MCU_KERNEL cycles=3813873 name=DIV
+TCN_V6_OPERATOR_PROFILE_TOP: rank=3 op_index=117 class=MCU_KERNEL cycles=3132017 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=4 op_index=51 class=MCU_KERNEL cycles=2819756 name=EXP
+TCN_V6_OPERATOR_PROFILE_TOP: rank=5 op_index=112 class=MCU_KERNEL cycles=2406921 name=SELECT_V2
+TCN_V6_OPERATOR_PROFILE_TOP: rank=6 op_index=46 class=MCU_KERNEL cycles=2391424 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=7 op_index=62 class=MCU_KERNEL cycles=2287513 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=8 op_index=69 class=MCU_KERNEL cycles=2283239 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=9 op_index=58 class=MCU_KERNEL cycles=2283008 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=10 op_index=53 class=MCU_KERNEL cycles=2279576 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=11 op_index=90 class=MCU_KERNEL cycles=1581536 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=12 op_index=106 class=MCU_KERNEL cycles=1506839 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=13 op_index=97 class=MCU_KERNEL cycles=1505898 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=14 op_index=113 class=MCU_KERNEL cycles=1505895 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=15 op_index=102 class=MCU_KERNEL cycles=1505864 name=ADD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=16 op_index=92 class=MCU_KERNEL cycles=1502875 name=ABS
+TCN_V6_OPERATOR_PROFILE_TOP: rank=17 op_index=116 class=MCU_KERNEL cycles=1419098 name=MIRROR_PAD
+TCN_V6_OPERATOR_PROFILE_TOP: rank=18 op_index=109 class=MCU_KERNEL cycles=1397530 name=SUB
+TCN_V6_OPERATOR_PROFILE_TOP: rank=19 op_index=100 class=MCU_KERNEL cycles=1391633 name=SUB
+TCN_V6_OPERATOR_PROFILE_TOP: rank=20 op_index=104 class=MCU_KERNEL cycles=1391463 name=SUB
+TCN_V6_OPERATOR_PROFILE_TOP: rank=21 op_index=83 class=MCU_KERNEL cycles=1316542 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=22 op_index=78 class=MCU_KERNEL cycles=1316454 name=TRANSPOSE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=23 op_index=95 class=MCU_KERNEL cycles=1274692 name=EXP
+TCN_V6_OPERATOR_PROFILE_TOP: rank=24 op_index=0 class=MCU_KERNEL cycles=1132759 name=FULLY_CONNECTED
+TCN_V6_OPERATOR_PROFILE_TOP: rank=25 op_index=73 class=MCU_KERNEL cycles=1110440 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=26 op_index=186 class=MCU_KERNEL cycles=1099007 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=27 op_index=192 class=MCU_KERNEL cycles=1097785 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=28 op_index=180 class=MCU_KERNEL cycles=1096122 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=29 op_index=198 class=MCU_KERNEL cycles=1093705 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=30 op_index=174 class=MCU_KERNEL cycles=1090998 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=31 op_index=168 class=MCU_KERNEL cycles=1077479 name=QUANTIZE
+TCN_V6_OPERATOR_PROFILE_TOP: rank=32 op_index=162 class=MCU_KERNEL cycles=1074097 name=QUANTIZE
+TCN_V6_REPEAT_INFERENCE: run=2 success=1 cycles=231575069 elapsed_us=1447344
+TCN_V6_OUTPUT: type=FP32 shape=[1,900,6] bytes=21600
+TCN_V6_REPEAT_FULL_OUTPUT: run=2 bytes=21600 crc=57f506d3
+TCN_V6_REPEAT_RUN_END: run=2 completed=2
+TCN_V6_REPEAT_RUN_BEGIN: run=3 expected_first_npu_idx=33
+TCN_V6_SAMPLE317_INPUT_0: type=1 bytes=21600 populated=1
+TCN_V6_SAMPLE317_INPUT_1: type=9 bytes=5400 populated=1
+TCN_V6_SAMPLE317_INPUT_2: type=1 bytes=10800 populated=1
+TCN_V6_SAMPLE317_INPUT_3: type=1 bytes=72 populated=1
+TCN_V6_SAMPLE317_INPUT_4: type=1 bytes=43200 populated=1
+TCN_V6_SAMPLE317_INPUTS: PASS (all five genuine tensors copied)
+TCN_V6_REPEAT_INFERENCE: run=3 success=1 cycles=125373288 elapsed_us=783583
+TCN_V6_OUTPUT: type=FP32 shape=[1,900,6] bytes=21600
+TCN_V6_REPEAT_FULL_OUTPUT: run=3 bytes=21600 crc=57f506d3
+TCN_V6_REPEAT_RUN_END: run=3 completed=3
+TCN_V6_REPEAT_RUNS_COMPLETE: count=3
+TCN_V6_WRAP_CAPTURE_SUMMARY: calls=0 target_partitions=6 runs=3 ordinal5_driver_count=8 descriptor_count=17
+TCN_V6_WRAP_FIRST4: run=1 seen_mask=00 ifm_match_mask=00 ofm_match_mask=00
+TCN_V6_WRAP5_PROFILE: run=1 seen=0 base_count=0 prefix_ok=0 layout_ok=0 descriptor_count=0 status=0 invoke_ms=0 input_seen=00 input_valid=00 output_seen=00 output_valid=00
+TCN_V6_WRAP5_INPUT_CRC: run=1 00000000,00000000,00000000,00000000,00000000,00000000,00000000
+TCN_V6_WRAP5_OUTPUT_CRC: run=1 00000000,00000000,00000000,00000000,00000000,00000000,00000000
+TCN_V6_WRAP_FIRST4: run=2 seen_mask=00 ifm_match_mask=00 ofm_match_mask=00
+TCN_V6_WRAP5_PROFILE: run=2 seen=0 base_count=0 prefix_ok=0 layout_ok=0 descriptor_count=0 status=0 invoke_ms=0 input_seen=00 input_valid=00 output_seen=00 output_valid=00
+TCN_V6_WRAP5_INPUT_CRC: run=2 00000000,00000000,00000000,00000000,00000000,00000000,00000000
+TCN_V6_WRAP5_OUTPUT_CRC: run=2 00000000,00000000,00000000,00000000,00000000,00000000,00000000
+TCN_V6_WRAP_FIRST4: run=3 seen_mask=00 ifm_match_mask=00 ofm_match_mask=00
+TCN_V6_WRAP5_PROFILE: run=3 seen=0 base_count=0 prefix_ok=0 layout_ok=0 descriptor_count=0 status=0 invoke_ms=0 input_seen=00 input_valid=00 output_seen=00 output_valid=00
+TCN_V6_WRAP5_INPUT_CRC: run=3 00000000,00000000,00000000,00000000,00000000,00000000,00000000
+TCN_V6_WRAP5_OUTPUT_CRC: run=3 00000000,00000000,00000000,00000000,00000000,00000000,00000000
+TCN_V6_WRAP5_MAP: run=3 slot=0 driver_visible=1 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=1 driver_visible=1 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=2 driver_visible=1 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=3 driver_visible=1 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=4 driver_visible=1 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=5 driver_visible=1 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=6 driver_visible=1 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=7 driver_visible=1 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=8 driver_visible=0 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=9 driver_visible=0 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=10 driver_visible=0 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=11 driver_visible=0 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=12 driver_visible=0 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=13 driver_visible=0 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=14 driver_visible=0 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=15 driver_visible=0 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP5_MAP: run=3 slot=16 driver_visible=0 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP6_PROFILE: run=1 seen=0 base_count=0 layout_ok=0 status=0 invoke_ms=0 ifm_valid=0 out0_valid=0 out1_valid=0
+TCN_V6_WRAP6_CRC: run=1 ifm=00000000 ofm0=00000000 ofm1=00000000
+TCN_V6_WRAP6_PROFILE: run=2 seen=0 base_count=0 layout_ok=0 status=0 invoke_ms=0 ifm_valid=0 out0_valid=0 out1_valid=0
+TCN_V6_WRAP6_CRC: run=2 ifm=00000000 ofm0=00000000 ofm1=00000000
+TCN_V6_WRAP6_PROFILE: run=3 seen=0 base_count=0 layout_ok=0 status=0 invoke_ms=0 ifm_valid=0 out0_valid=0 out1_valid=0
+TCN_V6_WRAP6_CRC: run=3 ifm=00000000 ofm0=00000000 ofm1=00000000
+TCN_V6_WRAP6_MAP: run=3 slot=0 name=MODEL address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP6_MAP: run=3 slot=1 name=SCRATCH_A address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP6_MAP: run=3 slot=2 name=SCRATCH_B address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP6_MAP: run=3 slot=3 name=IFM_TRANSPOSE2 address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP6_MAP: run=3 slot=4 name=OFM_RELU_COPY address=00000000 bytes=0 contained_by=0
+TCN_V6_WRAP6_MAP: run=3 slot=5 name=OFM_POINTWISE address=00000000 bytes=0 contained_by=0
+TCN_V6_OUTPUT_STATS: elements=5400 finite=5400 nonfinite=0 min=-3.924198 max=1.923627 mean=-0.045098
+TCN_V6_SAMPLE317_COMPARE: count=5400 finite=5400 nonfinite=0 MAE=0.185281 RMSE=0.236964 max_abs=0.923341 max_index=95
+TCN_V6_SAMPLE317_ERROR_COUNTS: gt1e-6=4686 gt1e-5=4686 gt1e-4=4686 gt1e-3=4686
+TCN_V6_SAMPLE317_CHANNEL: c=0 count=900 RMSE=0.218448 max_abs=0.769451
+TCN_V6_SAMPLE317_CHANNEL: c=1 count=900 RMSE=0.239301 max_abs=0.846396
+TCN_V6_SAMPLE317_CHANNEL: c=2 count=900 RMSE=0.255700 max_abs=0.769451
+TCN_V6_SAMPLE317_CHANNEL: c=3 count=900 RMSE=0.208999 max_abs=0.846396
+TCN_V6_SAMPLE317_CHANNEL: c=4 count=900 RMSE=0.218884 max_abs=0.846396
+TCN_V6_SAMPLE317_CHANNEL: c=5 count=900 RMSE=0.273777 max_abs=0.923341
+TCN_V6_SAMPLE317_OUTPUTS: ALL_FINITE
+TCN_V6_ARENA_FINAL: used=2393472 capacity=2621440 bytes
+TCN_V6_SAMPLE317_RUN: FINISHED (inspect numerical comparison metrics)
+TCN_V6_BOOT: MainLoop returned

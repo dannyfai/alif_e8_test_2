@@ -1,0 +1,100 @@
+============================================================
+E8 HP STARTUP DIAGNOSTIC - C++ SOURCE PATCH
+TIME=20270102_210128
+NO FLASH - NO ERASE - NO OSPI
+============================================================
+ORIGINAL_SIZE=675036
+ORIGINAL_SHA256=b966603d0cc9157c11b7cfc3bd1a93a1404a9cdfff9d371960e1a97ad8ffa0e9
+PASS=Original binary and key configuration
+BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+SNIPPET=ospi-flash;pm-system-off-s2ram-sram0-hp-wd-cfg
+[1] COPYING APPLICATION SOURCE
+MAIN_SOURCE=/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128/src/application/main/Main.cc
+[2] PATCHING MAIN.CC
+PASS: Exact C++ main() definition identified.
+MAIN_LINE=92
+PATCH_RESULT=PASS
+PRE_KERNEL_2=ADDED
+POST_KERNEL=ADDED
+APPLICATION_INIT=ADDED
+FATAL_HANDLER=ADDED
+EXISTING_MAIN_MARKER=PRESERVED
+PATCHED_FILE=/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128/src/application/main/Main.cc
+[3] CHECKING PATCHED SOURCE
+PASS: HP_DIAG_STAGE=PRE_KERNEL_2
+PASS: HP_DIAG_STAGE=POST_KERNEL
+PASS: HP_DIAG_STAGE=APPLICATION_INIT
+PASS: HP_DIAG_FATAL_BEGIN
+PASS: HP_BOOT_TRACE: main entered
+[4] RECONSTRUCTING CMAKE OPTIONS
+CONF_FILE=/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128/prj.conf;/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+DTC_OVERLAY_FILE=/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+ZEPHYR_TOOLCHAIN_VARIANT=zephyr
+ZEPHYR_SDK_INSTALL_DIR=/home/user/zephyr-sdk-0.17.0
+[5] RUNNING WEST BUILD
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128
+-- CMake version: 3.31.10
+-- Found Python3: /home/user/zephyrproject/.py3.12_venv/bin/python3.12 (found suitable version "3.12.16", minimum required is "3.10") found components: Interpreter
+-- Cache files will be written to: /home/user/.cache/zephyr
+-- Zephyr version: 4.1.0 (/home/user/sdk-alif/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: alif_e8_dk, qualifiers: ae822fa0e5597xx0/rtss_hp
+CMake Error at /home/user/sdk-alif/zephyr/cmake/modules/snippets.cmake:110 (message):
+    snippets: error: snippets not found: pm-system-off-s2ram-sram0-hp-wd-cfg
+    Please choose from among the following snippets:
+      alif-blinky-pwm
+      alif-button
+      alif-dhcpv4-client
+      alif-fade-led
+      alif-i2s-echo
+      alif-i2s-output
+      alif-lfs-mram
+      alif-lfs-ospi
+      alif-qdec
+      alif-wdt
+      bt-ll-sw-split
+      cdc-acm-console
+      ethos-u55-enable
+      ethos-u85-apss-enable
+      ethos-u85-enable
+      i2s-codec
+      i2s-duplex
+      lpuart
+      nordic-flpr
+      nordic-flpr-xip
+      nordic-log-stm
+      nordic-log-stm-dict
+      nordic-ppr
+      nordic-ppr-xip
+      nus-console
+      openthread-shell
+      ospi-flash
+      pm-ble
+      ram-console
+      rtt-console
+      rtt-tracing
+      serial-console
+      uart0-rts-cts
+      uart2-hfosc-clk
+      usbip-native-sim
+      wifi-ipv4
+      xen_dom0
+      zephyr-bluetooth-shell
+
+  Snippet roots for application:
+
+      /home/user/sdk-alif/alif
+      /home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128
+      /home/user/sdk-alif/zephyr
+Call Stack (most recent call first):
+  /home/user/sdk-alif/zephyr/cmake/modules/snippets.cmake:139 (zephyr_process_snippets)
+  /home/user/sdk-alif/zephyr/cmake/modules/zephyr_default.cmake:133 (include)
+  /home/user/sdk-alif/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /home/user/sdk-alif/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:92 (include_boilerplate)
+  CMakeLists.txt:79 (find_package)
+
+
+-- Configuring incomplete, errors occurred!
+FATAL ERROR: command exited with status 1: /home/user/zephyrproject/.py3.12_venv/bin/cmake -DWEST_PYTHON=/home/user/zephyrproject/.py3.12_venv/bin/python3.12 -B/home/user/sdk-alif/build_work_demand_hp_startup_diag_cpp_20270102_210128 -GNinja -DBOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp '-DSNIPPET=ospi-flash;pm-system-off-s2ram-sram0-hp-wd-cfg' '-DCONF_FILE=/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128/prj.conf;/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf' -DDTC_OVERLAY_FILE=/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay -DZEPHYR_TOOLCHAIN_VARIANT=zephyr -DZEPHYR_SDK_INSTALL_DIR=/home/user/zephyr-sdk-0.17.0 -S/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128

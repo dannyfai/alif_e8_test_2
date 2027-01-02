@@ -1,0 +1,108 @@
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\============================================================
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\FOUR-MODEL WORK-DEMAND MODEL ADDRESS DIAGNOSTIC
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\DATE=2027-01-02T16:41:30+0800
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\READ ONLY - NO SOURCE MODIFICATION - NO BUILD - NO FLASH
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\============================================================
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\
+============================================================
+PROJECT: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323_four_model_20270102_121813
+============================================================
+
+FILE: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323_four_model_20270102_121813/src/use_case/work_demand/src/WorkDemandRunner.cpp
+------------------------------------------------------------
+15-#include <cstring>
+16-
+17-LOG_MODULE_REGISTER(WorkDemandRunner);
+18-
+19-namespace {
+20:constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+21-constexpr std::size_t kWorkDemandModelBytes = 18634560UL;
+22-
+23-/* Separate from Heat-Stroke's arena: both interpreters stay initialised. */
+24-static std::uint8_t g_workDemandActivationBuf[ACTIVATION_BUF_SZ]
+25-    ACTIVATION_BUF_ATTRIBUTE;
+--
+462-
+463-
+464-bool WorkDemandRunner::Init()
+465-{
+466-    const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+467:        kWorkDemandModelXipAddress);
+468-
+469-    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+470-        std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+471-        LOG_ERR("Work-Demand OSPI1 model pointer/FlatBuffer identifier invalid at 0x%08x",
+472:                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+473-        return false;
+474-    }
+475-
+476-
+477-    constexpr std::uintptr_t kSram0Begin = 0x02000000UL;
+--
+497-        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+498-    arm::app::fwk::iface::MemoryRegion computeMem{
+499-        g_workDemandActivationBuf, sizeof(g_workDemandActivationBuf)};
+500-
+501-    LOG_INF("Initialising Work-Demand model at 0x%08x, length=%u",
+502:            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+503-            static_cast<unsigned int>(kWorkDemandModelBytes));
+504-    LOG_INF("Work-Demand arena=%p bytes=%u",
+505-            static_cast<void*>(g_workDemandActivationBuf),
+506-            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+507-
+------------------------------------------------------------
+
+============================================================
+PROJECT: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815_four_model_20270102_121813
+============================================================
+
+FILE: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815_four_model_20270102_121813/src/use_case/work_demand/src/WorkDemandRunner.cpp
+------------------------------------------------------------
+15-#include <cstring>
+16-
+17-LOG_MODULE_REGISTER(WorkDemandRunner);
+18-
+19-namespace {
+20:constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+21-constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+22-
+23-/* Separate from Heat-Stroke's arena: both interpreters stay initialised. */
+24-static std::uint8_t g_workDemandActivationBuf[ACTIVATION_BUF_SZ]
+25-    ACTIVATION_BUF_ATTRIBUTE;
+--
+462-
+463-
+464-bool WorkDemandRunner::Init()
+465-{
+466-    const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+467:        kWorkDemandModelXipAddress);
+468-
+469-    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+470-        std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+471-        LOG_ERR("Work-Demand OSPI1 model pointer/FlatBuffer identifier invalid at 0x%08x",
+472:                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+473-        return false;
+474-    }
+475-
+476-
+477-    constexpr std::uintptr_t kSram0Begin = 0x02000000UL;
+--
+497-        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+498-    arm::app::fwk::iface::MemoryRegion computeMem{
+499-        g_workDemandActivationBuf, sizeof(g_workDemandActivationBuf)};
+500-
+501-    LOG_INF("Initialising Work-Demand model at 0x%08x, length=%u",
+502:            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+503-            static_cast<unsigned int>(kWorkDemandModelBytes));
+504-    LOG_INF("Work-Demand arena=%p bytes=%u",
+505-            static_cast<void*>(g_workDemandActivationBuf),
+506-            static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+507-
+------------------------------------------------------------
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\============================================================
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\DIAGNOSTIC COMPLETE
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/four_model_wd_model_address_diagnostic_20270102_164130.log
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\NO SOURCE FILES WERE MODIFIED
+]3008;start=ba7c7a25-efd6-40b7-b868-35236eb1d468;type=command;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\============================================================
+]3008;end=ba7c7a25-efd6-40b7-b868-35236eb1d468;exit=success\]3008;start=07a0582b-ede1-4e82-8864-156e33555a28;type=shell;machineid=98c0083067a249a3a7325750b1c85d6f;user=user;hostname=user-Swift-SFL14-52M;bootid=c4ef440f-a1f4-41ed-b5a7-3d8ad60cc0a9;pid=1237605;cwd=/home/user/sdk-alif\[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

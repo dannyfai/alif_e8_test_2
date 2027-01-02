@@ -1,0 +1,424 @@
+============================================================
+WORK-DEMAND MODEL CROSS-BUILD / XIP / OSPI COMPARISON
+DATE=2027-01-02T11:47:33+08:00
+READ ONLY - NO BUILD - NO FLASHING - NO SOURCE MODIFICATION
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_model_cross_compare_20270102_114733.log
+============================================================
+
+============================================================
+BUILD AUDIT: WORK-DEMAND H128 / RTSS-HE
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+BUILD=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+============================================================
+
+--- Build configuration ---
+CONFIG_FLASH_LOAD_OFFSET=0
+CONFIG_ARM_ETHOS_U55_128=y
+CONFIG_BOARD="alif_e8_dk"
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_PM_S2RAM=y
+CONFIG_ACTIVATION_BUF_SZ=0x200000
+
+--- Firmware and OSPI output files ---
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.bin
+SIZE=671024 bytes
+9264b1520d0d533957df683f4626968fe626acf2747fd427a76f469143c0ba45  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.bin
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.elf
+SIZE=32824184 bytes
+2c7261164ffa02f0e647b3649d84fa8f3bad6feaaf81d0146b0e3555776e8a7b  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.elf
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.map
+SIZE=2495370 bytes
+ca5a8be93e16c91b66686f4c4c92abab2f56300d1736dd68d9436f3c5ff8879b  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.map
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/ospi1.bin
+SIZE=11023200 bytes
+4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/ospi1.bin
+
+--- OSPI binaries in build output ---
+11023200 bytes  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/ospi1.bin
+
+--- WorkDemandRunner model address and length ---
+20:constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+21:constexpr std::size_t kWorkDemandModelBytes = 18634560UL;
+466:    const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+467:        kWorkDemandModelXipAddress);
+469:    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+470:        std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+472:                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+496:    arm::app::fwk::iface::MemoryRegion modelMem{
+497:        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+502:            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+503:            static_cast<unsigned int>(kWorkDemandModelBytes));
+508:    if (!m_model.Init(computeMem, modelMem)) {
+RUNNER_SHA256:
+b97f3084527ae6c588342079a9c352c3d6a3ebe9c04eb87f76de64c137fe801c  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+--- Application model and OSPI-related files ---
+11023200 bytes  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/model_candidates/vela_e8_hp_u55_256_20261117.tflite
+
+--- Linker map: model and OSPI placement ---
+14:app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+1559: .text          0x0000000000000000        0x0 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+1560: .data          0x0000000000000000        0x0 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+1561: .bss           0x0000000000000000        0x0 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+17746:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+17974:                0x0000000080005918        0x8 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+17977:                0x0000000080005920        0x8 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+23333:ospi1           0x00000000c0000000   0xa83360
+23334: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23335: .alif_extflash_OSPI1
+23336:                0x00000000c0000000   0xa83360 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+23337: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+23375: .comment       0x0000000000000020       0x21 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+23562:                0x0000000000000348       0x28 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+23861: .debug_info    0x000000000024288f   0xa83847 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+24021: .debug_abbrev  0x0000000000005428      0x14f app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+24181: .debug_line    0x0000000000009884      0x33b app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+24339: .debug_frame   0x0000000000000710       0x30 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+24533: .debug_str     0x00000000000a5825       0x8a app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+25000: .debug_ranges  0x0000000000001910       0x18 app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+25194:                0x000000000000026c       0x3e app/libapp.a(vela_e8_hp_u55_256_20261117.tflite.cc.obj)
+26606:OSPI1           0x00000000c0a83360        0x0
+26607:                0x00000000c0a83360                __OSPI1_start = .
+26608: *(SORT_BY_ALIGNMENT(OSPI1))
+26609: *(SORT_BY_ALIGNMENT(OSPI1.*))
+26610:                0x00000000c0a83360                __OSPI1_end = .
+26611:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+26612:                0x00000000c0a83360                __OSPI1_load_start = LOADADDR (OSPI1)
+
+--- ELF model symbols and load segments ---
+Entry point 0x80008751
+  LOAD           0x000000 0x02000000 0x02000000 0x00000 0x228000 RW  0x10
+  LOAD           0x000000 0x20000c00 0x20000c00 0x00000 0x04054 RW  0x20
+  LOAD           0x000118 0x80000000 0x80000000 0xa3134 0xa3134 RWE 0x8
+  LOAD           0x0a3250 0x20000000 0x800a3134 0x00bf8 0x00bf8 RW  0x8
+  LOAD           0x0a3e48 0x800a3d2c 0x800a3d2c 0x00004 0x00004 R   0x1
+  LOAD           0x0a3e50 0xc0000000 0xc0000000 0xa83360 0xa83360 R   0x10
+
+--- Generated model source/object names ---
+66484423 bytes  vela_e8_hp_u55_256_20261117.tflite.cc
+
+============================================================
+BUILD AUDIT: WORK-DEMAND H256 / RTSS-HP
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+BUILD=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+============================================================
+
+--- Build configuration ---
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_BOARD="alif_e8_dk"
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_PM_S2RAM=y
+CONFIG_ACTIVATION_BUF_SZ=0x00091000
+
+--- Firmware and OSPI output files ---
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.bin
+SIZE=671472 bytes
+6bfbe0197fa5af4283a363a55478bd220fdfbc46a483e40e2d688cb92330cbcf  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.bin
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.elf
+SIZE=32838892 bytes
+15396b48bfa08801bb72be7e8128fa91c64a77fab5bb0563cf6120b2de8abb46  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.elf
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.map
+SIZE=2499246 bytes
+3ce66a88549862b77588a37dd6e6c62ab3e67c1e85ff0e10e8ff0f846c75257e  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.map
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/ospi1.bin
+SIZE=11026208 bytes
+b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/ospi1.bin
+
+--- OSPI binaries in build output ---
+11026208 bytes  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/ospi1.bin
+
+--- WorkDemandRunner model address and length ---
+20:constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+21:constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+466:    const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+467:        kWorkDemandModelXipAddress);
+469:    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+470:        std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+472:                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+496:    arm::app::fwk::iface::MemoryRegion modelMem{
+497:        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+502:            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+503:            static_cast<unsigned int>(kWorkDemandModelBytes));
+508:    if (!m_model.Init(computeMem, modelMem)) {
+RUNNER_SHA256:
+04d9a358790b2de21679d7e42ce3476926313a546f0d03595560f99fdf812ac0  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+--- Application model and OSPI-related files ---
+11023200 bytes  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/model_candidates/vela_e8_hp_u55_256_20261117.tflite
+
+--- Linker map: model and OSPI placement ---
+16:app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1572: .text          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1573: .data          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1574: .bss           0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+17759:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+17989:                0x00000000802059d0        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+17992:                0x00000000802059d8        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23369:ospi1           0x00000000c0000000   0xa83f20
+23370: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23371: .alif_extflash_OSPI1
+23372:                0x00000000c0000000   0xa83f20 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23373: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+23412: .comment       0x0000000000000020       0x21 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23601:                0x00000000000003a0       0x28 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23901: .debug_info    0x00000000002436c1   0xa84407 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24062: .debug_abbrev  0x0000000000005834      0x14f app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24223: .debug_line    0x0000000000009dc9      0x36e app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24382: .debug_frame   0x00000000000007f0       0x30 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24578: .debug_str     0x00000000000a62c4       0xbd app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+25047: .debug_ranges  0x0000000000001970       0x18 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+25243:                0x00000000000002aa       0x3e app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+26654:OSPI1           0x00000000c0a83f20        0x0
+26655:                0x00000000c0a83f20                __OSPI1_start = .
+26656: *(SORT_BY_ALIGNMENT(OSPI1))
+26657: *(SORT_BY_ALIGNMENT(OSPI1.*))
+26658:                0x00000000c0a83f20                __OSPI1_end = .
+26659:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+26660:                0x00000000c0a83f20                __OSPI1_load_start = LOADADDR (OSPI1)
+
+--- ELF model symbols and load segments ---
+Entry point 0x80208809
+  LOAD           0x000000 0x02000000 0x02000000 0x00000 0x91000 RW  0x10
+  LOAD           0x000000 0x20000c20 0x20000c20 0x00000 0x2c054 RW  0x20
+  LOAD           0x000118 0x80200000 0x80200000 0xa32e4 0xa32e4 RWE 0x8
+  LOAD           0x0a3400 0x20000000 0x802a32e4 0x00c08 0x00c08 RW  0x8
+  LOAD           0x0a4008 0x802a3eec 0x802a3eec 0x00004 0x00004 R   0x1
+  LOAD           0x0a4010 0xc0000000 0xc0000000 0xa83f20 0xa83f20 R   0x10
+
+--- Generated model source/object names ---
+66502616 bytes  qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+
+============================================================
+BUILD AUDIT: WORK-DEMAND HP S2RAM UNLOCK
+APP=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815
+BUILD=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+============================================================
+
+--- Build configuration ---
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_BOARD="alif_e8_dk"
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_PM_S2RAM=y
+CONFIG_ACTIVATION_BUF_SZ=0x00091000
+
+--- Firmware and OSPI output files ---
+
+[FILE] /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+SIZE=675320 bytes
+31771a1ac8fe33b0c333fc8baf6b30f1c7d45573014180c2a6bc1239fa6212f3  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+
+[FILE] /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf
+SIZE=32881640 bytes
+2e9c14707c404842d084e9a5856dc8a18ee478185bb5edc6b37afc3837f5afdd  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf
+
+[FILE] /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.map
+SIZE=2506465 bytes
+7cbe7fbb7aedc24cdb5fff431e0bf3a49a232099e4eaf46cd59214172e0a10dd  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.map
+
+[FILE] /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin
+SIZE=11026208 bytes
+b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin
+
+--- OSPI binaries in build output ---
+11026208 bytes  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin
+
+--- WorkDemandRunner model address and length ---
+20:constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+21:constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+466:    const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+467:        kWorkDemandModelXipAddress);
+469:    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+470:        std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+472:                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+496:    arm::app::fwk::iface::MemoryRegion modelMem{
+497:        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+502:            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+503:            static_cast<unsigned int>(kWorkDemandModelBytes));
+508:    if (!m_model.Init(computeMem, modelMem)) {
+RUNNER_SHA256:
+04d9a358790b2de21679d7e42ce3476926313a546f0d03595560f99fdf812ac0  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+--- Application model and OSPI-related files ---
+11023200 bytes  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/model_candidates/vela_e8_hp_u55_256_20261117.tflite
+
+--- Linker map: model and OSPI placement ---
+16:app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1572: .text          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1573: .data          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1574: .bss           0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+17746:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+17979:                0x0000000080205a94        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+17982:                0x0000000080205a9c        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23444:ospi1           0x00000000c0000000   0xa83f20
+23445: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23446: .alif_extflash_OSPI1
+23447:                0x00000000c0000000   0xa83f20 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23448: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+23487: .comment       0x0000000000000020       0x21 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23677:                0x00000000000003a8       0x28 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23979: .debug_info    0x0000000000243dbc   0xa84407 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24141: .debug_abbrev  0x0000000000005925      0x14f app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24303: .debug_line    0x000000000000a05a      0x371 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24463: .debug_frame   0x0000000000000814       0x30 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24660: .debug_str     0x00000000000a64e6       0xc0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+25133: .debug_ranges  0x0000000000001990       0x18 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+25330:                0x00000000000002aa       0x3e app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+26743:OSPI1           0x00000000c0a83f20        0x0
+26744:                0x00000000c0a83f20                __OSPI1_start = .
+26745: *(SORT_BY_ALIGNMENT(OSPI1))
+26746: *(SORT_BY_ALIGNMENT(OSPI1.*))
+26747:                0x00000000c0a83f20                __OSPI1_end = .
+26748:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+26749:                0x00000000c0a83f20                __OSPI1_load_start = LOADADDR (OSPI1)
+
+--- ELF model symbols and load segments ---
+Entry point 0x80208ac5
+  LOAD           0x000000 0x02000000 0x02000000 0x00000 0x91000 RW  0x10
+  LOAD           0x000000 0x02000c40 0x02000c40 0x00000 0x2c06c RW  0x20
+  LOAD           0x000118 0x80200000 0x80200000 0xa41b8 0xa41b8 RWE 0x8
+  LOAD           0x0a42d0 0x02000000 0x802a41b8 0x00c3c 0x00c3c RW  0x8
+  LOAD           0x0a4f0c 0x802a4df4 0x802a4df4 0x00004 0x00004 R   0x1
+  LOAD           0x0a4f10 0xc0000000 0xc0000000 0xa83f20 0xa83f20 R   0x10
+
+--- Generated model source/object names ---
+66502616 bytes  qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+
+============================================================
+HISTORICAL COMBINED OSPI IMAGES
+============================================================
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/ospi1_work_demand_u55_128_rtss_he_arena2m_combined.bin
+SIZE=29775680 bytes
+0ddcf96e59b08cad5161e1cafbc43d2a51b3409eb835c79f65079378da037185  /home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_128_rtss_he_arena2m_20261219_083633/zephyr/ospi1_work_demand_u55_128_rtss_he_arena2m_combined.bin
+
+[FILE] /home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_quiet_fixed_20261218_224302/zephyr/ospi1_work_demand_combined.bin
+SIZE=29794064 bytes
+21f5b8dfb7dccfab500668a2dcbc9810ab3208dd88cd06346700580d92f7a333  /home/user/sdk-alif/build_work_demand_cnn_benchmark_u55_256_quiet_fixed_20261218_224302/zephyr/ospi1_work_demand_combined.bin
+
+============================================================
+KNOWN WORK-DEMAND MODEL INPUT FILES
+============================================================
+
+[FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_he_u55_128_performance_20261218_233032/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+SIZE=18634560 bytes
+3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_he_u55_128_performance_20261218_233032/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+
+[FILE] /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+SIZE=18652944 bytes
+9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0  /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+
+============================================================
+CURRENT HP S2RAM MODEL CANDIDATES
+============================================================
+
+[FILE] /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/model_candidates/vela_e8_hp_u55_256_20261117.tflite
+SIZE=11023200 bytes
+4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/model_candidates/vela_e8_hp_u55_256_20261117.tflite
+
+============================================================
+BINARY SEGMENT COMPARISON
+============================================================
+--- Loading images and model files ---
+H128 combined image: size=29775680 sha256=0ddcf96e59b08cad5161e1cafbc43d2a51b3409eb835c79f65079378da037185
+H256 combined image: size=29794064 sha256=21f5b8dfb7dccfab500668a2dcbc9810ab3208dd88cd06346700580d92f7a333
+H128 standalone ospi1.bin: size=11023200 sha256=4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d
+H256 standalone ospi1.bin: size=11026208 sha256=b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3
+HP S2RAM standalone ospi1.bin: size=11026208 sha256=b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3
+H128 historical WD model: size=18634560 sha256=3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76
+H256 historical WD model: size=18652944 sha256=9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0
+HP S2RAM model candidate: size=11023200 sha256=4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d
+
+--- Work-Demand segment checks at offset 0xAA0000 ---
+H128 combined image WD segment:
+  offset=0xAA0000
+  size=18634560
+  image_segment_sha256=3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76
+  model_file_sha256=3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76
+  EXACT_MATCH=YES
+H256 combined image WD segment:
+  offset=0xAA0000
+  size=18652944
+  image_segment_sha256=9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0
+  model_file_sha256=9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0
+  EXACT_MATCH=YES
+
+--- Compare each composite image base with standalone OSPI output ---
+H128 base OSPI payload:
+  ospi_payload_size=11023200
+  composite_prefix_size=11023200
+  PREFIX_EXACT_MATCH=YES
+  padding_to_WD_offset=117920
+  padding_unique_byte_values=[255]
+  padding_is_all_FF=True
+  padding_is_all_00=False
+H256 base OSPI payload:
+  ospi_payload_size=11026208
+  composite_prefix_size=11026208
+  PREFIX_EXACT_MATCH=NO
+  padding_to_WD_offset=114912
+  padding_unique_byte_values=[255]
+  padding_is_all_FF=True
+  padding_is_all_00=False
+
+--- Search current HP S2RAM OSPI payload for model candidate ---
+candidate_size=11023200
+candidate_sha256=4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d
+payload_size=11026208
+candidate_exact_offset_in_payload=NOT FOUND
+
+--- Direct model comparisons ---
+H128_vs_H256_same_size=False
+H128_vs_H256_identical=False
+H256_historical_vs_S2RAM_candidate_same_size=False
+H256_historical_vs_S2RAM_candidate_identical=False
+
+============================================================
+RF SOURCE / HEADER IDENTITY CHECK
+============================================================
+
+FILE=src/use_case/work_demand/src/WorkDemandRunner.cpp
+b97f3084527ae6c588342079a9c352c3d6a3ebe9c04eb87f76de64c137fe801c  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp
+04d9a358790b2de21679d7e42ce3476926313a546f0d03595560f99fdf812ac0  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp
+04d9a358790b2de21679d7e42ce3476926313a546f0d03595560f99fdf812ac0  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+FILE=src/use_case/work_demand/include/WorkDemandRunner.hpp
+02dc4874c526c6ab3ab9650e53ad24934911c2bc15e2a3e5ca9bae4e51380291  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/include/WorkDemandRunner.hpp
+02dc4874c526c6ab3ab9650e53ad24934911c2bc15e2a3e5ca9bae4e51380291  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/include/WorkDemandRunner.hpp
+02dc4874c526c6ab3ab9650e53ad24934911c2bc15e2a3e5ca9bae4e51380291  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/include/WorkDemandRunner.hpp
+
+FILE=src/use_case/work_demand/include/work_demand_rf_fp32.h
+d7513e4cdca2c4e6347a510c8e2e346e204d3b442a44951172680a0b5796fe2d  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/include/work_demand_rf_fp32.h
+d7513e4cdca2c4e6347a510c8e2e346e204d3b442a44951172680a0b5796fe2d  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/include/work_demand_rf_fp32.h
+d7513e4cdca2c4e6347a510c8e2e346e204d3b442a44951172680a0b5796fe2d  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/include/work_demand_rf_fp32.h
+
+FILE=src/use_case/work_demand/include/work_demand_rf_export.h
+86c3003ae32f4cfd82aa610deaf89659b9fa0915a6015106a84b657e98a84b64  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/include/work_demand_rf_export.h
+86c3003ae32f4cfd82aa610deaf89659b9fa0915a6015106a84b657e98a84b64  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/include/work_demand_rf_export.h
+86c3003ae32f4cfd82aa610deaf89659b9fa0915a6015106a84b657e98a84b64  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/include/work_demand_rf_export.h
+
+FILE=src/use_case/work_demand/include/rf_eval.h
+b40efd1ce1d1ba1a3b73459e8289829a37b84e84c9583fdbb2e934e643703238  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/include/rf_eval.h
+b40efd1ce1d1ba1a3b73459e8289829a37b84e84c9583fdbb2e934e643703238  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/include/rf_eval.h
+b40efd1ce1d1ba1a3b73459e8289829a37b84e84c9583fdbb2e934e643703238  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/include/rf_eval.h
+
+============================================================
+AUDIT COMPLETE
+NO BUILD PERFORMED
+NO SOURCE MODIFIED
+NO FIRMWARE FLASHED
+NO OSPI IMAGE FLASHED
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/work_demand_model_cross_compare_20270102_114733.log
+============================================================

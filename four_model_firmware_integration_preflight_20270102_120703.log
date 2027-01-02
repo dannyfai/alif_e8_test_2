@@ -1,0 +1,1608 @@
+============================================================
+FOUR-MODEL FIRMWARE INTEGRATION PREFLIGHT
+DATE=2027-01-02T12:07:03+0800
+READ ONLY - NO BUILD - NO PATCH - NO FLASHING
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/four_model_firmware_integration_preflight_20270102_120703.log
+============================================================
+
+############################################################
+BUILD=build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+PATH=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+############################################################
+
+--- CMake cache / source configuration ---
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+CMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/ninja
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/prj.conf;/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.overlay
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_GENERATOR:INTERNAL=Ninja
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+
+DETECTED_APP_SOURCE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+
+--- Source directory contents ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_e8_common.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/prj.conf
+
+--- Model-related source files ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/include/PolyUModel1.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/PolyUModel1.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandModel.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+--- Model pointer / registration source search ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/include/PolyUModel1.hpp:18:class PolyUModel1 : public TflmModel {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:31:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:32:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:44:using PolyUModel1 = arm::app::fwk::tflm::PolyUModel1;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:168:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:169:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:359:    PolyUModel1& model,
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:416:static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:595:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:597:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:630:    WorkDemandRunner workDemandRunner;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/PolyUModel1.cc:8:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/PolyUModel1.cc:198:arm::app::fwk::tflm::PolyUModel1::GetOpResolver()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/PolyUModel1.cc:882:bool arm::app::fwk::tflm::PolyUModel1::EnlistOperations()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/include/WorkDemandRunner.hpp:7:class WorkDemandRunner {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/include/WorkDemandRunner.hpp:9:    WorkDemandRunner() = default;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:1:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:17:LOG_MODULE_REGISTER(WorkDemandRunner);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:20:constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:21:constexpr std::size_t kWorkDemandModelBytes = 18634560UL;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:464:bool WorkDemandRunner::Init()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:467:        kWorkDemandModelXipAddress);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:469:    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:472:                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:497:        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:502:            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:503:            static_cast<unsigned int>(kWorkDemandModelBytes));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:550:bool WorkDemandRunner::RunOnce(const std::size_t sampleIndex, std::uint32_t* inferenceCycles, const bool quiet)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp:729:std::size_t WorkDemandRunner::GetVectorCount() const noexcept
+
+--- CMake model/source registration ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:100:set(SRC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/src)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:101:set(INC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/include)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:126:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:130:        "${CMAKE_CURRENT_SOURCE_DIR}/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:136:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:145:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp_ethosu_aligned16_20261111.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:158:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_e8_hp_u55_256_20261117.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:197:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_e8_hp_u55_256_20261117.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:242:target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:246:    src/use_case/alif_asr/src/PolyUModel1.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:247:    src/use_case/work_demand/src/WorkDemandModel.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:248:    src/use_case/work_demand/src/WorkDemandRunner.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:253:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:258:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:267:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:279:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:291:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:303:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:315:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:327:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:356:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:374:        "${CMAKE_CURRENT_SOURCE_DIR}/../../optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/lstm_eval.cc")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:381:    if (NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:383:            "Expected TFLM target modules__tflite-micro does not exist")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:388:        TARGET_DIRECTORY modules__tflite-micro
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt:398:  target_sources(app PRIVATE src/power/power_mgr.c)
+
+--- MainLoop model handling ---
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc
+    24  * Unless required by applicable law or agreed to in writing, software
+    25  * distributed under the License is distributed on an "AS IS" BASIS,
+    26  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    27  * See the License for the specific language governing permissions and
+    28  * limitations under the License.
+    29  */
+    30 #include "BufAttributes.hpp"
+    31 #include "PolyUModel1.hpp"
+    32 #include "WorkDemandRunner.hpp"
+    33 #include "heatstroke_smoke_test_vector.hpp"
+    34 #include "mlek/fwk/iface/Tensor.hpp"
+    35 
+    36 #include <cstddef>
+    37 #include <cstdint>
+    38 #include <cstring>
+    39 #include <cmath>
+    40 #include <algorithm>
+    41 #include <memory>
+    42 #include <vector>
+    43 
+    44 using PolyUModel1 = arm::app::fwk::tflm::PolyUModel1;
+------
+   160 #endif
+   161 
+   162 namespace arm {
+   163 namespace app {
+   164 
+   165 
+   166 
+   167     namespace polyu_heatstroke {
+   168 extern const uint8_t* GetModelPointer();
+   169 extern size_t GetModelLen();
+   170 } /* namespace polyu_heatstroke */
+   171 
+   172 } /* namespace app */
+   173 } /* namespace arm */
+   174 
+   175 
+   176 #if LPGPIO_WAKEUP_ENABLED
+   177 static const struct gpio_dt_spec lpgpio_config = GPIO_DT_SPEC_GET_BY_IDX_OR(
+   178 	DT_NODELABEL(wakeup_pins), lpgpios, 0, {0});
+   179 #endif
+   180 
+------
+   181 
+------
+   573                 static_cast<unsigned int>(model.GetModelBuffer().size));
+   574         LOG_INF("=== SAMPLE %u COMPLETE ===", static_cast<unsigned int>(slot));
+   575     }
+   576 
+   577     LOG_INF("=== THREE-SAMPLE HEATSTROKE INFERENCE COMPLETE ===");
+   578     return true;
+   579 }
+   580 
+   581 void MainLoop()
+   582 {
+   583     printk("HP_BOOT_TRACE: MainLoop entered\r\n");
+   584     por_boot = true;
+   585     k_sem_init(&button_wait_sem, 0, 1);
+   586 
+   587     printk("HP_BOOT_TRACE: before configure_lpgpio\r\n");
+   588     const int lpgpioRet = configure_lpgpio();
+   589     printk("HP_BOOT_TRACE: configure_lpgpio returned %d\r\n", lpgpioRet);
+   590     if (lpgpioRet) {
+   591         LOG_WRN("LPGPIO setup failed (%d); continuing without button input for this benchmark", lpgpioRet);
+   592     }
+   593 
+------
+   594     const uint8_t* modelPointer =
+   595         arm::app::polyu_heatstroke::GetModelPointer();
+   596     const size_t modelLength =
+   597         arm::app::polyu_heatstroke::GetModelLen();
+   598     printk("HP_BOOT_TRACE: model pointer=%p length=%u\r\n",
+   599            static_cast<const void*>(modelPointer),
+   600            static_cast<unsigned int>(modelLength));
+   601 
+   602     if (modelPointer == nullptr || modelLength == 0U) {
+   603         LOG_ERR("Combined heat-stress model pointer or length is invalid");
+   604         return;
+   605     }
+   606 
+   607     LOG_INF("=====================");
+------
+   608     LOG_INF("Combined model pointer: %p",
+   609             static_cast<const void*>(modelPointer));
+------
+   622 
+   623     LOG_INF("============================================================");
+   624     LOG_INF("WORK-DEMAND FOUR-CNN BENCHMARK START");
+   625     LOG_INF("Target: E8 RTSS-HE / Ethos-U55-128");
+   626     LOG_INF("Input: synthetic Work-Demand test vectors");
+   627     LOG_INF("Timing scope: TFLM RunInference() only");
+   628     LOG_INF("============================================================");
+   629 
+   630     WorkDemandRunner workDemandRunner;
+   631 
+   632     if (!workDemandRunner.Init()) {
+   633         LOG_ERR("Work-Demand model initialisation failed");
+   634         return;
+   635     }
+   636 
+   637     const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+   638     if (wdVectorCount == 0U) {
+   639         LOG_ERR("Work-Demand test vector count is zero");
+   640         return;
+   641     }
+   642 
+------
+
+--- WorkDemandRunner model handling ---
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/work_demand/src/WorkDemandRunner.cpp
+    12 #include <cmath>
+    13 #include <cstddef>
+    14 #include <cstdint>
+    15 #include <cstring>
+    16 
+    17 LOG_MODULE_REGISTER(WorkDemandRunner);
+    18 
+    19 namespace {
+    20 constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+    21 constexpr std::size_t kWorkDemandModelBytes = 18634560UL;
+    22 
+    23 /* Separate from Heat-Stroke's arena: both interpreters stay initialised. */
+    24 static std::uint8_t g_workDemandActivationBuf[ACTIVATION_BUF_SZ]
+    25     ACTIVATION_BUF_ATTRIBUTE;
+    26 
+    27 int FloatToMicro(const float value)
+    28 {
+    29     const double scaled = static_cast<double>(value) * 1000000.0;
+    30     if (scaled > 2147483647.0) return 2147483647;
+    31     if (scaled < -2147483648.0) return (-2147483647 - 1);
+    32     return static_cast<int>(scaled >= 0.0 ? scaled + 0.5 : scaled - 0.5);
+------
+    33 }
+------
+   456     LOG_INF("WD_PIPELINE_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+   457     LOG_INF("WD_PIPELINE_PASS");
+   458     LOG_INF("============================================================");
+   459 }
+   460 
+   461 } // namespace
+   462 
+   463 
+   464 bool WorkDemandRunner::Init()
+   465 {
+   466     const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+   467         kWorkDemandModelXipAddress);
+   468 
+   469     if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+   470         std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+   471         LOG_ERR("Work-Demand OSPI1 model pointer/FlatBuffer identifier invalid at 0x%08x",
+   472                 static_cast<unsigned int>(kWorkDemandModelXipAddress));
+   473         return false;
+   474     }
+   475 
+   476 
+------
+   477     constexpr std::uintptr_t kSram0Begin = 0x02000000UL;
+   478     constexpr std::uintptr_t kSram0End   = 0x02400000UL;
+   479 
+------
+   480     const std::uintptr_t arenaAddress =
+   481         reinterpret_cast<std::uintptr_t>(g_workDemandActivationBuf);
+------
+   482 
+   483     if (arenaAddress < kSram0Begin ||
+   484         arenaAddress >= kSram0End ||
+------
+   489         return false;
+   490     }
+   491 
+   492     LOG_INF("WD_ACTIVATION_SRAM0_PASS addr=0x%08x size=%u",
+   493             static_cast<unsigned int>(arenaAddress),
+   494             static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+   495 
+   496     arm::app::fwk::iface::MemoryRegion modelMem{
+   497         const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+   498     arm::app::fwk::iface::MemoryRegion computeMem{
+   499         g_workDemandActivationBuf, sizeof(g_workDemandActivationBuf)};
+   500 
+   501     LOG_INF("Initialising Work-Demand model at 0x%08x, length=%u",
+   502             static_cast<unsigned int>(kWorkDemandModelXipAddress),
+   503             static_cast<unsigned int>(kWorkDemandModelBytes));
+   504     LOG_INF("Work-Demand arena=%p bytes=%u",
+   505             static_cast<void*>(g_workDemandActivationBuf),
+   506             static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+   507 
+   508     if (!m_model.Init(computeMem, modelMem)) {
+   509         LOG_ERR("Work-Demand TFLM model.Init() failed");
+------
+   510         return false;
+   511     }
+   512     if (!m_model.ContainsEthosUOperator()) {
+   513         LOG_ERR("Work-Demand model has no Ethos-U operator");
+   514         return false;
+------
+   515     }
+------
+
+--- Model wrapper files ---
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/include/PolyUModel1.hpp
+NO_MATCH
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/PolyUModel1.cc
+NO_MATCH
+
+--- Generated model source files in build tree ---
+66484423 bytes /home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/generated/src/vela_e8_hp_u55_256_20261117.tflite.cc
+
+GENERATED_MODEL=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/generated/src/vela_e8_hp_u55_256_20261117.tflite.cc
+14:namespace arm {
+15:namespace app {
+16:namespace polyu_heatstroke {
+19:static const uint8_t nn_model[] MODEL_SECTION_ATTRIBUTE =
+344498:const uint8_t * GetModelPointer()
+344500:    return nn_model;
+344503:size_t GetModelLen()
+344505:    return sizeof(nn_model);
+344508:} /* namespace arm */
+344509:} /* namespace app */
+344510:} /* namespace polyu_heatstroke */
+
+--- Build configuration ---
+CONFIG_FLASH_LOAD_OFFSET=0
+# CONFIG_ARM_ETHOS_U55_64 is not set
+CONFIG_ARM_ETHOS_U55_128=y
+# CONFIG_ARM_ETHOS_U55_256 is not set
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_PM_S2RAM=y
+CONFIG_ACTIVATION_BUF_SZ=0x200000
+
+--- Linker map model section ---
+17746:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+23334: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23335: .alif_extflash_OSPI1
+23337: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+26606:OSPI1           0x00000000c0a83360        0x0
+26607:                0x00000000c0a83360                __OSPI1_start = .
+26610:                0x00000000c0a83360                __OSPI1_end = .
+26611:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+
+--- ELF model symbols ---
+80022ed8 00000008 R log_const_MainLoop
+80004df1 0000049c T MainLoop()
+80005721 000001f8 T WorkDemandRunner::Init()
+80001c39 00000960 T WorkDemandRunner::RunOnce(unsigned int, unsigned int*, bool)
+80005921 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80005919 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 00a83360 r arm::app::polyu_heatstroke::nn_model
+
+############################################################
+BUILD=build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+PATH=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+############################################################
+
+--- CMake cache / source configuration ---
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+CMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/ninja
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/prj.conf;/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_GENERATOR:INTERNAL=Ninja
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+
+DETECTED_APP_SOURCE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+
+--- Source directory contents ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_common.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/prj.conf
+
+--- Model-related source files ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/include/PolyUModel1.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/PolyUModel1.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandModel.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+--- Model pointer / registration source search ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/include/PolyUModel1.hpp:18:class PolyUModel1 : public TflmModel {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:31:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:32:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:44:using PolyUModel1 = arm::app::fwk::tflm::PolyUModel1;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:168:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:169:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:359:    PolyUModel1& model,
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:416:static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:595:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:597:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc:630:    WorkDemandRunner workDemandRunner;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/PolyUModel1.cc:8:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/PolyUModel1.cc:198:arm::app::fwk::tflm::PolyUModel1::GetOpResolver()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/PolyUModel1.cc:882:bool arm::app::fwk::tflm::PolyUModel1::EnlistOperations()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/include/WorkDemandRunner.hpp:7:class WorkDemandRunner {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/include/WorkDemandRunner.hpp:9:    WorkDemandRunner() = default;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:1:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:17:LOG_MODULE_REGISTER(WorkDemandRunner);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:20:constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:21:constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:464:bool WorkDemandRunner::Init()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:467:        kWorkDemandModelXipAddress);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:469:    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:472:                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:497:        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:502:            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:503:            static_cast<unsigned int>(kWorkDemandModelBytes));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:550:bool WorkDemandRunner::RunOnce(const std::size_t sampleIndex, std::uint32_t* inferenceCycles, const bool quiet)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp:729:std::size_t WorkDemandRunner::GetVectorCount() const noexcept
+
+--- CMake model/source registration ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:100:set(SRC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/src)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:101:set(INC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/include)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:126:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:130:        "${CMAKE_CURRENT_SOURCE_DIR}/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:136:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:145:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp_ethosu_aligned16_20261111.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:158:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_e8_hp_u55_256_20261117.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:223:target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:227:    src/use_case/alif_asr/src/PolyUModel1.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:228:    src/use_case/work_demand/src/WorkDemandModel.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:229:    src/use_case/work_demand/src/WorkDemandRunner.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:235:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:240:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:249:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:261:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:273:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:285:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:297:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:309:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:338:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:356:        "${CMAKE_CURRENT_SOURCE_DIR}/../../optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/lstm_eval.cc")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:363:    if (NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:365:            "Expected TFLM target modules__tflite-micro does not exist")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/CMakeLists.txt:370:        TARGET_DIRECTORY modules__tflite-micro
+
+--- MainLoop model handling ---
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/MainLoop.cc
+    24  * Unless required by applicable law or agreed to in writing, software
+    25  * distributed under the License is distributed on an "AS IS" BASIS,
+    26  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    27  * See the License for the specific language governing permissions and
+    28  * limitations under the License.
+    29  */
+    30 #include "BufAttributes.hpp"
+    31 #include "PolyUModel1.hpp"
+    32 #include "WorkDemandRunner.hpp"
+    33 #include "heatstroke_smoke_test_vector.hpp"
+    34 #include "mlek/fwk/iface/Tensor.hpp"
+    35 
+    36 #include <cstddef>
+    37 #include <cstdint>
+    38 #include <cstring>
+    39 #include <cmath>
+    40 #include <algorithm>
+    41 #include <memory>
+    42 #include <vector>
+    43 
+    44 using PolyUModel1 = arm::app::fwk::tflm::PolyUModel1;
+------
+   160 #endif
+   161 
+   162 namespace arm {
+   163 namespace app {
+   164 
+   165 
+   166 
+   167     namespace polyu_heatstroke {
+   168 extern const uint8_t* GetModelPointer();
+   169 extern size_t GetModelLen();
+   170 } /* namespace polyu_heatstroke */
+   171 
+   172 } /* namespace app */
+   173 } /* namespace arm */
+   174 
+   175 
+   176 #if LPGPIO_WAKEUP_ENABLED
+   177 static const struct gpio_dt_spec lpgpio_config = GPIO_DT_SPEC_GET_BY_IDX_OR(
+   178 	DT_NODELABEL(wakeup_pins), lpgpios, 0, {0});
+   179 #endif
+   180 
+------
+   181 
+------
+   573                 static_cast<unsigned int>(model.GetModelBuffer().size));
+   574         LOG_INF("=== SAMPLE %u COMPLETE ===", static_cast<unsigned int>(slot));
+   575     }
+   576 
+   577     LOG_INF("=== THREE-SAMPLE HEATSTROKE INFERENCE COMPLETE ===");
+   578     return true;
+   579 }
+   580 
+   581 void MainLoop()
+   582 {
+   583     printk("HP_BOOT_TRACE: MainLoop entered\r\n");
+   584     por_boot = true;
+   585     k_sem_init(&button_wait_sem, 0, 1);
+   586 
+   587     printk("HP_BOOT_TRACE: before configure_lpgpio\r\n");
+   588     const int lpgpioRet = configure_lpgpio();
+   589     printk("HP_BOOT_TRACE: configure_lpgpio returned %d\r\n", lpgpioRet);
+   590     if (lpgpioRet) {
+   591         LOG_WRN("LPGPIO setup failed (%d); continuing without button input for this benchmark", lpgpioRet);
+   592     }
+   593 
+------
+   594     const uint8_t* modelPointer =
+   595         arm::app::polyu_heatstroke::GetModelPointer();
+   596     const size_t modelLength =
+   597         arm::app::polyu_heatstroke::GetModelLen();
+   598     printk("HP_BOOT_TRACE: model pointer=%p length=%u\r\n",
+   599            static_cast<const void*>(modelPointer),
+   600            static_cast<unsigned int>(modelLength));
+   601 
+   602     if (modelPointer == nullptr || modelLength == 0U) {
+   603         LOG_ERR("Combined heat-stress model pointer or length is invalid");
+   604         return;
+   605     }
+   606 
+   607     LOG_INF("=====================");
+------
+   608     LOG_INF("Combined model pointer: %p",
+   609             static_cast<const void*>(modelPointer));
+------
+   622 
+   623     LOG_INF("============================================================");
+   624     LOG_INF("WORK-DEMAND FOUR-CNN BENCHMARK START");
+   625     LOG_INF("Target: E8 RTSS-HP / Ethos-U55-256");
+   626     LOG_INF("Input: synthetic Work-Demand test vectors");
+   627     LOG_INF("Timing scope: TFLM RunInference() only");
+   628     LOG_INF("============================================================");
+   629 
+   630     WorkDemandRunner workDemandRunner;
+   631 
+   632     if (!workDemandRunner.Init()) {
+   633         LOG_ERR("Work-Demand model initialisation failed");
+   634         return;
+   635     }
+   636 
+   637     const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+   638     if (wdVectorCount == 0U) {
+   639         LOG_ERR("Work-Demand test vector count is zero");
+   640         return;
+   641     }
+   642 
+------
+
+--- WorkDemandRunner model handling ---
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/work_demand/src/WorkDemandRunner.cpp
+    12 #include <cmath>
+    13 #include <cstddef>
+    14 #include <cstdint>
+    15 #include <cstring>
+    16 
+    17 LOG_MODULE_REGISTER(WorkDemandRunner);
+    18 
+    19 namespace {
+    20 constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+    21 constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+    22 
+    23 /* Separate from Heat-Stroke's arena: both interpreters stay initialised. */
+    24 static std::uint8_t g_workDemandActivationBuf[ACTIVATION_BUF_SZ]
+    25     ACTIVATION_BUF_ATTRIBUTE;
+    26 
+    27 int FloatToMicro(const float value)
+    28 {
+    29     const double scaled = static_cast<double>(value) * 1000000.0;
+    30     if (scaled > 2147483647.0) return 2147483647;
+    31     if (scaled < -2147483648.0) return (-2147483647 - 1);
+    32     return static_cast<int>(scaled >= 0.0 ? scaled + 0.5 : scaled - 0.5);
+------
+    33 }
+------
+   456     LOG_INF("WD_PIPELINE_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+   457     LOG_INF("WD_PIPELINE_PASS");
+   458     LOG_INF("============================================================");
+   459 }
+   460 
+   461 } // namespace
+   462 
+   463 
+   464 bool WorkDemandRunner::Init()
+   465 {
+   466     const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+   467         kWorkDemandModelXipAddress);
+   468 
+   469     if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+   470         std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+   471         LOG_ERR("Work-Demand OSPI1 model pointer/FlatBuffer identifier invalid at 0x%08x",
+   472                 static_cast<unsigned int>(kWorkDemandModelXipAddress));
+   473         return false;
+   474     }
+   475 
+   476 
+------
+   477     constexpr std::uintptr_t kSram0Begin = 0x02000000UL;
+   478     constexpr std::uintptr_t kSram0End   = 0x02400000UL;
+   479 
+------
+   480     const std::uintptr_t arenaAddress =
+   481         reinterpret_cast<std::uintptr_t>(g_workDemandActivationBuf);
+------
+   482 
+   483     if (arenaAddress < kSram0Begin ||
+   484         arenaAddress >= kSram0End ||
+------
+   489         return false;
+   490     }
+   491 
+   492     LOG_INF("WD_ACTIVATION_SRAM0_PASS addr=0x%08x size=%u",
+   493             static_cast<unsigned int>(arenaAddress),
+   494             static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+   495 
+   496     arm::app::fwk::iface::MemoryRegion modelMem{
+   497         const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+   498     arm::app::fwk::iface::MemoryRegion computeMem{
+   499         g_workDemandActivationBuf, sizeof(g_workDemandActivationBuf)};
+   500 
+   501     LOG_INF("Initialising Work-Demand model at 0x%08x, length=%u",
+   502             static_cast<unsigned int>(kWorkDemandModelXipAddress),
+   503             static_cast<unsigned int>(kWorkDemandModelBytes));
+   504     LOG_INF("Work-Demand arena=%p bytes=%u",
+   505             static_cast<void*>(g_workDemandActivationBuf),
+   506             static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+   507 
+   508     if (!m_model.Init(computeMem, modelMem)) {
+   509         LOG_ERR("Work-Demand TFLM model.Init() failed");
+------
+   510         return false;
+   511     }
+   512     if (!m_model.ContainsEthosUOperator()) {
+   513         LOG_ERR("Work-Demand model has no Ethos-U operator");
+   514         return false;
+------
+   515     }
+------
+
+--- Model wrapper files ---
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/include/PolyUModel1.hpp
+NO_MATCH
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/use_case/alif_asr/src/PolyUModel1.cc
+NO_MATCH
+
+--- Generated model source files in build tree ---
+66502616 bytes /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/generated/src/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+
+GENERATED_MODEL=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/generated/src/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+14:namespace arm {
+15:namespace app {
+16:namespace polyu_heatstroke {
+19:static const uint8_t nn_model[] MODEL_SECTION_ATTRIBUTE =
+344592:const uint8_t * GetModelPointer()
+344594:    return nn_model;
+344597:size_t GetModelLen()
+344599:    return sizeof(nn_model);
+344602:} /* namespace arm */
+344603:} /* namespace app */
+344604:} /* namespace polyu_heatstroke */
+
+--- Build configuration ---
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+# CONFIG_ARM_ETHOS_U55_64 is not set
+# CONFIG_ARM_ETHOS_U55_128 is not set
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_PM_S2RAM=y
+CONFIG_ACTIVATION_BUF_SZ=0x00091000
+
+--- Linker map model section ---
+17759:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+23370: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23371: .alif_extflash_OSPI1
+23373: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+26654:OSPI1           0x00000000c0a83f20        0x0
+26655:                0x00000000c0a83f20                __OSPI1_start = .
+26658:                0x00000000c0a83f20                __OSPI1_end = .
+26659:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+
+--- ELF model symbols ---
+80222fbc 00000008 R log_const_MainLoop
+80201bc9 000004a8 T MainLoop()
+80205741 000001f8 T WorkDemandRunner::Init()
+80202219 00000968 T WorkDemandRunner::RunOnce(unsigned int, unsigned int*, bool)
+802059d9 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+802059d1 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 00a83f20 r arm::app::polyu_heatstroke::nn_model
+
+############################################################
+BUILD=build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+PATH=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+############################################################
+
+--- CMake cache / source configuration ---
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+CMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/ninja
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/prj.conf;/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_GENERATOR:INTERNAL=Ninja
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815
+
+DETECTED_APP_SOURCE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815
+
+--- Source directory contents ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_common.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_b1_dk_ab1c1f4m51820ph0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_ak_ae822fa0e5597xx0_rtss_he.overlay
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/prj.conf
+
+--- Model-related source files ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/include/PolyUModel1.hpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/PolyUModel1.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandModel.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp
+
+--- Model pointer / registration source search ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/include/PolyUModel1.hpp:18:class PolyUModel1 : public TflmModel {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:31:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:32:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:44:using PolyUModel1 = arm::app::fwk::tflm::PolyUModel1;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:168:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:169:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:359:    PolyUModel1& model,
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:416:static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:595:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:597:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:630:    WorkDemandRunner workDemandRunner;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/PolyUModel1.cc:8:#include "PolyUModel1.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/PolyUModel1.cc:198:arm::app::fwk::tflm::PolyUModel1::GetOpResolver()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/PolyUModel1.cc:882:bool arm::app::fwk::tflm::PolyUModel1::EnlistOperations()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/include/WorkDemandRunner.hpp:7:class WorkDemandRunner {
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/include/WorkDemandRunner.hpp:9:    WorkDemandRunner() = default;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:1:#include "WorkDemandRunner.hpp"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:17:LOG_MODULE_REGISTER(WorkDemandRunner);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:20:constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:21:constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:464:bool WorkDemandRunner::Init()
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:467:        kWorkDemandModelXipAddress);
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:469:    if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:472:                static_cast<unsigned int>(kWorkDemandModelXipAddress));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:497:        const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:502:            static_cast<unsigned int>(kWorkDemandModelXipAddress),
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:503:            static_cast<unsigned int>(kWorkDemandModelBytes));
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:550:bool WorkDemandRunner::RunOnce(const std::size_t sampleIndex, std::uint32_t* inferenceCycles, const bool quiet)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp:729:std::size_t WorkDemandRunner::GetVectorCount() const noexcept
+
+--- CMake model/source registration ---
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:100:set(SRC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/src)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:101:set(INC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/include)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:126:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:130:        "${CMAKE_CURRENT_SOURCE_DIR}/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:136:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:145:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp_ethosu_aligned16_20261111.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:158:        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_e8_hp_u55_256_20261117.tflite"
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:223:target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:227:    src/use_case/alif_asr/src/PolyUModel1.cc
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:228:    src/use_case/work_demand/src/WorkDemandModel.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:229:    src/use_case/work_demand/src/WorkDemandRunner.cpp
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:235:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:240:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:249:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:261:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:273:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:285:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:297:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:309:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:338:    target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:356:        "${CMAKE_CURRENT_SOURCE_DIR}/../../optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/lstm_eval.cc")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:363:    if (NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:365:            "Expected TFLM target modules__tflite-micro does not exist")
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt:370:        TARGET_DIRECTORY modules__tflite-micro
+
+--- MainLoop model handling ---
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc
+    24  * Unless required by applicable law or agreed to in writing, software
+    25  * distributed under the License is distributed on an "AS IS" BASIS,
+    26  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    27  * See the License for the specific language governing permissions and
+    28  * limitations under the License.
+    29  */
+    30 #include "BufAttributes.hpp"
+    31 #include "PolyUModel1.hpp"
+    32 #include "WorkDemandRunner.hpp"
+    33 #include "heatstroke_smoke_test_vector.hpp"
+    34 #include "mlek/fwk/iface/Tensor.hpp"
+    35 
+    36 #include <cstddef>
+    37 #include <cstdint>
+    38 #include <cstring>
+    39 #include <cmath>
+    40 #include <algorithm>
+    41 #include <memory>
+    42 #include <vector>
+    43 
+    44 using PolyUModel1 = arm::app::fwk::tflm::PolyUModel1;
+------
+   160 #endif
+   161 
+   162 namespace arm {
+   163 namespace app {
+   164 
+   165 
+   166 
+   167     namespace polyu_heatstroke {
+   168 extern const uint8_t* GetModelPointer();
+   169 extern size_t GetModelLen();
+   170 } /* namespace polyu_heatstroke */
+   171 
+   172 } /* namespace app */
+   173 } /* namespace arm */
+   174 
+   175 
+   176 #if LPGPIO_WAKEUP_ENABLED
+   177 static const struct gpio_dt_spec lpgpio_config = GPIO_DT_SPEC_GET_BY_IDX_OR(
+   178 	DT_NODELABEL(wakeup_pins), lpgpios, 0, {0});
+   179 #endif
+   180 
+------
+   181 
+------
+   573                 static_cast<unsigned int>(model.GetModelBuffer().size));
+   574         LOG_INF("=== SAMPLE %u COMPLETE ===", static_cast<unsigned int>(slot));
+   575     }
+   576 
+   577     LOG_INF("=== THREE-SAMPLE HEATSTROKE INFERENCE COMPLETE ===");
+   578     return true;
+   579 }
+   580 
+   581 void MainLoop()
+   582 {
+   583     printk("HP_BOOT_TRACE: MainLoop entered\r\n");
+   584     por_boot = true;
+   585     k_sem_init(&button_wait_sem, 0, 1);
+   586 
+   587     printk("HP_BOOT_TRACE: before configure_lpgpio\r\n");
+   588     const int lpgpioRet = configure_lpgpio();
+   589     printk("HP_BOOT_TRACE: configure_lpgpio returned %d\r\n", lpgpioRet);
+   590     if (lpgpioRet) {
+   591         LOG_WRN("LPGPIO setup failed (%d); continuing without button input for this benchmark", lpgpioRet);
+   592     }
+   593 
+------
+   594     const uint8_t* modelPointer =
+   595         arm::app::polyu_heatstroke::GetModelPointer();
+   596     const size_t modelLength =
+   597         arm::app::polyu_heatstroke::GetModelLen();
+   598     printk("HP_BOOT_TRACE: model pointer=%p length=%u\r\n",
+   599            static_cast<const void*>(modelPointer),
+   600            static_cast<unsigned int>(modelLength));
+   601 
+   602     if (modelPointer == nullptr || modelLength == 0U) {
+   603         LOG_ERR("Combined heat-stress model pointer or length is invalid");
+   604         return;
+   605     }
+   606 
+   607     LOG_INF("=====================");
+------
+   608     LOG_INF("Combined model pointer: %p",
+   609             static_cast<const void*>(modelPointer));
+------
+   622 
+   623     LOG_INF("============================================================");
+   624     LOG_INF("WORK-DEMAND FOUR-CNN BENCHMARK START");
+   625     LOG_INF("Target: E8 RTSS-HP / Ethos-U55-256");
+   626     LOG_INF("Input: synthetic Work-Demand test vectors");
+   627     LOG_INF("Timing scope: TFLM RunInference() only");
+   628     LOG_INF("============================================================");
+   629 
+   630     WorkDemandRunner workDemandRunner;
+   631 
+   632     if (!workDemandRunner.Init()) {
+   633         LOG_ERR("Work-Demand model initialisation failed");
+   634         return;
+   635     }
+   636 
+   637     const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+   638     if (wdVectorCount == 0U) {
+   639         LOG_ERR("Work-Demand test vector count is zero");
+   640         return;
+   641     }
+   642 
+------
+
+--- WorkDemandRunner model handling ---
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/work_demand/src/WorkDemandRunner.cpp
+    12 #include <cmath>
+    13 #include <cstddef>
+    14 #include <cstdint>
+    15 #include <cstring>
+    16 
+    17 LOG_MODULE_REGISTER(WorkDemandRunner);
+    18 
+    19 namespace {
+    20 constexpr std::uintptr_t kWorkDemandModelXipAddress = 0xC0AA0000UL;
+    21 constexpr std::size_t kWorkDemandModelBytes = 0x011C9F10UL;
+    22 
+    23 /* Separate from Heat-Stroke's arena: both interpreters stay initialised. */
+    24 static std::uint8_t g_workDemandActivationBuf[ACTIVATION_BUF_SZ]
+    25     ACTIVATION_BUF_ATTRIBUTE;
+    26 
+    27 int FloatToMicro(const float value)
+    28 {
+    29     const double scaled = static_cast<double>(value) * 1000000.0;
+    30     if (scaled > 2147483647.0) return 2147483647;
+    31     if (scaled < -2147483648.0) return (-2147483647 - 1);
+    32     return static_cast<int>(scaled >= 0.0 ? scaled + 0.5 : scaled - 0.5);
+------
+    33 }
+------
+   456     LOG_INF("WD_PIPELINE_REAL_DATA_VALIDATION=NOT_AVAILABLE");
+   457     LOG_INF("WD_PIPELINE_PASS");
+   458     LOG_INF("============================================================");
+   459 }
+   460 
+   461 } // namespace
+   462 
+   463 
+   464 bool WorkDemandRunner::Init()
+   465 {
+   466     const auto* modelPointer = reinterpret_cast<const std::uint8_t*>(
+   467         kWorkDemandModelXipAddress);
+   468 
+   469     if (modelPointer == nullptr || kWorkDemandModelBytes < 8U ||
+   470         std::memcmp(modelPointer + 4U, "TFL3", 4U) != 0) {
+   471         LOG_ERR("Work-Demand OSPI1 model pointer/FlatBuffer identifier invalid at 0x%08x",
+   472                 static_cast<unsigned int>(kWorkDemandModelXipAddress));
+   473         return false;
+   474     }
+   475 
+   476 
+------
+   477     constexpr std::uintptr_t kSram0Begin = 0x02000000UL;
+   478     constexpr std::uintptr_t kSram0End   = 0x02400000UL;
+   479 
+------
+   480     const std::uintptr_t arenaAddress =
+   481         reinterpret_cast<std::uintptr_t>(g_workDemandActivationBuf);
+------
+   482 
+   483     if (arenaAddress < kSram0Begin ||
+   484         arenaAddress >= kSram0End ||
+------
+   489         return false;
+   490     }
+   491 
+   492     LOG_INF("WD_ACTIVATION_SRAM0_PASS addr=0x%08x size=%u",
+   493             static_cast<unsigned int>(arenaAddress),
+   494             static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+   495 
+   496     arm::app::fwk::iface::MemoryRegion modelMem{
+   497         const_cast<std::uint8_t*>(modelPointer), kWorkDemandModelBytes};
+   498     arm::app::fwk::iface::MemoryRegion computeMem{
+   499         g_workDemandActivationBuf, sizeof(g_workDemandActivationBuf)};
+   500 
+   501     LOG_INF("Initialising Work-Demand model at 0x%08x, length=%u",
+   502             static_cast<unsigned int>(kWorkDemandModelXipAddress),
+   503             static_cast<unsigned int>(kWorkDemandModelBytes));
+   504     LOG_INF("Work-Demand arena=%p bytes=%u",
+   505             static_cast<void*>(g_workDemandActivationBuf),
+   506             static_cast<unsigned int>(sizeof(g_workDemandActivationBuf)));
+   507 
+   508     if (!m_model.Init(computeMem, modelMem)) {
+   509         LOG_ERR("Work-Demand TFLM model.Init() failed");
+------
+   510         return false;
+   511     }
+   512     if (!m_model.ContainsEthosUOperator()) {
+   513         LOG_ERR("Work-Demand model has no Ethos-U operator");
+   514         return false;
+------
+   515     }
+------
+
+--- Model wrapper files ---
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/include/PolyUModel1.hpp
+NO_MATCH
+
+FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/PolyUModel1.cc
+NO_MATCH
+
+--- Generated model source files in build tree ---
+66502616 bytes /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/generated/src/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+
+GENERATED_MODEL=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/generated/src/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+14:namespace arm {
+15:namespace app {
+16:namespace polyu_heatstroke {
+19:static const uint8_t nn_model[] MODEL_SECTION_ATTRIBUTE =
+344592:const uint8_t * GetModelPointer()
+344594:    return nn_model;
+344597:size_t GetModelLen()
+344599:    return sizeof(nn_model);
+344602:} /* namespace arm */
+344603:} /* namespace app */
+344604:} /* namespace polyu_heatstroke */
+
+--- Build configuration ---
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+# CONFIG_ARM_ETHOS_U55_64 is not set
+# CONFIG_ARM_ETHOS_U55_128 is not set
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_PM_S2RAM=y
+CONFIG_ACTIVATION_BUF_SZ=0x00091000
+
+--- Linker map model section ---
+17746:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+23445: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23446: .alif_extflash_OSPI1
+23448: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+26743:OSPI1           0x00000000c0a83f20        0x0
+26744:                0x00000000c0a83f20                __OSPI1_start = .
+26747:                0x00000000c0a83f20                __OSPI1_end = .
+26748:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+
+--- ELF model symbols ---
+802239b0 00000008 R log_const_MainLoop
+80201bc9 000004a8 T MainLoop()
+80205741 000001f8 T WorkDemandRunner::Init()
+80202219 00000968 T WorkDemandRunner::RunOnce(unsigned int, unsigned int*, bool)
+80205a9d 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80205a95 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 00a83f20 r arm::app::polyu_heatstroke::nn_model
+
+############################################################
+BUILD=build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307
+PATH=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307
+############################################################
+
+--- CMake cache / source configuration ---
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+CMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/ninja
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/prj.conf;/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/boards/alif_e8_common.overlay
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_GENERATOR:INTERNAL=Ninja
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application
+
+DETECTED_APP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application
+
+--- Source directory contents ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/boards/alif_e8_common.overlay
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/prj.conf
+
+--- Model-related source files ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/TcnV6Model.hpp
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/TcnV6Model.cc
+
+--- Model pointer / registration source search ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:9:#include "TcnV6Model.hpp"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:22:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:23:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:337:    using heatstroke_tcn_v6::TcnV6Model;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:349:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:351:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:418:    static TcnV6Model model;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/TcnV6Model.hpp:9:class TcnV6Model final : public arm::app::fwk::tflm::TflmModel {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/TcnV6Model.cc:1:#include "TcnV6Model.hpp"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/TcnV6Model.cc:9:const tflite::MicroOpResolver& TcnV6Model::GetOpResolver()
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/TcnV6Model.cc:14:bool TcnV6Model::PrepareResolver()
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/TcnV6Model.cc:19:bool TcnV6Model::EnlistOperations()
+
+--- CMake model/source registration ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:48:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/div.cc")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:53:if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:55:        "TFLM target modules__tflite-micro is unavailable")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:65:    modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:70:        "Could not read modules__tflite-micro SOURCES property")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:109:    TARGET modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:114:    modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:194:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/micro_interpreter_graph.cc")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:199:if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:201:        "TFLM target modules__tflite-micro is unavailable")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:212:    modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:256:    TARGET modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:261:    modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:323:set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:324:set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:328:    "/home/user/sdk-alif/beeinventor/PolyU/Heat_Stress_Model_1_v20260514/experiments/tcn_reg_20261120/onnx_qdq_cvf_svf_int8_symmetry_sweep394_20261124_135637_12002/cvf1_baseline_gather_flatbuffer_20261202_retry7/vela_v5_2_0_u55_128_regor_ignore_mirrorpad_20261204/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:360:if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:361:    message(FATAL_ERROR "TFLM target modules__tflite-micro is unavailable")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:372:    get_target_property(_current_sources modules__tflite-micro SOURCES)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:396:        TARGET modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:399:    get_target_property(_final_sources modules__tflite-micro SOURCES)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:425:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/reduce_common.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:430:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mirror_pad.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:436:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/mul.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:441:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/comparisons.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:446:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/exp.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:452:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/dequantize.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:457:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/add.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:462:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/sub.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:467:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:475:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/quantize_common.cc"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:490:target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:494:    src/TcnV6Model.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:510:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/ethos_u/ethosu.cc")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:515:if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:526:    modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:568:    TARGET modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt:573:    modules__tflite-micro
+
+--- MainLoop model handling ---
+
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc
+    14 #include <cmath>
+    15 #include <cstddef>
+    16 #include <cstdint>
+    17 #include <cstring>
+    18 
+    19 #include "tensorflow/lite/c/common.h"
+    20 
+    21 namespace arm::app::polyu_heatstroke {
+    22 extern const uint8_t* GetModelPointer();
+    23 extern size_t GetModelLen();
+    24 }
+    25 
+    26 namespace {
+    27 
+    28 static uint8_t activationBuf[ACTIVATION_BUF_SZ] ACTIVATION_BUF_ATTRIBUTE;
+    29 
+    30 constexpr size_t kInputCount = 5U;
+    31 constexpr size_t kOutputElements = 900U * 6U;
+    32 
+    33 constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+    34 constexpr size_t kExpectedModelBytes = 9690576U;
+------
+    35 constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+------
+   326 
+   327     return finite_count == kOutputElements &&
+   328            nonfinite_actual == 0U &&
+   329            nonfinite_reference == 0U;
+   330 }
+   331 
+   332 }  // namespace
+   333 
+   334 void MainLoop()
+   335 {
+   336     using arm::app::fwk::iface::MemoryRegion;
+   337     using heatstroke_tcn_v6::TcnV6Model;
+   338 
+   339     printk("\n");
+   340     printk("============================================================\n");
+   341     printk("HEAT-STROKE TCN V6 - ALL-449 ONE-PASS COVERAGE TEST\n");
+   342     printk("============================================================\n");
+   343 
+   344     printk("MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u\n",
+   345            activationBuf,
+   346            static_cast<unsigned int>(sizeof(activationBuf)));
+------
+   347 
+   348     const uint8_t* model_pointer =
+   349         arm::app::polyu_heatstroke::GetModelPointer();
+   350     const size_t model_length =
+   351         arm::app::polyu_heatstroke::GetModelLen();
+   352 
+   353     if (model_pointer == nullptr || model_length == 0U) {
+   354         printk("MULTISAMPLE_ERROR: model pointer or length invalid\n");
+   355         return;
+   356     }
+   357 
+   358     const uintptr_t model_address =
+   359         reinterpret_cast<uintptr_t>(model_pointer);
+   360 
+   361     const uintptr_t pack_address =
+------
+   362         multisample_layout::kPackXipAddress;
+   363 
+------
+
+--- WorkDemandRunner model handling ---
+
+--- Model wrapper files ---
+
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/TcnV6Model.hpp
+NO_MATCH
+
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/TcnV6Model.cc
+     1 #include "TcnV6Model.hpp"
+     2 
+     3 #include <zephyr/sys/printk.h>
+     4 
+     5 #include "tensorflow/lite/micro/kernels/ethosu.h"
+     6 
+     7 namespace heatstroke_tcn_v6 {
+     8 
+     9 const tflite::MicroOpResolver& TcnV6Model::GetOpResolver()
+    10 {
+    11     return m_resolver;
+    12 }
+    13 
+    14 bool TcnV6Model::PrepareResolver()
+    15 {
+    16     return EnlistOperations();
+    17 }
+    18 
+    19 bool TcnV6Model::EnlistOperations()
+    20 {
+    21     // TflmModel::Init() calls this again. Cache the result so that the
+------
+    22     // resolver is not populated twice.
+    23     if (m_resolverAttempted) {
+    24         return m_resolverOk;
+    25     }
+    26 
+------
+    27     m_resolverAttempted = true;
+    28     bool ok = true;
+    29 
+    30 #define TCN6_ADD_OP(label, expression)                                  \
+    31     do {                                                                \
+------
+    32         const TfLiteStatus status = (expression);                       \
+    33         if (status != kTfLiteOk) {                                      \
+------
+
+--- Generated model source files in build tree ---
+58447051 bytes /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+
+GENERATED_MODEL=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+14:namespace arm {
+15:namespace app {
+16:namespace polyu_heatstroke {
+19:static const uint8_t nn_model[] MODEL_SECTION_ATTRIBUTE =
+302854:const uint8_t * GetModelPointer()
+302856:    return nn_model;
+302859:size_t GetModelLen()
+302861:    return sizeof(nn_model);
+302864:} /* namespace arm */
+302865:} /* namespace app */
+302866:} /* namespace polyu_heatstroke */
+
+--- Build configuration ---
+CONFIG_FLASH_LOAD_OFFSET=0
+# CONFIG_ARM_ETHOS_U55_64 is not set
+CONFIG_ARM_ETHOS_U55_128=y
+# CONFIG_ARM_ETHOS_U55_256 is not set
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_ACTIVATION_BUF_SZ=0x280000
+
+--- Linker map model section ---
+16833:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+22229: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+22230: .alif_extflash_OSPI1
+22232: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+25440:OSPI1           0x00000000c093ddd0        0x0
+25441:                0x00000000c093ddd0                __OSPI1_start = .
+25444:                0x00000000c093ddd0                __OSPI1_end = .
+25445:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+
+--- ELF model symbols ---
+80001961 00000864 T MainLoop()
+200047f0 00000004 b guard variable for MainLoop()::model
+80016587 00000004 T heatstroke_tcn_v6::TcnV6Model::GetOpResolver()
+8001658b 00000004 T heatstroke_tcn_v6::TcnV6Model::PrepareResolver()
+80003039 0000050c T heatstroke_tcn_v6::TcnV6Model::EnlistOperations()
+8001656d 00000016 W heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+80002b99 00000014 W heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+80002b99 00000014 W heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+8000354d 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80003545 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 0093ddd0 r arm::app::polyu_heatstroke::nn_model
+800212e0 00000058 R vtable for heatstroke_tcn_v6::TcnV6Model
+200077d0 00000039 b MainLoop()::sample_seen
+200047c8 00000028 b MainLoop()::tcn_div_diag_previous
+200047f4 00000464 b MainLoop()::model
+
+############################################################
+BUILD=build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858
+PATH=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858
+############################################################
+
+--- CMake cache / source configuration ---
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+CMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/ninja
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/prj.conf;/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/boards/alif_e8_common.overlay
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_GENERATOR:INTERNAL=Ninja
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858
+
+DETECTED_APP_SOURCE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858
+
+--- Source directory contents ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/boards/alif_e8_common.overlay
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/prj.conf
+
+--- Model-related source files ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/CMakeLists.txt
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/TcnV6Model.hpp
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/TcnV6Model.cc
+
+--- Model pointer / registration source search ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:11:#include "TcnV6Model.hpp"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:24:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:25:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:339:    using heatstroke_tcn_v6::TcnV6Model;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:351:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:353:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:420:    static TcnV6Model model;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/TcnV6Model.hpp:9:class TcnV6Model final : public arm::app::fwk::tflm::TflmModel {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/TcnV6Model.cc:1:#include "TcnV6Model.hpp"
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/TcnV6Model.cc:9:const tflite::MicroOpResolver& TcnV6Model::GetOpResolver()
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/TcnV6Model.cc:14:bool TcnV6Model::PrepareResolver()
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/TcnV6Model.cc:19:bool TcnV6Model::EnlistOperations()
+
+--- CMake model/source registration ---
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/CMakeLists.txt:87:set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/CMakeLists.txt:88:set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/CMakeLists.txt:92:    "/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/CMakeLists.txt:131:target_sources(app PRIVATE
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/CMakeLists.txt:135:    src/TcnV6Model.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/heatstroke_v32_transpose_override.cmake:5:    "/home/user/sdk-alif/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose.cc")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/heatstroke_v32_transpose_override.cmake:10:if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/heatstroke_v32_transpose_override.cmake:49:    modules__tflite-micro SOURCES)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/heatstroke_v32_transpose_override.cmake:63:       "/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose\\.cc$")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/heatstroke_v32_transpose_override.cmake:87:set_property(TARGET modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/heatstroke_v32_transpose_override.cmake:91:target_sources(modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/heatstroke_v32_transpose_override.cmake:96:    modules__tflite-micro SOURCES)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/heatstroke_v32_transpose_override.cmake:105:       "/optional/modules/lib/tflite-micro/tensorflow/lite/micro/kernels/transpose\\.cc$")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:8:if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:10:        "V31 port: target modules__tflite-micro does not exist")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:19:    if(NOT TARGET modules__tflite-micro)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:21:            "V31 port: modules__tflite-micro target does not exist")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:24:    get_target_property(_all_sources modules__tflite-micro SOURCES)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:25:    get_target_property(_target_source_dir modules__tflite-micro SOURCE_DIR)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:29:            "V31 port: modules__tflite-micro has no SOURCES property")
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:124:        TARGET modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:128:    target_sources(
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:129:        modules__tflite-micro
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/cmake/heatstroke_v31_kernel_overrides.cmake:133:    get_target_property(_new_sources modules__tflite-micro SOURCES)
+
+--- MainLoop model handling ---
+
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc
+    16 #include <cmath>
+    17 #include <cstddef>
+    18 #include <cstdint>
+    19 #include <cstring>
+    20 
+    21 #include "tensorflow/lite/c/common.h"
+    22 
+    23 namespace arm::app::polyu_heatstroke {
+    24 extern const uint8_t* GetModelPointer();
+    25 extern size_t GetModelLen();
+    26 }
+    27 
+    28 namespace {
+    29 
+    30 static uint8_t activationBuf[ACTIVATION_BUF_SZ] ACTIVATION_BUF_ATTRIBUTE;
+    31 
+    32 constexpr size_t kInputCount = 5U;
+    33 constexpr size_t kOutputElements = 900U * 6U;
+    34 
+    35 constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+    36 constexpr size_t kExpectedModelBytes = 9690064U;
+------
+    37 constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+------
+   328 
+   329     return finite_count == kOutputElements &&
+   330            nonfinite_actual == 0U &&
+   331            nonfinite_reference == 0U;
+   332 }
+   333 
+   334 }  // namespace
+   335 
+   336 void MainLoop()
+   337 {
+   338     using arm::app::fwk::iface::MemoryRegion;
+   339     using heatstroke_tcn_v6::TcnV6Model;
+   340 
+   341     printk("\n");
+   342     printk("============================================================\n");
+   343     printk("HEAT-STROKE TCN V6 - ALL-449 ONE-PASS COVERAGE TEST\n");
+   344     printk("============================================================\n");
+   345 
+   346     printk("MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u\n",
+   347            activationBuf,
+   348            static_cast<unsigned int>(sizeof(activationBuf)));
+------
+   349 
+   350     const uint8_t* model_pointer =
+   351         arm::app::polyu_heatstroke::GetModelPointer();
+   352     const size_t model_length =
+   353         arm::app::polyu_heatstroke::GetModelLen();
+   354 
+   355     if (model_pointer == nullptr || model_length == 0U) {
+   356         printk("MULTISAMPLE_ERROR: model pointer or length invalid\n");
+   357         return;
+   358     }
+   359 
+   360     const uintptr_t model_address =
+   361         reinterpret_cast<uintptr_t>(model_pointer);
+   362 
+   363     const uintptr_t pack_address =
+------
+   364         multisample_layout::kPackXipAddress;
+   365 
+------
+
+--- WorkDemandRunner model handling ---
+
+--- Model wrapper files ---
+
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/TcnV6Model.hpp
+NO_MATCH
+
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/TcnV6Model.cc
+     1 #include "TcnV6Model.hpp"
+     2 
+     3 #include <zephyr/sys/printk.h>
+     4 
+     5 #include "tensorflow/lite/micro/kernels/ethosu.h"
+     6 
+     7 namespace heatstroke_tcn_v6 {
+     8 
+     9 const tflite::MicroOpResolver& TcnV6Model::GetOpResolver()
+    10 {
+    11     return m_resolver;
+    12 }
+    13 
+    14 bool TcnV6Model::PrepareResolver()
+    15 {
+    16     return EnlistOperations();
+    17 }
+    18 
+    19 bool TcnV6Model::EnlistOperations()
+    20 {
+    21     // TflmModel::Init() calls this again. Cache the result so that the
+------
+    22     // resolver is not populated twice.
+    23     if (m_resolverAttempted) {
+    24         return m_resolverOk;
+    25     }
+    26 
+------
+    27     m_resolverAttempted = true;
+    28     bool ok = true;
+    29 
+    30 #define TCN6_ADD_OP(label, expression)                                  \
+    31     do {                                                                \
+------
+    32         const TfLiteStatus status = (expression);                       \
+    33         if (status != kTfLiteOk) {                                      \
+------
+
+--- Generated model source files in build tree ---
+58443963 bytes /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+
+GENERATED_MODEL=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+14:namespace arm {
+15:namespace app {
+16:namespace polyu_heatstroke {
+19:static const uint8_t nn_model[] MODEL_SECTION_ATTRIBUTE =
+302838:const uint8_t * GetModelPointer()
+302840:    return nn_model;
+302843:size_t GetModelLen()
+302845:    return sizeof(nn_model);
+302848:} /* namespace arm */
+302849:} /* namespace app */
+302850:} /* namespace polyu_heatstroke */
+
+--- Build configuration ---
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+# CONFIG_ARM_ETHOS_U55_64 is not set
+# CONFIG_ARM_ETHOS_U55_128 is not set
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_ACTIVATION_BUF_SZ=0x280000
+
+--- Linker map model section ---
+16780:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+22181: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+22182: .alif_extflash_OSPI1
+22184: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+25446:OSPI1           0x00000000c093dbd0        0x0
+25447:                0x00000000c093dbd0                __OSPI1_start = .
+25450:                0x00000000c093dbd0                __OSPI1_end = .
+25451:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+
+--- ELF model symbols ---
+80201961 000008f0 T MainLoop()
+20000bf0 00000004 b guard variable for MainLoop()::model
+80216a23 00000004 T heatstroke_tcn_v6::TcnV6Model::GetOpResolver()
+80216a27 00000004 T heatstroke_tcn_v6::TcnV6Model::PrepareResolver()
+80202ae1 0000050c T heatstroke_tcn_v6::TcnV6Model::EnlistOperations()
+80216a09 00000016 W heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+80202641 00000014 W heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+80202641 00000014 W heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+80202ff5 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80202fed 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 0093dbd0 r arm::app::polyu_heatstroke::nn_model
+80221930 00000058 R vtable for heatstroke_tcn_v6::TcnV6Model
+20002944 00000039 b MainLoop()::sample_seen
+20000bc8 00000028 b MainLoop()::tcn_div_diag_previous
+20000bf4 00000464 b MainLoop()::model
+
+============================================================
+FINAL FOUR-MODEL MANIFEST REFERENCE
+============================================================
+FOUR-MODEL OSPI1 BENCHMARK IMAGE MANIFEST
+449 sample dataset: EXCLUDED
+OSPI1 base: 0xC0000000
+Image size: 58171152 bytes
+Image end: 0xC3779F10 (exclusive)
+Linker region: 67108864 bytes
+Remaining linker region: 8937712 bytes
+Image SHA256: fbbc49206205452551c674850a8082d6974499bc18a89cc2dca2bcc95172cee6
+
+MODEL: Heat-Stroke HE U55-128 V46
+  File: /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/ospi1.bin
+  Offset: 0x00000000
+  XIP start: 0xC0000000
+  XIP end exclusive: 0xC093DDD0
+  Size: 9690576
+  SHA256: 0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+MODEL: Work-Demand HE U55-128
+  File: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_he_u55_128_performance_20261218_233032/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+  Offset: 0x00AA0000
+  XIP start: 0xC0AA0000
+  XIP end exclusive: 0xC1C65740
+  Size: 18634560
+  SHA256: 3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76
+
+MODEL: Heat-Stroke HP U55-256 V42
+  File: /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/ospi1.bin
+  Offset: 0x01C70000
+  XIP start: 0xC1C70000
+  XIP end exclusive: 0xC25ADBD0
+  Size: 9690064
+  SHA256: bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+
+MODEL: Work-Demand HP U55-256
+  File: /home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+  Offset: 0x025B0000
+  XIP start: 0xC25B0000
+  XIP end exclusive: 0xC3779F10
+  Size: 18652944
+  SHA256: 9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0
+
+VERIFICATION:
+  All four model input hashes matched
+  All four model segments matched after packaging
+  All four TFL3 identifiers verified
+  All model ranges non-overlapping
+  All inter-model gaps filled with 0xFF
+  Image within 64 MiB linker region
+  No 449 sample data included
+
+FLASH STATUS: NOT PROGRAMMED
+FIRMWARE POINTER COMPATIBILITY: REQUIRES SEPARATE REBUILD / AUDIT
+
+============================================================
+AUDIT COMPLETE
+NO BUILD PERFORMED
+NO SOURCE MODIFIED
+NO FLASHING OR ERASING
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/four_model_firmware_integration_preflight_20270102_120703.log
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

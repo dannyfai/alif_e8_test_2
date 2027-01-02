@@ -1,0 +1,134 @@
+============================================================
+HP STARTUP DIAGNOSTIC - READ-ONLY POST-BUILD AUDIT
+TIME=20270102_211115
+NO BUILD - NO FLASH - NO ERASE - NO OSPI
+============================================================
+
+[1] BUILD ARTIFACTS
+FOUND: /home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin
+FOUND: /home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.elf
+FOUND: /home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts
+FOUND: /home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/.config
+FOUND: /home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/CMakeCache.txt
+
+BINARY DETAILS
+SIZE=675688 bytes
+cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e  /home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin
+/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin: data
+
+[2] FINAL KCONFIG
+PASS: CONFIG_PM_S2RAM=y
+PASS: CONFIG_UART_CONSOLE=y
+PASS: CONFIG_FAULT_DUMP=2
+CONFIG_FAULT_DUMP=2
+CONFIG_UART_CONSOLE=y
+CONFIG_UART_CONSOLE_INPUT_EXPIRED=y
+CONFIG_UART_CONSOLE_INPUT_EXPIRED_TIMEOUT=15000
+CONFIG_UART_CONSOLE_LOG_LEVEL_DEFAULT=y
+CONFIG_UART_CONSOLE_LOG_LEVEL=3
+CONFIG_ASSERT_VERBOSE=y
+CONFIG_PM_S2RAM=y
+
+[3] SNIPPET AND BOARD CONFIGURATION
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+SNIPPET:STRING=ospi-flash;pm-system-off-s2ram-sram0-hp-wd-cfg
+SNIPPET_ROOT:UNINITIALIZED=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948
+PASS: Custom snippet root recorded in CMakeCache
+
+[4] GENERATED DEVICETREE - SRAM0 / RTC / IDLE TIMER
+--- Chosen node ---
+	chosen {
+		zephyr,entropy = &rng;
+		zephyr,flash-controller = &mram_flash;
+		zephyr,display = &cdc200;
+		zephyr,flash = &mram_storage;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,sram = &sram0;
+		zephyr,console = &uart4;
+		zephyr,shell-uart = &uart4;
+		zephyr,uart-mcumgr = &uart4;
+		zephyr,cortex-m-idle-timer = &rtc0;
+	};
+
+--- SRAM0 and timer-related nodes/properties ---
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13:		zephyr,sram = &sram0;
+14-		zephyr,console = &uart4;
+15-		zephyr,shell-uart = &uart4;
+16-		zephyr,uart-mcumgr = &uart4;
+17:		zephyr,cortex-m-idle-timer = &rtc0;
+18-	};
+19-	aliases {
+20-		mipi-dsi = &mipi_dsi;
+--
+103-				};
+104-			};
+105-		};
+106:		sram0: sram@2000000 {
+107-			compatible = "zephyr,memory-region", "mmio-sram";
+108:			zephyr,memory-region = "SRAM0";
+109-			zephyr,memory-attr = < 0x100000 >;
+110:			reg = < 0x2000000 0x400000 >;
+111-		};
+112-		ns: ns@20018000 {
+113-			compatible = "zephyr,memory-region";
+--
+1123-				};
+1124-			};
+1125-		};
+1126:		rtc0: lprtc@42000000 {
+1127-			compatible = "snps,dw-apb-rtc";
+1128-			reg = < 0x42000000 0x1000 >;
+1129-			interrupts = < 0x3a 0x0 >;
+--
+1156-		peripheral@40000000 {
+1157-			#address-cells = < 0x1 >;
+1158-			#size-cells = < 0x1 >;
+1159:			ranges = < 0x0 0x40000000 0x2000000 >;
+1160-			seservice0r: mhu@40040000 {
+1161-				compatible = "arm,mhuv2";
+1162-				reg = < 0x40040000 0x1000 >;
+--
+2726-			rx-ds-delay = < 0xb >;
+2727-			tx-fifo-threshold = < 0x40 >;
+2728-			xip-wait-cycles = < 0x10 >;
+2729:			xip-base-address = < 0xc0000000 0x20000000 >;
+2730-			status = "okay";
+2731-			ospi_flash: ospi_flash@0 {
+2732-				compatible = "issi,xspi-flash-controller";
+--
+2950-		};
+2951-		dtcm: dtcm@20000000 {
+2952-			compatible = "alif,dtcm";
+2953:			reg = < 0x20000000 0x100000 >;
+2954-			global_base = < 0x50800000 >;
+2955-			zephyr,memory-region = "DTCM";
+2956-		};
+
+[5] DIAGNOSTIC MARKERS IN FINAL BINARY
+PASS: Binary contains: HP_DIAG_STAGE=PRE_KERNEL_2
+PASS: Binary contains: HP_DIAG_STAGE=POST_KERNEL
+PASS: Binary contains: HP_DIAG_STAGE=APPLICATION_INIT
+PASS: Binary contains: HP_DIAG_FATAL_BEGIN
+PASS: Binary contains: HP_BOOT_TRACE: main entered
+
+[6] DIAGNOSTIC SYMBOLS IN ELF
+80205340 T k_sys_fatal_error_handler
+802053b0 T main
+80214980 T z_fatal_error
+PASS: Fatal handler symbol is linked
+
+[7] ORIGINAL HP IMAGE INTEGRITY
+EXPECTED_ORIGINAL_SHA=b966603d0cc9157c11b7cfc3bd1a93a1404a9cdfff9d371960e1a97ad8ffa0e9
+ACTUAL_ORIGINAL_SHA=b966603d0cc9157c11b7cfc3bd1a93a1404a9cdfff9d371960e1a97ad8ffa0e9
+PASS: Original HP application image remains unchanged
+
+============================================================
+AUDIT_RESULT=PASS
+FAIL_COUNT=0
+BINARY=/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/hp_startup_diagnostic_postbuild_audit_20270102_211115.log
+NO FLASH OR ERASE OPERATIONS PERFORMED
+============================================================

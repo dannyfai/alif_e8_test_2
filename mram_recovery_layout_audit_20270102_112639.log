@@ -1,0 +1,2360 @@
+==============================================================
+E8 DK MRAM / OSPI1 RECOVERY LAYOUT AUDIT
+Timestamp: 20270102_112639
+READ ONLY - NO BUILDING - NO FLASHING
+==============================================================
+
+
+==============================================================
+BUILD: HE HEAT-STROKE V46 U55-128
+PATH:  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307
+==============================================================
+
+--- Binary and ELF files ---
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr.bin | 165812 bytes | modified 2026-12-27 21:41:02.821677663 +0800
+88e7543f7e5e4f4f6412b2421cfe9b8169964be7c79d6e7b8ee0e8bf066618e3  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr.bin
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr.bin: data
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/ospi1.bin | 9690576 bytes | modified 2026-12-27 21:41:02.811677941 +0800
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/ospi1.bin
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/ospi1.bin: data
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr.elf | 29034908 bytes | modified 2026-12-27 21:41:02.504686469 +0800
+31bd87a892ff3b28d20b11b2e291327842488a2ec53d72e0a6b02d0c4b449334  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr.elf
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr_pre0.elf | 29036932 bytes | modified 2026-12-27 21:41:01.896703360 +0800
+204bc919ce1c0528f7fc7d60bb26ebdf69c47a42ce5503668c29a3435bc33d77  /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr_pre0.elf
+/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr_pre0.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+
+--- CMake build identity ---
+APPLICATION_SOURCE_DIR:PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+BOARD_DIR:PATH=/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/prj.conf;/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_he.conf
+DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/boards/alif_e8_common.overlay
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application
+
+--- Zephyr configuration ---
+CONFIG_FLASH_SIZE=5632
+CONFIG_FLASH_BASE_ADDRESS=0x80000000
+CONFIG_TICKLESS_KERNEL=y
+CONFIG_FLASH_LOAD_OFFSET=0
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_ARM_ETHOS_U55_128=y
+CONFIG_BOARD="alif_e8_dk"
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_UART_CONSOLE=y
+
+--- Generated devicetree: OSPI / MRAM / S2RAM ---
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13:		zephyr,sram = &dtcm;
+14-		zephyr,console = &uart2;
+15-		zephyr,shell-uart = &uart2;
+16-		zephyr,uart-mcumgr = &uart2;
+--
+99-				};
+100-			};
+101-		};
+102:		sram0: sram@2000000 {
+103-			compatible = "zephyr,memory-region", "mmio-sram";
+104-			zephyr,memory-region = "SRAM0";
+105-			zephyr,memory-attr = < 0x100000 >;
+--
+1126-				};
+1127-			};
+1128-		};
+1129:		rtc0: lprtc@42000000 {
+1130-			compatible = "snps,dw-apb-rtc";
+1131-			reg = < 0x42000000 0x1000 >;
+1132-			interrupts = < 0x3a 0x0 >;
+--
+2413-			rx-ds-delay = < 0xb >;
+2414-			tx-fifo-threshold = < 0x0 >;
+2415-			xip-wait-cycles = < 0xff >;
+2416:			xip-base-address = < 0xa0000000 0x10000000 >;
+2417-			status = "disabled";
+2418-			aps512xxn: aps512xxn {
+2419-				compatible = "alif,apmemory-aps512xxn";
+--
+2712-			csi-vact = < 0x230 >;
+2713-			status = "disabled";
+2714-		};
+2715:		ospi1: ospi1@83002000 {
+2716-			compatible = "snps,designware-ospi";
+2717-			#address-cells = < 0x1 >;
+2718-			#size-cells = < 0x0 >;
+--
+2729-			rx-ds-delay = < 0xb >;
+2730-			tx-fifo-threshold = < 0x40 >;
+2731-			xip-wait-cycles = < 0x10 >;
+2732:			xip-base-address = < 0xc0000000 0x20000000 >;
+2733-			status = "okay";
+2734-			ospi_flash: ospi_flash@0 {
+2735-				compatible = "issi,xspi-flash-controller";
+--
+2742-				#address-cells = < 0x1 >;
+2743-				#size-cells = < 0x1 >;
+2744-				status = "okay";
+2745:				flash_storage: flash_storage@0 {
+2746-					compatible = "soc-nv-flash";
+2747-					reg = < 0x0 0x8000000 >;
+2748-					erase-block-size = < 0x1000 >;
+--
+2750-				};
+2751-			};
+2752-		};
+2753:		sram1: sram@2400000 {
+2754-			compatible = "zephyr,memory-region", "mmio-sram";
+2755-			reg = < 0x2400000 0x400000 >;
+2756-			zephyr,memory-region = "SRAM1";
+--
+3174-			cpu-clk-freq = < 0x4 >;
+3175-		};
+3176-	};
+3177:	aipm_off: aipm-off {
+3178-		compatible = "alif,aipm-off";
+3179-		status = "disabled";
+3180:		vtor-address = < 0x80000000 >;
+3181-		off_profile_standby: off-profile-standby {
+3182-			status = "disabled";
+3183-			pm-state = < 0x4 >;
+
+--- ELF program headers and load addresses ---
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Machine:                           ARM
+  Entry point address:               0x80004e11
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x01fb60 0x8001fa20 0x8001fa20 0x00228 0x00228 R   0x4
+  LOAD           0x000000 0x02000000 0x02000000 0x00000 0x290000 RW  0x10
+  LOAD           0x000000 0x200002a0 0x200002a0 0x00000 0x0a1c8 RW  0x20
+  LOAD           0x000140 0x80000000 0x80000000 0x28510 0x28510 RWE 0x10
+  LOAD           0x028650 0x20000000 0x80028510 0x002a0 0x002a0 RW  0x4
+  LOAD           0x0288f0 0x800287b0 0x800287b0 0x00004 0x00004 R   0x1
+  LOAD           0x028900 0xc0000000 0xc0000000 0x93ddd0 0x93ddd0 R   0x10
+  TLS            0x020ff4 0x80020eb4 0x80020eb4 0x00000 0x00008 R   0x4
+
+ Section to Segment mapping:
+
+--- ELF section addresses ---
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .alif_sram0   00010000  02000000  02000000  00000140  2**3
+  2 text          0001f130  800007c0  800007c0  00000900  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 .ARM.exidx    00000228  8001fa20  8001fa20  0001fb60  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 15 tbss          00000008  80020eb4  80020eb4  00020ff4  2**2
+ 16 rodata        00007650  80020ec0  80020ec0  00021000  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 17 .ramfunc      00000000  20000000  20000000  009666d0  2**0
+ 18 datas         000001dc  20000000  80028510  00028650  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+ 25 ospi1         0093ddd0  c0000000  c0000000  00028900  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 31 .debug_frame  00010088  00000000  00000000  0196c014  2**2
+ 36 SRAM0         00280000  02010000  02010000  00000140  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 38 bss           00007582  200002a0  200002a0  00000140  2**5
+
+--- Relevant model symbols ---
+    26: c0000000     0 SECTION LOCAL  DEFAULT   26 ospi1
+   109: 80002b19    80 FUNC    LOCAL  DEFAULT    3 _ZN12_GLOBAL__N_114ValidateOutputEPN6tflite16MicroInterpreterE
+   115: 80022a5c    32 OBJECT  LOCAL  DEFAULT   17 _ZN18multisample_layoutL12kModelSha256E
+   116: 200047f0     4 OBJECT  LOCAL  DEFAULT   39 _ZGVZ8MainLoopvE5model
+   117: 200047f4  1124 OBJECT  LOCAL  DEFAULT   39 _ZZ8MainLoopvE5model
+   149: 80008d95   104 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_18QuantizeEP13TfLiteContextfifRi
+   168: 80020f60    16 OBJECT  LOCAL  DEFAULT   17 _ZZN6tfliteL32HeatstrokeV26QuantizeMveFastpathEP10TfLiteNodePK16TfLiteEvalTensorPS2_PKNS_23OpDataQuantizeReferenceEE16kByteOffsetsData
+   194: 00000000     0 FILE    LOCAL  DEFAULT  ABS TcnV6Model.cc
+   207: 00000000     0 FILE    LOCAL  DEFAULT  ABS symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+   210: c0000000 0x93ddd0 OBJECT  LOCAL  DEFAULT   26 _ZN3arm3app16polyu_heatstrokeL8nn_modelE
+   974: 80023bc3    24 OBJECT  LOCAL  DEFAULT   17 _ZN6tflite12_GLOBAL__N_1L24kOfflineMemAllocMetadataE
+   995: 80018b41    22 FUNC    LOCAL  DEFAULT    3 _ZNK6tflite16MicroInterpreter11inputs_sizeEv.isra.0
+   999: 80018b57    22 FUNC    LOCAL  DEFAULT    3 _ZNK6tflite16MicroInterpreter12outputs_sizeEv.isra.0
+  1043: 800078f5    32 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_122OpNameFromRegistrationEPK16TFLMRegistration
+  1070: 20004530     8 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE24tcn_v6_cpu_kernel_cycles
+  1071: 20004528     8 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE25tcn_v6_ethosu_call_cycles
+  1072: 200053d8     4 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE23tcn_v6_cpu_kernel_count
+  1073: 200053d4     4 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE24tcn_v6_ethosu_call_count
+  1074: 200051d4   512 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE10tcn_v6_top
+  1075: 200051d0     4 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE27tcn_v6_profile_report_count
+  1098: 80018f79     8 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocator8AllocateEjj
+  1100: 80018f81     2 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocator10DeallocateEPv
+  1110: 80018ff5     2 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD2Ev
+  1111: 80018ff5     2 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD1Ev
+  1118: 80019005    14 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD0Ev
+  1130: 80021b14     4 OBJECT  LOCAL  DEFAULT   17 _ZN6tflite12_GLOBAL__N_1L19kZeroLengthIntArrayE
+  1145: 80021afc    24 OBJECT  LOCAL  DEFAULT   17 _ZTVN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorE
+  1226: 800195d1    46 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_119GetOrdinalCharacterEi
+  1256: 80019a55    18 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_114ConvertPaddingENS_7PaddingE
+  1257: 80019a55    18 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_120ConvertMirrorPaddingENS_13MirrorPadModeE
+  1259: 80008f6d    68 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_1L26FlatBufferIntVectorToArrayIiEE12TfLiteStatusiPKN11flatbuffers6VectorIT_jEEPS5_PNS_13ErrorReporterEPKc
+  1262: 80019a67     6 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_124SafeBuiltinDataAllocator18BuiltinDataDeleterclEPv.isra.0
+  1307: 80019ac5     6 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_18ReluInitEP13TfLiteContextPKcj
+  1309: 80009621   144 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_18ReluEvalEP13TfLiteContextP10TfLiteNode
+  1324: 80019b17   330 FUNC    LOCAL  DEFAULT    3 _ZN6tflite21reference_integer_ops31BroadcastAddRecursiveDimensionsIaEEvRKNS_16ArithmeticParamsEiPjS5_S5_S5_S5_S5_PKT_S8_PS6_PFvS4_EPFS6_S6_S6_S4_E.isra.0
+  1342: 20007815     1 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite7EvalAddEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_E11logged_relu
+  1345: 20007813     1 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite7EvalAddEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_E6logged_0
+  1346: 20007814     1 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite7EvalAddEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_E6logged
+  1347: 20007812     1 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite7EvalAddEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_E6logged_1
+  1348: 20007811     1 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite7EvalAddEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_E6logged_2
+  1367: 8000a5b9   360 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_120BroadcastArgsPrepareEP13TfLiteContextP10TfLiteNode
+  1370: 8001a475   322 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_117BroadcastArgsEvalEP13TfLiteContextP10TfLiteNode
+  1375: 8000a741   432 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_118BroadcastToPrepareEP13TfLiteContextP10TfLiteNode
+  1380: 8001a79d    68 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_115BroadcastToEvalEP13TfLiteContextP10TfLiteNode
+  1387: 8000a911  1264 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_18CastEvalEP13TfLiteContextP10TfLiteNode
+  1405: 8000ae01   192 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_111CastPrepareEP13TfLiteContextP10TfLiteNode
+  1413: 8001a7e1     6 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_14InitEP13TfLiteContextPKcj
+  1415: 8000aee1   192 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_118ComparisonsPrepareEP13TfLiteContextP10TfLiteNode
+  1421: 8000afc9  1356 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_116GreaterEqualEvalEP13TfLiteContextP10TfLiteNode
+  1427: 80020f50    16 OBJECT  LOCAL  DEFAULT   17 _ZZN6tflite12_GLOBAL__N_116GreaterEqualEvalEP13TfLiteContextP10TfLiteNodeE19kV37ByteOffsetsData
+  1428: 80020f40    16 OBJECT  LOCAL  DEFAULT   17 _ZZN6tflite12_GLOBAL__N_116GreaterEqualEvalEP13TfLiteContextP10TfLiteNodeE19kV27ByteOffsetsData
+  1435: 8001a903    26 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_117GetShapesPointersEPKNS_12RuntimeShapeEjPS3_
+  1437: 8001a91d     6 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_117ConcatenationInitEP13TfLiteContextPKcj
+  1439: 8001a923    64 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_123GetAllInputTensorShapesEPK13TfLiteContextPK10TfLiteNodePNS_12RuntimeShapeE
+  1441: 8001a963   290 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIbEEvP13TfLiteContextP10TfLiteNode
+  1443: 8001aa85   294 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIsEEvP13TfLiteContextP10TfLiteNode
+  1445: 8001abab   294 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIxEEvP13TfLiteContextP10TfLiteNode
+  1447: 8001acd1   290 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIaEEvP13TfLiteContextP10TfLiteNode
+  1449: 8001adf3   294 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIiEEvP13TfLiteContextP10TfLiteNode
+  1451: 8001af19   294 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIfEEvP13TfLiteContextP10TfLiteNode
+  1453: 8000b515   152 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_117ConcatenationEvalEP13TfLiteContextP10TfLiteNode
+  1457: 8000b5ad   652 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_120ConcatenationPrepareEP13TfLiteContextP10TfLiteNode
+  1467: 20007816     1 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNodeE18v15_marker_printed
+  1476: 8001b045     6 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_17DivInitEP13TfLiteContextPKcj
+  1478: 8000bbb9   424 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_110DivPrepareEP13TfLiteContextP10TfLiteNode
+  1491: 8001b04b   314 FUNC    LOCAL  DEFAULT    3 _ZZN6tflite12_GLOBAL__N_17EvalDivIfEEvP13TfLiteContextP10TfLiteNodeP15TfLiteDivParamsPKNS0_9OpDataDivEPK16TfLiteEvalTensorSD_PSB_ENKUliiE_clEii
+  1494: 8000cab1   160 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_17DivEvalEP13TfLiteContextP10TfLiteNode
+  1506: 8000c0a1   324 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_113EvalQuantizedEP13TfLiteContextP10TfLiteNodeP15TfLiteDivParamsPKNS0_9OpDataDivEPK16TfLiteEvalTensorSC_PSA_.constprop.0
+  1510: 8000c1e5  1468 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_17EvalDivIfEEvP13TfLiteContextP10TfLiteNodeP15TfLiteDivParamsPKNS0_9OpDataDivEPK16TfLiteEvalTensorSD_PSB_.constprop.0
+  1516: 8000c7a1   784 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_17EvalDivIiEEvP13TfLiteContextP10TfLiteNodeP15TfLiteDivParamsPKNS0_9OpDataDivEPK16TfLiteEvalTensorSD_PSB_.constprop.0
+  1538: 8001b467     6 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_123ElementWiseAbsRsqrtInitEP13TfLiteContextPKcj
+  1540: 8000cb51    80 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_116AbsEvalQuantizedIsEET_P13TfLiteContextP10TfLiteNodeS2_
+  1543: 8001b46d    72 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_116AbsEvalQuantizedIaEET_P13TfLiteContextP10TfLiteNodeS2_
+  1546: 8000cba1   168 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_117EvalImplQuantizedIaEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePFT_S4_S6_S7_EPFS2_S4_S6_S7_E10TfLiteType.constprop.0
+  1549: 8000cc49   168 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_117EvalImplQuantizedIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePFT_S4_S6_S7_EPFS2_S4_S6_S7_E10TfLiteType.constprop.0
+  1552: 8000ccf1   136 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_18EvalImplIfEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePFT_S7_EPFS2_S7_E10TfLiteType.constprop.0
+  1555: 8001b4b9     4 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_111EvalNumericEP13TfLiteContextP10TfLiteNodePFffE
+  1557: 8000cd79    12 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_18SqrtEvalEP13TfLiteContextP10TfLiteNode
+  1560: 8000cd85   228 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_17AbsEvalEP13TfLiteContextP10TfLiteNode
+  1563: 8000ce69   652 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_115PrepareAbsRsqrtIXadL_ZNS0_18IsAbsSupportedTypeE10TfLiteTypeEELi0EEE12TfLiteStatusP13TfLiteContextP10TfLiteNode
+  1566: 8000d0f5   276 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_114GenericPrepareIXadL_ZNS0_22IsNumericSupportedTypeE10TfLiteTypeEEEE12TfLiteStatusP13TfLiteContextP10TfLiteNode
+  1574: 8001b4bd     6 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_14InitEP13TfLiteContextPKcj
+  1578: 8000d251   148 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_17PrepareEP13TfLiteContextP10TfLiteNode
+  1582: 200076f4     4 OBJECT  LOCAL  DEFAULT   39 _ZGVZN6tflite15Register_ETHOSUEvE1r
+  1583: 200076f8    28 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite15Register_ETHOSUEvE1r
+  1584: 8000d335   444 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNode
+  1589: 2000771c     4 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNodeE27tcn_v6_npu_invocation_index
+  1590: 20007718     4 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNodeE31tcn_v6_npu_cumulative_invoke_ms
+  1591: 20007714     4 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNodeE31tcn_v6_npu_cumulative_irq_delta
+  1599: 8000d4f1   244 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_17ExpEvalEP13TfLiteContextP10TfLiteNode
+  1601: 20007817     1 OBJECT  LOCAL  DEFAULT   39 _ZZN6tflite12_GLOBAL__N_17ExpEvalEP13TfLiteContextP10TfLiteNodeE10v11_logged
+  1603: 8000d5e5   428 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_110ExpPrepareEP13TfLiteContextP10TfLiteNode
+  1610: 8001b4d3     6 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_118FullyConnectedInitEP13TfLiteContextPKcj
+  1612: 8000d7b1   396 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_121FullyConnectedPrepareEP13TfLiteContextP10TfLiteNode
+  1616: 8001b505   216 FUNC    LOCAL  DEFAULT    3 _ZN6tflite21reference_integer_ops14FullyConnectedIaaaiEEvRKNS_20FullyConnectedParamsERKNS_12RuntimeShapeEPKT_S7_PKT0_S7_PKT2_S7_PT1_.isra.0
+  1618: 8000d93d  1196 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_118FullyConnectedEvalEP13TfLiteContextP10TfLiteNode
+  1636: 8000dfe5  1656 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_110GatherEvalEP13TfLiteContextP10TfLiteNode
+  1641: 8000e65d   600 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_113GatherPrepareEP13TfLiteContextP10TfLiteNode
+  1664: 8000e979   376 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_14EvalILNS_10KernelTypeE0ENS_9MaximumOpEEE12TfLiteStatusP13TfLiteContextP10TfLiteNode
+  1682: 8001bd75     6 FUNC    LOCAL  DEFAULT    3 _ZN6tflite12_GLOBAL__N_113MirrorPadInitEP13TfLiteContextPKcj
+
+--- Linker map: OSPI1 and model placement ---
+7-                              (--whole-archive)
+8-app/libapp.a(TcnV6Model.cc.obj)
+9-                              (--whole-archive)
+10:app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+11-                              (--whole-archive)
+12-zephyr/libzephyr.a(cpp_dtors.c.obj)
+13-                              (--whole-archive)
+--
+1380-                0x0000000000000000       0x30 app/libapp.a(TcnV6Model.cc.obj)
+1381- .text._ZN3arm3app3fwk4tflm9TflmModelD0Ev
+1382-                0x0000000000000000       0x14 app/libapp.a(TcnV6Model.cc.obj)
+1383: .text._ZN17heatstroke_tcn_v610TcnV6ModelD2Ev
+1384-                0x0000000000000000       0x14 app/libapp.a(TcnV6Model.cc.obj)
+1385: .text._ZN17heatstroke_tcn_v610TcnV6ModelD0Ev
+1386-                0x0000000000000000       0x16 app/libapp.a(TcnV6Model.cc.obj)
+1387: .text          0x0000000000000000        0x0 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+1388: .data          0x0000000000000000        0x0 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+1389: .bss           0x0000000000000000        0x0 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+1390- .text          0x0000000000000000        0x0 zephyr/libzephyr.a(cpp_dtors.c.obj)
+1391- .data          0x0000000000000000        0x0 zephyr/libzephyr.a(cpp_dtors.c.obj)
+1392- .bss           0x0000000000000000        0x0 zephyr/libzephyr.a(cpp_dtors.c.obj)
+--
+17031-                0x0000000080002b68       0x30 app/libapp.a(MainLoop.cc.obj)
+17032-                0x0000000080002b68                arm::app::fwk::tflm::TflmModel::~TflmModel()
+17033-                0x0000000080002b68                arm::app::fwk::tflm::TflmModel::~TflmModel()
+17034: .text._ZN17heatstroke_tcn_v610TcnV6ModelD2Ev
+17035-                0x0000000080002b98       0x14 app/libapp.a(MainLoop.cc.obj)
+17036:                0x0000000080002b98                heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+17037:                0x0000000080002b98                heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+17038- .text._ZN16multisample_pack10PackReader4OpenEPKhjS2_PNS_5ErrorE
+17039-                0x0000000080002bac      0x12c app/libapp.a(MultisampleDataPack.cc.obj)
+17040-                0x0000000080002bac                multisample_pack::PackReader::Open(unsigned char const*, unsigned int, unsigned char const*, multisample_pack::Error*)
+--
+17050- .text._ZN6tflite22MicroMutableOpResolverILj29EE10AddBuiltinENS_15BuiltinOperatorERK16TFLMRegistrationPF12TfLiteStatusPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPvE
+17051-                0x0000000080002f8c       0xac app/libapp.a(TcnV6Model.cc.obj)
+17052-                0x0000000080002f8c                tflite::MicroMutableOpResolver<29u>::AddBuiltin(tflite::BuiltinOperator, TFLMRegistration const&, TfLiteStatus (*)(tflite::Operator const*, tflite::ErrorReporter*, tflite::BuiltinDataAllocator*, void**))
+17053: .text._ZN17heatstroke_tcn_v610TcnV6Model16EnlistOperationsEv
+17054-                0x0000000080003038      0x50c app/libapp.a(TcnV6Model.cc.obj)
+17055:                0x0000000080003038                heatstroke_tcn_v6::TcnV6Model::EnlistOperations()
+17056: .text._ZN3arm3app16polyu_heatstroke15GetModelPointerEv
+17057:                0x0000000080003544        0x8 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+17058:                0x0000000080003544                arm::app::polyu_heatstroke::GetModelPointer()
+17059: .text._ZN3arm3app16polyu_heatstroke11GetModelLenEv
+17060:                0x000000008000354c        0x8 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+17061:                0x000000008000354c                arm::app::polyu_heatstroke::GetModelLen()
+17062- .text.cbvprintf_package
+17063-                0x0000000080003554      0x3a4 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+17064-                0x0000000080003554                cbvprintf_package
+--
+18326- .text._ZN3arm3app3fwk4tflm9TflmModelD0Ev
+18327-                0x0000000080016558       0x14 app/libapp.a(MainLoop.cc.obj)
+18328-                0x0000000080016558                arm::app::fwk::tflm::TflmModel::~TflmModel()
+18329: .text._ZN17heatstroke_tcn_v610TcnV6ModelD0Ev
+18330-                0x000000008001656c       0x16 app/libapp.a(MainLoop.cc.obj)
+18331:                0x000000008001656c                heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+18332- .text._ZN16multisample_pack12_GLOBAL__N_18ReadLe32EPKh
+18333-                0x0000000080016582        0x4 app/libapp.a(MultisampleDataPack.cc.obj)
+18334: .text._ZN17heatstroke_tcn_v610TcnV6Model13GetOpResolverEv
+18335-                0x0000000080016586        0x4 app/libapp.a(TcnV6Model.cc.obj)
+18336:                0x0000000080016586                heatstroke_tcn_v6::TcnV6Model::GetOpResolver()
+18337: .text._ZN17heatstroke_tcn_v610TcnV6Model15PrepareResolverEv
+18338-                0x000000008001658a        0x4 app/libapp.a(TcnV6Model.cc.obj)
+18339:                0x000000008001658a                heatstroke_tcn_v6::TcnV6Model::PrepareResolver()
+18340- .text.__cxa_atexit
+18341-                0x000000008001658e        0x4 zephyr/libzephyr.a(cpp_dtors.c.obj)
+18342-                0x000000008001658e                __cxa_atexit
+--
+21257-                0x000000008002128c       0x3c app/libapp.a(MultisampleDataPack.cc.obj)
+21258- .rodata._ZN16multisample_pack12_GLOBAL__N_1L11kFieldBytesE
+21259-                0x00000000800212c8       0x18 app/libapp.a(MultisampleDataPack.cc.obj)
+21260: .rodata._ZTVN17heatstroke_tcn_v610TcnV6ModelE
+21261-                0x00000000800212e0       0x58 app/libapp.a(TcnV6Model.cc.obj)
+21262:                0x00000000800212e0                vtable for heatstroke_tcn_v6::TcnV6Model
+21263- .rodata.mpu_config
+21264-                0x0000000080021338        0x8 zephyr/libzephyr.a(mpu_regions.c.obj)
+21265-                0x0000000080021338                mpu_config
+--
+21540-                0x0000000080022b60       0x8e app/libapp.a(TcnV6Model.cc.obj)
+21541- .rodata._ZN6tflite22MicroMutableOpResolverILj29EE10AddBuiltinENS_15BuiltinOperatorERK16TFLMRegistrationPF12TfLiteStatusPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPvE.str1.1
+21542-                0x0000000080022bee       0xda app/libapp.a(TcnV6Model.cc.obj)
+21543: .rodata._ZN17heatstroke_tcn_v610TcnV6Model16EnlistOperationsEv.str1.1
+21544-                0x0000000080022cc8      0x1fa app/libapp.a(TcnV6Model.cc.obj)
+21545- .rodata.cbprintf_package_convert.str1.1
+21546-                0x0000000080022ec2       0xa3 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+22225- *(SORT_BY_ALIGNMENT(.gcc_except_table) SORT_BY_ALIGNMENT(.gcc_except_table.*))
+22226-                0x00000000200002a0                __data_region_end = .
+22227-
+22228:ospi1           0x00000000c0000000   0x93ddd0
+22229: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+22230: .alif_extflash_OSPI1
+22231:                0x00000000c0000000   0x93ddd0 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22232: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+22233-
+22234-/DISCARD/
+22235- *(SORT_BY_ALIGNMENT(.irq_info*))
+--
+22265- .comment       0x0000000000000020       0x21 app/libapp.a(MainLoop.cc.obj)
+22266- .comment       0x0000000000000020       0x21 app/libapp.a(MultisampleDataPack.cc.obj)
+22267- .comment       0x0000000000000020       0x21 app/libapp.a(TcnV6Model.cc.obj)
+22268: .comment       0x0000000000000020       0x21 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22269- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(cpp_dtors.c.obj)
+22270- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(heap.c.obj)
+22271- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+22448- .debug_aranges
+22449-                0x00000000000001d8       0x68 app/libapp.a(TcnV6Model.cc.obj)
+22450- .debug_aranges
+22451:                0x0000000000000240       0x28 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22452- .debug_aranges
+22453-                0x0000000000000268       0x20 zephyr/libzephyr.a(cpp_dtors.c.obj)
+22454- .debug_aranges
+--
+22745- .debug_info    0x0000000000000461    0x56993 app/libapp.a(MainLoop.cc.obj)
+22746- .debug_info    0x0000000000056df4     0x12ca app/libapp.a(MultisampleDataPack.cc.obj)
+22747- .debug_info    0x00000000000580be    0x56630 app/libapp.a(TcnV6Model.cc.obj)
+22748: .debug_info    0x00000000000ae6ee   0x93e2b7 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22749- .debug_info    0x00000000009ec9a5       0x9d zephyr/libzephyr.a(cpp_dtors.c.obj)
+22750- .debug_info    0x00000000009eca42     0x3022 zephyr/libzephyr.a(heap.c.obj)
+22751- .debug_info    0x00000000009efa64     0x2004 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+22903- .debug_abbrev  0x00000000000002bb     0x137f app/libapp.a(MainLoop.cc.obj)
+22904- .debug_abbrev  0x000000000000163a      0x3d5 app/libapp.a(MultisampleDataPack.cc.obj)
+22905- .debug_abbrev  0x0000000000001a0f     0x111f app/libapp.a(TcnV6Model.cc.obj)
+22906: .debug_abbrev  0x0000000000002b2e      0x14f app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22907- .debug_abbrev  0x0000000000002c7d       0xa6 zephyr/libzephyr.a(cpp_dtors.c.obj)
+22908- .debug_abbrev  0x0000000000002d23      0x434 zephyr/libzephyr.a(heap.c.obj)
+22909- .debug_abbrev  0x0000000000003157      0x54e zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+23061- .debug_line    0x000000000000058c     0x1cf3 app/libapp.a(MainLoop.cc.obj)
+23062- .debug_line    0x000000000000227f      0x962 app/libapp.a(MultisampleDataPack.cc.obj)
+23063- .debug_line    0x0000000000002be1     0x1720 app/libapp.a(TcnV6Model.cc.obj)
+23064: .debug_line    0x0000000000004301      0x33a app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+23065- .debug_line    0x000000000000463b       0x6f zephyr/libzephyr.a(cpp_dtors.c.obj)
+23066- .debug_line    0x00000000000046aa     0x112e zephyr/libzephyr.a(heap.c.obj)
+23067- .debug_line    0x00000000000057d8     0x1557 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+23218- .debug_frame   0x000000000000004c      0x1a8 app/libapp.a(MainLoop.cc.obj)
+23219- .debug_frame   0x00000000000001f4       0x94 app/libapp.a(MultisampleDataPack.cc.obj)
+23220- .debug_frame   0x0000000000000288      0x124 app/libapp.a(TcnV6Model.cc.obj)
+23221: .debug_frame   0x00000000000003ac       0x30 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+23222- .debug_frame   0x00000000000003dc       0x20 zephyr/libzephyr.a(cpp_dtors.c.obj)
+23223- .debug_frame   0x00000000000003fc      0x1d4 zephyr/libzephyr.a(heap.c.obj)
+23224- .debug_frame   0x00000000000005d0       0xf4 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+23431-                                        0xa58 (size before relaxing)
+23432- .debug_str     0x000000000009edff     0x1001 app/libapp.a(TcnV6Model.cc.obj)
+23433-                                      0xa03b4 (size before relaxing)
+23434: .debug_str     0x000000000009fe00       0xaa app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+23435-                                        0x6b7 (size before relaxing)
+23436- .debug_str     0x000000000009feaa       0x52 zephyr/libzephyr.a(cpp_dtors.c.obj)
+23437-                                        0x243 (size before relaxing)
+--
+23896- .debug_ranges  0x0000000000000058      0x3e0 app/libapp.a(MainLoop.cc.obj)
+23897- .debug_ranges  0x0000000000000438      0x190 app/libapp.a(MultisampleDataPack.cc.obj)
+23898- .debug_ranges  0x00000000000005c8      0x1a0 app/libapp.a(TcnV6Model.cc.obj)
+23899: .debug_ranges  0x0000000000000768       0x18 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+23900- .debug_ranges  0x0000000000000780       0x10 zephyr/libzephyr.a(cpp_dtors.c.obj)
+23901- .debug_ranges  0x0000000000000790      0x4f8 zephyr/libzephyr.a(heap.c.obj)
+23902- .debug_ranges  0x0000000000000c88      0x338 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+24083- .ARM.attributes
+24084-                0x0000000000000174       0x3e app/libapp.a(TcnV6Model.cc.obj)
+24085- .ARM.attributes
+24086:                0x00000000000001b2       0x3e app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+24087- .ARM.attributes
+24088-                0x00000000000001f0       0x3e zephyr/libzephyr.a(cpp_dtors.c.obj)
+24089- .ARM.attributes
+--
+25438-                0x0000000002400000                __SRAM1_load_start = LOADADDR (SRAM1)
+25439-
+25440-OSPI1           0x00000000c093ddd0        0x0
+25441:                0x00000000c093ddd0                __OSPI1_start = .
+25442- *(SORT_BY_ALIGNMENT(OSPI1))
+25443- *(SORT_BY_ALIGNMENT(OSPI1.*))
+25444:                0x00000000c093ddd0                __OSPI1_end = .
+25445:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+25446-                0x00000000c093ddd0                __OSPI1_load_start = LOADADDR (OSPI1)
+25447-
+25448-.last_section   0x00000000800287b0        0x4
+
+--- Build directory image files ---
+165812 bytes | /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr.bin
+9690576 bytes | /home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/ospi1.bin
+
+==============================================================
+BUILD: HP WORK-DEMAND S2RAM UNLOCK U55-256
+PATH:  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+==============================================================
+
+--- Binary and ELF files ---
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin | 675320 bytes | modified 2027-01-02 10:31:52.871954512 +0800
+31771a1ac8fe33b0c333fc8baf6b30f1c7d45573014180c2a6bc1239fa6212f3  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin: data
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin | 11026208 bytes | modified 2027-01-02 10:31:52.858954862 +0800
+b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin: data
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf | 32881640 bytes | modified 2027-01-02 10:31:52.544963320 +0800
+2e9c14707c404842d084e9a5856dc8a18ee478185bb5edc6b37afc3837f5afdd  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr_pre0.elf | 32882760 bytes | modified 2027-01-02 10:31:51.087002595 +0800
+aabe712a4ea8f5ac6b828f19ee052079a0c89ec4ce52e6128b160b99168cd3e8  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr_pre0.elf
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr_pre0.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr_pre1.elf | 32883836 bytes | modified 2027-01-02 10:31:51.921980102 +0800
+d396c4d3d8c3205eef28ed5004591ab834a6219bba947d67fbd53a483f23b1f8  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr_pre1.elf
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr_pre1.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+
+--- CMake build identity ---
+APPLICATION_SOURCE_DIR:PATH=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+BOARD_DIR:PATH=/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/prj.conf;/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815
+
+--- Zephyr configuration ---
+CONFIG_FLASH_SIZE=5632
+CONFIG_FLASH_BASE_ADDRESS=0x80000000
+CONFIG_PM_DEVICE=y
+CONFIG_TICKLESS_KERNEL=y
+CONFIG_PM=y
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_BOARD="alif_e8_dk"
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_UART_CONSOLE=y
+CONFIG_PM_S2RAM=y
+
+--- Generated devicetree: OSPI / MRAM / S2RAM ---
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13:		zephyr,sram = &sram0;
+14-		zephyr,console = &uart4;
+15-		zephyr,shell-uart = &uart4;
+16-		zephyr,uart-mcumgr = &uart4;
+17:		zephyr,cortex-m-idle-timer = &rtc0;
+18-	};
+19-	aliases {
+20-		mipi-dsi = &mipi_dsi;
+--
+103-				};
+104-			};
+105-		};
+106:		sram0: sram@2000000 {
+107-			compatible = "zephyr,memory-region", "mmio-sram";
+108-			zephyr,memory-region = "SRAM0";
+109-			zephyr,memory-attr = < 0x100000 >;
+--
+1123-				};
+1124-			};
+1125-		};
+1126:		rtc0: lprtc@42000000 {
+1127-			compatible = "snps,dw-apb-rtc";
+1128-			reg = < 0x42000000 0x1000 >;
+1129-			interrupts = < 0x3a 0x0 >;
+--
+2410-			rx-ds-delay = < 0xb >;
+2411-			tx-fifo-threshold = < 0x0 >;
+2412-			xip-wait-cycles = < 0xff >;
+2413:			xip-base-address = < 0xa0000000 0x10000000 >;
+2414-			status = "disabled";
+2415-			aps512xxn: aps512xxn {
+2416-				compatible = "alif,apmemory-aps512xxn";
+--
+2709-			csi-vact = < 0x230 >;
+2710-			status = "disabled";
+2711-		};
+2712:		ospi1: ospi1@83002000 {
+2713-			compatible = "snps,designware-ospi";
+2714-			#address-cells = < 0x1 >;
+2715-			#size-cells = < 0x0 >;
+--
+2726-			rx-ds-delay = < 0xb >;
+2727-			tx-fifo-threshold = < 0x40 >;
+2728-			xip-wait-cycles = < 0x10 >;
+2729:			xip-base-address = < 0xc0000000 0x20000000 >;
+2730-			status = "okay";
+2731-			ospi_flash: ospi_flash@0 {
+2732-				compatible = "issi,xspi-flash-controller";
+--
+2739-				#address-cells = < 0x1 >;
+2740-				#size-cells = < 0x1 >;
+2741-				status = "okay";
+2742:				flash_storage: flash_storage@0 {
+2743-					compatible = "soc-nv-flash";
+2744-					reg = < 0x0 0x8000000 >;
+2745-					erase-block-size = < 0x1000 >;
+--
+2747-				};
+2748-			};
+2749-		};
+2750:		sram1: sram@2400000 {
+2751-			compatible = "zephyr,memory-region", "mmio-sram";
+2752-			reg = < 0x2400000 0x400000 >;
+2753-			zephyr,memory-region = "SRAM1";
+--
+3115-			cpu-clk-freq = < 0x1 >;
+3116-		};
+3117-	};
+3118:	aipm_off: aipm-off {
+3119-		compatible = "alif,aipm-off";
+3120-		status = "okay";
+3121:		vtor-address = < 0x80100000 >;
+3122-		off_profile_standby: off-profile-standby {
+3123-			status = "okay";
+3124-			pm-state = < 0x4 >;
+
+--- ELF program headers and load addresses ---
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Machine:                           ARM
+  Entry point address:               0x80208ac5
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x022478 0x80222360 0x80222360 0x00230 0x00230 R   0x4
+  LOAD           0x000000 0x02000000 0x02000000 0x00000 0x91000 RW  0x10
+  LOAD           0x000000 0x02000c40 0x02000c40 0x00000 0x2c06c RW  0x20
+  LOAD           0x000118 0x80200000 0x80200000 0xa41b8 0xa41b8 RWE 0x8
+  LOAD           0x0a42d0 0x02000000 0x802a41b8 0x00c3c 0x00c3c RW  0x8
+  LOAD           0x0a4f0c 0x802a4df4 0x802a4df4 0x00004 0x00004 R   0x1
+  LOAD           0x0a4f10 0xc0000000 0xc0000000 0xa83f20 0xa83f20 R   0x10
+
+ Section to Segment mapping:
+
+--- ELF section addresses ---
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf:     file format elf32-littlearm
+Idx Name          Size      VMA       LMA       File off  Algn
+  1 text          00021a70  802007c0  802007c0  000008d8  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 .ARM.exidx    00000230  80222360  80222360  00022478  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 16 rodata        00080730  80223a88  80223a88  00023ba0  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 17 .ramfunc      00000000  02000000  02000000  00b28e30  2**0
+ 18 datas         00000aa8  02000000  802a41b8  000a42d0  2**3
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+ 26 ospi1         00a83f20  c0000000  c0000000  000a4f10  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 32 .debug_frame  0000ee98  00000000  00000000  01d5a0ac  2**2
+ 37 SRAM0         00091000  02000000  02000000  00000120  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 39 bss           000013cb  02000c40  02000c40  00000120  2**5
+
+--- Relevant model symbols ---
+    27: c0000000     0 SECTION LOCAL  DEFAULT   27 ospi1
+   126: 00000000     0 FILE    LOCAL  DEFAULT  ABS WorkDemandRunner.cpp
+   136: 80205645    84 FUNC    LOCAL  DEFAULT    2 _ZN12_GLOBAL__N_117CheckOutputTensorEPK12TfLiteTensorj
+   139: 80205699   168 FUNC    LOCAL  DEFAULT    2 _ZN12_GLOBAL__N_1L10WdSoftmax2EPK12TfLiteTensorjPf
+   144: 02000000 0x91000 OBJECT  LOCAL  DEFAULT   38 _ZN12_GLOBAL__N_1L25g_workDemandActivationBufE
+   147: 80223e4c 43008 OBJECT  LOCAL  DEFAULT   17 _ZN20work_demand_testdataL7kInputsE
+   154: 80223d6c   224 OBJECT  LOCAL  DEFAULT   17 _ZN20work_demand_testdataL9kExpectedE
+   187: 8020f44d   104 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18QuantizeEP13TfLiteContextfifRi
+   251: 00000000     0 FILE    LOCAL  DEFAULT  ABS WorkDemandModel.cpp
+   291: 00000000     0 FILE    LOCAL  DEFAULT  ABS qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+   294: c0000000 0xa83f20 OBJECT  LOCAL  DEFAULT   27 _ZN3arm3app16polyu_heatstrokeL8nn_modelE
+  1580: 802a019f    24 OBJECT  LOCAL  DEFAULT   17 _ZN6tflite12_GLOBAL__N_1L24kOfflineMemAllocMetadataE
+  1601: 8021e567    22 FUNC    LOCAL  DEFAULT    2 _ZNK6tflite16MicroInterpreter11inputs_sizeEv.isra.0
+  1605: 8021e57d    22 FUNC    LOCAL  DEFAULT    2 _ZNK6tflite16MicroInterpreter12outputs_sizeEv.isra.0
+  1647: 8020e565    32 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_122OpNameFromRegistrationEPK16TFLMRegistration
+  1656: 02000dc0     8 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE24tcn_v6_cpu_kernel_cycles
+  1657: 02000db8     8 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE25tcn_v6_ethosu_call_cycles
+  1658: 02001ec0     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE23tcn_v6_cpu_kernel_count
+  1659: 02001ebc     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE24tcn_v6_ethosu_call_count
+  1660: 02001e3c   128 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE10tcn_v6_top
+  1676: 8021e969     8 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocator8AllocateEjj
+  1678: 8021e971     2 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocator10DeallocateEPv
+  1688: 8021e9e5     2 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD2Ev
+  1689: 8021e9e5     2 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD1Ev
+  1696: 8021e9f5    14 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD0Ev
+  1708: 8027258c     4 OBJECT  LOCAL  DEFAULT   17 _ZN6tflite12_GLOBAL__N_1L19kZeroLengthIntArrayE
+  1722: 80272574    24 OBJECT  LOCAL  DEFAULT   17 _ZTVN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorE
+  1803: 8021efa7    46 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_119GetOrdinalCharacterEi
+  1830: 8021f365    18 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_114ConvertPaddingENS_7PaddingE
+  1831: 8021f365    18 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_120ConvertMirrorPaddingENS_13MirrorPadModeE
+  1833: 8020f819    68 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_1L26FlatBufferIntVectorToArrayIiEE12TfLiteStatusiPKN11flatbuffers6VectorIT_jEEPS5_PNS_13ErrorReporterEPKc
+  1836: 8021f377     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_124SafeBuiltinDataAllocator18BuiltinDataDeleterclEPv.isra.0
+  1862: 8021f3b9     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18ReluInitEP13TfLiteContextPKcj
+  1864: 8021f3bf     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_19Relu6InitEP13TfLiteContextPKcj
+  1866: 8020fc45   144 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18ReluEvalEP13TfLiteContextP10TfLiteNode
+  1869: 8020fcd5   260 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_19Relu6EvalEP13TfLiteContextP10TfLiteNode
+  1890: 8021f411   330 FUNC    LOCAL  DEFAULT    2 _ZN6tflite21reference_integer_ops31BroadcastAddRecursiveDimensionsIaEEvRKNS_16ArithmeticParamsEiPjS5_S5_S5_S5_S5_PKT_S8_PS6_PFvS4_EPFS6_S6_S6_S4_E.isra.0
+  1920: 8021fd87   486 FUNC    LOCAL  DEFAULT    2 _ZN6tflite21reference_integer_ops14ConvPerChannelERKNS_10ConvParamsEPKiS5_RKNS_12RuntimeShapeEPKaS8_SA_S8_S5_S8_Pa.isra.0
+  1922: 80210791  1956 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18ConvEvalEP13TfLiteContextP10TfLiteNode
+  1953: 8021fff3     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_14InitEP13TfLiteContextPKcj
+  1955: 8021162d   148 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_17PrepareEP13TfLiteContextP10TfLiteNode
+  1959: 02001ec8     4 OBJECT  LOCAL  DEFAULT   40 _ZGVZN6tflite15Register_ETHOSUEvE1r
+  1960: 02001ecc    28 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite15Register_ETHOSUEvE1r
+  1961: 80211711   524 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNode
+  1966: 02001ef0     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNodeE27tcn_v6_npu_invocation_index
+  1967: 02001eec     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNodeE31tcn_v6_npu_cumulative_invoke_ms
+  1968: 02001ee8     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNodeE31tcn_v6_npu_cumulative_irq_delta
+  1976: 8021fff9     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_118FullyConnectedInitEP13TfLiteContextPKcj
+  1978: 8021191d   396 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_121FullyConnectedPrepareEP13TfLiteContextP10TfLiteNode
+  1982: 8022002b   216 FUNC    LOCAL  DEFAULT    2 _ZN6tflite21reference_integer_ops14FullyConnectedIaaaiEEvRKNS_20FullyConnectedParamsERKNS_12RuntimeShapeEPKT_S7_PKT0_S7_PKT2_S7_PT1_.isra.0
+  1984: 80211aa9  1196 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_118FullyConnectedEvalEP13TfLiteContextP10TfLiteNode
+  2011: 802201af     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_17PadInitEP13TfLiteContextPKcj
+  2018: 80212599   320 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_17PadEvalEP13TfLiteContextP10TfLiteNode
+  2030: 8022075b     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_121InitQuantizeReferenceEP13TfLiteContextPKcj
+  2050: 80220785     6 FUNC    LOCAL  DEFAULT    2 _ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff
+  2058: 80212ef1   588 FUNC    LOCAL  DEFAULT    2 _ZN6tflite18QuantizedMeanOrSumIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0
+  2061: 8021313d   576 FUNC    LOCAL  DEFAULT    2 _ZN6tflite18QuantizedMeanOrSumIaEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0
+  2064: 80220983   114 FUNC    LOCAL  DEFAULT    2 _ZN6tflite13reference_ops6ReduceIffEEbPKT_PKiS6_iiS6_iPiPFT0_S8_S2_EPS8_.isra.0
+  2066: 802209f5   196 FUNC    LOCAL  DEFAULT    2 _ZN6tflite13reference_ops13ReduceGenericIfEEbPKT_PKiiPS2_S6_iS6_xbPiS8_S2_PFS2_S2_S2_E.isra.0
+  2071: 80220ab9    70 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_120EvalReshapeReferenceEP13TfLiteContextP10TfLiteNode
+  2076: 802134d5   400 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_113ReshapeOutputEP13TfLiteContextP10TfLiteNode
+  2082: 80213701   392 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_116TransposePrepareEP13TfLiteContextP10TfLiteNode
+  2087: 802138a9   264 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_113TransposeEvalEP13TfLiteContextP10TfLiteNode
+  2489: 00000000     0 FILE    LOCAL  DEFAULT  ABS TflmModel.cc
+  3098: 00000000     0 FILE    LOCAL  DEFAULT  ABS PolyUModel1.cc
+  3469: 8020f0c1    32 FUNC    GLOBAL DEFAULT    2 _ZN6tflite26SingleArenaBufferAllocatorC1EPhS1_
+  3478: 8021ea33    20 FUNC    WEAK   DEFAULT    2 _ZNK6tflite22QuantizationParameters10zero_pointEv
+  3481: 80221525    38 FUNC    GLOBAL DEFAULT    2 _ZNK3arm3app3fwk4tflm9TflmModel13GetNumOutputsEv
+  3483: 80211f7d    76 FUNC    GLOBAL DEFAULT    2 _ZN6tflite25FullyConnectedParamsFloatE21TfLiteFusedActivation
+  3487: 8020ddd1   122 FUNC    GLOBAL DEFAULT    2 _ZN6tflite16TfLiteTypeSizeOfE10TfLiteTypePj
+  3488: 8021f28b    50 FUNC    GLOBAL DEFAULT    2 _ZN6tflite35QuantizeMultiplierSmallerThanOneExpEdPiS0_
+  3489: 8021ee93    48 FUNC    GLOBAL DEFAULT    2 _ZN6tflite26SingleArenaBufferAllocator23AllocateResizableBufferEjj
+  3491: c0a83f20     0 NOTYPE  GLOBAL DEFAULT   38 __OSPI1_start
+  3494: 80272684     4 OBJECT  GLOBAL DEFAULT   17 _ZN6tflite27kFullyConnectedOutputTensorE
+  3496: 8022157f   484 FUNC    GLOBAL DEFAULT    2 _ZN3arm3app3fwk4tflm9TflmModel4InitERNS1_5iface12MemoryRegionES6_PKv
+  3504: 8021e5db     2 FUNC    GLOBAL DEFAULT    2 _ZN6tflite23MicroInterpreterContextD2Ev
+  3508: 8021f2bd    64 FUNC    GLOBAL DEFAULT    2 _ZN6tflite12tensor_utils23UnpackDenseInt4IntoInt8EPKaiPa
+  3510: 8020ea09   116 FUNC    GLOBAL DEFAULT    2 _ZN6tflite14MicroAllocator17AllocateVariablesEPKNS_8SubGraphEP16TfLiteEvalTensorPKi
+  3512: 802100f5   532 FUNC    GLOBAL DEFAULT    2 _ZN6tflite16EvalAddQuantizedEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_
+  3518: 80220103    34 FUNC    GLOBAL DEFAULT    2 _ZN6tflite29FullyConnectedParamsQuantizedERKNS_20OpDataFullyConnectedE
+  3536: 8021c3eb     4 FUNC    GLOBAL DEFAULT    2 _ZN15WorkDemandModel13GetOpResolverEv
+  3539: 8021e593    38 FUNC    GLOBAL DEFAULT    2 _ZN6tflite16MicroInterpreterD1Ev
+  3543: 8021e4e5     8 FUNC    WEAK   DEFAULT    2 _ZN6tflite28MicroContextGetScratchBufferEP13TfLiteContexti
+  3546: 8021e083   292 FUNC    GLOBAL DEFAULT    2 _ZN6tflite21AllocationInfoBuilder24InitializeAllocationInfoEPKiPNS_19SubgraphAllocationsE
+  3548: 8021eb7d    70 FUNC    GLOBAL DEFAULT    2 _ZN6tflite14MicroAllocator28FinishPrepareNodeAllocationsEi
+  3572: 8021c161    58 FUNC    WEAK   DEFAULT    2 _ZNK6tflite22MicroMutableOpResolverILj12EE6FindOpEPKc
+  3575: 802126d9    40 FUNC    GLOBAL DEFAULT    2 _ZN6tflite17Register_QUANTIZEEv
+  3584: 8021ef0f    14 FUNC    GLOBAL DEFAULT    2 _ZN6tflite26SingleArenaBufferAllocatorC1EPhj
+  3591: 802212a7    28 FUNC    GLOBAL DEFAULT    2 _ZNK3arm3app3fwk4tflm9TflmModel12IsDataSignedEv
+  3598: 8021df15     8 FUNC    GLOBAL DEFAULT    2 _ZN6tflite16AlignPointerDownEPhj
+  3608: 8021ee75     8 FUNC    GLOBAL DEFAULT    2 _ZThn4_NK6tflite26SingleArenaBufferAllocator22GetPersistentUsedBytesEv
+  3617: 8021f9cb   314 FUNC    WEAK   DEFAULT    2 _ZN6tflite13reference_ops31BroadcastAddRecursiveDimensionsIiEEviPjS2_S2_S2_S2_S2_T_S3_PKS3_S5_PS3_
+  3628: 8021e973     2 FUNC    GLOBAL DEFAULT    2 _ZN6tflite14MicroAllocatorD1Ev
+  3631: 8021f3c5    70 FUNC    GLOBAL DEFAULT    2 _ZN6tflite13ReluQuantizedERKNS_10ReluOpDataERKNS_12RuntimeShapeES5_PKaPa
+  3636: 80220b37   144 FUNC    WEAK   DEFAULT    2 _ZN6tflite13reference_ops18transpose_internal13TransposeImplIiEEviiPKiPKT_S4_PS5_S4_S4_
+  3641: 8027266c     4 OBJECT  GLOBAL DEFAULT   17 _ZN6tflite16kAddInputTensor2E
+  3643: 80221309    44 FUNC    GLOBAL DEFAULT    2 _ZN3arm3app3fwk4tflm9TflmModel13LogTensorInfoESt10shared_ptrINS1_5iface11TensorIfaceEE
+  3651: 00000001     0 OBJECT  GLOBAL DEFAULT  ABS CONFIG_ZEPHYR_TFLITE_MICRO_MODULE
+  3664: 8021e8a3    20 FUNC    WEAK   DEFAULT    2 _ZN6tflite19ScopedMicroProfilerD1Ev
+  3674: 802121d9   920 FUNC    GLOBAL DEFAULT    2 _ZN6tflite10PadPrepareEP13TfLiteContextP10TfLiteNode
+
+--- Linker map: OSPI1 and model placement ---
+5-                              (--whole-archive)
+6-app/libapp.a(reverse_v2.cc.obj)
+7-                              (--whole-archive)
+8:app/libapp.a(PolyUModel1.cc.obj)
+9-                              (--whole-archive)
+10:app/libapp.a(WorkDemandModel.cpp.obj)
+11-                              (--whole-archive)
+12:app/libapp.a(WorkDemandRunner.cpp.obj)
+13-                              (--whole-archive)
+14-app/libapp.a(power_mgr.c.obj)
+15-                              (--whole-archive)
+16:app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+17-                              (--whole-archive)
+18:app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+19-                              (--whole-archive)
+20-zephyr/libzephyr.a(cpp_dtors.c.obj)
+21-                              (--whole-archive)
+--
+1114-zephyr/kernel/libkernel.a(kheap.c.obj)
+1115-                              zephyr/kernel/libkernel.a(mempool.c.obj) (k_heap_aligned_alloc)
+1116-modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a(TflmModel.cc.obj)
+1117:                              app/libapp.a(PolyUModel1.cc.obj) (arm::app::fwk::tflm::TflmModel::IsInited() const)
+1118-modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a(TflmTensor.cc.obj)
+1119-                              modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a(TflmModel.cc.obj) (arm::app::fwk::tflm::TflmTensor::TflmTensor(TfLiteTensor*))
+1120-modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a(TensorFlowLiteMicro.cc.obj)
+--
+1212-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-s_frexp.o)
+1213-                              modules/tflite-micro/libmodules__tflite-micro.a(quantization_util.cc.obj) (frexp)
+1214-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-s_lround.o)
+1215:                              app/libapp.a(WorkDemandRunner.cpp.obj) (lround)
+1216-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-s_sin.o)
+1217-                              modules/tflite-micro/libmodules__tflite-micro.a(kiss_fft_float.cc.obj) (sin)
+1218-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-sf_exp.o)
+1219:                              app/libapp.a(WorkDemandRunner.cpp.obj) (expf)
+1220-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-sf_exp2_data.o)
+1221-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-sf_exp.o) (__exp2f_data)
+1222-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-sf_log.o)
+--
+1282-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memchr-stub.o)
+1283-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(string-inst.o) (memchr)
+1284-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memcmp.o)
+1285:                              app/libapp.a(WorkDemandRunner.cpp.obj) (memcmp)
+1286-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memcpy.o)
+1287:                              app/libapp.a(PolyUModel1.cc.obj) (memcpy)
+1288-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memmove.o)
+1289-                              app/libapp.a(MainLoop.cc.obj) (memmove)
+1290-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memset.o)
+--
+1463- .debug_str     0x0000000000000000     0x2c9c app/libapp.a(reverse_v2.cc.obj)
+1464- .comment       0x0000000000000000       0x21 app/libapp.a(reverse_v2.cc.obj)
+1465- .debug_frame   0x0000000000000000      0x118 app/libapp.a(reverse_v2.cc.obj)
+1466: .group         0x0000000000000000        0x8 app/libapp.a(PolyUModel1.cc.obj)
+1467: .group         0x0000000000000000        0x8 app/libapp.a(PolyUModel1.cc.obj)
+1468: .group         0x0000000000000000        0xc app/libapp.a(PolyUModel1.cc.obj)
+1469: .group         0x0000000000000000        0xc app/libapp.a(PolyUModel1.cc.obj)
+1470: .group         0x0000000000000000        0xc app/libapp.a(PolyUModel1.cc.obj)
+1471: .group         0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1472: .group         0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1473: .text          0x0000000000000000        0x0 app/libapp.a(PolyUModel1.cc.obj)
+1474: .data          0x0000000000000000        0x0 app/libapp.a(PolyUModel1.cc.obj)
+1475: .bss           0x0000000000000000        0x0 app/libapp.a(PolyUModel1.cc.obj)
+1476- .text._ZN6tflite9ParseTopKEPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPv
+1477:                0x0000000000000000        0x6 app/libapp.a(PolyUModel1.cc.obj)
+1478- .text._ZN6tflite12_GLOBAL__N_131HeatstrokeGatherCheckedMultiplyEjjPj
+1479:                0x0000000000000000       0x16 app/libapp.a(PolyUModel1.cc.obj)
+1480- .text._ZN12_GLOBAL__N_119ParseHeatstrokeSignEPKN6tflite8OperatorEPNS0_13ErrorReporterEPNS0_20BuiltinDataAllocatorEPPv
+1481:                0x0000000000000000       0x28 app/libapp.a(PolyUModel1.cc.obj)
+1482: .rodata._ZN3arm3app3fwk4tflm11PolyUModel113GetOpResolverEv.str1.1
+1483:                0x0000000000000000       0x42 app/libapp.a(PolyUModel1.cc.obj)
+1484: .text._ZN3arm3app3fwk4tflm11PolyUModel113GetOpResolverEv
+1485:                0x0000000000000000       0xbc app/libapp.a(PolyUModel1.cc.obj)
+1486- .rodata._ZN6tflite12_GLOBAL__N_120HeatstrokeGatherEvalEP13TfLiteContextP10TfLiteNode.str1.1
+1487:                0x0000000000000000      0x2f9 app/libapp.a(PolyUModel1.cc.obj)
+1488- .text._ZN6tflite12_GLOBAL__N_120HeatstrokeGatherEvalEP13TfLiteContextP10TfLiteNode
+1489:                0x0000000000000000      0xc24 app/libapp.a(PolyUModel1.cc.obj)
+1490- .text._Z40ParseHeatstrokeBidirectionalSequenceLstmPKN6tflite8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPv
+1491:                0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1492- .rodata._ZN6tflite12_GLOBAL__N_123HeatstrokeGatherPrepareEP13TfLiteContextP10TfLiteNode.str1.1
+1493:                0x0000000000000000      0x2dc app/libapp.a(PolyUModel1.cc.obj)
+1494- .text._ZN6tflite12_GLOBAL__N_123HeatstrokeGatherPrepareEP13TfLiteContextP10TfLiteNode
+1495:                0x0000000000000000      0x2d8 app/libapp.a(PolyUModel1.cc.obj)
+1496- .text._ZN12_GLOBAL__N_127HeatstrokeTimedBiLstmInvokeEP13TfLiteContextP10TfLiteNode
+1497:                0x0000000000000000      0x144 app/libapp.a(PolyUModel1.cc.obj)
+1498- .text._ZN12_GLOBAL__N_127HeatstrokeTimedEthosUInvokeEP13TfLiteContextP10TfLiteNode
+1499:                0x0000000000000000       0x9c app/libapp.a(PolyUModel1.cc.obj)
+1500- .rodata._ZN12_GLOBAL__N_118HeatstrokeSignEvalEP13TfLiteContextP10TfLiteNode.str1.1
+1501:                0x0000000000000000       0xa4 app/libapp.a(PolyUModel1.cc.obj)
+1502- .text._ZN12_GLOBAL__N_118HeatstrokeSignEvalEP13TfLiteContextP10TfLiteNode
+1503:                0x0000000000000000       0xb8 app/libapp.a(PolyUModel1.cc.obj)
+1504- .text._ZN3arm3app3fwk4tflm29ResetHeatstrokeOperatorTimingEv
+1505:                0x0000000000000000       0x40 app/libapp.a(PolyUModel1.cc.obj)
+1506- .rodata._ZN3arm3app3fwk4tflm27LogHeatstrokeOperatorTimingEv.str1.1
+1507:                0x0000000000000000      0x138 app/libapp.a(PolyUModel1.cc.obj)
+1508- .text._ZN3arm3app3fwk4tflm27LogHeatstrokeOperatorTimingEv
+1509:                0x0000000000000000       0xdc app/libapp.a(PolyUModel1.cc.obj)
+1510- .text._ZN6tflite30RegisterHeatstrokeGatherKernelEv
+1511:                0x0000000000000000       0x20 app/libapp.a(PolyUModel1.cc.obj)
+1512- .rodata._ZN6tflite22MicroMutableOpResolverILj32EE10AddBuiltinENS_15BuiltinOperatorERK16TFLMRegistrationPF12TfLiteStatusPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPvE.str1.1
+1513:                0x0000000000000000       0xda app/libapp.a(PolyUModel1.cc.obj)
+1514- .text._ZN6tflite22MicroMutableOpResolverILj32EE10AddBuiltinENS_15BuiltinOperatorERK16TFLMRegistrationPF12TfLiteStatusPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPvE
+1515:                0x0000000000000000       0xac app/libapp.a(PolyUModel1.cc.obj)
+1516- .rodata._ZN6tflite22MicroMutableOpResolverILj32EE9AddEthosUEv.str1.1
+1517:                0x0000000000000000       0x8e app/libapp.a(PolyUModel1.cc.obj)
+1518- .text._ZN6tflite22MicroMutableOpResolverILj32EE9AddEthosUEv
+1519:                0x0000000000000000       0x78 app/libapp.a(PolyUModel1.cc.obj)
+1520: .text._ZN3arm3app3fwk4tflm11PolyUModel116EnlistOperationsEv
+1521:                0x0000000000000000      0x40c app/libapp.a(PolyUModel1.cc.obj)
+1522- .text._ZNSt6vectorISt10shared_ptrIN3arm3app3fwk5iface11TensorIfaceEESaIS6_EED2Ev
+1523:                0x0000000000000000       0x44 app/libapp.a(PolyUModel1.cc.obj)
+1524- .text._ZN3arm3app3fwk4tflm9TflmModelD2Ev
+1525:                0x0000000000000000       0x30 app/libapp.a(PolyUModel1.cc.obj)
+1526- .text._ZN3arm3app3fwk4tflm9TflmModelD0Ev
+1527:                0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1528: .text._ZN3arm3app3fwk4tflm11PolyUModel1D2Ev
+1529:                0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1530: .text._ZN3arm3app3fwk4tflm11PolyUModel1D0Ev
+1531:                0x0000000000000000       0x16 app/libapp.a(PolyUModel1.cc.obj)
+1532: .rodata._ZTVN3arm3app3fwk4tflm11PolyUModel1E
+1533:                0x0000000000000000       0x58 app/libapp.a(PolyUModel1.cc.obj)
+1534: .bss._ZN12_GLOBAL__N_134g_heatstrokeTimingHookStatusLoggedE
+1535:                0x0000000000000000        0x1 app/libapp.a(PolyUModel1.cc.obj)
+1536: .bss._ZN12_GLOBAL__N_124g_heatstrokeBiLstmTimingE
+1537:                0x0000000000000000       0x20 app/libapp.a(PolyUModel1.cc.obj)
+1538: .bss._ZN12_GLOBAL__N_124g_heatstrokeEthosUTimingE
+1539:                0x0000000000000000       0x20 app/libapp.a(PolyUModel1.cc.obj)
+1540: .bss._ZN12_GLOBAL__N_132g_heatstrokeOriginalBiLstmInvokeE
+1541:                0x0000000000000000        0x4 app/libapp.a(PolyUModel1.cc.obj)
+1542: .bss._ZN12_GLOBAL__N_132g_heatstrokeOriginalEthosUInvokeE
+1543:                0x0000000000000000        0x4 app/libapp.a(PolyUModel1.cc.obj)
+1544: .data._ZN12_GLOBAL__N_129g_heatstrokeBiLstmCallDetailsE
+1545:                0x0000000000000000      0x120 app/libapp.a(PolyUModel1.cc.obj)
+1546: .rodata        0x0000000000000000       0xc4 app/libapp.a(PolyUModel1.cc.obj)
+1547: .group         0x0000000000000000        0xc app/libapp.a(WorkDemandModel.cpp.obj)
+1548: .group         0x0000000000000000        0xc app/libapp.a(WorkDemandModel.cpp.obj)
+1549: .group         0x0000000000000000       0x14 app/libapp.a(WorkDemandModel.cpp.obj)
+1550: .group         0x0000000000000000       0x14 app/libapp.a(WorkDemandModel.cpp.obj)
+1551: .text          0x0000000000000000        0x0 app/libapp.a(WorkDemandModel.cpp.obj)
+1552: .data          0x0000000000000000        0x0 app/libapp.a(WorkDemandModel.cpp.obj)
+1553: .bss           0x0000000000000000        0x0 app/libapp.a(WorkDemandModel.cpp.obj)
+1554- .text._ZNSt6vectorISt10shared_ptrIN3arm3app3fwk5iface11TensorIfaceEESaIS6_EED2Ev
+1555:                0x0000000000000000       0x44 app/libapp.a(WorkDemandModel.cpp.obj)
+1556- .text._ZN3arm3app3fwk4tflm9TflmModelD2Ev
+1557:                0x0000000000000000       0x30 app/libapp.a(WorkDemandModel.cpp.obj)
+1558- .text._ZN3arm3app3fwk4tflm9TflmModelD0Ev
+1559:                0x0000000000000000       0x14 app/libapp.a(WorkDemandModel.cpp.obj)
+1560: .text          0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1561: .data          0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1562: .bss           0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1563- .text          0x0000000000000000        0x0 app/libapp.a(power_mgr.c.obj)
+1564- .data          0x0000000000000000        0x0 app/libapp.a(power_mgr.c.obj)
+1565- .bss           0x0000000000000000        0x0 app/libapp.a(power_mgr.c.obj)
+--
+1569-                0x0000000000000000       0x33 app/libapp.a(power_mgr.c.obj)
+1570- .text.print_se_err
+1571-                0x0000000000000000       0x30 app/libapp.a(power_mgr.c.obj)
+1572: .text          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1573: .data          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1574: .bss           0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1575: .group         0x0000000000000000        0x8 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1576: .group         0x0000000000000000        0xc app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1577: .group         0x0000000000000000        0xc app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1578: .text          0x0000000000000000        0x0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1579: .data          0x0000000000000000        0x0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1580: .bss           0x0000000000000000        0x0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1581- .text._ZN6tflite12_GLOBAL__N_118GetInputEvalTensorEP13TfLiteContextP10TfLiteNodei
+1582:                0x0000000000000000       0x28 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1583- .text._ZN6tflite12_GLOBAL__N_118TensorElementCountEPK16TfLiteEvalTensor
+1584:                0x0000000000000000       0x2e app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1585- .text._ZN6tflite12_GLOBAL__N_117IsFloatTensorTypeEPK16TfLiteEvalTensor
+1586:                0x0000000000000000        0xc app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1587- .text._ZN6tflite12_GLOBAL__N_113IsFloatTensorEPK16TfLiteEvalTensor
+1588:                0x0000000000000000       0x14 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1589- .text._ZN6tflite12_GLOBAL__N_18IsMatrixEPK16TfLiteEvalTensorii
+1590:                0x0000000000000000       0x2c app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1591- .text._ZN6tflite12_GLOBAL__N_125PopulateDirectionContentsEP13TfLiteContextP10TfLiteNodeiiiiiPK16TfLiteEvalTensorPS5_PNS_18LSTMKernelContentsE
+1592:                0x0000000000000000       0x7e app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1593- .text._ZN6tflite12_GLOBAL__N_131HeatstrokeBidirectionalLstmInitEP13TfLiteContextPKcj
+1594:                0x0000000000000000       0x1c app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1595- .text._ZN6tflite12_GLOBAL__N_129InitializeFloatLstmParametersEPNS_10OpDataLSTMEbiiii21TfLiteFusedActivationf.constprop.0
+1596:                0x0000000000000000       0xb4 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1597- .text._ZN6tflite12_GLOBAL__N_117ValidateDirectionEP13TfLiteContextP10TfLiteNodeiiiiiiiPi.constprop.0
+1598:                0x0000000000000000       0xe8 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1599- .rodata._ZN6tflite12_GLOBAL__N_134HeatstrokeBidirectionalLstmPrepareEP13TfLiteContextP10TfLiteNode.str1.1
+1600:                0x0000000000000000      0x1f0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1601- .text._ZN6tflite12_GLOBAL__N_134HeatstrokeBidirectionalLstmPrepareEP13TfLiteContextP10TfLiteNode
+1602:                0x0000000000000000      0x2c0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1603- .text._ZNK6tflite12RuntimeShape8FlatSizeEv
+1604:                0x0000000000000000       0x20 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1605- .text._ZN6tflite43RegisterHeatstrokeBidirectionalSequenceLstmEv
+1606:                0x0000000000000000       0x28 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1607- .text._ZN6tflite13lstm_internal17CalculateLstmGateIffffEEvRKNS0_15LstmStepManagerERKNS_14GateParametersEPK16TfLiteEvalTensorSA_SA_SA_SA_SA_PT1_SC_21TfLiteFusedActivation
+1608:                0x0000000000000000      0x10e app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1609- .text._ZN6tflite13lstm_internal8LstmStepIffffEEvRKNS0_15LstmStepManagerERKNS_10OpDataLSTMERNS_18LSTMKernelContentsERKNS_11LSTMBuffersIT1_EE
+1610:                0x0000000000000000      0x1e6 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1611- .rodata._ZN6tflite12_GLOBAL__N_131HeatstrokeBidirectionalLstmEvalEP13TfLiteContextP10TfLiteNode.str1.1
+1612:                0x0000000000000000       0x70 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1613- .text._ZN6tflite12_GLOBAL__N_131HeatstrokeBidirectionalLstmEvalEP13TfLiteContextP10TfLiteNode
+1614:                0x0000000000000000      0x1ec app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1615: .debug_info    0x0000000000000000     0x7234 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1616: .debug_abbrev  0x0000000000000000      0xa62 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+
+--- Build directory image files ---
+675320 bytes | /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+11026208 bytes | /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin
+
+==============================================================
+BUILD: HP HEAT-STROKE V42 U55-256
+PATH:  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858
+==============================================================
+
+--- Binary and ELF files ---
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr.bin | 167740 bytes | modified 2026-12-30 23:00:56.813932464 +0800
+adca83a4f04661b94fc60d745159ccbaff1bbfee013c2f7cbf1a51fe96e0c513  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr.bin
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr.bin: data
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/ospi1.bin | 9690064 bytes | modified 2026-12-30 23:00:56.804932705 +0800
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/ospi1.bin
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/ospi1.bin: data
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr.elf | 29369992 bytes | modified 2026-12-30 23:00:56.484941284 +0800
+29234570ede96c4c237425f8d4bf6744736012a432e186949e995fff3de22d36  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr.elf
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr_pre0.elf | 29371996 bytes | modified 2026-12-30 23:00:55.812959300 +0800
+89c385b7e16aeada04ece3c15c6df56235ea7ab372e10def291215ceac8044f5  /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr_pre0.elf
+/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr_pre0.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+
+--- CMake build identity ---
+APPLICATION_SOURCE_DIR:PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+BOARD_DIR:PATH=/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/prj.conf;/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/boards/alif_e8_common.overlay
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858
+
+--- Zephyr configuration ---
+CONFIG_FLASH_SIZE=5632
+CONFIG_FLASH_BASE_ADDRESS=0x80000000
+CONFIG_TICKLESS_KERNEL=y
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_BOARD="alif_e8_dk"
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_UART_CONSOLE=y
+
+--- Generated devicetree: OSPI / MRAM / S2RAM ---
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13:		zephyr,sram = &dtcm;
+14-		zephyr,console = &uart4;
+15-		zephyr,shell-uart = &uart4;
+16-		zephyr,uart-mcumgr = &uart4;
+--
+103-				};
+104-			};
+105-		};
+106:		sram0: sram@2000000 {
+107-			compatible = "zephyr,memory-region", "mmio-sram";
+108-			zephyr,memory-region = "SRAM0";
+109-			zephyr,memory-attr = < 0x100000 >;
+--
+1123-				};
+1124-			};
+1125-		};
+1126:		rtc0: lprtc@42000000 {
+1127-			compatible = "snps,dw-apb-rtc";
+1128-			reg = < 0x42000000 0x1000 >;
+1129-			interrupts = < 0x3a 0x0 >;
+--
+2410-			rx-ds-delay = < 0xb >;
+2411-			tx-fifo-threshold = < 0x0 >;
+2412-			xip-wait-cycles = < 0xff >;
+2413:			xip-base-address = < 0xa0000000 0x10000000 >;
+2414-			status = "disabled";
+2415-			aps512xxn: aps512xxn {
+2416-				compatible = "alif,apmemory-aps512xxn";
+--
+2709-			csi-vact = < 0x230 >;
+2710-			status = "disabled";
+2711-		};
+2712:		ospi1: ospi1@83002000 {
+2713-			compatible = "snps,designware-ospi";
+2714-			#address-cells = < 0x1 >;
+2715-			#size-cells = < 0x0 >;
+--
+2726-			rx-ds-delay = < 0xb >;
+2727-			tx-fifo-threshold = < 0x40 >;
+2728-			xip-wait-cycles = < 0x10 >;
+2729:			xip-base-address = < 0xc0000000 0x20000000 >;
+2730-			status = "okay";
+2731-			ospi_flash: ospi_flash@0 {
+2732-				compatible = "issi,xspi-flash-controller";
+--
+2739-				#address-cells = < 0x1 >;
+2740-				#size-cells = < 0x1 >;
+2741-				status = "okay";
+2742:				flash_storage: flash_storage@0 {
+2743-					compatible = "soc-nv-flash";
+2744-					reg = < 0x0 0x8000000 >;
+2745-					erase-block-size = < 0x1000 >;
+--
+2747-				};
+2748-			};
+2749-		};
+2750:		sram1: sram@2400000 {
+2751-			compatible = "zephyr,memory-region", "mmio-sram";
+2752-			reg = < 0x2400000 0x400000 >;
+2753-			zephyr,memory-region = "SRAM1";
+--
+3115-			cpu-clk-freq = < 0x1 >;
+3116-		};
+3117-	};
+3118:	aipm_off: aipm-off {
+3119-		compatible = "alif,aipm-off";
+3120-		status = "disabled";
+3121:		vtor-address = < 0x80200000 >;
+3122-		off_profile_standby: off-profile-standby {
+3123-			status = "disabled";
+3124-			pm-state = < 0x4 >;
+
+--- ELF program headers and load addresses ---
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Machine:                           ARM
+  Entry point address:               0x802048e1
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x0201bc 0x8022007c 0x8022007c 0x00228 0x00228 R   0x4
+  LOAD           0x000000 0x02000000 0x02000000 0x00000 0x280000 RW  0x10
+  LOAD           0x000000 0x200002a0 0x200002a0 0x00000 0x15350 RW  0x20
+  LOAD           0x000140 0x80200000 0x80200000 0x28c98 0x28c98 RWE 0x10
+  LOAD           0x028dd8 0x20000000 0x80228c98 0x002a0 0x002a0 RW  0x4
+  LOAD           0x029078 0x80228f38 0x80228f38 0x00004 0x00004 R   0x1
+  LOAD           0x029080 0xc0000000 0xc0000000 0x93dbd0 0x93dbd0 R   0x10
+  TLS            0x021650 0x80221510 0x80221510 0x00000 0x00008 R   0x4
+
+ Section to Segment mapping:
+
+--- ELF section addresses ---
+Idx Name          Size      VMA       LMA       File off  Algn
+  1 text          0001f78c  802007c0  802007c0  00000900  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 .ARM.exidx    00000228  8022007c  8022007c  000201bc  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 14 tbss          00000008  80221510  80221510  00021650  2**2
+ 15 rodata        00007788  80221510  80221510  00021650  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 16 .ramfunc      00000000  20000000  20000000  00966c50  2**0
+ 17 datas         000001dc  20000000  80228c98  00028dd8  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+ 24 ospi1         0093dbd0  c0000000  c0000000  00029080  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 30 .debug_frame  00010888  00000000  00000000  019a300c  2**2
+ 35 SRAM0         00280000  02000000  02000000  00000140  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 37 bss           0000270d  200002a0  200002a0  00000140  2**5
+
+--- Relevant model symbols ---
+    25: c0000000     0 SECTION LOCAL  DEFAULT   25 ospi1
+   108: 802025c1    80 FUNC    LOCAL  DEFAULT    2 _ZN12_GLOBAL__N_114ValidateOutputEPN6tflite16MicroInterpreterE
+   114: 8022322e    32 OBJECT  LOCAL  DEFAULT   16 _ZN18multisample_layoutL12kModelSha256E
+   115: 20000bf0     4 OBJECT  LOCAL  DEFAULT   38 _ZGVZ8MainLoopvE5model
+   116: 20000bf4  1124 OBJECT  LOCAL  DEFAULT   38 _ZZ8MainLoopvE5model
+   150: 80207f25   104 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18QuantizeEP13TfLiteContextfifRi
+   164: 80211731   392 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_116TransposePrepareEP13TfLiteContextP10TfLiteNode
+   169: 80202349   452 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_113TransposeEvalEP13TfLiteContextP10TfLiteNode
+   194: 00000000     0 FILE    LOCAL  DEFAULT  ABS TcnV6Model.cc
+   207: 00000000     0 FILE    LOCAL  DEFAULT  ABS symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc
+   210: c0000000 0x93dbd0 OBJECT  LOCAL  DEFAULT   25 _ZN3arm3app16polyu_heatstrokeL8nn_modelE
+   974: 8022438b    24 OBJECT  LOCAL  DEFAULT   16 _ZN6tflite12_GLOBAL__N_1L24kOfflineMemAllocMetadataE
+   995: 802191a9    22 FUNC    LOCAL  DEFAULT    2 _ZNK6tflite16MicroInterpreter11inputs_sizeEv.isra.0
+   999: 802191bf    22 FUNC    LOCAL  DEFAULT    2 _ZNK6tflite16MicroInterpreter12outputs_sizeEv.isra.0
+  1035: 802192a9     8 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocator8AllocateEjj
+  1037: 802192b1     2 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocator10DeallocateEPv
+  1047: 80219325     2 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD2Ev
+  1048: 80219325     2 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD1Ev
+  1055: 80219335    14 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD0Ev
+  1067: 80222114     4 OBJECT  LOCAL  DEFAULT   16 _ZN6tflite12_GLOBAL__N_1L19kZeroLengthIntArrayE
+  1082: 802220fc    24 OBJECT  LOCAL  DEFAULT   16 _ZTVN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorE
+  1163: 80219901    46 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_119GetOrdinalCharacterEi
+  1193: 80219d85    18 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_114ConvertPaddingENS_7PaddingE
+  1194: 80219d85    18 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_120ConvertMirrorPaddingENS_13MirrorPadModeE
+  1196: 802080fd    68 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_1L26FlatBufferIntVectorToArrayIiEE12TfLiteStatusiPKN11flatbuffers6VectorIT_jEEPS5_PNS_13ErrorReporterEPKc
+  1199: 80219d97     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_124SafeBuiltinDataAllocator18BuiltinDataDeleterclEPv.isra.0
+  1244: 80219df5     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18ReluInitEP13TfLiteContextPKcj
+  1246: 802087b1   144 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18ReluEvalEP13TfLiteContextP10TfLiteNode
+  1271: 80208c39   360 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_120BroadcastArgsPrepareEP13TfLiteContextP10TfLiteNode
+  1274: 80219e41   322 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_117BroadcastArgsEvalEP13TfLiteContextP10TfLiteNode
+  1279: 80208dc1   432 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_118BroadcastToPrepareEP13TfLiteContextP10TfLiteNode
+  1284: 8021a169    68 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_115BroadcastToEvalEP13TfLiteContextP10TfLiteNode
+  1291: 80208f91  1264 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18CastEvalEP13TfLiteContextP10TfLiteNode
+  1309: 80209481   192 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_111CastPrepareEP13TfLiteContextP10TfLiteNode
+  1317: 8021a1ad    26 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_117GetShapesPointersEPKNS_12RuntimeShapeEjPS3_
+  1319: 8021a1c7     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_117ConcatenationInitEP13TfLiteContextPKcj
+  1321: 8021a1cd    64 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_123GetAllInputTensorShapesEPK13TfLiteContextPK10TfLiteNodePNS_12RuntimeShapeE
+  1323: 8021a20d   290 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIbEEvP13TfLiteContextP10TfLiteNode
+  1325: 8021a32f   294 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIsEEvP13TfLiteContextP10TfLiteNode
+  1327: 8021a455   294 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIxEEvP13TfLiteContextP10TfLiteNode
+  1329: 8021a57b   290 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIaEEvP13TfLiteContextP10TfLiteNode
+  1331: 8021a69d   294 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIiEEvP13TfLiteContextP10TfLiteNode
+  1333: 8021a7c3   294 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_115EvalUnquantizedIfEEvP13TfLiteContextP10TfLiteNode
+  1335: 80209561   152 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_117ConcatenationEvalEP13TfLiteContextP10TfLiteNode
+  1339: 802095f9   652 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_120ConcatenationPrepareEP13TfLiteContextP10TfLiteNode
+  1351: 8021a907     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_123ElementWiseAbsRsqrtInitEP13TfLiteContextPKcj
+  1353: 802099bd    80 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_116AbsEvalQuantizedIsEET_P13TfLiteContextP10TfLiteNodeS2_
+  1356: 8021a90d    72 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_116AbsEvalQuantizedIaEET_P13TfLiteContextP10TfLiteNodeS2_
+  1359: 80209a0d   168 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_117EvalImplQuantizedIaEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePFT_S4_S6_S7_EPFS2_S4_S6_S7_E10TfLiteType.constprop.0
+  1362: 80209ab5   168 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_117EvalImplQuantizedIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePFT_S4_S6_S7_EPFS2_S4_S6_S7_E10TfLiteType.constprop.0
+  1365: 80209b5d   136 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18EvalImplIfEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePFT_S7_EPFS2_S7_E10TfLiteType.constprop.0
+  1368: 8021a959     4 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_111EvalNumericEP13TfLiteContextP10TfLiteNodePFffE
+  1370: 80209be5    12 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18SqrtEvalEP13TfLiteContextP10TfLiteNode
+  1373: 80209bf1   228 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_17AbsEvalEP13TfLiteContextP10TfLiteNode
+  1376: 80209cd5   652 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_115PrepareAbsRsqrtIXadL_ZNS0_18IsAbsSupportedTypeE10TfLiteTypeEELi0EEE12TfLiteStatusP13TfLiteContextP10TfLiteNode
+  1379: 80209f61   276 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_114GenericPrepareIXadL_ZNS0_22IsNumericSupportedTypeE10TfLiteTypeEEEE12TfLiteStatusP13TfLiteContextP10TfLiteNode
+  1387: 8021a95d     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_118FullyConnectedInitEP13TfLiteContextPKcj
+  1389: 8020a0bd   396 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_121FullyConnectedPrepareEP13TfLiteContextP10TfLiteNode
+  1393: 8021a98f   216 FUNC    LOCAL  DEFAULT    2 _ZN6tflite21reference_integer_ops14FullyConnectedIaaaiEEvRKNS_20FullyConnectedParamsERKNS_12RuntimeShapeEPKT_S7_PKT0_S7_PKT2_S7_PT1_.isra.0
+  1395: 8020a249  1196 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_118FullyConnectedEvalEP13TfLiteContextP10TfLiteNode
+  1413: 8020a8f1  1656 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_110GatherEvalEP13TfLiteContextP10TfLiteNode
+  1418: 8020af69   600 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_113GatherPrepareEP13TfLiteContextP10TfLiteNode
+  1445: 8020b381   376 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_14EvalILNS_10KernelTypeE0ENS_9MaximumOpEEE12TfLiteStatusP13TfLiteContextP10TfLiteNode
+  1482: 8020ba4d   144 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_17NegEvalEP13TfLiteContextP10TfLiteNode
+  1488: 8021bb55     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_121InitQuantizeReferenceEP13TfLiteContextPKcj
+  1502: 8021bb85    70 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_120EvalReshapeReferenceEP13TfLiteContextP10TfLiteNode
+  1507: 8020bb91   400 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_113ReshapeOutputEP13TfLiteContextP10TfLiteNode
+  1520: 8021bf21     6 FUNC    LOCAL  DEFAULT    2 _ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff
+  1532: 8020c099   588 FUNC    LOCAL  DEFAULT    2 _ZN6tflite18QuantizedMeanOrSumIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0
+  1535: 8020c2e5   576 FUNC    LOCAL  DEFAULT    2 _ZN6tflite18QuantizedMeanOrSumIaEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0
+  1538: 8021c167   114 FUNC    LOCAL  DEFAULT    2 _ZN6tflite13reference_ops6ReduceIffEEbPKT_PKiS6_iiS6_iPiPFT0_S8_S2_EPS8_.isra.0
+  1542: 8021c1d9   196 FUNC    LOCAL  DEFAULT    2 _ZN6tflite13reference_ops13ReduceGenericIfEEbPKT_PKiiPS2_S6_iS6_xbPiS8_S2_PFS2_S2_S2_E.isra.0
+  1545: 200015d4     4 OBJECT  LOCAL  DEFAULT   38 _ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEE25v45_sum_mve_hits_reported
+  1549: 8021c29d     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_113MirrorPadInitEP13TfLiteContextPKcj
+  1551: 8021c2a3   162 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_112GetFlatIndexEiiPK16TfLiteEvalTensorPK14TfLiteIntArrayPiS7_i
+  1553: 8021c345  1226 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_113MirrorPadEvalEP13TfLiteContextP10TfLiteNode
+  1555: 8020c9c5   276 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_116MirrorPadPrepareEP13TfLiteContextP10TfLiteNode
+  1561: 8021c80f    40 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_123HeatstrokeV8MulHasShapeEPK16TfLiteEvalTensoriii.constprop.0
+  1570: 8021c837     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_14InitEP13TfLiteContextPKcj
+  1572: 8020cd95   192 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_118ComparisonsPrepareEP13TfLiteContextP10TfLiteNode
+  1577: 8020ce7d  1356 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_116GreaterEqualEvalEP13TfLiteContextP10TfLiteNode
+  1583: 802215a0    16 OBJECT  LOCAL  DEFAULT   16 _ZZN6tflite12_GLOBAL__N_116GreaterEqualEvalEP13TfLiteContextP10TfLiteNodeE19kV37ByteOffsetsData
+  1584: 80221590    16 OBJECT  LOCAL  DEFAULT   16 _ZZN6tflite12_GLOBAL__N_116GreaterEqualEvalEP13TfLiteContextP10TfLiteNodeE19kV27ByteOffsetsData
+  1591: 8020d3c9   244 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_17ExpEvalEP13TfLiteContextP10TfLiteNode
+  1593: 20002985     1 OBJECT  LOCAL  DEFAULT   38 _ZZN6tflite12_GLOBAL__N_17ExpEvalEP13TfLiteContextP10TfLiteNodeE10v11_logged
+  1595: 8020d4bd   428 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_110ExpPrepareEP13TfLiteContextP10TfLiteNode
+  1604: 20002986     1 OBJECT  LOCAL  DEFAULT   38 _ZZN6tflite14DequantizeEvalEP13TfLiteContextP10TfLiteNodeE18v15_marker_printed
+  1611: 8021c94d    40 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_124HeatstrokeV32AddHasShapeEPK16TfLiteEvalTensoriii.constprop.0
+  1613: 8021c975   330 FUNC    LOCAL  DEFAULT    2 _ZN6tflite21reference_integer_ops31BroadcastAddRecursiveDimensionsIaEEvRKNS_16ArithmeticParamsEiPjS5_S5_S5_S5_S5_PKT_S8_PS6_PFvS4_EPFS6_S6_S6_S4_E.isra.0
+  1626: 20002989     1 OBJECT  LOCAL  DEFAULT   38 _ZZN6tflite7EvalAddEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_E6logged_0
+  1627: 2000298a     1 OBJECT  LOCAL  DEFAULT   38 _ZZN6tflite7EvalAddEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_E6logged
+  1630: 20002988     1 OBJECT  LOCAL  DEFAULT   38 _ZZN6tflite7EvalAddEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_E6logged_1
+  1631: 20002987     1 OBJECT  LOCAL  DEFAULT   38 _ZZN6tflite7EvalAddEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_E6logged_2
+  1641: 8021cee1    40 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_124HeatstrokeV32SubHasShapeEPK16TfLiteEvalTensoriii.constprop.0
+  1643: 8021cf09   436 FUNC    LOCAL  DEFAULT    2 _ZN6tflite13reference_ops31BroadcastSubRecursiveDimensionsIfZNS0_16BroadcastSubSlowIfEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlffS5_E_EEviS5_SB_SB_SC_PjSE_SE_SE_SE_SE_T0_.isra.0
+  1645: 8021d0bd    74 FUNC    LOCAL  DEFAULT    2 _ZZN6tflite13reference_ops21BroadcastQuantSubSlowIsEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlssS4_E_clEssS4_.isra.0
+  1647: 8021d107   332 FUNC    LOCAL  DEFAULT    2 _ZN6tflite13reference_ops31BroadcastSubRecursiveDimensionsIsZNS0_21BroadcastQuantSubSlowIsEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlssS5_E_EEviS5_SB_SB_SC_PjSE_SE_SE_SE_SE_T0_.isra.0
+  1649: 8021d253    74 FUNC    LOCAL  DEFAULT    2 _ZZN6tflite13reference_ops21BroadcastQuantSubSlowIaEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S7_SA_S7_PS8_ENKUlaaS4_E_clEaaS4_.isra.0
+  1651: 8021d29d   332 FUNC    LOCAL  DEFAULT    2 _ZN6tflite13reference_ops31BroadcastSubRecursiveDimensionsIaZNS0_21BroadcastQuantSubSlowIaEEvRKNS_16ArithmeticParamsERKNS_12RuntimeShapeEPKT_S8_SB_S8_PS9_EUlaaS5_E_EEviS5_SB_SB_SC_PjSE_SE_SE_SE_SE_T0_.isra.0
+  1660: 2000298d     1 OBJECT  LOCAL  DEFAULT   38 _ZZN6tflite7EvalSubEP13TfLiteContextP10TfLiteNodeP15TfLiteSubParamsPKNS_9OpDataSubEPK16TfLiteEvalTensorSB_PS9_E6logged_0
+
+--- Linker map: OSPI1 and model placement ---
+7-                              (--whole-archive)
+8-app/libapp.a(TcnV6Model.cc.obj)
+9-                              (--whole-archive)
+10:app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+11-                              (--whole-archive)
+12-zephyr/libzephyr.a(cpp_dtors.c.obj)
+13-                              (--whole-archive)
+--
+1380-                0x0000000000000000       0x30 app/libapp.a(TcnV6Model.cc.obj)
+1381- .text._ZN3arm3app3fwk4tflm9TflmModelD0Ev
+1382-                0x0000000000000000       0x14 app/libapp.a(TcnV6Model.cc.obj)
+1383: .text._ZN17heatstroke_tcn_v610TcnV6ModelD2Ev
+1384-                0x0000000000000000       0x14 app/libapp.a(TcnV6Model.cc.obj)
+1385: .text._ZN17heatstroke_tcn_v610TcnV6ModelD0Ev
+1386-                0x0000000000000000       0x16 app/libapp.a(TcnV6Model.cc.obj)
+1387: .text          0x0000000000000000        0x0 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+1388: .data          0x0000000000000000        0x0 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+1389: .bss           0x0000000000000000        0x0 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+1390- .text          0x0000000000000000        0x0 zephyr/libzephyr.a(cpp_dtors.c.obj)
+1391- .data          0x0000000000000000        0x0 zephyr/libzephyr.a(cpp_dtors.c.obj)
+1392- .bss           0x0000000000000000        0x0 zephyr/libzephyr.a(cpp_dtors.c.obj)
+--
+16973-                0x0000000080202610       0x30 app/libapp.a(MainLoop.cc.obj)
+16974-                0x0000000080202610                arm::app::fwk::tflm::TflmModel::~TflmModel()
+16975-                0x0000000080202610                arm::app::fwk::tflm::TflmModel::~TflmModel()
+16976: .text._ZN17heatstroke_tcn_v610TcnV6ModelD2Ev
+16977-                0x0000000080202640       0x14 app/libapp.a(MainLoop.cc.obj)
+16978:                0x0000000080202640                heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+16979:                0x0000000080202640                heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+16980- .text._ZN16multisample_pack10PackReader4OpenEPKhjS2_PNS_5ErrorE
+16981-                0x0000000080202654      0x12c app/libapp.a(MultisampleDataPack.cc.obj)
+16982-                0x0000000080202654                multisample_pack::PackReader::Open(unsigned char const*, unsigned int, unsigned char const*, multisample_pack::Error*)
+--
+16992- .text._ZN6tflite22MicroMutableOpResolverILj29EE10AddBuiltinENS_15BuiltinOperatorERK16TFLMRegistrationPF12TfLiteStatusPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPvE
+16993-                0x0000000080202a34       0xac app/libapp.a(TcnV6Model.cc.obj)
+16994-                0x0000000080202a34                tflite::MicroMutableOpResolver<29u>::AddBuiltin(tflite::BuiltinOperator, TFLMRegistration const&, TfLiteStatus (*)(tflite::Operator const*, tflite::ErrorReporter*, tflite::BuiltinDataAllocator*, void**))
+16995: .text._ZN17heatstroke_tcn_v610TcnV6Model16EnlistOperationsEv
+16996-                0x0000000080202ae0      0x50c app/libapp.a(TcnV6Model.cc.obj)
+16997:                0x0000000080202ae0                heatstroke_tcn_v6::TcnV6Model::EnlistOperations()
+16998: .text._ZN3arm3app16polyu_heatstroke15GetModelPointerEv
+16999:                0x0000000080202fec        0x8 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+17000:                0x0000000080202fec                arm::app::polyu_heatstroke::GetModelPointer()
+17001: .text._ZN3arm3app16polyu_heatstroke11GetModelLenEv
+17002:                0x0000000080202ff4        0x8 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+17003:                0x0000000080202ff4                arm::app::polyu_heatstroke::GetModelLen()
+17004- .text.cbvprintf_package
+17005-                0x0000000080202ffc      0x3a4 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+17006-                0x0000000080202ffc                cbvprintf_package
+--
+18262- .text._ZN3arm3app3fwk4tflm9TflmModelD0Ev
+18263-                0x00000000802169f4       0x14 app/libapp.a(MainLoop.cc.obj)
+18264-                0x00000000802169f4                arm::app::fwk::tflm::TflmModel::~TflmModel()
+18265: .text._ZN17heatstroke_tcn_v610TcnV6ModelD0Ev
+18266-                0x0000000080216a08       0x16 app/libapp.a(MainLoop.cc.obj)
+18267:                0x0000000080216a08                heatstroke_tcn_v6::TcnV6Model::~TcnV6Model()
+18268- .text._ZN16multisample_pack12_GLOBAL__N_18ReadLe32EPKh
+18269-                0x0000000080216a1e        0x4 app/libapp.a(MultisampleDataPack.cc.obj)
+18270: .text._ZN17heatstroke_tcn_v610TcnV6Model13GetOpResolverEv
+18271-                0x0000000080216a22        0x4 app/libapp.a(TcnV6Model.cc.obj)
+18272:                0x0000000080216a22                heatstroke_tcn_v6::TcnV6Model::GetOpResolver()
+18273: .text._ZN17heatstroke_tcn_v610TcnV6Model15PrepareResolverEv
+18274-                0x0000000080216a26        0x4 app/libapp.a(TcnV6Model.cc.obj)
+18275:                0x0000000080216a26                heatstroke_tcn_v6::TcnV6Model::PrepareResolver()
+18276- .text.__cxa_atexit
+18277-                0x0000000080216a2a        0x4 zephyr/libzephyr.a(cpp_dtors.c.obj)
+18278-                0x0000000080216a2a                __cxa_atexit
+--
+21213-                0x00000000802218dc       0x3c app/libapp.a(MultisampleDataPack.cc.obj)
+21214- .rodata._ZN16multisample_pack12_GLOBAL__N_1L11kFieldBytesE
+21215-                0x0000000080221918       0x18 app/libapp.a(MultisampleDataPack.cc.obj)
+21216: .rodata._ZTVN17heatstroke_tcn_v610TcnV6ModelE
+21217-                0x0000000080221930       0x58 app/libapp.a(TcnV6Model.cc.obj)
+21218:                0x0000000080221930                vtable for heatstroke_tcn_v6::TcnV6Model
+21219- .rodata.mpu_config
+21220-                0x0000000080221988        0x8 zephyr/libzephyr.a(mpu_regions.c.obj)
+21221-                0x0000000080221988                mpu_config
+--
+21496-                0x0000000080223332       0x8e app/libapp.a(TcnV6Model.cc.obj)
+21497- .rodata._ZN6tflite22MicroMutableOpResolverILj29EE10AddBuiltinENS_15BuiltinOperatorERK16TFLMRegistrationPF12TfLiteStatusPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPvE.str1.1
+21498-                0x00000000802233c0       0xda app/libapp.a(TcnV6Model.cc.obj)
+21499: .rodata._ZN17heatstroke_tcn_v610TcnV6Model16EnlistOperationsEv.str1.1
+21500-                0x000000008022349a      0x1f0 app/libapp.a(TcnV6Model.cc.obj)
+21501-                                        0x1fa (size before relaxing)
+21502- .rodata.cbprintf_package_convert.str1.1
+--
+22177- *(SORT_BY_ALIGNMENT(.gcc_except_table) SORT_BY_ALIGNMENT(.gcc_except_table.*))
+22178-                0x00000000200002a0                __data_region_end = .
+22179-
+22180:ospi1           0x00000000c0000000   0x93dbd0
+22181: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+22182: .alif_extflash_OSPI1
+22183:                0x00000000c0000000   0x93dbd0 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22184: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+22185-
+22186-/DISCARD/
+22187- *(SORT_BY_ALIGNMENT(.irq_info*))
+--
+22217- .comment       0x0000000000000020       0x21 app/libapp.a(MainLoop.cc.obj)
+22218- .comment       0x0000000000000020       0x21 app/libapp.a(MultisampleDataPack.cc.obj)
+22219- .comment       0x0000000000000020       0x21 app/libapp.a(TcnV6Model.cc.obj)
+22220: .comment       0x0000000000000020       0x21 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22221- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(cpp_dtors.c.obj)
+22222- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(heap.c.obj)
+22223- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+22405- .debug_aranges
+22406-                0x00000000000001d8       0x68 app/libapp.a(TcnV6Model.cc.obj)
+22407- .debug_aranges
+22408:                0x0000000000000240       0x28 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22409- .debug_aranges
+22410-                0x0000000000000268       0x20 zephyr/libzephyr.a(cpp_dtors.c.obj)
+22411- .debug_aranges
+--
+22712- .debug_info    0x0000000000000461    0x56ace app/libapp.a(MainLoop.cc.obj)
+22713- .debug_info    0x0000000000056f2f     0x12ca app/libapp.a(MultisampleDataPack.cc.obj)
+22714- .debug_info    0x00000000000581f9    0x56630 app/libapp.a(TcnV6Model.cc.obj)
+22715: .debug_info    0x00000000000ae829   0x93e0b7 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22716- .debug_info    0x00000000009ec8e0       0x9d zephyr/libzephyr.a(cpp_dtors.c.obj)
+22717- .debug_info    0x00000000009ec97d     0x292f zephyr/libzephyr.a(heap.c.obj)
+22718- .debug_info    0x00000000009ef2ac     0x2004 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+22875- .debug_abbrev  0x00000000000002bb     0x137f app/libapp.a(MainLoop.cc.obj)
+22876- .debug_abbrev  0x000000000000163a      0x3d5 app/libapp.a(MultisampleDataPack.cc.obj)
+22877- .debug_abbrev  0x0000000000001a0f     0x111f app/libapp.a(TcnV6Model.cc.obj)
+22878: .debug_abbrev  0x0000000000002b2e      0x14f app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+22879- .debug_abbrev  0x0000000000002c7d       0xa6 zephyr/libzephyr.a(cpp_dtors.c.obj)
+22880- .debug_abbrev  0x0000000000002d23      0x449 zephyr/libzephyr.a(heap.c.obj)
+22881- .debug_abbrev  0x000000000000316c      0x54e zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+23038- .debug_line    0x0000000000000592     0x1d82 app/libapp.a(MainLoop.cc.obj)
+23039- .debug_line    0x0000000000002314      0x956 app/libapp.a(MultisampleDataPack.cc.obj)
+23040- .debug_line    0x0000000000002c6a     0x1714 app/libapp.a(TcnV6Model.cc.obj)
+23041: .debug_line    0x000000000000437e      0x340 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+23042- .debug_line    0x00000000000046be       0x6f zephyr/libzephyr.a(cpp_dtors.c.obj)
+23043- .debug_line    0x000000000000472d      0xf5d zephyr/libzephyr.a(heap.c.obj)
+23044- .debug_line    0x000000000000568a     0x155d zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+23200- .debug_frame   0x000000000000004c      0x1a8 app/libapp.a(MainLoop.cc.obj)
+23201- .debug_frame   0x00000000000001f4       0x94 app/libapp.a(MultisampleDataPack.cc.obj)
+23202- .debug_frame   0x0000000000000288      0x124 app/libapp.a(TcnV6Model.cc.obj)
+23203: .debug_frame   0x00000000000003ac       0x30 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+23204- .debug_frame   0x00000000000003dc       0x20 zephyr/libzephyr.a(cpp_dtors.c.obj)
+23205- .debug_frame   0x00000000000003fc      0x2a0 zephyr/libzephyr.a(heap.c.obj)
+23206- .debug_frame   0x000000000000069c       0xf4 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+23418-                                        0xa58 (size before relaxing)
+23419- .debug_str     0x000000000009ee69      0xffb app/libapp.a(TcnV6Model.cc.obj)
+23420-                                      0xa03b4 (size before relaxing)
+23421: .debug_str     0x000000000009fe64       0xb0 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+23422-                                        0x6c3 (size before relaxing)
+23423- .debug_str     0x000000000009ff14       0x52 zephyr/libzephyr.a(cpp_dtors.c.obj)
+23424-                                        0x249 (size before relaxing)
+--
+23898- .debug_ranges  0x0000000000000058      0x410 app/libapp.a(MainLoop.cc.obj)
+23899- .debug_ranges  0x0000000000000468      0x190 app/libapp.a(MultisampleDataPack.cc.obj)
+23900- .debug_ranges  0x00000000000005f8      0x1a0 app/libapp.a(TcnV6Model.cc.obj)
+23901: .debug_ranges  0x0000000000000798       0x18 app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+23902- .debug_ranges  0x00000000000007b0       0x10 zephyr/libzephyr.a(cpp_dtors.c.obj)
+23903- .debug_ranges  0x00000000000007c0      0x420 zephyr/libzephyr.a(heap.c.obj)
+23904- .debug_ranges  0x0000000000000be0      0x338 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+--
+24090- .ARM.attributes
+24091-                0x0000000000000174       0x3e app/libapp.a(TcnV6Model.cc.obj)
+24092- .ARM.attributes
+24093:                0x00000000000001b2       0x3e app/libapp.a(symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc.obj)
+24094- .ARM.attributes
+24095-                0x00000000000001f0       0x3e zephyr/libzephyr.a(cpp_dtors.c.obj)
+24096- .ARM.attributes
+--
+25444-                0x0000000002400000                __SRAM1_load_start = LOADADDR (SRAM1)
+25445-
+25446-OSPI1           0x00000000c093dbd0        0x0
+25447:                0x00000000c093dbd0                __OSPI1_start = .
+25448- *(SORT_BY_ALIGNMENT(OSPI1))
+25449- *(SORT_BY_ALIGNMENT(OSPI1.*))
+25450:                0x00000000c093dbd0                __OSPI1_end = .
+25451:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+25452-                0x00000000c093dbd0                __OSPI1_load_start = LOADADDR (OSPI1)
+25453-
+25454-.last_section   0x0000000080228f38        0x4
+
+--- Build directory image files ---
+167740 bytes | /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr.bin
+9690064 bytes | /home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/ospi1.bin
+
+==============================================================
+BUILD: HE S2RAM TEST BUILD
+PATH:  /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119
+==============================================================
+
+--- Binary and ELF files ---
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.bin | 61148 bytes | modified 2026-12-31 10:01:28.391936597 +0800
+9acdf551d4b12e0bcdc63f9d0673754cf999ff16eb6846a426fe3339d1fe3cf6  /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.bin
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.bin: data
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.elf | 1508780 bytes | modified 2026-12-31 10:01:28.380936892 +0800
+717263c5577e2680d09f1de626b0fed00d5a3510f882f5c888dbea919775d73c  /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.elf
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr_pre0.elf | 1509312 bytes | modified 2026-12-31 10:01:27.686955520 +0800
+71acff30766fc1391eceb0add4544811f08cc87841f253f447e637f15bbfcd56  /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr_pre0.elf
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr_pre0.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr_pre1.elf | 1510284 bytes | modified 2026-12-31 10:01:28.073945132 +0800
+da313a871411adc0c2e68da01c0ba029b115f3f3082091af8dec2953b3bcb28d  /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr_pre1.elf
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr_pre1.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+
+--- CMake build identity ---
+APPLICATION_SOURCE_DIR:PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_he
+BOARD_DIR:PATH=/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk
+CMAKE_BUILD_TYPE:STRING=
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he/prj.conf
+DTC_OVERLAY_FILE:STRING=
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/he
+
+--- Zephyr configuration ---
+CONFIG_FLASH_SIZE=5632
+CONFIG_FLASH_BASE_ADDRESS=0x80000000
+CONFIG_PM_DEVICE=y
+CONFIG_TICKLESS_KERNEL=y
+CONFIG_PM=y
+CONFIG_FLASH_LOAD_OFFSET=0
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_BOARD="alif_e8_dk"
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_UART_CONSOLE=y
+CONFIG_PM_S2RAM=y
+
+--- Generated devicetree: OSPI / MRAM / S2RAM ---
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13:		zephyr,sram = &sram0;
+14-		zephyr,console = &uart2;
+15-		zephyr,shell-uart = &uart2;
+16-		zephyr,uart-mcumgr = &uart2;
+17:		zephyr,cortex-m-idle-timer = &rtc0;
+18-	};
+19-	aliases {
+20-		mipi-dsi = &mipi_dsi;
+--
+97-				};
+98-			};
+99-		};
+100:		sram0: sram@2000000 {
+101-			compatible = "zephyr,memory-region", "mmio-sram";
+102-			zephyr,memory-region = "SRAM0";
+103-			zephyr,memory-attr = < 0x100000 >;
+--
+1108-				};
+1109-			};
+1110-		};
+1111:		rtc0: lprtc@42000000 {
+1112-			compatible = "snps,dw-apb-rtc";
+1113-			reg = < 0x42000000 0x1000 >;
+1114-			interrupts = < 0x3a 0x0 >;
+--
+2390-			rx-ds-delay = < 0xb >;
+2391-			tx-fifo-threshold = < 0x0 >;
+2392-			xip-wait-cycles = < 0xff >;
+2393:			xip-base-address = < 0xa0000000 0x10000000 >;
+2394-			status = "disabled";
+2395-			aps512xxn: aps512xxn {
+2396-				compatible = "alif,apmemory-aps512xxn";
+--
+2689-			csi-vact = < 0x230 >;
+2690-			status = "disabled";
+2691-		};
+2692:		ospi1: ospi1@83002000 {
+2693-			compatible = "snps,designware-ospi";
+2694-			#address-cells = < 0x1 >;
+2695-			#size-cells = < 0x0 >;
+--
+2706-			rx-ds-delay = < 0xb >;
+2707-			tx-fifo-threshold = < 0x40 >;
+2708-			xip-wait-cycles = < 0x10 >;
+2709:			xip-base-address = < 0xc0000000 0x20000000 >;
+2710-			status = "disabled";
+2711-			ospi_flash: ospi_flash@0 {
+2712-				compatible = "issi,xspi-flash-controller";
+--
+2719-				#address-cells = < 0x1 >;
+2720-				#size-cells = < 0x1 >;
+2721-				status = "disabled";
+2722:				flash_storage: flash_storage@0 {
+2723-					compatible = "soc-nv-flash";
+2724-					reg = < 0x0 0x8000000 >;
+2725-					erase-block-size = < 0x1000 >;
+--
+2727-				};
+2728-			};
+2729-		};
+2730:		sram1: sram@2400000 {
+2731-			compatible = "zephyr,memory-region", "mmio-sram";
+2732-			reg = < 0x2400000 0x400000 >;
+2733-			zephyr,memory-region = "SRAM1";
+--
+3151-			cpu-clk-freq = < 0x4 >;
+3152-		};
+3153-	};
+3154:	aipm_off: aipm-off {
+3155-		compatible = "alif,aipm-off";
+3156-		status = "okay";
+3157:		vtor-address = < 0x80000000 >;
+3158-		off_profile_standby: off-profile-standby {
+3159-			status = "okay";
+3160-			pm-state = < 0x4 >;
+
+--- ELF program headers and load addresses ---
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Machine:                           ARM
+  Entry point address:               0x80003905
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x00bb68 0x8000ba70 0x8000ba70 0x00008 0x00008 R   0x4
+  LOAD           0x000000 0x02000240 0x02000240 0x00000 0x0276c RW  0x20
+  LOAD           0x0000f8 0x80000000 0x80000000 0x0eca0 0x0eca0 RWE 0x8
+  LOAD           0x00ed98 0x02000000 0x8000eca0 0x00238 0x00238 RW  0x4
+  LOAD           0x00efd0 0x8000eed8 0x8000eed8 0x00004 0x00004 R   0x1
+  TLS            0x00ce60 0x8000cd68 0x8000cd68 0x00000 0x00004 R   0x4
+
+ Section to Segment mapping:
+
+--- ELF section addresses ---
+/home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.elf:     file format elf32-littlearm
+Idx Name          Size      VMA       LMA       File off  Algn
+  1 text          0000b2b0  800007c0  800007c0  000008b8  2**2
+  2 .ARM.exidx    00000008  8000ba70  8000ba70  0000bb68  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 12 tbss          00000004  8000cd68  8000cd68  0000ce60  2**2
+ 13 rodata        00001f38  8000cd68  8000cd68  0000ce60  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 14 .ramfunc      00000000  02000000  02000000  0000efd4  2**0
+ 15 datas         00000120  02000000  8000eca0  0000ed98  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+ 27 .debug_frame  000042b4  00000000  00000000  00117398  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 33 bss           00000ad0  02000240  02000240  00000100  2**5
+
+--- Relevant model symbols ---
+  1664: 00000001     0 OBJECT  GLOBAL DEFAULT  ABS CONFIG_ZEPHYR_TFLITE_MICRO_MODULE
+
+--- Linker map: OSPI1 and model placement ---
+
+--- Build directory image files ---
+61148 bytes | /home/user/sdk-alif/build_power_retention_s2ram_he_20261231_100119/zephyr/zephyr.bin
+
+==============================================================
+BUILD: HP S2RAM TEST BUILD
+PATH:  /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119
+==============================================================
+
+--- Binary and ELF files ---
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.bin | 61148 bytes | modified 2026-12-31 10:01:37.001705500 +0800
+4b54590dd816338e3d92376cec6d2a41ab1b7bc9937fc89853aae33b836fada5  /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.bin
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.bin: data
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.elf | 1508984 bytes | modified 2026-12-31 10:01:36.991705769 +0800
+1cef115426af5150ba23a3c9642efee935f6e4c701d68fc65b31f29c4dd44bd7  /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.elf
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr_pre0.elf | 1509500 bytes | modified 2026-12-31 10:01:36.308724101 +0800
+43ca0b8a38f0bb0c2d8aa94efaec8ea040e274484561ab8387c27f1ca70f254c  /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr_pre0.elf
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr_pre0.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr_pre1.elf | 1510480 bytes | modified 2026-12-31 10:01:36.683714035 +0800
+24a842aeab57a3d61d21bb4d450c93aeca7b78bed87601bf58dcf189819ecf13  /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr_pre1.elf
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr_pre1.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+
+--- CMake build identity ---
+APPLICATION_SOURCE_DIR:PATH=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+BOARD_DIR:PATH=/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk
+CMAKE_BUILD_TYPE:STRING=
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp/prj.conf
+DTC_OVERLAY_FILE:STRING=
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_s2ram_probe_20261231_100119/hp
+
+--- Zephyr configuration ---
+CONFIG_FLASH_SIZE=5632
+CONFIG_FLASH_BASE_ADDRESS=0x80000000
+CONFIG_PM_DEVICE=y
+CONFIG_TICKLESS_KERNEL=y
+CONFIG_PM=y
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_BOARD="alif_e8_dk"
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_UART_CONSOLE=y
+CONFIG_PM_S2RAM=y
+
+--- Generated devicetree: OSPI / MRAM / S2RAM ---
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13:		zephyr,sram = &sram0;
+14-		zephyr,console = &uart2;
+15-		zephyr,shell-uart = &uart4;
+16-		zephyr,uart-mcumgr = &uart4;
+17:		zephyr,cortex-m-idle-timer = &rtc0;
+18-	};
+19-	aliases {
+20-		mipi-dsi = &mipi_dsi;
+--
+101-				};
+102-			};
+103-		};
+104:		sram0: sram@2000000 {
+105-			compatible = "zephyr,memory-region", "mmio-sram";
+106-			zephyr,memory-region = "SRAM0";
+107-			zephyr,memory-attr = < 0x100000 >;
+--
+1105-				};
+1106-			};
+1107-		};
+1108:		rtc0: lprtc@42000000 {
+1109-			compatible = "snps,dw-apb-rtc";
+1110-			reg = < 0x42000000 0x1000 >;
+1111-			interrupts = < 0x3a 0x0 >;
+--
+2387-			rx-ds-delay = < 0xb >;
+2388-			tx-fifo-threshold = < 0x0 >;
+2389-			xip-wait-cycles = < 0xff >;
+2390:			xip-base-address = < 0xa0000000 0x10000000 >;
+2391-			status = "disabled";
+2392-			aps512xxn: aps512xxn {
+2393-				compatible = "alif,apmemory-aps512xxn";
+--
+2686-			csi-vact = < 0x230 >;
+2687-			status = "disabled";
+2688-		};
+2689:		ospi1: ospi1@83002000 {
+2690-			compatible = "snps,designware-ospi";
+2691-			#address-cells = < 0x1 >;
+2692-			#size-cells = < 0x0 >;
+--
+2703-			rx-ds-delay = < 0xb >;
+2704-			tx-fifo-threshold = < 0x40 >;
+2705-			xip-wait-cycles = < 0x10 >;
+2706:			xip-base-address = < 0xc0000000 0x20000000 >;
+2707-			status = "disabled";
+2708-			ospi_flash: ospi_flash@0 {
+2709-				compatible = "issi,xspi-flash-controller";
+--
+2716-				#address-cells = < 0x1 >;
+2717-				#size-cells = < 0x1 >;
+2718-				status = "disabled";
+2719:				flash_storage: flash_storage@0 {
+2720-					compatible = "soc-nv-flash";
+2721-					reg = < 0x0 0x8000000 >;
+2722-					erase-block-size = < 0x1000 >;
+--
+2724-				};
+2725-			};
+2726-		};
+2727:		sram1: sram@2400000 {
+2728-			compatible = "zephyr,memory-region", "mmio-sram";
+2729-			reg = < 0x2400000 0x400000 >;
+2730-			zephyr,memory-region = "SRAM1";
+--
+3092-			cpu-clk-freq = < 0x1 >;
+3093-		};
+3094-	};
+3095:	aipm_off: aipm-off {
+3096-		compatible = "alif,aipm-off";
+3097-		status = "okay";
+3098:		vtor-address = < 0x80100000 >;
+3099-		off_profile_standby: off-profile-standby {
+3100-			status = "okay";
+3101-			pm-state = < 0x4 >;
+
+--- ELF program headers and load addresses ---
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Machine:                           ARM
+  Entry point address:               0x80203905
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x00bb68 0x8020ba70 0x8020ba70 0x00008 0x00008 R   0x4
+  LOAD           0x000000 0x02000240 0x02000240 0x00000 0x0276c RW  0x20
+  LOAD           0x0000f8 0x80200000 0x80200000 0x0eca0 0x0eca0 RWE 0x8
+  LOAD           0x00ed98 0x02000000 0x8020eca0 0x00238 0x00238 RW  0x4
+  LOAD           0x00efd0 0x8020eed8 0x8020eed8 0x00004 0x00004 R   0x1
+  TLS            0x00ce60 0x8020cd68 0x8020cd68 0x00000 0x00004 R   0x4
+
+ Section to Segment mapping:
+
+--- ELF section addresses ---
+/home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.elf:     file format elf32-littlearm
+Idx Name          Size      VMA       LMA       File off  Algn
+  1 text          0000b2b0  802007c0  802007c0  000008b8  2**2
+  2 .ARM.exidx    00000008  8020ba70  8020ba70  0000bb68  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 12 tbss          00000004  8020cd68  8020cd68  0000ce60  2**2
+ 13 rodata        00001f38  8020cd68  8020cd68  0000ce60  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 14 .ramfunc      00000000  02000000  02000000  0000efd4  2**0
+ 15 datas         00000120  02000000  8020eca0  0000ed98  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+ 27 .debug_frame  000042b4  00000000  00000000  0011739c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 33 bss           00000ad0  02000240  02000240  00000100  2**5
+
+--- Relevant model symbols ---
+  1665: 00000001     0 OBJECT  GLOBAL DEFAULT  ABS CONFIG_ZEPHYR_TFLITE_MICRO_MODULE
+
+--- Linker map: OSPI1 and model placement ---
+
+--- Build directory image files ---
+61148 bytes | /home/user/sdk-alif/build_power_retention_s2ram_hp_20261231_100119/zephyr/zephyr.bin
+
+==============================================================
+BUILD: WORK-DEMAND ORIGINAL HP BUILD
+PATH:  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+==============================================================
+
+--- Binary and ELF files ---
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.bin | 671472 bytes | modified 2026-12-19 10:05:10.074742870 +0800
+6bfbe0197fa5af4283a363a55478bd220fdfbc46a483e40e2d688cb92330cbcf  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.bin
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.bin: data
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/ospi1.bin | 11026208 bytes | modified 2026-12-19 10:05:10.062743167 +0800
+b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/ospi1.bin
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/ospi1.bin: data
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.elf | 32838892 bytes | modified 2026-12-19 10:05:09.731751387 +0800
+15396b48bfa08801bb72be7e8128fa91c64a77fab5bb0563cf6120b2de8abb46  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.elf
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr_pre0.elf | 32839948 bytes | modified 2026-12-19 10:05:08.260787917 +0800
+ac8bafd0acead7e0254a0afbe7a01cb1a5b17e16b1852f66061092655cb0de02  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr_pre0.elf
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr_pre0.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr_pre1.elf | 32841016 bytes | modified 2026-12-19 10:05:09.088767355 +0800
+7dd2d55e31a36e43f1d265b5dd74db0a9dde9bd89fefc917f1f1760959bf53f8  /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr_pre1.elf
+/home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr_pre1.elf: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+
+--- CMake build identity ---
+APPLICATION_SOURCE_DIR:PATH=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+BOARD:STRING=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+BOARD_DIR:PATH=/home/user/sdk-alif/zephyr/boards/alif/alif_e8_dk
+CONF_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/prj.conf;/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.conf
+DTC_OVERLAY_FILE:STRING=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/boards/alif_e8_dk_ae822fa0e5597xx0_rtss_hp.overlay
+ZEPHYR_BASE:PATH=/home/user/sdk-alif/zephyr
+CMAKE_BUILD_TYPE:INTERNAL=Release
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+
+--- Zephyr configuration ---
+CONFIG_FLASH_SIZE=5632
+CONFIG_FLASH_BASE_ADDRESS=0x80000000
+CONFIG_PM_DEVICE=y
+CONFIG_TICKLESS_KERNEL=y
+CONFIG_PM=y
+CONFIG_FLASH_LOAD_OFFSET=0x200000
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_ARM_ETHOS_U55_256=y
+CONFIG_BOARD="alif_e8_dk"
+CONFIG_SOC="ae822fa0e5597xx0"
+CONFIG_OSPI1_XIP_REGION="ospi1"
+CONFIG_UART_CONSOLE=y
+CONFIG_PM_S2RAM=y
+
+--- Generated devicetree: OSPI / MRAM / S2RAM ---
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13:		zephyr,sram = &dtcm;
+14-		zephyr,console = &uart4;
+15-		zephyr,shell-uart = &uart4;
+16-		zephyr,uart-mcumgr = &uart4;
+--
+103-				};
+104-			};
+105-		};
+106:		sram0: sram@2000000 {
+107-			compatible = "zephyr,memory-region", "mmio-sram";
+108-			zephyr,memory-region = "SRAM0";
+109-			zephyr,memory-attr = < 0x100000 >;
+--
+1123-				};
+1124-			};
+1125-		};
+1126:		rtc0: lprtc@42000000 {
+1127-			compatible = "snps,dw-apb-rtc";
+1128-			reg = < 0x42000000 0x1000 >;
+1129-			interrupts = < 0x3a 0x0 >;
+--
+2410-			rx-ds-delay = < 0xb >;
+2411-			tx-fifo-threshold = < 0x0 >;
+2412-			xip-wait-cycles = < 0xff >;
+2413:			xip-base-address = < 0xa0000000 0x10000000 >;
+2414-			status = "disabled";
+2415-			aps512xxn: aps512xxn {
+2416-				compatible = "alif,apmemory-aps512xxn";
+--
+2709-			csi-vact = < 0x230 >;
+2710-			status = "disabled";
+2711-		};
+2712:		ospi1: ospi1@83002000 {
+2713-			compatible = "snps,designware-ospi";
+2714-			#address-cells = < 0x1 >;
+2715-			#size-cells = < 0x0 >;
+--
+2726-			rx-ds-delay = < 0xb >;
+2727-			tx-fifo-threshold = < 0x40 >;
+2728-			xip-wait-cycles = < 0x10 >;
+2729:			xip-base-address = < 0xc0000000 0x20000000 >;
+2730-			status = "okay";
+2731-			ospi_flash: ospi_flash@0 {
+2732-				compatible = "issi,xspi-flash-controller";
+--
+2739-				#address-cells = < 0x1 >;
+2740-				#size-cells = < 0x1 >;
+2741-				status = "okay";
+2742:				flash_storage: flash_storage@0 {
+2743-					compatible = "soc-nv-flash";
+2744-					reg = < 0x0 0x8000000 >;
+2745-					erase-block-size = < 0x1000 >;
+--
+2747-				};
+2748-			};
+2749-		};
+2750:		sram1: sram@2400000 {
+2751-			compatible = "zephyr,memory-region", "mmio-sram";
+2752-			reg = < 0x2400000 0x400000 >;
+2753-			zephyr,memory-region = "SRAM1";
+--
+3115-			cpu-clk-freq = < 0x1 >;
+3116-		};
+3117-	};
+3118:	aipm_off: aipm-off {
+3119-		compatible = "alif,aipm-off";
+3120-		status = "disabled";
+3121:		vtor-address = < 0x80200000 >;
+3122-		off_profile_standby: off-profile-standby {
+3123-			status = "disabled";
+3124-			pm-state = < 0x4 >;
+
+--- ELF program headers and load addresses ---
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Machine:                           ARM
+  Entry point address:               0x80208809
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x021ab4 0x8022199c 0x8022199c 0x00230 0x00230 R   0x4
+  LOAD           0x000000 0x02000000 0x02000000 0x00000 0x91000 RW  0x10
+  LOAD           0x000000 0x20000c20 0x20000c20 0x00000 0x2c054 RW  0x20
+  LOAD           0x000118 0x80200000 0x80200000 0xa32e4 0xa32e4 RWE 0x8
+  LOAD           0x0a3400 0x20000000 0x802a32e4 0x00c08 0x00c08 RW  0x8
+  LOAD           0x0a4008 0x802a3eec 0x802a3eec 0x00004 0x00004 R   0x1
+  LOAD           0x0a4010 0xc0000000 0xc0000000 0xa83f20 0xa83f20 R   0x10
+
+ Section to Segment mapping:
+
+--- ELF section addresses ---
+Idx Name          Size      VMA       LMA       File off  Algn
+  1 text          000210ac  802007c0  802007c0  000008d8  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 .ARM.exidx    00000230  8022199c  8022199c  00021ab4  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 16 rodata        00080254  80223090  80223090  000231a8  2**3
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 17 .ramfunc      00000000  20000000  20000000  00b27f30  2**0
+ 18 datas         00000a74  20000000  802a32e4  000a3400  2**3
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+                  CONTENTS, ALLOC, LOAD, DATA
+ 26 ospi1         00a83f20  c0000000  c0000000  000a4010  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 32 .debug_frame  0000ecb4  00000000  00000000  01d52f3c  2**2
+ 37 SRAM0         00091000  02000000  02000000  00000120  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 39 bss           000013b6  20000c20  20000c20  00000120  2**5
+
+--- Relevant model symbols ---
+    27: c0000000     0 SECTION LOCAL  DEFAULT   27 ospi1
+   126: 00000000     0 FILE    LOCAL  DEFAULT  ABS WorkDemandRunner.cpp
+   136: 80205645    84 FUNC    LOCAL  DEFAULT    2 _ZN12_GLOBAL__N_117CheckOutputTensorEPK12TfLiteTensorj
+   139: 80205699   168 FUNC    LOCAL  DEFAULT    2 _ZN12_GLOBAL__N_1L10WdSoftmax2EPK12TfLiteTensorjPf
+   144: 02000000 0x91000 OBJECT  LOCAL  DEFAULT   38 _ZN12_GLOBAL__N_1L25g_workDemandActivationBufE
+   147: 80223454 43008 OBJECT  LOCAL  DEFAULT   17 _ZN20work_demand_testdataL7kInputsE
+   154: 80223374   224 OBJECT  LOCAL  DEFAULT   17 _ZN20work_demand_testdataL9kExpectedE
+   187: 8020edfd   104 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18QuantizeEP13TfLiteContextfifRi
+   251: 00000000     0 FILE    LOCAL  DEFAULT  ABS WorkDemandModel.cpp
+   284: 00000000     0 FILE    LOCAL  DEFAULT  ABS qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc
+   287: c0000000 0xa83f20 OBJECT  LOCAL  DEFAULT   27 _ZN3arm3app16polyu_heatstrokeL8nn_modelE
+  1501: 8029f55b    24 OBJECT  LOCAL  DEFAULT   17 _ZN6tflite12_GLOBAL__N_1L24kOfflineMemAllocMetadataE
+  1522: 8021db9f    22 FUNC    LOCAL  DEFAULT    2 _ZNK6tflite16MicroInterpreter11inputs_sizeEv.isra.0
+  1526: 8021dbb5    22 FUNC    LOCAL  DEFAULT    2 _ZNK6tflite16MicroInterpreter12outputs_sizeEv.isra.0
+  1568: 8020e039    32 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_122OpNameFromRegistrationEPK16TFLMRegistration
+  1577: 20000da0     8 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE24tcn_v6_cpu_kernel_cycles
+  1578: 20000d98     8 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE25tcn_v6_ethosu_call_cycles
+  1579: 20001e8c     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE23tcn_v6_cpu_kernel_count
+  1580: 20001e88     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE24tcn_v6_ethosu_call_count
+  1581: 20001e08   128 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite21MicroInterpreterGraph14InvokeSubgraphEiE10tcn_v6_top
+  1597: 8021dfa1     8 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocator8AllocateEjj
+  1599: 8021dfa9     2 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocator10DeallocateEPv
+  1609: 8021e01d     2 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD2Ev
+  1610: 8021e01d     2 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD1Ev
+  1617: 8021e02d    14 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorD0Ev
+  1629: 80271b30     4 OBJECT  LOCAL  DEFAULT   17 _ZN6tflite12_GLOBAL__N_1L19kZeroLengthIntArrayE
+  1643: 80271b18    24 OBJECT  LOCAL  DEFAULT   17 _ZTVN6tflite12_GLOBAL__N_125MicroBuiltinDataAllocatorE
+  1724: 8021e5df    46 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_119GetOrdinalCharacterEi
+  1751: 8021e99d    18 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_114ConvertPaddingENS_7PaddingE
+  1752: 8021e99d    18 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_120ConvertMirrorPaddingENS_13MirrorPadModeE
+  1754: 8020f1c9    68 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_1L26FlatBufferIntVectorToArrayIiEE12TfLiteStatusiPKN11flatbuffers6VectorIT_jEEPS5_PNS_13ErrorReporterEPKc
+  1757: 8021e9af     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_124SafeBuiltinDataAllocator18BuiltinDataDeleterclEPv.isra.0
+  1783: 8021e9f1     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18ReluInitEP13TfLiteContextPKcj
+  1785: 8021e9f7     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_19Relu6InitEP13TfLiteContextPKcj
+  1787: 8020f5f5   144 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18ReluEvalEP13TfLiteContextP10TfLiteNode
+  1790: 8020f685   260 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_19Relu6EvalEP13TfLiteContextP10TfLiteNode
+  1811: 8021ea49   330 FUNC    LOCAL  DEFAULT    2 _ZN6tflite21reference_integer_ops31BroadcastAddRecursiveDimensionsIaEEvRKNS_16ArithmeticParamsEiPjS5_S5_S5_S5_S5_PKT_S8_PS6_PFvS4_EPFS6_S6_S6_S4_E.isra.0
+  1841: 8021f3bf   486 FUNC    LOCAL  DEFAULT    2 _ZN6tflite21reference_integer_ops14ConvPerChannelERKNS_10ConvParamsEPKiS5_RKNS_12RuntimeShapeEPKaS8_SA_S8_S5_S8_Pa.isra.0
+  1843: 80210141  1956 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_18ConvEvalEP13TfLiteContextP10TfLiteNode
+  1874: 8021f62b     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_14InitEP13TfLiteContextPKcj
+  1878: 80210fdd   148 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_17PrepareEP13TfLiteContextP10TfLiteNode
+  1882: 20001e94     4 OBJECT  LOCAL  DEFAULT   40 _ZGVZN6tflite15Register_ETHOSUEvE1r
+  1883: 20001e98    28 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite15Register_ETHOSUEvE1r
+  1884: 802110c1   444 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNode
+  1889: 20001ebc     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNodeE27tcn_v6_npu_invocation_index
+  1890: 20001eb8     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNodeE31tcn_v6_npu_cumulative_invoke_ms
+  1891: 20001eb4     4 OBJECT  LOCAL  DEFAULT   40 _ZZN6tflite12_GLOBAL__N_14EvalEP13TfLiteContextP10TfLiteNodeE31tcn_v6_npu_cumulative_irq_delta
+  1899: 8021f635     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_118FullyConnectedInitEP13TfLiteContextPKcj
+  1901: 8021127d   396 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_121FullyConnectedPrepareEP13TfLiteContextP10TfLiteNode
+  1905: 8021f667   216 FUNC    LOCAL  DEFAULT    2 _ZN6tflite21reference_integer_ops14FullyConnectedIaaaiEEvRKNS_20FullyConnectedParamsERKNS_12RuntimeShapeEPKT_S7_PKT0_S7_PKT2_S7_PT1_.isra.0
+  1907: 80211409  1196 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_118FullyConnectedEvalEP13TfLiteContextP10TfLiteNode
+  1934: 8021f7eb     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_17PadInitEP13TfLiteContextPKcj
+  1941: 80211ef9   320 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_17PadEvalEP13TfLiteContextP10TfLiteNode
+  1953: 8021fd97     6 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_121InitQuantizeReferenceEP13TfLiteContextPKcj
+  1973: 8021fdc1     6 FUNC    LOCAL  DEFAULT    2 _ZZN6tflite13EvalSumHelperEP13TfLiteContextP10TfLiteNodePNS_12OpDataReduceEENUlffE_4_FUNEff
+  1981: 80212851   588 FUNC    LOCAL  DEFAULT    2 _ZN6tflite18QuantizedMeanOrSumIsEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0
+  1984: 80212a9d   576 FUNC    LOCAL  DEFAULT    2 _ZN6tflite18QuantizedMeanOrSumIaEE12TfLiteStatusP13TfLiteContextP10TfLiteNodePiS6_S6_PNS_12OpDataReduceEb.isra.0
+  1987: 8021ffbf   114 FUNC    LOCAL  DEFAULT    2 _ZN6tflite13reference_ops6ReduceIffEEbPKT_PKiS6_iiS6_iPiPFT0_S8_S2_EPS8_.isra.0
+  1989: 80220031   196 FUNC    LOCAL  DEFAULT    2 _ZN6tflite13reference_ops13ReduceGenericIfEEbPKT_PKiiPS2_S6_iS6_xbPiS8_S2_PFS2_S2_S2_E.isra.0
+  1994: 802200f5    70 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_120EvalReshapeReferenceEP13TfLiteContextP10TfLiteNode
+  1999: 80212e35   400 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_113ReshapeOutputEP13TfLiteContextP10TfLiteNode
+  2005: 80213061   392 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_116TransposePrepareEP13TfLiteContextP10TfLiteNode
+  2010: 80213209   264 FUNC    LOCAL  DEFAULT    2 _ZN6tflite12_GLOBAL__N_113TransposeEvalEP13TfLiteContextP10TfLiteNode
+  2405: 00000000     0 FILE    LOCAL  DEFAULT  ABS TflmModel.cc
+  3014: 00000000     0 FILE    LOCAL  DEFAULT  ABS PolyUModel1.cc
+  3385: 8020ea71    32 FUNC    GLOBAL DEFAULT    2 _ZN6tflite26SingleArenaBufferAllocatorC1EPhS1_
+  3394: 8021e06b    20 FUNC    WEAK   DEFAULT    2 _ZNK6tflite22QuantizationParameters10zero_pointEv
+  3397: 80220b61    38 FUNC    GLOBAL DEFAULT    2 _ZNK3arm3app3fwk4tflm9TflmModel13GetNumOutputsEv
+  3399: 802118dd    76 FUNC    GLOBAL DEFAULT    2 _ZN6tflite25FullyConnectedParamsFloatE21TfLiteFusedActivation
+  3402: 8020d8a5   122 FUNC    GLOBAL DEFAULT    2 _ZN6tflite16TfLiteTypeSizeOfE10TfLiteTypePj
+  3403: 8021e8c3    50 FUNC    GLOBAL DEFAULT    2 _ZN6tflite35QuantizeMultiplierSmallerThanOneExpEdPiS0_
+  3404: 8021e4cb    48 FUNC    GLOBAL DEFAULT    2 _ZN6tflite26SingleArenaBufferAllocator23AllocateResizableBufferEjj
+  3406: c0a83f20     0 NOTYPE  GLOBAL DEFAULT   38 __OSPI1_start
+  3409: 80271c28     4 OBJECT  GLOBAL DEFAULT   17 _ZN6tflite27kFullyConnectedOutputTensorE
+  3411: 80220bbb   484 FUNC    GLOBAL DEFAULT    2 _ZN3arm3app3fwk4tflm9TflmModel4InitERNS1_5iface12MemoryRegionES6_PKv
+  3419: 8021dc13     2 FUNC    GLOBAL DEFAULT    2 _ZN6tflite23MicroInterpreterContextD2Ev
+  3423: 8021e8f5    64 FUNC    GLOBAL DEFAULT    2 _ZN6tflite12tensor_utils23UnpackDenseInt4IntoInt8EPKaiPa
+  3425: 8020e3b9   116 FUNC    GLOBAL DEFAULT    2 _ZN6tflite14MicroAllocator17AllocateVariablesEPKNS_8SubGraphEP16TfLiteEvalTensorPKi
+  3427: 8020faa5   532 FUNC    GLOBAL DEFAULT    2 _ZN6tflite16EvalAddQuantizedEP13TfLiteContextP10TfLiteNodeP15TfLiteAddParamsPKNS_9OpDataAddEPK16TfLiteEvalTensorSB_PS9_
+  3433: 8021f73f    34 FUNC    GLOBAL DEFAULT    2 _ZN6tflite29FullyConnectedParamsQuantizedERKNS_20OpDataFullyConnectedE
+  3450: 8021bbbf     4 FUNC    GLOBAL DEFAULT    2 _ZN15WorkDemandModel13GetOpResolverEv
+  3453: 8021dbcb    38 FUNC    GLOBAL DEFAULT    2 _ZN6tflite16MicroInterpreterD1Ev
+  3458: 8021db1d     8 FUNC    WEAK   DEFAULT    2 _ZN6tflite28MicroContextGetScratchBufferEP13TfLiteContexti
+  3461: 8021d6bb   292 FUNC    GLOBAL DEFAULT    2 _ZN6tflite21AllocationInfoBuilder24InitializeAllocationInfoEPKiPNS_19SubgraphAllocationsE
+  3463: 8021e1b5    70 FUNC    GLOBAL DEFAULT    2 _ZN6tflite14MicroAllocator28FinishPrepareNodeAllocationsEi
+  3487: 8021b935    58 FUNC    WEAK   DEFAULT    2 _ZNK6tflite22MicroMutableOpResolverILj12EE6FindOpEPKc
+  3490: 80212039    40 FUNC    GLOBAL DEFAULT    2 _ZN6tflite17Register_QUANTIZEEv
+  3499: 8021e547    14 FUNC    GLOBAL DEFAULT    2 _ZN6tflite26SingleArenaBufferAllocatorC1EPhj
+  3505: 802208e3    28 FUNC    GLOBAL DEFAULT    2 _ZNK3arm3app3fwk4tflm9TflmModel12IsDataSignedEv
+  3512: 8021d54d     8 FUNC    GLOBAL DEFAULT    2 _ZN6tflite16AlignPointerDownEPhj
+  3522: 8021e4ad     8 FUNC    GLOBAL DEFAULT    2 _ZThn4_NK6tflite26SingleArenaBufferAllocator22GetPersistentUsedBytesEv
+  3532: 8021f003   314 FUNC    WEAK   DEFAULT    2 _ZN6tflite13reference_ops31BroadcastAddRecursiveDimensionsIiEEviPjS2_S2_S2_S2_S2_T_S3_PKS3_S5_PS3_
+  3542: 8021dfab     2 FUNC    GLOBAL DEFAULT    2 _ZN6tflite14MicroAllocatorD1Ev
+  3545: 8021e9fd    70 FUNC    GLOBAL DEFAULT    2 _ZN6tflite13ReluQuantizedERKNS_10ReluOpDataERKNS_12RuntimeShapeES5_PKaPa
+  3550: 80220173   144 FUNC    WEAK   DEFAULT    2 _ZN6tflite13reference_ops18transpose_internal13TransposeImplIiEEviiPKiPKT_S4_PS5_S4_S4_
+  3555: 80271c10     4 OBJECT  GLOBAL DEFAULT   17 _ZN6tflite16kAddInputTensor2E
+  3557: 80220945    44 FUNC    GLOBAL DEFAULT    2 _ZN3arm3app3fwk4tflm9TflmModel13LogTensorInfoESt10shared_ptrINS1_5iface11TensorIfaceEE
+  3565: 00000001     0 OBJECT  GLOBAL DEFAULT  ABS CONFIG_ZEPHYR_TFLITE_MICRO_MODULE
+  3578: 8021dedb    20 FUNC    WEAK   DEFAULT    2 _ZN6tflite19ScopedMicroProfilerD1Ev
+  3588: 80211b39   920 FUNC    GLOBAL DEFAULT    2 _ZN6tflite10PadPrepareEP13TfLiteContextP10TfLiteNode
+
+--- Linker map: OSPI1 and model placement ---
+5-                              (--whole-archive)
+6-app/libapp.a(reverse_v2.cc.obj)
+7-                              (--whole-archive)
+8:app/libapp.a(PolyUModel1.cc.obj)
+9-                              (--whole-archive)
+10:app/libapp.a(WorkDemandModel.cpp.obj)
+11-                              (--whole-archive)
+12:app/libapp.a(WorkDemandRunner.cpp.obj)
+13-                              (--whole-archive)
+14-app/libapp.a(power_mgr.c.obj)
+15-                              (--whole-archive)
+16:app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+17-                              (--whole-archive)
+18:app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+19-                              (--whole-archive)
+20-zephyr/libzephyr.a(cpp_dtors.c.obj)
+21-                              (--whole-archive)
+--
+1112-zephyr/kernel/libkernel.a(kheap.c.obj)
+1113-                              zephyr/kernel/libkernel.a(mempool.c.obj) (k_heap_aligned_alloc)
+1114-modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a(TflmModel.cc.obj)
+1115:                              app/libapp.a(PolyUModel1.cc.obj) (arm::app::fwk::tflm::TflmModel::IsInited() const)
+1116-modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a(TflmTensor.cc.obj)
+1117-                              modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a(TflmModel.cc.obj) (arm::app::fwk::tflm::TflmTensor::TflmTensor(TfLiteTensor*))
+1118-modules/mlek/mlek/mlek/fwk/tflm/libml_framework_tflm.a(TensorFlowLiteMicro.cc.obj)
+--
+1210-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-s_frexp.o)
+1211-                              modules/tflite-micro/libmodules__tflite-micro.a(quantization_util.cc.obj) (frexp)
+1212-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-s_lround.o)
+1213:                              app/libapp.a(WorkDemandRunner.cpp.obj) (lround)
+1214-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-s_sin.o)
+1215-                              modules/tflite-micro/libmodules__tflite-micro.a(kiss_fft_float.cc.obj) (sin)
+1216-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-sf_exp.o)
+1217:                              app/libapp.a(WorkDemandRunner.cpp.obj) (expf)
+1218-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-sf_exp2_data.o)
+1219-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-sf_exp.o) (__exp2f_data)
+1220-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-sf_log.o)
+--
+1280-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memchr-stub.o)
+1281-                              /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libstdc++.a(string-inst.o) (memchr)
+1282-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memcmp.o)
+1283:                              app/libapp.a(WorkDemandRunner.cpp.obj) (memcmp)
+1284-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memcpy.o)
+1285:                              app/libapp.a(PolyUModel1.cc.obj) (memcpy)
+1286-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memmove.o)
+1287-                              app/libapp.a(MainLoop.cc.obj) (memmove)
+1288-/home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-memset.o)
+--
+1461- .debug_str     0x0000000000000000     0x2c8c app/libapp.a(reverse_v2.cc.obj)
+1462- .comment       0x0000000000000000       0x21 app/libapp.a(reverse_v2.cc.obj)
+1463- .debug_frame   0x0000000000000000      0x118 app/libapp.a(reverse_v2.cc.obj)
+1464: .group         0x0000000000000000        0x8 app/libapp.a(PolyUModel1.cc.obj)
+1465: .group         0x0000000000000000        0x8 app/libapp.a(PolyUModel1.cc.obj)
+1466: .group         0x0000000000000000        0xc app/libapp.a(PolyUModel1.cc.obj)
+1467: .group         0x0000000000000000        0xc app/libapp.a(PolyUModel1.cc.obj)
+1468: .group         0x0000000000000000        0xc app/libapp.a(PolyUModel1.cc.obj)
+1469: .group         0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1470: .group         0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1471: .text          0x0000000000000000        0x0 app/libapp.a(PolyUModel1.cc.obj)
+1472: .data          0x0000000000000000        0x0 app/libapp.a(PolyUModel1.cc.obj)
+1473: .bss           0x0000000000000000        0x0 app/libapp.a(PolyUModel1.cc.obj)
+1474- .text._ZN6tflite9ParseTopKEPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPv
+1475:                0x0000000000000000        0x6 app/libapp.a(PolyUModel1.cc.obj)
+1476- .text._ZN6tflite12_GLOBAL__N_131HeatstrokeGatherCheckedMultiplyEjjPj
+1477:                0x0000000000000000       0x16 app/libapp.a(PolyUModel1.cc.obj)
+1478- .text._ZN12_GLOBAL__N_119ParseHeatstrokeSignEPKN6tflite8OperatorEPNS0_13ErrorReporterEPNS0_20BuiltinDataAllocatorEPPv
+1479:                0x0000000000000000       0x28 app/libapp.a(PolyUModel1.cc.obj)
+1480: .rodata._ZN3arm3app3fwk4tflm11PolyUModel113GetOpResolverEv.str1.1
+1481:                0x0000000000000000       0x42 app/libapp.a(PolyUModel1.cc.obj)
+1482: .text._ZN3arm3app3fwk4tflm11PolyUModel113GetOpResolverEv
+1483:                0x0000000000000000       0xbc app/libapp.a(PolyUModel1.cc.obj)
+1484- .rodata._ZN6tflite12_GLOBAL__N_120HeatstrokeGatherEvalEP13TfLiteContextP10TfLiteNode.str1.1
+1485:                0x0000000000000000      0x2f9 app/libapp.a(PolyUModel1.cc.obj)
+1486- .text._ZN6tflite12_GLOBAL__N_120HeatstrokeGatherEvalEP13TfLiteContextP10TfLiteNode
+1487:                0x0000000000000000      0xc24 app/libapp.a(PolyUModel1.cc.obj)
+1488- .text._Z40ParseHeatstrokeBidirectionalSequenceLstmPKN6tflite8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPv
+1489:                0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1490- .rodata._ZN6tflite12_GLOBAL__N_123HeatstrokeGatherPrepareEP13TfLiteContextP10TfLiteNode.str1.1
+1491:                0x0000000000000000      0x2cf app/libapp.a(PolyUModel1.cc.obj)
+1492- .text._ZN6tflite12_GLOBAL__N_123HeatstrokeGatherPrepareEP13TfLiteContextP10TfLiteNode
+1493:                0x0000000000000000      0x2d8 app/libapp.a(PolyUModel1.cc.obj)
+1494- .text._ZN12_GLOBAL__N_127HeatstrokeTimedBiLstmInvokeEP13TfLiteContextP10TfLiteNode
+1495:                0x0000000000000000      0x144 app/libapp.a(PolyUModel1.cc.obj)
+1496- .text._ZN12_GLOBAL__N_127HeatstrokeTimedEthosUInvokeEP13TfLiteContextP10TfLiteNode
+1497:                0x0000000000000000       0x9c app/libapp.a(PolyUModel1.cc.obj)
+1498- .rodata._ZN12_GLOBAL__N_118HeatstrokeSignEvalEP13TfLiteContextP10TfLiteNode.str1.1
+1499:                0x0000000000000000       0xa4 app/libapp.a(PolyUModel1.cc.obj)
+1500- .text._ZN12_GLOBAL__N_118HeatstrokeSignEvalEP13TfLiteContextP10TfLiteNode
+1501:                0x0000000000000000       0xb8 app/libapp.a(PolyUModel1.cc.obj)
+1502- .text._ZN3arm3app3fwk4tflm29ResetHeatstrokeOperatorTimingEv
+1503:                0x0000000000000000       0x40 app/libapp.a(PolyUModel1.cc.obj)
+1504- .rodata._ZN3arm3app3fwk4tflm27LogHeatstrokeOperatorTimingEv.str1.1
+1505:                0x0000000000000000      0x138 app/libapp.a(PolyUModel1.cc.obj)
+1506- .text._ZN3arm3app3fwk4tflm27LogHeatstrokeOperatorTimingEv
+1507:                0x0000000000000000       0xdc app/libapp.a(PolyUModel1.cc.obj)
+1508- .text._ZN6tflite30RegisterHeatstrokeGatherKernelEv
+1509:                0x0000000000000000       0x20 app/libapp.a(PolyUModel1.cc.obj)
+1510- .rodata._ZN6tflite22MicroMutableOpResolverILj32EE10AddBuiltinENS_15BuiltinOperatorERK16TFLMRegistrationPF12TfLiteStatusPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPvE.str1.1
+1511:                0x0000000000000000       0xda app/libapp.a(PolyUModel1.cc.obj)
+1512- .text._ZN6tflite22MicroMutableOpResolverILj32EE10AddBuiltinENS_15BuiltinOperatorERK16TFLMRegistrationPF12TfLiteStatusPKNS_8OperatorEPNS_13ErrorReporterEPNS_20BuiltinDataAllocatorEPPvE
+1513:                0x0000000000000000       0xac app/libapp.a(PolyUModel1.cc.obj)
+1514- .rodata._ZN6tflite22MicroMutableOpResolverILj32EE9AddEthosUEv.str1.1
+1515:                0x0000000000000000       0x8e app/libapp.a(PolyUModel1.cc.obj)
+1516- .text._ZN6tflite22MicroMutableOpResolverILj32EE9AddEthosUEv
+1517:                0x0000000000000000       0x78 app/libapp.a(PolyUModel1.cc.obj)
+1518: .text._ZN3arm3app3fwk4tflm11PolyUModel116EnlistOperationsEv
+1519:                0x0000000000000000      0x40c app/libapp.a(PolyUModel1.cc.obj)
+1520- .text._ZNSt6vectorISt10shared_ptrIN3arm3app3fwk5iface11TensorIfaceEESaIS6_EED2Ev
+1521:                0x0000000000000000       0x44 app/libapp.a(PolyUModel1.cc.obj)
+1522- .text._ZN3arm3app3fwk4tflm9TflmModelD2Ev
+1523:                0x0000000000000000       0x30 app/libapp.a(PolyUModel1.cc.obj)
+1524- .text._ZN3arm3app3fwk4tflm9TflmModelD0Ev
+1525:                0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1526: .text._ZN3arm3app3fwk4tflm11PolyUModel1D2Ev
+1527:                0x0000000000000000       0x14 app/libapp.a(PolyUModel1.cc.obj)
+1528: .text._ZN3arm3app3fwk4tflm11PolyUModel1D0Ev
+1529:                0x0000000000000000       0x16 app/libapp.a(PolyUModel1.cc.obj)
+1530: .rodata._ZTVN3arm3app3fwk4tflm11PolyUModel1E
+1531:                0x0000000000000000       0x58 app/libapp.a(PolyUModel1.cc.obj)
+1532: .bss._ZN12_GLOBAL__N_134g_heatstrokeTimingHookStatusLoggedE
+1533:                0x0000000000000000        0x1 app/libapp.a(PolyUModel1.cc.obj)
+1534: .bss._ZN12_GLOBAL__N_124g_heatstrokeBiLstmTimingE
+1535:                0x0000000000000000       0x20 app/libapp.a(PolyUModel1.cc.obj)
+1536: .bss._ZN12_GLOBAL__N_124g_heatstrokeEthosUTimingE
+1537:                0x0000000000000000       0x20 app/libapp.a(PolyUModel1.cc.obj)
+1538: .bss._ZN12_GLOBAL__N_132g_heatstrokeOriginalBiLstmInvokeE
+1539:                0x0000000000000000        0x4 app/libapp.a(PolyUModel1.cc.obj)
+1540: .bss._ZN12_GLOBAL__N_132g_heatstrokeOriginalEthosUInvokeE
+1541:                0x0000000000000000        0x4 app/libapp.a(PolyUModel1.cc.obj)
+1542: .data._ZN12_GLOBAL__N_129g_heatstrokeBiLstmCallDetailsE
+1543:                0x0000000000000000      0x120 app/libapp.a(PolyUModel1.cc.obj)
+1544: .rodata        0x0000000000000000       0xc4 app/libapp.a(PolyUModel1.cc.obj)
+1545: .group         0x0000000000000000        0xc app/libapp.a(WorkDemandModel.cpp.obj)
+1546: .group         0x0000000000000000        0xc app/libapp.a(WorkDemandModel.cpp.obj)
+1547: .group         0x0000000000000000       0x14 app/libapp.a(WorkDemandModel.cpp.obj)
+1548: .group         0x0000000000000000       0x14 app/libapp.a(WorkDemandModel.cpp.obj)
+1549: .text          0x0000000000000000        0x0 app/libapp.a(WorkDemandModel.cpp.obj)
+1550: .data          0x0000000000000000        0x0 app/libapp.a(WorkDemandModel.cpp.obj)
+1551: .bss           0x0000000000000000        0x0 app/libapp.a(WorkDemandModel.cpp.obj)
+1552- .text._ZNSt6vectorISt10shared_ptrIN3arm3app3fwk5iface11TensorIfaceEESaIS6_EED2Ev
+1553:                0x0000000000000000       0x44 app/libapp.a(WorkDemandModel.cpp.obj)
+1554- .text._ZN3arm3app3fwk4tflm9TflmModelD2Ev
+1555:                0x0000000000000000       0x30 app/libapp.a(WorkDemandModel.cpp.obj)
+1556- .text._ZN3arm3app3fwk4tflm9TflmModelD0Ev
+1557:                0x0000000000000000       0x14 app/libapp.a(WorkDemandModel.cpp.obj)
+1558: .text          0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1559: .data          0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1560: .bss           0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1561- .text          0x0000000000000000        0x0 app/libapp.a(power_mgr.c.obj)
+1562- .data          0x0000000000000000        0x0 app/libapp.a(power_mgr.c.obj)
+1563- .bss           0x0000000000000000        0x0 app/libapp.a(power_mgr.c.obj)
+--
+1569-                0x0000000000000000       0x16 app/libapp.a(power_mgr.c.obj)
+1570- .text.print_se_err
+1571-                0x0000000000000000       0x30 app/libapp.a(power_mgr.c.obj)
+1572: .text          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1573: .data          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1574: .bss           0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1575: .group         0x0000000000000000        0x8 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1576: .group         0x0000000000000000        0xc app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1577: .group         0x0000000000000000        0xc app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1578: .text          0x0000000000000000        0x0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1579: .data          0x0000000000000000        0x0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1580: .bss           0x0000000000000000        0x0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1581- .text._ZN6tflite12_GLOBAL__N_118GetInputEvalTensorEP13TfLiteContextP10TfLiteNodei
+1582:                0x0000000000000000       0x28 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1583- .text._ZN6tflite12_GLOBAL__N_118TensorElementCountEPK16TfLiteEvalTensor
+1584:                0x0000000000000000       0x2e app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1585- .text._ZN6tflite12_GLOBAL__N_117IsFloatTensorTypeEPK16TfLiteEvalTensor
+1586:                0x0000000000000000        0xc app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1587- .text._ZN6tflite12_GLOBAL__N_113IsFloatTensorEPK16TfLiteEvalTensor
+1588:                0x0000000000000000       0x14 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1589- .text._ZN6tflite12_GLOBAL__N_18IsMatrixEPK16TfLiteEvalTensorii
+1590:                0x0000000000000000       0x2c app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1591- .text._ZN6tflite12_GLOBAL__N_125PopulateDirectionContentsEP13TfLiteContextP10TfLiteNodeiiiiiPK16TfLiteEvalTensorPS5_PNS_18LSTMKernelContentsE
+1592:                0x0000000000000000       0x7e app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1593- .text._ZN6tflite12_GLOBAL__N_131HeatstrokeBidirectionalLstmInitEP13TfLiteContextPKcj
+1594:                0x0000000000000000       0x1c app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1595- .text._ZN6tflite12_GLOBAL__N_129InitializeFloatLstmParametersEPNS_10OpDataLSTMEbiiii21TfLiteFusedActivationf.constprop.0
+1596:                0x0000000000000000       0xb4 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1597- .text._ZN6tflite12_GLOBAL__N_117ValidateDirectionEP13TfLiteContextP10TfLiteNodeiiiiiiiPi.constprop.0
+1598:                0x0000000000000000       0xe8 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1599- .rodata._ZN6tflite12_GLOBAL__N_134HeatstrokeBidirectionalLstmPrepareEP13TfLiteContextP10TfLiteNode.str1.1
+1600:                0x0000000000000000      0x1f0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1601- .text._ZN6tflite12_GLOBAL__N_134HeatstrokeBidirectionalLstmPrepareEP13TfLiteContextP10TfLiteNode
+1602:                0x0000000000000000      0x2c0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1603- .text._ZNK6tflite12RuntimeShape8FlatSizeEv
+1604:                0x0000000000000000       0x20 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1605- .text._ZN6tflite43RegisterHeatstrokeBidirectionalSequenceLstmEv
+1606:                0x0000000000000000       0x28 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1607- .text._ZN6tflite13lstm_internal17CalculateLstmGateIffffEEvRKNS0_15LstmStepManagerERKNS_14GateParametersEPK16TfLiteEvalTensorSA_SA_SA_SA_SA_PT1_SC_21TfLiteFusedActivation
+1608:                0x0000000000000000      0x10e app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1609- .text._ZN6tflite13lstm_internal8LstmStepIffffEEvRKNS0_15LstmStepManagerERKNS_10OpDataLSTMERNS_18LSTMKernelContentsERKNS_11LSTMBuffersIT1_EE
+1610:                0x0000000000000000      0x1e6 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1611- .rodata._ZN6tflite12_GLOBAL__N_131HeatstrokeBidirectionalLstmEvalEP13TfLiteContextP10TfLiteNode.str1.1
+1612:                0x0000000000000000       0x70 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1613- .text._ZN6tflite12_GLOBAL__N_131HeatstrokeBidirectionalLstmEvalEP13TfLiteContextP10TfLiteNode
+1614:                0x0000000000000000      0x1ec app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1615: .debug_info    0x0000000000000000     0x7234 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1616: .debug_abbrev  0x0000000000000000      0xa62 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+
+--- Build directory image files ---
+671472 bytes | /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/zephyr.bin
+11026208 bytes | /home/user/sdk-alif/build_work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/zephyr/ospi1.bin
+
+==============================================================
+OFFICIAL HP LOADER
+==============================================================
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin | 8176 bytes
+0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin: data
+
+==============================================================
+WORK-DEMAND MODEL INPUT
+==============================================================
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/model_candidates/vela_e8_hp_u55_256_20261117.tflite | 11023200 bytes
+4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/model_candidates/vela_e8_hp_u55_256_20261117.tflite
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/model_candidates/vela_e8_hp_u55_256_20261117.tflite: data
+
+==============================================================
+HEAT-STROKE ALL-449 OSPI PACKS
+==============================================================
+/home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin | 55828480 bytes | modified 2026-12-10 14:30:13.128165369 +0800
+5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce  /home/user/sdk-alif/beeinventor/test_heatstroke/generated_all449_ospi_pack_v2_20261210_143012/ospi1_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/deployment/heatstroke_tcn_v6_e8_u55_128_20261121_220242/program/ospi1.bin | 9789936 bytes | modified 2026-11-21 21:41:56.481833983 +0800
+4731f162c51ed9c48e630aff6acb2136484e70656aae8fc8f439050c0adad870  /home/user/sdk-alif/beeinventor/test_heatstroke/deployment/heatstroke_tcn_v6_e8_u55_128_20261121_220242/program/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair3_artifacts_20261219_201326/ospi1_heatstroke_u55_256_all449_combined.bin | 55828480 bytes | modified 2026-12-19 20:15:26.657534776 +0800
+5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair3_artifacts_20261219_201326/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_artifacts_20261219_212817/ospi1_heatstroke_u55_256_all449_combined.bin | 55828480 bytes | modified 2026-12-19 21:30:18.174154258 +0800
+5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_artifacts_20261219_212817/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/ospi1_restore_u55_128_all449_20261222_164418/ospi1_all449_combined.bin | 55828480 bytes | modified 2026-12-22 16:44:19.100742342 +0800
+5caf5fe13ffbd9b839b79cc3f87236b0c6bb223802beeac63a6f830c8453a9ce  /home/user/sdk-alif/beeinventor/test_heatstroke/ospi1_restore_u55_128_all449_20261222_164418/ospi1_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/ospi1_heatstroke_u55_256_all449_combined.bin | 55828480 bytes | modified 2026-12-19 14:10:02.831029917 +0800
+5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_v2_artifacts_20261219_140803/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin | 55828480 bytes | modified 2026-12-20 08:28:31.302050749 +0800
+5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin | 55828480 bytes | modified 2026-12-20 08:28:31.302050749 +0800
+5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_backup_20261212_134037/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/ospi1.bin | 9690576 bytes | modified 2026-12-12 11:53:57.620699098 +0800
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_backup_20261212_134037/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry6_pre_isr_pipeline_backup_20261213_152544/zephyr/ospi1.bin | 9690576 bytes | modified 2026-12-13 15:03:41.651127905 +0800
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry6_pre_isr_pipeline_backup_20261213_152544/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_build_backup_fcfix_20261123_153726/ospi1.bin | 39586336 bytes | modified 2026-11-23 15:09:57.081694714 +0800
+f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_build_backup_fcfix_20261123_153726/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_backup_20261212_133842/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/ospi1.bin | 9690576 bytes | modified 2026-12-12 11:53:57.620699098 +0800
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_exact_elf_pipeline_backup_20261212_133842/home/user/sdk-alif/build_heatstroke_tcn_v6_fastpath_cacheproof_ospi_20261212_113453/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162251/zephyr/ospi1.bin | 39586336 bytes | modified 2026-11-23 16:10:38.874407002 +0800
+f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162251/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_ethosu_u55_backup_20261123_164834/zephyr/ospi1.bin | 39586336 bytes | modified 2026-11-23 16:22:56.085487231 +0800
+f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_ethosu_u55_backup_20261123_164834/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_pre_fc_rebuild_20261123_153945/ospi1.bin | 39586336 bytes | modified 2026-11-23 15:09:57.081694714 +0800
+f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_sample164_pre_fc_rebuild_20261123_153945/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_broadcast_to_build_backup_20261123_161034/ospi1.bin | 39586336 bytes | modified 2026-11-23 15:39:50.865381568 +0800
+f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_broadcast_to_build_backup_20261123_161034/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin | 9690576 bytes | modified 2026-12-12 11:53:57.620699098 +0800
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_fastpath_elf_target_backup_20261212_133621/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162002/zephyr/ospi1.bin | 39586336 bytes | modified 2026-11-23 16:10:38.874407002 +0800
+f86bfd3db21cb85ebd31feaf1edf1c949ec1a3b05a7bcad39af4bf622c21a90a  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_tcn_v6_gather_build_backup_20261123_162002/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509/zephyr/ospi1.bin | 9690576 bytes | modified 2026-12-13 15:25:46.138798621 +0800
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/log/heatstroke_retry4_pre_v6fastkernels_backup_20261213_153509/zephyr/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin | 55828480 bytes | modified 2026-12-19 22:12:36.105804623 +0800
+5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_artifacts_20261219_113931/ospi1_heatstroke_u55_256_all449_combined.bin | 55828480 bytes | modified 2026-12-19 11:39:32.349474924 +0800
+5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_all449_artifacts_20261219_113931/ospi1_heatstroke_u55_256_all449_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/checkpoints/heatstroke_tcn_v6_op75_verified_before_mirrorpad_stageA_20261205_175028/ospi1.bin | 9690576 bytes | modified 2026-12-05 17:30:31.230341137 +0800
+0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681  /home/user/sdk-alif/beeinventor/test_heatstroke/checkpoints/heatstroke_tcn_v6_op75_verified_before_mirrorpad_stageA_20261205_175028/ospi1.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/generated_multisample_ospi_pack_20261210_115500_645480/ospi1_multisample_combined.bin | 10821632 bytes | modified 2026-12-10 11:55:01.147473219 +0800
+897cb02d0de89a85df455cb341c61b90158b12c09b19e5ad68cf885c06f8bf79  /home/user/sdk-alif/beeinventor/test_heatstroke/generated_multisample_ospi_pack_20261210_115500_645480/ospi1_multisample_combined.bin
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin | 55828480 bytes | modified 2026-12-19 22:37:03.166356426 +0800
+5bd468ebf1a7c2368cf06a4d52068188c8d80969d935ee6cd4624680bcdfce42  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504_artifacts/ospi1_heatstroke_u55_256_all449_combined.bin
+
+==============================================================
+HEAT-STROKE VELA MODEL COPIES
+==============================================================
+/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_retry_20261219_111342/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | 9690064 bytes
+ad315315c0c9d596cb4db957f6654d1c21f64af06c55a906069c125447970ab5  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_retry_20261219_111342/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair3_artifacts_20261219_201326/heatstroke_u55_256_vela_model.tflite | 9690064 bytes
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31kernels_all449_repair3_artifacts_20261219_201326/heatstroke_u55_256_vela_model.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_artifacts_20261219_212817/heatstroke_u55_256_vela_model.tflite | 9690064 bytes
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile3_artifacts_20261219_212817/heatstroke_u55_256_vela_model.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | 9689984 bytes
+4d6f0e2a3f39ddcec4971a597288ee1a51ea5bc3233fc07f8ba2a4a597063cae  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_third_partition_region_audit_20261204_retry1/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/heatstroke_u55_256_vela_model.tflite | 9690064 bytes
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v32_mvef_all449_20261220_202443_linkfix_20261220_203905_artifacts/heatstroke_u55_256_vela_model.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632_artifacts/heatstroke_u55_256_vela_model.tflite | 9690064 bytes
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32paced_ss_all449_20261220_082632_artifacts/heatstroke_u55_256_vela_model.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite | 9690064 bytes
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036_artifacts/heatstroke_u55_256_vela_model.tflite | 9690064 bytes
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32_ss_all449_20261219_221036_artifacts/heatstroke_u55_256_vela_model.tflite
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504_artifacts/heatstroke_u55_256_vela_model.tflite | 9690064 bytes
+bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad  /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v31_profile32fix_ss_all449_20261219_223504_artifacts/heatstroke_u55_256_vela_model.tflite
+
+==============================================================
+WORK-DEMAND ISOLATED SOURCE PATCH
+==============================================================
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/power/power_mgr.c | 9665 bytes
+1250b99c6f18796944c8c2379555f9221a888c2c629c844a282da6d2b20ab145  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/power/power_mgr.c
+
+==============================================================
+AUDIT COMPLETE
+READ ONLY: no source modification, build, erase or programming.
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/mram_recovery_layout_audit_20270102_112639.log
+==============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

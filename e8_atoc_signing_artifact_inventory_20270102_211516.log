@@ -1,0 +1,1057 @@
+﻿**********************
+Windows PowerShell 轉譯開始
+開始時間: 20270102211517
+使用者名稱: WOGO-PC01\User
+RunAs 使用者: WOGO-PC01\User
+設定名稱: 
+電腦: WOGO-PC01 (Microsoft Windows NT 10.0.26300.0)
+主應用程式: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+處理序識別碼: 5072
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PS C:\app-release-exec> $script:IssueCount = 0
+PS C:\app-release-exec> function Mark-Issue {
+    param([string]$Message)
+    $script:IssueCount++
+    Write-Host "ISSUE: $Message"
+}
+PS C:\app-release-exec> function Show-FileInfo {
+    param(
+        [string]$Path,
+        [string]$Label,
+        [switch]$MetadataOnly
+    )
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        Write-Host "NOT FOUND: $Label -> $Path"
+        return
+    }
+
+    $Item = Get-Item -LiteralPath $Path
+
+    Write-Host "FOUND: $Label"
+    Write-Host "  PATH=$($Item.FullName)"
+    Write-Host "  SIZE=$($Item.Length)"
+    Write-Host "  LAST_WRITE=$($Item.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+
+    if ($MetadataOnly) {
+        Write-Host "  HASH=NOT READ (potential private-key material)"
+    }
+    else {
+        try {
+            $Hash = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+            Write-Host "  SHA256=$Hash"
+        }
+        catch {
+            Write-Host "  HASH_ERROR=$($_.Exception.Message)"
+        }
+    }
+}
+PS C:\app-release-exec> try {
+    Write-Host "============================================================"
+    Write-Host "E8 ATOC SIGNING ARTIFACT INVENTORY"
+    Write-Host "TIME=$Stamp"
+    Write-Host "READ ONLY - NO APP-GEN-TOC - NO TARGET CONNECTION"
+    Write-Host "NO FLASH - NO ERASE - NO OSPI"
+    Write-Host "============================================================"
+
+    if (-not (Test-Path -LiteralPath $BuildDir -PathType Container)) {
+        throw "SETools build directory not found: $BuildDir"
+    }
+
+    # --------------------------------------------------------
+    # 1. Current ATOC package and sidecars
+    # --------------------------------------------------------
+
+    Write-Host ""
+    Write-Host "[1] CURRENT PACKAGE AND EXPECTED SECURE-BOOT SIDECARS"
+
+    Show-FileInfo $PackagePath "AppTocPackage.bin"
+
+    $CertificatePath = "$PackagePath.crt"
+    $SignaturePath   = "$PackagePath.sign"
+
+    $CertificateExists = Test-Path -LiteralPath $CertificatePath -PathType Leaf
+    $SignatureExists   = Test-Path -LiteralPath $SignaturePath -PathType Leaf
+
+    Show-FileInfo $CertificatePath "AppTocPackage.bin.crt"
+    Show-FileInfo $SignaturePath "AppTocPackage.bin.sign"
+
+    if (-not $CertificateExists) {
+        Mark-Issue "Expected package certificate sidecar is missing."
+    }
+
+    if (-not $SignatureExists) {
+        Mark-Issue "Expected package signature sidecar is missing."
+    }
+
+    # --------------------------------------------------------
+    # 2. Search likely SETools certificate locations
+    # --------------------------------------------------------
+
+    Write-Host ""
+    Write-Host "[2] SEARCHING CERTIFICATE AND SIGNATURE ARTIFACTS"
+
+    $ScanRoots = @(
+        $BuildDir,
+        (Join-Path $Root "config"),
+        (Join-Path $Root "certificates"),
+        (Join-Path $Root "keys"),
+        (Join-Path $Root "cert"),
+        (Join-Path $Root "security"),
+        (Join-Path $Root "credentials")
+    ) | Where-Object {
+        Test-Path -LiteralPath $_ -PathType Container
+    }
+
+    $Extensions = @(
+        ".crt", ".sign", ".pem", ".cer", ".der",
+        ".key", ".p12", ".pfx"
+    )
+
+    $ArtifactFiles = @()
+
+    foreach ($ScanRoot in $ScanRoots) {
+        Write-Host "SCAN_ROOT=$ScanRoot"
+
+        $Found = Get-ChildItem -LiteralPath $ScanRoot -File -Recurse -ErrorAction SilentlyContinue |
+            Where-Object {
+                $_.Extension.ToLowerInvariant() -in $Extensions -or
+                $_.Name -like "AppTocPackage*" -or
+                $_.Name -ieq "SBContent.log"
+            }
+
+        if ($Found) {
+            $ArtifactFiles += $Found
+        }
+    }
+
+    $ArtifactFiles = @($ArtifactFiles | Sort-Object FullName -Unique)
+
+    Write-Host "ARTIFACT_FILE_COUNT=$($ArtifactFiles.Count)"
+
+    foreach ($Item in $ArtifactFiles) {
+        Write-Host ""
+        Write-Host "ARTIFACT=$($Item.FullName)"
+        Write-Host "  SIZE=$($Item.Length)"
+        Write-Host "  LAST_WRITE=$($Item.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+
+        if ($Item.Extension.ToLowerInvariant() -in @(".key", ".p12", ".pfx", ".pem")) {
+            Write-Host "  HASH=NOT READ (potential private-key material)"
+        }
+        else {
+            try {
+                $Hash = (Get-FileHash -LiteralPath $Item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+                Write-Host "  SHA256=$Hash"
+            }
+            catch {
+                Write-Host "  HASH_ERROR=$($_.Exception.Message)"
+            }
+        }
+    }
+
+    $AlternativeCertificates = @(
+        $ArtifactFiles | Where-Object {
+            $_.Extension -ieq ".crt" -or $_.Extension -ieq ".cer"
+        }
+    )
+
+    Write-Host ""
+    Write-Host "ALTERNATIVE_CERTIFICATE_FILE_COUNT=$($AlternativeCertificates.Count)"
+
+    foreach ($Cert in $AlternativeCertificates) {
+        Write-Host "CERTIFICATE_CANDIDATE=$($Cert.FullName)"
+    }
+
+    # --------------------------------------------------------
+    # 3. Inspect SBContent.log completion messages
+    # --------------------------------------------------------
+
+    Write-Host ""
+    Write-Host "[3] SECURE-BOOT CONTENT CERTIFICATE LOGS"
+
+    $SbLogs = @(
+        $ArtifactFiles | Where-Object {
+            $_.Name -ieq "SBContent.log"
+        }
+    )
+
+    if ($SbLogs.Count -eq 0) {
+        Write-Host "SBContent.log NOT FOUND in scanned directories."
+    }
+
+    foreach ($SbLog in $SbLogs) {
+        Write-Host ""
+        Write-Host "SB_LOG=$($SbLog.FullName)"
+        Write-Host "SB_LOG_SIZE=$($SbLog.Length)"
+        Write-Host "SB_LOG_LAST_WRITE=$($SbLog.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+
+        $Lines = @(Get-Content -LiteralPath $SbLog.FullName -ErrorAction SilentlyContinue)
+
+        $CompletionLines = @(
+            $Lines | Select-String -Pattern 'Done!|success|completed|failed|error|exception' -CaseSensitive:$false
+        )
+
+        Write-Host "SB_LOG_LINE_COUNT=$($Lines.Count)"
+        Write-Host "SB_LOG_COMPLETION_MATCH_COUNT=$($CompletionLines.Count)"
+
+        foreach ($Line in $CompletionLines | Select-Object -Last 20) {
+            Write-Host "  $($Line.Line)"
+        }
+    }
+
+    # --------------------------------------------------------
+    # 4. Inspect current ATOC JSON
+    # --------------------------------------------------------
+
+    Write-Host ""
+    Write-Host "[4] CURRENT ATOC CONFIGURATION"
+
+    $ConfigFiles = @()
+
+    if (Test-Path -LiteralPath $ConfigDir -PathType Container) {
+        $ConfigFiles = @(
+            Get-ChildItem -LiteralPath $ConfigDir -File -Filter "app-cfg-e8*.json" |
+            Sort-Object LastWriteTime -Descending
+        )
+    }
+
+    Write-Host "E8_CONFIG_FILE_COUNT=$($ConfigFiles.Count)"
+
+    foreach ($File in $ConfigFiles) {
+        Write-Host "CONFIG_CANDIDATE=$($File.FullName)"
+        Write-Host "  LAST_WRITE=$($File.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+    }
+
+    if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) {
+        Mark-Issue "Expected diagnostic ATOC JSON not found: $ConfigPath"
+    }
+    else {
+        $Config = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
+
+        Write-Host "CONFIG_PATH=$ConfigPath"
+
+        $Entries = @(
+            @{ Name = "HE_COORDINATOR"; Address = "0x80000000"; Cpu = "M55_HE"; Flag = "boot" },
+            @{ Name = "HP_APP_BL";      Address = "0x80100000"; Cpu = "M55_HP"; Flag = "boot" },
+            @{ Name = "HP_APP_Z";       Address = "0x80200000"; Cpu = "M55_HP"; Flag = "deferred" }
+        )
+
+        foreach ($Expected in $Entries) {
+            $Name = $Expected.Name
+            $Property = $Config.PSObject.Properties[$Name]
+
+            if ($null -eq $Property) {
+                Mark-Issue "Missing ATOC entry: $Name"
+                continue
+            }
+
+            $Entry = $Property.Value
+
+            $Flags = @($Entry.flags)
+
+            Write-Host ""
+            Write-Host "ENTRY=$Name"
+            Write-Host "  BINARY=$($Entry.binary)"
+            Write-Host "  MRAM_ADDRESS=$($Entry.mramAddress)"
+            Write-Host "  CPU_ID=$($Entry.cpu_id)"
+            Write-Host "  FLAGS=$($Flags -join ',')"
+            Write-Host "  SIGNED=$($Entry.signed)"
+            Write-Host "  DISABLED=$($Entry.disabled)"
+
+            if ($Entry.mramAddress -cne $Expected.Address) {
+                Mark-Issue "$Name has an unexpected MRAM address."
+            }
+
+            if ($Entry.cpu_id -cne $Expected.Cpu) {
+                Mark-Issue "$Name has an unexpected CPU."
+            }
+
+            if ($Entry.signed -ne $true -or $Entry.disabled -eq $true) {
+                Mark-Issue "$Name is not enabled and signed."
+            }
+
+            if ($Flags -notcontains $Expected.Flag) {
+                Mark-Issue "$Name is missing flag $($Expected.Flag)."
+            }
+
+            $ImagePath = Join-Path $ImageDir $Entry.binary
+
+            if (Test-Path -LiteralPath $ImagePath -PathType Leaf) {
+                Show-FileInfo $ImagePath "$Name binary"
+
+                if ($Name -eq "HP_APP_Z") {
+                    $HpHash = (Get-FileHash -LiteralPath $ImagePath -Algorithm SHA256).Hash.ToLowerInvariant()
+
+                    if ($HpHash -eq "cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e") {
+                        Write-Host "  HP_DIAGNOSTIC_BINARY=YES"
+                    }
+                    elseif ($HpHash -eq "b966603d0cc9157c11b7cfc3bd1a93a1404a9cdfff9d371960e1a97ad8ffa0e9") {
+                        Write-Host "  HP_DIAGNOSTIC_BINARY=NO - CURRENTLY ORIGINAL WORK-DEMAND IMAGE"
+                    }
+                    else {
+                        Write-Host "  HP_DIAGNOSTIC_BINARY=UNRECOGNIZED HASH"
+                    }
+                }
+            }
+            else {
+                Mark-Issue "Referenced image file missing: $ImagePath"
+            }
+        }
+
+        $Device = $Config.PSObject.Properties["DEVICE"]
+
+        if ($null -eq $Device) {
+            Mark-Issue "Missing DEVICE ATOC entry."
+        }
+        else {
+            Write-Host ""
+            Write-Host "ENTRY=DEVICE"
+            Write-Host "  BINARY=$($Device.Value.binary)"
+            Write-Host "  SIGNED=$($Device.Value.signed)"
+            Write-Host "  DISABLED=$($Device.Value.disabled)"
+
+            if ($Device.Value.signed -ne $true -or $Device.Value.disabled -eq $true) {
+                Mark-Issue "DEVICE entry is not enabled and signed."
+            }
+
+            $DevicePath = Join-Path $ImageDir $Device.Value.binary
+
+            if (Test-Path -LiteralPath $DevicePath -PathType Leaf) {
+                Show-FileInfo $DevicePath "DEVICE configuration"
+            }
+            else {
+                Mark-Issue "DEVICE configuration file missing: $DevicePath"
+            }
+        }
+    }
+
+    # --------------------------------------------------------
+    # 5. Existing map/package summary
+    # --------------------------------------------------------
+
+    Write-Host ""
+    Write-Host "[5] EXISTING ATOC MAP AND PACKAGE"
+
+    $MapCandidates = @(
+        Get-ChildItem -LiteralPath $BuildDir -File -Recurse -ErrorAction SilentlyContinue |
+        Where-Object {
+            $_.Name -match 'AppTocPackage.*map'
+        } |
+        Sort-Object LastWriteTime -Descending
+    )
+
+    Write-Host "ATOC_MAP_CANDIDATE_COUNT=$($MapCandidates.Count)"
+
+    foreach ($Map in $MapCandidates) {
+        Write-Host ""
+        Write-Host "MAP=$($Map.FullName)"
+        Write-Host "MAP_SIZE=$($Map.Length)"
+        Write-Host "MAP_LAST_WRITE=$($Map.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+
+        $MapText = Get-Content -LiteralPath $Map.FullName -Raw -ErrorAction SilentlyContinue
+
+        foreach ($Pattern in @(
+            'APP Package total size:',
+            'APP Package Start Address:',
+            'APP CRC32:',
+            '0x80000000',
+            '0x80100000',
+            '0x80200000',
+            'zephyr-hp-20270102_201508.bin',
+            'Key1/Key2 Certificates',
+            'APP TOC entry'
+        )) {
+            $MatchesFound = @(
+                $MapText -split "`r?`n" |
+                Where-Object { $_ -match [regex]::Escape($Pattern) }
+            )
+
+            foreach ($MatchLine in $MatchesFound | Select-Object -First 8) {
+                Write-Host "  $MatchLine"
+            }
+        }
+    }
+
+    if (Test-Path -LiteralPath $PackagePath -PathType Leaf) {
+        $PackageItem = Get-Item -LiteralPath $PackagePath
+        $PackageHash = (Get-FileHash -LiteralPath $PackagePath -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        Write-Host ""
+        Write-Host "CURRENT_PACKAGE_SIZE=$($PackageItem.Length)"
+        Write-Host "CURRENT_PACKAGE_SHA256=$PackageHash"
+        Write-Host "CURRENT_PACKAGE_LAST_WRITE=$($PackageItem.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+    }
+
+    # --------------------------------------------------------
+    # 6. Final result
+    # --------------------------------------------------------
+
+    Write-Host ""
+    Write-Host "============================================================"
+
+    if ($script:IssueCount -eq 0 -and $CertificateExists -and $SignatureExists) {
+        Write-Host "AUDIT_RESULT=ARTIFACTS_PRESENT_REQUIRES_CRYPTOGRAPHIC_VALIDATION"
+    }
+    else {
+        Write-Host "AUDIT_RESULT=SIGNING_INPUTS_NEED_REVIEW"
+    }
+
+    Write-Host "ISSUE_COUNT=$script:IssueCount"
+    Write-Host "EXPECTED_PACKAGE_CRT=$CertificatePath"
+    Write-Host "EXPECTED_PACKAGE_SIGN=$SignaturePath"
+    Write-Host "CONFIG=$ConfigPath"
+    Write-Host "APP_GEN_TOC=NOT_INVOKED"
+    Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+    Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+    Write-Host "TARGET_ERASE=NOT_PERFORMED"
+    Write-Host "OSPI1=NOT_TOUCHED"
+    Write-Host "LOG=$LogPath"
+    Write-Host "============================================================"
+}
+catch {
+    Write-Host ""
+    Write-Host "AUDIT_RESULT=ERROR"
+    Write-Host "ERROR=$($_.Exception.Message)"
+    Write-Host "LOG=$LogPath"
+}
+============================================================
+E8 ATOC SIGNING ARTIFACT INVENTORY
+TIME=20270102_211516
+READ ONLY - NO APP-GEN-TOC - NO TARGET CONNECTION
+NO FLASH - NO ERASE - NO OSPI
+============================================================
+
+[1] CURRENT PACKAGE AND EXPECTED SECURE-BOOT SIDECARS
+FOUND: AppTocPackage.bin
+  PATH=C:\app-release-exec\build\AppTocPackage.bin
+  SIZE=10752
+  LAST_WRITE=2027-01-02 20:15:16
+  SHA256=a6952e5aaa79d1df6520e72c2e1346034363fb5e2b808d307d4814f2c89d3a01
+NOT FOUND: AppTocPackage.bin.crt -> C:\app-release-exec\build\AppTocPackage.bin.crt
+FOUND: AppTocPackage.bin.sign
+  PATH=C:\app-release-exec\build\AppTocPackage.bin.sign
+  SIZE=2560
+  LAST_WRITE=2027-01-02 20:15:16
+  SHA256=a748cadb20b84b1f9b46085ff9365278c46efe75c2a08bb4fa973aafa10db42d
+ISSUE: Expected package certificate sidecar is missing.
+
+[2] SEARCHING CERTIFICATE AND SIGNATURE ARTIFACTS
+SCAN_ROOT=C:\app-release-exec\build
+SCAN_ROOT=C:\app-release-exec\cert
+ARTIFACT_FILE_COUNT=83
+
+ARTIFACT=C:\app-release-exec\build\AppTocPackage.bin
+  SIZE=10752
+  LAST_WRITE=2027-01-02 20:15:16
+  SHA256=a6952e5aaa79d1df6520e72c2e1346034363fb5e2b808d307d4814f2c89d3a01
+
+ARTIFACT=C:\app-release-exec\build\AppTocPackage.bin.sign
+  SIZE=2560
+  LAST_WRITE=2027-01-02 20:15:16
+  SHA256=a748cadb20b84b1f9b46085ff9365278c46efe75c2a08bb4fa973aafa10db42d
+
+ARTIFACT=C:\app-release-exec\build\images\demo_pm_M55_HP-20270102_201508.bin.sign
+  SIZE=2560
+  LAST_WRITE=2027-01-02 20:15:16
+  SHA256=f179e11fc25909842dd7724bbf405fc62f32cd54caedc6acf129fb7fb5e9ef53
+
+ARTIFACT=C:\app-release-exec\build\images\zephyr.bin.sign
+  SIZE=2560
+  LAST_WRITE=2026-12-30 23:03:52
+  SHA256=1ef3723a2a464de8868e75ab2feb5cf363ef0a33b01953430723c799000e7fc2
+
+ARTIFACT=C:\app-release-exec\build\images\zephyr-he.bin.sign
+  SIZE=2560
+  LAST_WRITE=2027-01-02 19:43:14
+  SHA256=eb56c6ddf18f466419ac450bb4a5e0e372470ecebed5b97f0c3e85b16f8b4921
+
+ARTIFACT=C:\app-release-exec\build\images\zephyr-he-20270102_201508.bin.sign
+  SIZE=2560
+  LAST_WRITE=2027-01-02 20:15:15
+  SHA256=ac26caf941e66edaf54d18ee14d1bb52c74fab5190c7720f93becd10c9638838
+
+ARTIFACT=C:\app-release-exec\build\images\zephyr-hp.bin.sign
+  SIZE=2560
+  LAST_WRITE=2027-01-02 19:43:15
+  SHA256=ffbe11b2d9fb6c5627de75939be9c980b025193c2fb32ce7e32bb6e92709581a
+
+ARTIFACT=C:\app-release-exec\build\images\zephyr-hp-20270102_201508.bin.sign
+  SIZE=2560
+  LAST_WRITE=2027-01-02 20:15:16
+  SHA256=7241142409ad04e03ffce617fdab549c7d8eb87c3a92167df71383d51c7a9e2e
+
+ARTIFACT=C:\app-release-exec\build\logs\SBContent.log
+  SIZE=618506
+  LAST_WRITE=2027-01-02 20:15:16
+  SHA256=f03bc08903e7193247f7ae398ce55c4099112b501cb57041b9f4b545a3456121
+
+ARTIFACT=C:\app-release-exec\build\previous_atoc_20270102_201435\AppTocPackage.bin
+  SIZE=8160
+  LAST_WRITE=2027-01-02 19:43:15
+  SHA256=a5e92b951a1f4715ba85c4408277f5c55e8c73a68cb02c0cc6f631013af3401c
+
+ARTIFACT=C:\app-release-exec\build\previous_atoc_20270102_201508\AppTocPackage.bin
+  SIZE=8160
+  LAST_WRITE=2027-01-02 19:43:15
+  SHA256=a5e92b951a1f4715ba85c4408277f5c55e8c73a68cb02c0cc6f631013af3401c
+
+ARTIFACT=C:\app-release-exec\cert\OEMSBKey1.crt
+  SIZE=840
+  LAST_WRITE=2026-08-06 03:34:26
+  SHA256=6d0882cde16214b149f39b94e74a0e3dfe1ca2093e988448cf35747c9caf21b1
+
+ARTIFACT=C:\app-release-exec\cert\OEMSBKey2.crt
+  SIZE=840
+  LAST_WRITE=2026-08-06 03:34:26
+  SHA256=3a3953d5ac1a165bf51def1df102f95ba2b68338e63b2433e918a13998635055
+
+ARTIFACT=C:\app-release-exec\cert\SBa32_stub_0.bin_0x9057c5d0.crt
+  SIZE=868
+  LAST_WRITE=2026-11-17 21:13:25
+  SHA256=798dcdd54dfa3164b1a129f5e9e9230fe673394bfbd8def161080a91e7ca2a98
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config.bin_0x9057ba80.crt
+  SIZE=868
+  LAST_WRITE=2026-11-17 21:13:25
+  SHA256=2caa4632771b3665a23f988b54f44e1154571c429c0254372660dbc6009dcf3c
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config.bin_0x9057c9d0.crt
+  SIZE=868
+  LAST_WRITE=2026-08-06 03:34:49
+  SHA256=4d6a6cf310df2572d9bbbf491da7816c5a8e400f664352365d9909af2175ab95
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config.bin_0x9057fe40.crt
+  SIZE=868
+  LAST_WRITE=2026-12-27 21:48:02
+  SHA256=d69def231a4dcf0064234e21b1b91b35a612ac4e2ce93f3d93f26cec3c8f7d65
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9015bab0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-12 17:36:28
+  SHA256=ddf633e8d3a8189b85e03565f10b0858ce743332080d8d120e8c6df34a5c4224
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90174f80.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 13:53:07
+  SHA256=06797bea97b06b96b1dce3f143edf59eb5c627af5b9c015cd31fb70d1be38580
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90174fe0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-09 16:18:55
+  SHA256=0539087aaf80e0b08046df381f70d14562e408c212d5739faffbeeef2da21080
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90175000.crt
+  SIZE=868
+  LAST_WRITE=2026-10-27 09:39:19
+  SHA256=b06369921e59be3b7add6382998411b9cd67ae5304240f5cf45dbcc8b172a304
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90175610.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 13:56:03
+  SHA256=9e4b39ff3d2a8f97285f4c2d569ffe78b4799dc6273521bac60a110fc8d8f725
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90199340.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 14:44:55
+  SHA256=d1da57287c1748280c6c6eed0d90bdcbb8c1ee3422ead53c2a5857579210e0f1
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9019f4c0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-12 17:43:01
+  SHA256=5b20813f1e04f1a18d42396c6ce1daa8a4322742ae565a63b01c0bb6e9226967
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9019f800.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 15:38:41
+  SHA256=a6cd0e6aacc8134d4d34dcdd56cfa166ea95826d876b0d26c9a2e6946433ec6f
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9019fa30.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 16:13:00
+  SHA256=8e4b982282c3bf0b10622b6c0ba4805716640eac6e1f9b2002c52e1a45e51fa8
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9019fa80.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 16:14:50
+  SHA256=762086236c9a5de97c63d5ff526556e2813ac63480558ab0ab7e8a7ccba87303
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901abfa0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 15:23:40
+  SHA256=c928e750eed2ddfc7a857a07b23c9a1976f276768aff1203bc74dc901e393ec6
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901af530.crt
+  SIZE=868
+  LAST_WRITE=2026-10-13 11:37:37
+  SHA256=db0e57161ad9cd94de5575ea6d8e85a8f85d7b14f5c255b0f3cab2ce17420617
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b3c40.crt
+  SIZE=868
+  LAST_WRITE=2026-10-12 17:44:46
+  SHA256=73fb6cec72d1966890aed24ef8a80f387ec184e31322d6185af605c3c1d8ddbc
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b7440.crt
+  SIZE=868
+  LAST_WRITE=2026-10-15 11:02:19
+  SHA256=dd79edd828c39527040d905d2d785f2425ac0f94abc6e912687b82f9ec72d3eb
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b8570.crt
+  SIZE=868
+  LAST_WRITE=2026-10-13 10:08:38
+  SHA256=3298d362aa1c3a51fd3b30a0ad8baed1f91607b82e05939978146eee806ecead
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b85b0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-15 11:25:04
+  SHA256=3ceda84ce98e44cf1cbb6507648831600a82aa199bfbde1ba59ceca4bb76e939
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b8660.crt
+  SIZE=868
+  LAST_WRITE=2026-10-15 11:31:01
+  SHA256=a01eb6fdcf1e1fe1446cf9259a90b12e2997445336a1a81c5fc5c1aae8d598a0
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901bb9a0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 14:28:55
+  SHA256=083e848450dd941213667847aab6a652274f2fa989f110b84fdccf9486341ea6
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901bd690.crt
+  SIZE=868
+  LAST_WRITE=2026-10-13 11:41:58
+  SHA256=9d089b759c498faf92e816511a26baa41ec800ece617b128aed46598071593ff
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901c4b80.crt
+  SIZE=868
+  LAST_WRITE=2026-10-13 13:00:37
+  SHA256=2c63ac3a2ceb3ee79c47fba0f2921674aea6e8e292bb1112967d0a013dc10fee
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901c5080.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 15:44:42
+  SHA256=6475050332dfc952f2752562f07cd31b7b54b9d61d875ecdddd0f93668bf4ee9
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901c5130.crt
+  SIZE=868
+  LAST_WRITE=2026-11-16 14:56:03
+  SHA256=0762bea592a3695f67e51359214cb5b36c6509a0309b439845337ef113d4dc52
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901ccee0.crt
+  SIZE=868
+  LAST_WRITE=2026-11-16 10:06:41
+  SHA256=bf4569474d2d5b5addc76b03126e04eacb3f75bc66ff6f7f1d946faf9c6c921e
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9053f250.crt
+  SIZE=868
+  LAST_WRITE=2026-12-09 14:32:34
+  SHA256=39da2d994cdb708976ff5aa7694cc14efad2a2e70eb7bebc16e9724553f638f1
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90577f60.crt
+  SIZE=868
+  LAST_WRITE=2026-11-16 15:38:01
+  SHA256=b489caf7956a684712363e0c7df05354211741af04ca4db24a8bfbd51cbd1147
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90578130.crt
+  SIZE=868
+  LAST_WRITE=2026-11-16 15:02:59
+  SHA256=fa09c46e6c3ebab099834ba8a119c84353e95bb27752ee11b1bac0ff50f4f4f4
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9057fee0.crt
+  SIZE=868
+  LAST_WRITE=2026-11-19 15:59:32
+  SHA256=5d02481fcf686f89265d694af6531de3002ebbf0f0affb6cf4e48af4f266083b
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-e8.bin_0x9057fe00.crt
+  SIZE=868
+  LAST_WRITE=2027-01-02 20:15:14
+  SHA256=f07348ecfe233b10fefdec5dcc4aa1d4ecc9192a1b3ac3bf345968c3d6ebbff7
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-e8.bin_0x9057fe20.crt
+  SIZE=868
+  LAST_WRITE=2027-01-02 19:43:13
+  SHA256=65b981b88bd615c1d7d214632a38522d33e0c84c42b228706ec567badd9e5c39
+
+ARTIFACT=C:\app-release-exec\cert\SBapp-device-config-e8.bin_0x9057fe40.crt
+  SIZE=868
+  LAST_WRITE=2026-12-30 23:03:51
+  SHA256=a03dce1909d959e0a5b002a4767cb5ab240e82085e71aa844c551cc2a1c88afd
+
+ARTIFACT=C:\app-release-exec\cert\SBb1_ble_blinky.bin_0x901b46f0.crt
+  SIZE=868
+  LAST_WRITE=2026-09-24 16:58:08
+  SHA256=5d5e78e1d5e8f56bd45cb7e220e4d641028e26d4768c35a5dce9e77bc97e7a8e
+
+ARTIFACT=C:\app-release-exec\cert\SBb1_executouch_sample.bin_0x90199df0.crt
+  SIZE=868
+  LAST_WRITE=2026-09-24 17:07:54
+  SHA256=72e7a6bab2491eaff33af79134a17807fe2afa00d4d9bb02bcc99096f2ff05a5
+
+ARTIFACT=C:\app-release-exec\cert\SBdemo_pm_M55_HP-20270102_201508.bin_0x90100000.crt
+  SIZE=868
+  LAST_WRITE=2027-01-02 20:15:15
+  SHA256=82109233d98f343d24ce6ed3174ed7084c6a92ee4887992d273add6d05e0c6e4
+
+ARTIFACT=C:\app-release-exec\cert\SBm55_blink_he.bin_0x9057d520.crt
+  SIZE=868
+  LAST_WRITE=2026-08-06 03:34:50
+  SHA256=e48d01b935567100e514b09ab95ac11f3e9fac302d11b00a5c2ece3c449a1ba5
+
+ARTIFACT=C:\app-release-exec\cert\SBm55_stub_he.bin_0x9057edd0.crt
+  SIZE=868
+  LAST_WRITE=2026-11-17 21:13:26
+  SHA256=90fd039a14f3a7e81c1b1efdf47121012e18ed7efa572ca18517161fdc302a55
+
+ARTIFACT=C:\app-release-exec\cert\SBm55_stub_hp.bin_0x9057d250.crt
+  SIZE=868
+  LAST_WRITE=2026-11-17 21:13:26
+  SHA256=386457b8d2ab5b479e4c1507ff8db0aa4270ceedd0e52b22e89f0ae08bef839d
+
+ARTIFACT=C:\app-release-exec\cert\SBserver.bin_0x901c5b30.crt
+  SIZE=868
+  LAST_WRITE=2026-09-24 17:33:16
+  SHA256=15f191f8df42e3193e742d6c70001be8ac740dc99db390ce0e076c36b45c9fee
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x90000000.crt
+  SIZE=868
+  LAST_WRITE=2026-12-27 21:48:02
+  SHA256=21c1c7968cddba69bbb9a7ffa19e8ba07f57fc6f1e38c9147b2509fb3f86482c
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x9015c560.crt
+  SIZE=868
+  LAST_WRITE=2026-10-12 17:36:29
+  SHA256=46987129f266c92f4eccac459a2d968354217723cf8b25fe49cbf4f08ff78f9e
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x90175a30.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 13:56:03
+  SHA256=85bef6f97a614701b34c2af9cf6e3d73426aab338fdbe68b03a24d035a39ffa1
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x90175ab0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-27 09:39:20
+  SHA256=b05e783941748e08ba2cf67891f58323afd4ab03006ced15ae9b7d6670e773d8
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x90199df0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 14:44:55
+  SHA256=43f22f75de0e27ed1835244c1c3d01fa9c8c39f991d952822dad8695dccf936f
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x9019ff70.crt
+  SIZE=868
+  LAST_WRITE=2026-10-12 17:43:01
+  SHA256=22169071a426a169a34e1e6ad06409ef11a39ff4e945c3f80010fc51ca74be6e
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901a02b0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 15:38:42
+  SHA256=4350f5724f33a622923a452bf2b13122d28191deafe5794895df2e6ea1ec6125
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901a04e0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 16:13:01
+  SHA256=24ca96cf9b888b549660f188bf22add30ed830e9d682e594a27fdbb5bba06ba0
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901a0530.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 16:14:50
+  SHA256=ee94c9f3e167f154523af164e818bae19b86db9599b95c35f77f07c89cf4cc9d
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901aca50.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 15:23:40
+  SHA256=113f1ede3dc4839c86ce0a8e7b6dd6ea5851b5749417f4cf2292a306067acc76
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901affe0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-13 11:37:37
+  SHA256=da40184f975b8531dc05dae80f18ea461696c6b2e5364e6b1097bf7da30152bb
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901b46f0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-12 17:44:46
+  SHA256=b69140ddc81f5c17ebbd109cbf7d7c9fa2c78fb79fa9988d4c72f3e85b242eaf
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901b7ef0.crt
+  SIZE=868
+  LAST_WRITE=2026-10-15 11:02:19
+  SHA256=f3d1004d5e2e2aea684d1e9bed1b2224865d1371f456a4c31860f2d365c7b1a5
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901b9020.crt
+  SIZE=868
+  LAST_WRITE=2026-10-13 10:08:38
+  SHA256=b8c02a1b11e8868048c591e198ff74fce5dd3b8e788f20c8ce2fc436dc373a73
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901b9060.crt
+  SIZE=868
+  LAST_WRITE=2026-10-15 11:25:05
+  SHA256=519487d162489f7117153d102628cf1c5959b570ca28410d188a838feb895695
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901b9110.crt
+  SIZE=868
+  LAST_WRITE=2026-10-15 11:31:02
+  SHA256=da63b99b40b6fcdc3e4246fc993d4447a3752e069ffed52be04b829141a0378b
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901bc450.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 14:28:55
+  SHA256=9e8e8b5953d7bda279f14e33040b1f6e27b80703c7afc0b4534cedde500f979c
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901be140.crt
+  SIZE=868
+  LAST_WRITE=2026-10-13 11:41:59
+  SHA256=f599cf17a95c04861eca13bd2f2a8f55966d6a11e4c4e6a268be732ea9235793
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901c5630.crt
+  SIZE=868
+  LAST_WRITE=2026-10-13 13:00:37
+  SHA256=a56a0e3d2633e8f3d63902cda678aa0f51687913c7af6b808b4c5c1e4616e802
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901c5b30.crt
+  SIZE=868
+  LAST_WRITE=2026-10-14 15:44:42
+  SHA256=2fb1f437d1396d05c0ae197697b0209528d6d073bbd882bbecdf5b7f6a4e1a98
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x901c5be0.crt
+  SIZE=868
+  LAST_WRITE=2026-11-16 14:56:03
+  SHA256=1e7bf9e08185ac229aa8baa09ecfeb9c61dc0469234ebdc8aabbb2de6709c9dc
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x90200000.crt
+  SIZE=868
+  LAST_WRITE=2026-12-30 23:03:52
+  SHA256=eedf986613afa986e01feb6474a0aa6f4003f769fcf2fec279e6e1790eabd041
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x9053fd00.crt
+  SIZE=868
+  LAST_WRITE=2026-12-09 14:32:34
+  SHA256=2e3c69374937c02d24cc2ec8f364908b30c6e94aa617be68963c4c4bacdeacc0
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x90578a10.crt
+  SIZE=868
+  LAST_WRITE=2026-11-16 15:38:01
+  SHA256=ede931daed35fe7aed466f5feeb214df057cc4a957e89a8ba5d9bc53c6258ea2
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr.bin_0x90578be0.crt
+  SIZE=868
+  LAST_WRITE=2026-11-16 15:02:59
+  SHA256=c1cd59f76d3acc57e37f33dac11e8b2bcf0597eca67ab4f4e0f599ca4fa7fe51
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr-he.bin_0x90000000.crt
+  SIZE=868
+  LAST_WRITE=2027-01-02 19:43:14
+  SHA256=4bb3d927defc8acbd5bb78ee2d79c19a5a27dccaef8c8dc6d091fe2fa6089c02
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr-he-20270102_201508.bin_0x90000000.crt
+  SIZE=868
+  LAST_WRITE=2027-01-02 20:15:15
+  SHA256=4eea6bb2d6fdc1b89b81f719180142fa723d4c1ccfd27225be06d3f66938ad16
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr-hp.bin_0x90200000.crt
+  SIZE=868
+  LAST_WRITE=2027-01-02 19:43:14
+  SHA256=d888e675f67dffbd9100a6fbbea4040e97ac940899f360a1724c920aa25ad476
+
+ARTIFACT=C:\app-release-exec\cert\SBzephyr-hp-20270102_201508.bin_0x90200000.crt
+  SIZE=868
+  LAST_WRITE=2027-01-02 20:15:15
+  SHA256=7999cdb06cacbbece4629cda0812e5cddc51284c054a310f9cb1e916d6abf283
+
+ALTERNATIVE_CERTIFICATE_FILE_COUNT=72
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\OEMSBKey1.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\OEMSBKey2.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBa32_stub_0.bin_0x9057c5d0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config.bin_0x9057ba80.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config.bin_0x9057c9d0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config.bin_0x9057fe40.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9015bab0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90174f80.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90174fe0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90175000.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90175610.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90199340.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9019f4c0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9019f800.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9019fa30.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9019fa80.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901abfa0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901af530.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b3c40.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b7440.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b8570.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b85b0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901b8660.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901bb9a0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901bd690.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901c4b80.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901c5080.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901c5130.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x901ccee0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9053f250.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90577f60.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x90578130.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-b1.bin_0x9057fee0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-e8.bin_0x9057fe00.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-e8.bin_0x9057fe20.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBapp-device-config-e8.bin_0x9057fe40.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBb1_ble_blinky.bin_0x901b46f0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBb1_executouch_sample.bin_0x90199df0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBdemo_pm_M55_HP-20270102_201508.bin_0x90100000.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBm55_blink_he.bin_0x9057d520.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBm55_stub_he.bin_0x9057edd0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBm55_stub_hp.bin_0x9057d250.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBserver.bin_0x901c5b30.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x90000000.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x9015c560.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x90175a30.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x90175ab0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x90199df0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x9019ff70.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901a02b0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901a04e0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901a0530.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901aca50.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901affe0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901b46f0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901b7ef0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901b9020.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901b9060.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901b9110.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901bc450.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901be140.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901c5630.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901c5b30.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x901c5be0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x90200000.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x9053fd00.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x90578a10.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr.bin_0x90578be0.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr-he.bin_0x90000000.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr-he-20270102_201508.bin_0x90000000.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr-hp.bin_0x90200000.crt
+CERTIFICATE_CANDIDATE=C:\app-release-exec\cert\SBzephyr-hp-20270102_201508.bin_0x90200000.crt
+
+[3] SECURE-BOOT CONTENT CERTIFICATE LOGS
+
+SB_LOG=C:\app-release-exec\build\logs\SBContent.log
+SB_LOG_SIZE=618506
+SB_LOG_LAST_WRITE=2027-01-02 20:15:16
+SB_LOG_LINE_COUNT=5384
+SB_LOG_COMPLETION_MATCH_COUNT=6
+  2026-08-05 20:34:49,994 - **** Certificate file creation has been completed successfully ****
+  2026-08-05 20:34:50,260 - **** Certificate file creation has been completed successfully ****
+  2026-08-05 20:34:50,260 - **** Certificate file creation has been completed successfully ****
+  2026-08-05 20:34:50,566 - **** Certificate file creation has been completed successfully ****
+  2026-08-05 20:34:50,566 - **** Certificate file creation has been completed successfully ****
+  2026-08-05 20:34:50,566 - **** Certificate file creation has been completed successfully ****
+
+[4] CURRENT ATOC CONFIGURATION
+E8_CONFIG_FILE_COUNT=6
+CONFIG_CANDIDATE=C:\app-release-exec\build\config\app-cfg-e8-hp-startup-diagnostic_20270102_201508.json
+  LAST_WRITE=2027-01-02 20:15:13
+CONFIG_CANDIDATE=C:\app-release-exec\build\config\app-cfg-e8-four-model-mram-boot.json
+  LAST_WRITE=2027-01-02 19:43:12
+CONFIG_CANDIDATE=C:\app-release-exec\build\config\app-cfg-e8-server-boot-hehp.json
+  LAST_WRITE=2027-01-02 19:36:43
+CONFIG_CANDIDATE=C:\app-release-exec\build\config\app-cfg-e8-server-boot.json
+  LAST_WRITE=2027-01-02 19:08:18
+CONFIG_CANDIDATE=C:\app-release-exec\build\config\app-cfg-e8-server-boot-hp.json
+  LAST_WRITE=2026-11-17 22:21:28
+CONFIG_CANDIDATE=C:\app-release-exec\build\config\app-cfg-e8-server.json
+  LAST_WRITE=2026-11-16 14:55:35
+CONFIG_PATH=C:\app-release-exec\build\config\app-cfg-e8-hp-startup-diagnostic_20270102_201508.json
+
+ENTRY=HE_COORDINATOR
+  BINARY=zephyr-he-20270102_201508.bin
+  MRAM_ADDRESS=0x80000000
+  CPU_ID=M55_HE
+  FLAGS=boot
+  SIGNED=True
+  DISABLED=False
+FOUND: HE_COORDINATOR binary
+  PATH=C:\app-release-exec\build\images\zephyr-he-20270102_201508.bin
+  SIZE=267692
+  LAST_WRITE=2027-01-02 20:15:11
+  SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+
+ENTRY=HP_APP_BL
+  BINARY=demo_pm_M55_HP-20270102_201508.bin
+  MRAM_ADDRESS=0x80100000
+  CPU_ID=M55_HP
+  FLAGS=boot
+  SIGNED=True
+  DISABLED=False
+FOUND: HP_APP_BL binary
+  PATH=C:\app-release-exec\build\images\demo_pm_M55_HP-20270102_201508.bin
+  SIZE=8176
+  LAST_WRITE=2027-01-02 20:15:12
+  SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+
+ENTRY=HP_APP_Z
+  BINARY=zephyr-hp-20270102_201508.bin
+  MRAM_ADDRESS=0x80200000
+  CPU_ID=M55_HP
+  FLAGS=deferred
+  SIGNED=True
+  DISABLED=False
+FOUND: HP_APP_Z binary
+  PATH=C:\app-release-exec\build\images\zephyr-hp-20270102_201508.bin
+  SIZE=675036
+  LAST_WRITE=2027-01-02 20:15:12
+  SHA256=b966603d0cc9157c11b7cfc3bd1a93a1404a9cdfff9d371960e1a97ad8ffa0e9
+  HP_DIAGNOSTIC_BINARY=NO - CURRENTLY ORIGINAL WORK-DEMAND IMAGE
+
+ENTRY=DEVICE
+  BINARY=app-device-config-e8.json
+  SIGNED=True
+  DISABLED=False
+FOUND: DEVICE configuration
+  PATH=C:\app-release-exec\build\images\app-device-config-e8.json
+  SIZE=3705
+  LAST_WRITE=2026-12-30 23:03:51
+  SHA256=21e7a16b67882ae544442613a855c3f4b6d453baff314d237c0f9c6cacc1c701
+
+[5] EXISTING ATOC MAP AND PACKAGE
+ATOC_MAP_CANDIDATE_COUNT=0
+
+CURRENT_PACKAGE_SIZE=10752
+CURRENT_PACKAGE_SHA256=a6952e5aaa79d1df6520e72c2e1346034363fb5e2b808d307d4814f2c89d3a01
+CURRENT_PACKAGE_LAST_WRITE=2027-01-02 20:15:16
+
+============================================================
+AUDIT_RESULT=SIGNING_INPUTS_NEED_REVIEW
+ISSUE_COUNT=1
+EXPECTED_PACKAGE_CRT=C:\app-release-exec\build\AppTocPackage.bin.crt
+EXPECTED_PACKAGE_SIGN=C:\app-release-exec\build\AppTocPackage.bin.sign
+CONFIG=C:\app-release-exec\build\config\app-cfg-e8-hp-startup-diagnostic_20270102_201508.json
+APP_GEN_TOC=NOT_INVOKED
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+LOG=C:\app-release-exec\build\logs\e8_atoc_signing_artifact_inventory_20270102_211516.log
+============================================================
+PS C:\app-release-exec> finally {
+    Stop-Transcript | Out-Null
+}
+finally : 無法辨識 'finally' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名稱拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。
+位於 線路:1 字元:1
++ finally {
++ ~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (finally:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+finally : 無法辨識 'finally' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢
+查名稱拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。
+位於 線路:1 字元:1
++ finally {
++ ~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (finally:String) [], CommandNotFoundE
+   xception
+    + FullyQualifiedErrorId : CommandNotFoundException
+

@@ -1,0 +1,190 @@
+﻿[2027-01-02 22:58:27] ============================================================
+[2027-01-02 22:58:27] E8 DIAGNOSTIC ATOC PROGRAMMING
+[2027-01-02 22:58:27] Source toolkit : C:\app-release-exec
+[2027-01-02 22:58:27] Clean toolkit  : C:\app-release-exec-1.112.00-clean
+[2027-01-02 22:58:27] SE-UART        : COM3
+[2027-01-02 22:58:27] Log            : C:\app-release-exec-1.112.00-clean\build\logs\e8_diagnostic_atoc_programming_20270102_225821.log
+[2027-01-02 22:58:27] Target writes  : ENABLED
+[2027-01-02 22:58:27] Erase options  : DISABLED
+[2027-01-02 22:58:27] OSPI options   : DISABLED
+[2027-01-02 22:58:27] ============================================================
+[2027-01-02 22:58:27] 
+[2027-01-02 22:58:27] --- 1. TOOLKIT DIRECTORY CHECK ---
+[2027-01-02 22:58:27] [PASS] Directory: C:\app-release-exec
+[2027-01-02 22:58:27] [PASS] Directory: C:\app-release-exec-1.112.00-clean
+[2027-01-02 22:58:27] OLD_APP_GEN_TOC_SHA256=bc403f6d30fc5cc0ea4f8f6ddf966323a5e0b4f4bbcf0ade41a7e04bf47a3761
+[2027-01-02 22:58:27] NEW_APP_GEN_TOC_SHA256=bc403f6d30fc5cc0ea4f8f6ddf966323a5e0b4f4bbcf0ade41a7e04bf47a3761
+[2027-01-02 22:58:27] [PASS] Both toolkits use the same app-gen-toc executable.
+[2027-01-02 22:58:27] 
+[2027-01-02 22:58:27] --- 2. NEW WRITER VERSION AND HELP ---
+[2027-01-02 22:58:27] RUN: C:\app-release-exec-1.112.00-clean\app-write-mram.exe -V
+[2027-01-02 22:58:27] CWD: C:\app-release-exec-1.112.00-clean
+[2027-01-02 22:58:29] WRITER_VERSION EXIT_CODE=0
+[2027-01-02 22:58:29] WRITER_VERSION : 0.26.000
+[2027-01-02 22:58:29] [PASS] app-write-mram version 0.26.000
+[2027-01-02 22:58:29] RUN: C:\app-release-exec-1.112.00-clean\app-write-mram.exe -h
+[2027-01-02 22:58:29] CWD: C:\app-release-exec-1.112.00-clean
+[2027-01-02 22:58:30] WRITER_HELP EXIT_CODE=0
+[2027-01-02 22:58:30] WRITER_HELP : usage: app-write-mram.exe [-h] [-b BAUDRATE] [-c COMPORT] [-d] [-e ERASE] [-f]
+[2027-01-02 22:58:30] WRITER_HELP :                           [-F] [-i IMAGES] [-a] [-S] [-s] [-p] [-nr] [-V] [-v]
+[2027-01-02 22:58:30] WRITER_HELP : NVM Burner for Application TOC Package
+[2027-01-02 22:58:30] WRITER_HELP : optional arguments:
+[2027-01-02 22:58:30] WRITER_HELP :   -h, --help            show this help message and exit
+[2027-01-02 22:58:30] WRITER_HELP :   -b BAUDRATE, --baudrate BAUDRATE
+[2027-01-02 22:58:30] WRITER_HELP :                         serial port baud rate
+[2027-01-02 22:58:30] WRITER_HELP :   -c COMPORT, --comport COMPORT
+[2027-01-02 22:58:30] WRITER_HELP :                         Specify COM port
+[2027-01-02 22:58:30] WRITER_HELP :   -d, --discover        COM port discovery
+[2027-01-02 22:58:30] WRITER_HELP :   -e ERASE, --erase ERASE
+[2027-01-02 22:58:30] WRITER_HELP :                         ERASE [APP | <start address> <size> [<pattern>] ]
+[2027-01-02 22:58:30] WRITER_HELP :   -f, --full_ospi_erase
+[2027-01-02 22:58:30] WRITER_HELP :                         Full Erase OSPI memory
+[2027-01-02 22:58:30] WRITER_HELP :   -F, --full_ospi_erase_no_write
+[2027-01-02 22:58:30] WRITER_HELP :                         Full Erase OSPI memory without writing to MRAM
+[2027-01-02 22:58:30] WRITER_HELP :   -i IMAGES, --images IMAGES
+[2027-01-02 22:58:30] WRITER_HELP :                         images list to burn into NVM ("/path/image1.bin
+[2027-01-02 22:58:30] WRITER_HELP :                         0x80001000 /path/image2.bin 0x80003000")
+[2027-01-02 22:58:30] WRITER_HELP :   -a, --auth_image      authenticate the image by sending its signature file
+[2027-01-02 22:58:30] WRITER_HELP :   -S, --skip            write ATOC only - skip user managed images
+[2027-01-02 22:58:30] WRITER_HELP :   -s, --switch          dynamic baud rate switch toggle, default=on
+[2027-01-02 22:58:30] WRITER_HELP :   -p, --pad             pad the binary if size is not multiple of 16
+[2027-01-02 22:58:30] WRITER_HELP :   -nr, --no_reset       do not reset target before operation
+[2027-01-02 22:58:30] WRITER_HELP :   -V, --version         Display Version Number
+[2027-01-02 22:58:30] WRITER_HELP :   -v, --verbose         verbosity mode
+[2027-01-02 22:58:30] [PASS] COM3, padding, and separate erase options confirmed.
+[2027-01-02 22:58:30] 
+[2027-01-02 22:58:30] --- 3. DEFINE PACKAGE FILES ---
+[2027-01-02 22:58:30] [PASS] All 16 source artifacts exist.
+[2027-01-02 22:58:30] 
+[2027-01-02 22:58:30] --- 4. PRESERVE EXISTING CLEAN-TOOLKIT FILES ---
+[2027-01-02 22:58:30] [BACKUP] Existing file: build\AppTocPackage.bin
+[2027-01-02 22:58:30] [BACKUP] Existing file: build\AppTocPackage.bin.sign
+[2027-01-02 22:58:31] [BACKUP] Existing file: build\app-package-map.txt
+[2027-01-02 22:58:31] 
+[2027-01-02 22:58:31] --- 5. STAGE VERIFIED PACKAGE AND IMAGES ---
+[2027-01-02 22:58:31] [PASS] Staged: build\AppTocPackage.bin ; SHA256=f09723a1855914bf27d2fcf0da8a4da44ee25367e5b6c9a2b35be47f8fa14c43
+[2027-01-02 22:58:31] [PASS] Staged: build\AppTocPackage.bin.sign ; SHA256=ba2ca73a92ba5d29d4f9e71e6b3f839717a30937e6ba1ce66b5e8ab5187ed374
+[2027-01-02 22:58:31] [PASS] Staged: build\app-package-map.txt ; SHA256=55b673b2e823b3ca7785172097c83e2dfd4f2198cd0b44cef11a79877f7ebdd2
+[2027-01-02 22:58:31] [PASS] Staged: build\config\app-cfg-e8-hp-startup-diagnostic_20270102_213744.json ; SHA256=65130ad8a849e37f5db2cc0a38472dd15b290a4b24dcdcaa8f7944dcdf2f36ec
+[2027-01-02 22:58:31] [PASS] Staged: build\images\zephyr-he-20270102_201508.bin ; SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+[2027-01-02 22:58:31] [PASS] Staged: build\images\zephyr-he-20270102_201508.bin.sign ; SHA256=db12a50a7858c620bb0a31141967de3e41cf5fece91391377d6cb02ac8f2c58c
+[2027-01-02 22:58:31] [PASS] Staged: build\images\demo_pm_M55_HP-20270102_201508.bin ; SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+[2027-01-02 22:58:31] [PASS] Staged: build\images\demo_pm_M55_HP-20270102_201508.bin.sign ; SHA256=55009d10c987e476fea87f57ffa9d423c8637baf03bbd7b93794ef7abd24fe4b
+[2027-01-02 22:58:31] [PASS] Staged: build\images\zephyr-hp-startup-diagnostic-20270102_210711.bin ; SHA256=cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e
+[2027-01-02 22:58:31] [PASS] Staged: build\images\zephyr-hp-startup-diagnostic-20270102_210711.bin.sign ; SHA256=b70f62014f3b8ec770c3f78dceb578c33a9e88c75c5c8a1b1b7502c2963337d9
+[2027-01-02 22:58:31] [PASS] Staged: build\images\app-device-config-e8.bin ; SHA256=bb18dc242001d545175cd27c9c3faca55a859e9ac632ef39d9364b2b20af40f2
+[2027-01-02 22:58:31] [PASS] Staged: build\images\app-device-config-e8.json ; SHA256=21e7a16b67882ae544442613a855c3f4b6d453baff314d237c0f9c6cacc1c701
+[2027-01-02 22:58:31] [PASS] Staged: cert\SBapp-device-config-e8.bin_0x9057fe00.crt ; SHA256=27e126f7df719839c52fe9d24ac4e59d78fd2530509e036651cd9c76f87578a5
+[2027-01-02 22:58:31] [PASS] Staged: cert\SBdemo_pm_M55_HP-20270102_201508.bin_0x90100000.crt ; SHA256=69247d2a45bbb660e1c76419c020131f9ea8c65b5d51f9c6183a4eb961922c17
+[2027-01-02 22:58:31] [PASS] Staged: cert\SBzephyr-he-20270102_201508.bin_0x90000000.crt ; SHA256=84f7f6a5b292f1ff91ccd10482bb5d67fda5b991fe6e76b911d6f599da11ed03
+[2027-01-02 22:58:31] [PASS] Staged: cert\SBzephyr-hp-startup-diagnostic-20270102_210711.bin_0x90200000.crt ; SHA256=4f27bb36c48ebcccd98a57a8ad47403e3a6726b502bfd5200ddba2632342723c
+[2027-01-02 22:58:31] 
+[2027-01-02 22:58:31] --- 6. VERIFY STAGED PACKAGE AND FIRMWARE ---
+[2027-01-02 22:58:31] [PASS] ATOC package : size=10752, SHA256=f09723a1855914bf27d2fcf0da8a4da44ee25367e5b6c9a2b35be47f8fa14c43
+[2027-01-02 22:58:31] [PASS] ATOC package signature : size=2560, SHA256=ba2ca73a92ba5d29d4f9e71e6b3f839717a30937e6ba1ce66b5e8ab5187ed374
+[2027-01-02 22:58:31] [PASS] ATOC package map : size=1493, SHA256=55b673b2e823b3ca7785172097c83e2dfd4f2198cd0b44cef11a79877f7ebdd2
+[2027-01-02 22:58:31] [PASS] HE coordinator : size=267692, SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+[2027-01-02 22:58:31] [PASS] HP first-stage loader : size=8176, SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+[2027-01-02 22:58:31] [PASS] HP startup diagnostic : size=675688, SHA256=cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e
+[2027-01-02 22:58:31] 
+[2027-01-02 22:58:31] --- 7. VERIFY MEMORY MAP ---
+[2027-01-02 22:58:31] [PASS] Three firmware placements match expected addresses.
+[2027-01-02 22:58:31] [PASS] No OSPI address in the map.
+[2027-01-02 22:58:31] [PASS] Package occupies 0x8057D600 to 0x80580000 exclusive.
+[2027-01-02 22:58:31] 
+[2027-01-02 22:58:31] --- 8. CREATE PRE-PADDING BACKUP ---
+[2027-01-02 22:58:31] [PASS] Complete pre-padding backup: C:\app-release-exec-1.112.00-clean\e8_atoc_prepad_backup_20270102_225821
+[2027-01-02 22:58:31] 
+[2027-01-02 22:58:31] --- 9. RECONFIRM E8 AND DM LIFECYCLE ---
+[2027-01-02 22:58:31] RUN: C:\app-release-exec\maintenance.exe -c COM3 -opt getrevision
+[2027-01-02 22:58:31] CWD: C:\app-release-exec
+[2027-01-02 22:58:36] PREWRITE_GETREVISION EXIT_CODE=0
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : [INFO] COM3 open Serial port success
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : [INFO] baud rate 57600
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : [INFO] Connecting to target...Device connected
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  Source		=  SERAM
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  Version	=  0x02A1
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  ALIF_PN	=  AE822FA0E5597LS0
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  HBK0		=  1EED607490C56D207168FA63DBB51CED
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  HBK1		=  00000000000000000000000000000000
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  HBK_FW		=  0000000000000000000000000000000000000000
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  Wounding	=  0x1
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	DFT    Disable
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  DCU		=  0x0
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  MfgData	=  050001230000040E00000223000000000000118038A8BAA40000008C00000080
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	** Offset 0x154
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ Valid Data     [31:31] = 1	(0x1)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ BOR Abort      [30:30] = 0	(0x0)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ Temp Sensor    [29:24] = 0	(0x00)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ ADC VREF       [23:16] = 17	(0x11)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ ADC24 Offset   [15:0 ] = 0	(0x0000)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	** Offset 0x158
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ AON LDO        [31:28] = 10	(0xA)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ RET LDO        [27:24] = 4	(0x4)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ PMU BG         [23:20] = 11	(0xB)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ PERIPH BG      [19:16] = 10	(0xA)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ AON BG<4:1>    [15:12] = 10	(0xA)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ AON BG<0>      [11:11] = 1	(0x1)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ AON BG (full)  [15:11] = 21	(0x15)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ Reserved       [10: 8] = 0	(0x0)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ DCDC Pre-trim  [ 7: 0] = 56	(0x38)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	** Offset 0x15C
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ HFRC 76.8MHz   [31:26] = 35	(0x23)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ ADC120 Offset  [25:16] = 0	(0x000)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ LFRC 32.7kHz   [15:10] = 0	(0x00)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ ADC121 Offset  [ 9: 0] = 0	(0x000)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	** Offset 0x160
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ DCDC Post-trim [31:26] = 32	(0x20)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ ADC122 Offset  [25:16] = 0	(0x000)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ DAC1 Offset    [15: 8] = 0	(0x00)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 		+ DAC2 Offset    [ 7: 0] = 0	(0x00)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ x-loc    35
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ y-loc    1
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ Fab      UAS Global
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ Wafer ID 0
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ Year#    2025
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ Week#    14
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ Lot#     4
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ EUI-48 extension: 8C-10-0E
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ EUI-64 extension: 46-04-01-4E-04
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	+ Device ID64:      46-04-01-4E-04-78-59-94
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  LCS		=  0x1 (DM)
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  SES Alt Load	=  00000000
+[2027-01-02 22:58:36] PREWRITE_GETREVISION : 	Loading options      : 0x0 MRAM Only
+[2027-01-02 22:58:36] PREWRITE_GETREVISION :  SES Ext Conf	=  000000000000000000000000000000
+[2027-01-02 22:58:36] [PASS] Correct E8 target connected on COM3.
+[2027-01-02 22:58:36] [PASS] LCS = 0x1 (DM).
+[2027-01-02 22:58:36] 
+[2027-01-02 22:58:36] ============================================================
+[2027-01-02 22:58:36] STARTING ONE APPLICATION MRAM PROGRAMMING OPERATION
+[2027-01-02 22:58:36] ============================================================
+[2027-01-02 22:58:36] Exact command: app-write-mram.exe -c COM3 -p
+[2027-01-02 22:58:36] Working directory: clean toolkit root
+[2027-01-02 22:58:36] Package: C:\app-release-exec-1.112.00-clean\build\AppTocPackage.bin
+[2027-01-02 22:58:36] Image/map source: C:\app-release-exec-1.112.00-clean\build
+[2027-01-02 22:58:36] Padding: ENABLED on staged copies only
+[2027-01-02 22:58:36] Authentication option -a: NOT USED (target is DM)
+[2027-01-02 22:58:36] Erase option -e: NOT USED
+[2027-01-02 22:58:36] Full OSPI erase -f: NOT USED
+[2027-01-02 22:58:36] Full OSPI erase no-write -F: NOT USED
+[2027-01-02 22:58:36] Skip images -S: NOT USED
+[2027-01-02 22:58:36] No reset -nr: NOT USED
+[2027-01-02 22:58:36] ============================================================
+[2027-01-02 22:58:36] RUN: C:\app-release-exec-1.112.00-clean\app-write-mram.exe -c COM3 -p
+[2027-01-02 22:58:36] CWD: C:\app-release-exec-1.112.00-clean
+[2027-01-02 22:58:38] APP_WRITE_MRAM EXIT_CODE=0
+[2027-01-02 22:58:38] APP_WRITE_MRAM : Writing MRAM with parameters:
+[2027-01-02 22:58:38] APP_WRITE_MRAM : Device Part# E8 (AE822FA0E5597LS0) - 5.5 MRAM / 9.75 SRAM - Rev: A1
+[2027-01-02 22:58:38] APP_WRITE_MRAM : - Available MRAM: 5,767,168 bytes
+[2027-01-02 22:58:38] APP_WRITE_MRAM : [INFO] Burning: ../build/AppTocPackage.bin 0x8057bfd0
+[2027-01-02 22:58:38] APP_WRITE_MRAM : [INFO] baud rate 57600
+[2027-01-02 22:58:38] APP_WRITE_MRAM : [INFO] dynamic baud rate change  Enabled
+[2027-01-02 22:58:38] APP_WRITE_MRAM : COM ports detected = 3
+[2027-01-02 22:58:38] APP_WRITE_MRAM : -> COM3
+[2027-01-02 22:58:38] APP_WRITE_MRAM : -> COM9
+[2027-01-02 22:58:38] APP_WRITE_MRAM : -> COM10
+[2027-01-02 22:58:38] APP_WRITE_MRAM : Enter port name: Operation cancelled by the user!
+[2027-01-02 22:58:38] [STOP] Writer did not report Done. Transfer status requires manual review.
+[2027-01-02 22:58:38] [FATAL] Writer did not report Done. Transfer status requires manual review.
+[2027-01-02 22:58:38] WARNING: Programming may have started. Do not retry automatically.
+[2027-01-02 22:58:38] NO AUTOMATIC ERASE OR RECOVERY OPERATION WILL BE ATTEMPTED.

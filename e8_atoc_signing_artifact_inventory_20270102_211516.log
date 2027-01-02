@@ -1055,3 +1055,3424 @@ finally : 無法辨識 'finally' 詞彙是否為 Cmdlet、函數、指令檔或�
    xception
     + FullyQualifiedErrorId : CommandNotFoundException
 
+PS C:\app-release-exec> $ErrorActionPreference = "Stop"
+PS C:\app-release-exec> & {
+    $Root = "C:\app-release-exec"
+    $BuildDir = Join-Path $Root "build"
+    $ImageDir = Join-Path $BuildDir "images"
+    $ConfigDir = Join-Path $BuildDir "config"
+    $LogDir = Join-Path $BuildDir "logs"
+    $CertDir = Join-Path $Root "cert"
+
+    $RemoteHost = "user@user-Swift-SFL14-52M"
+    $RemoteBin = "/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin"
+    $RemoteDts = "/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts"
+
+    $HpImageName = "zephyr-hp-startup-diagnostic-20270102_210711.bin"
+    $HpPath = Join-Path $ImageDir $HpImageName
+    $DtsPath = Join-Path $ImageDir "zephyr-hp-startup-diagnostic-20270102_210711.dts"
+
+    $ExpectedHpSize = 675688
+    $ExpectedHpSha = "cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e"
+
+    $HeName = "zephyr-he-20270102_201508.bin"
+    $LoaderName = "demo_pm_M55_HP-20270102_201508.bin"
+    $OldHpName = "zephyr-hp-20270102_201508.bin"
+
+    $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $LogPath = Join-Path $LogDir "e8_hp_diagnostic_atoc_regeneration_$Stamp.log"
+    $BackupDir = Join-Path $BuildDir "previous_atoc_diag_regen_$Stamp"
+
+    $GenToc = Join-Path $Root "app-gen-toc.exe"
+    $PackagePath = Join-Path $BuildDir "AppTocPackage.bin"
+    $PackageCert = "$PackagePath.crt"
+    $PackageSign = "$PackagePath.sign"
+    $MapPath = Join-Path $BuildDir "app-package-map.txt"
+
+    $NewConfigName = "app-cfg-e8-hp-startup-diagnostic_$Stamp.json"
+    $NewConfigPath = Join-Path $ConfigDir $NewConfigName
+
+    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+    Start-Transcript -Path $LogPath -Force | Out-Null
+
+    $Result = "STOP"
+
+    try {
+        Write-Host "============================================================"
+        Write-Host "E8 HP STARTUP DIAGNOSTIC - ATOC REGENERATION"
+        Write-Host "TIME=$Stamp"
+        Write-Host "LOCAL PACKAGE GENERATION ONLY"
+        Write-Host "NO TARGET CONNECTION - NO MRAM - NO ERASE - NO OSPI"
+        Write-Host "============================================================"
+
+        # ----------------------------------------------------
+        # 1. Confirm required tools and existing image inputs
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[1] CHECKING SETOOLS AND EXISTING IMAGES"
+
+        if (-not (Test-Path -LiteralPath $GenToc -PathType Leaf)) {
+            throw "app-gen-toc.exe missing: $GenToc"
+        }
+
+        foreach ($Name in @($HeName, $LoaderName, $OldHpName, "app-device-config-e8.json")) {
+            $Path = Join-Path $ImageDir $Name
+            if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+                throw "Existing image/config missing: $Path"
+            }
+        }
+
+        function Assert-Image {
+            param(
+                [string]$Path,
+                [long]$Size,
+                [string]$Sha,
+                [string]$Label
+            )
+
+            if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+                throw "Missing $Label`: $Path"
+            }
+
+            $Item = Get-Item -LiteralPath $Path
+            $ActualSha = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+
+            Write-Host "$Label SIZE=$($Item.Length)"
+            Write-Host "$Label SHA256=$ActualSha"
+
+            if ($Item.Length -ne $Size -or $ActualSha -ne $Sha) {
+                throw "$Label size or SHA256 mismatch."
+            }
+        }
+
+        Assert-Image `
+            (Join-Path $ImageDir $HeName) `
+            267692 `
+            "e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375" `
+            "HE_COORDINATOR"
+
+        Assert-Image `
+            (Join-Path $ImageDir $LoaderName) `
+            8176 `
+            "0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e" `
+            "HP_FIRST_STAGE_LOADER"
+
+        Assert-Image `
+            (Join-Path $ImageDir $OldHpName) `
+            675036 `
+            "b966603d0cc9157c11b7cfc3bd1a93a1404a9cdfff9d371960e1a97ad8ffa0e9" `
+            "ORIGINAL_HP_IMAGE"
+
+        # ----------------------------------------------------
+        # 2. Back up current generated package and certificates
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[2] BACKING UP EXISTING ATOC OUTPUTS"
+
+        New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
+
+        foreach ($Path in @(
+            $PackagePath,
+            $PackageCert,
+            $PackageSign,
+            $MapPath
+        )) {
+            if (Test-Path -LiteralPath $Path -PathType Leaf) {
+                Copy-Item -LiteralPath $Path -Destination $BackupDir -Force
+                Write-Host "BACKUP: $Path"
+            }
+        }
+
+        $OldConfig = Join-Path $ConfigDir "app-cfg-e8-hp-startup-diagnostic_20270102_201508.json"
+        if (Test-Path -LiteralPath $OldConfig -PathType Leaf) {
+            Copy-Item -LiteralPath $OldConfig -Destination $BackupDir -Force
+        }
+
+        if (Test-Path -LiteralPath $CertDir -PathType Container) {
+            $CertBackup = Join-Path $BackupDir "cert"
+            New-Item -ItemType Directory -Force -Path $CertBackup | Out-Null
+
+            Get-ChildItem -LiteralPath $CertDir -File -Filter "*.crt" |
+                Copy-Item -Destination $CertBackup -Force
+
+            Write-Host "BACKED_UP_CERTIFICATE_FILES=$((Get-ChildItem -LiteralPath $CertBackup -File).Count)"
+        }
+
+        $SbLog = Join-Path $LogDir "SBContent.log"
+        if (Test-Path -LiteralPath $SbLog -PathType Leaf) {
+            Copy-Item -LiteralPath $SbLog -Destination $BackupDir -Force
+        }
+
+        Write-Host "BACKUP_DIR=$BackupDir"
+
+        # ----------------------------------------------------
+        # 3. Stage diagnostic firmware and Devicetree via SCP
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[3] STAGING NEW HP DIAGNOSTIC IMAGE"
+
+        if (-not (Get-Command scp.exe -ErrorAction SilentlyContinue)) {
+            throw "scp.exe is not available."
+        }
+
+        & scp.exe "${RemoteHost}:$RemoteBin" $HpPath
+        $ScpBinExit = $LASTEXITCODE
+
+        if ($ScpBinExit -ne 0) {
+            throw "SCP failed for diagnostic firmware. Exit=$ScpBinExit"
+        }
+
+        & scp.exe "${RemoteHost}:$RemoteDts" $DtsPath
+        $ScpDtsExit = $LASTEXITCODE
+
+        if ($ScpDtsExit -ne 0) {
+            throw "SCP failed for diagnostic Devicetree. Exit=$ScpDtsExit"
+        }
+
+        Assert-Image $HpPath $ExpectedHpSize $ExpectedHpSha "HP_DIAGNOSTIC_IMAGE"
+
+        Write-Host "HP_DIAGNOSTIC_IMAGE=$HpPath"
+        Write-Host "HP_DIAGNOSTIC_DTS=$DtsPath"
+
+        # ----------------------------------------------------
+        # 4. Verify diagnostic Devicetree
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[4] VERIFYING DIAGNOSTIC DEVICETREE"
+
+        if (-not (Test-Path -LiteralPath $DtsPath -PathType Leaf)) {
+            throw "Diagnostic Devicetree missing."
+        }
+
+        $Dts = Get-Content -LiteralPath $DtsPath -Raw
+
+        if ($Dts -notmatch '(?i)zephyr,sram\s*=\s*&sram0') {
+            throw "Diagnostic DTS does not select SRAM0."
+        }
+
+        if ($Dts -notmatch '(?i)zephyr,cortex-m-idle-timer\s*=\s*&rtc0') {
+            throw "Diagnostic DTS does not select RTC0."
+        }
+
+        if ($Dts -notmatch '(?i)vtor-address\s*=\s*<\s*0x0*80100000\s*>') {
+            throw "Diagnostic DTS does not preserve HP loader VTOR address 0x80100000."
+        }
+
+        Write-Host "PASS: HP application RAM = SRAM0"
+        Write-Host "PASS: HP idle timer = RTC0"
+        Write-Host "PASS: HP loader VTOR = 0x80100000"
+
+        # ----------------------------------------------------
+        # 5. Create a new ATOC JSON, preserving HE and loader
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[5] CREATING NEW DIAGNOSTIC ATOC CONFIGURATION"
+
+        $ConfigObject = [ordered]@{
+            DEVICE = [ordered]@{
+                disabled = $false
+                binary = "app-device-config-e8.json"
+                version = "0.5.00"
+                signed = $true
+            }
+
+            HP_APP_BL = [ordered]@{
+                disabled = $false
+                binary = $LoaderName
+                version = "1.0.0"
+                signed = $true
+                mramAddress = "0x80100000"
+                cpu_id = "M55_HP"
+                flags = @("boot")
+            }
+
+            HP_APP_Z = [ordered]@{
+                disabled = $false
+                binary = $HpImageName
+                version = "1.0.0"
+                signed = $true
+                mramAddress = "0x80200000"
+                cpu_id = "M55_HP"
+                flags = @("deferred")
+            }
+
+            HE_COORDINATOR = [ordered]@{
+                disabled = $false
+                binary = $HeName
+                version = "1.0.0"
+                signed = $true
+                mramAddress = "0x80000000"
+                cpu_id = "M55_HE"
+                flags = @("boot")
+            }
+        }
+
+        $Json = $ConfigObject | ConvertTo-Json -Depth 8
+        $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+        [System.IO.File]::WriteAllText($NewConfigPath, $Json, $Utf8NoBom)
+
+        $Config = Get-Content -LiteralPath $NewConfigPath -Raw | ConvertFrom-Json
+
+        if ($Config.HP_APP_Z.binary -cne $HpImageName) {
+            throw "HP_APP_Z does not reference the new diagnostic image."
+        }
+
+        if ($Config.HP_APP_Z.mramAddress -cne "0x80200000" -or
+            $Config.HP_APP_Z.cpu_id -cne "M55_HP" -or
+            $Config.HP_APP_Z.flags[0] -cne "deferred") {
+            throw "HP_APP_Z ATOC attributes are incorrect."
+        }
+
+        if ($Config.HP_APP_BL.binary -cne $LoaderName -or
+            $Config.HE_COORDINATOR.binary -cne $HeName) {
+            throw "HE or HP loader image reference changed unexpectedly."
+        }
+
+        Write-Host "PASS: HP_APP_Z -> $HpImageName"
+        Write-Host "PASS: HP_APP_Z -> 0x80200000 / M55_HP / deferred"
+        Write-Host "PASS: HE coordinator and HP first-stage loader preserved"
+        Write-Host "CONFIG=$NewConfigPath"
+
+        # ----------------------------------------------------
+        # 6. Run app-gen-toc locally (no target connection)
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[6] RUNNING APP-GEN-TOC"
+
+        $GenerationStarted = Get-Date
+
+        Push-Location $Root
+        & $GenToc -f "build/config/$NewConfigName"
+        $GenExitCode = $LASTEXITCODE
+        Pop-Location
+
+        Write-Host "APP_GEN_TOC_EXIT_CODE=$GenExitCode"
+
+        if ($GenExitCode -ne 0) {
+            throw "app-gen-toc returned exit code $GenExitCode."
+        }
+
+        # ----------------------------------------------------
+        # 7. Require all three package outputs to be new
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[7] VERIFYING PACKAGE, CERTIFICATE AND SIGNATURE"
+
+        foreach ($Path in @($PackagePath, $PackageCert, $PackageSign, $MapPath)) {
+            if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+                throw "Expected app-gen-toc output is missing: $Path"
+            }
+
+            $Item = Get-Item -LiteralPath $Path
+            Write-Host "OUTPUT=$($Item.FullName)"
+            Write-Host "SIZE=$($Item.Length)"
+            Write-Host "LAST_WRITE=$($Item.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+
+            if ($Item.LastWriteTime -lt $GenerationStarted.AddSeconds(-2)) {
+                throw "Output appears older than this generation run: $Path"
+            }
+
+            if ($Item.Length -le 0) {
+                throw "Output file is empty: $Path"
+            }
+
+            Write-Host "PASS: Fresh non-empty output"
+        }
+
+        $PackageSize = (Get-Item -LiteralPath $PackagePath).Length
+        $PackageSha = (Get-FileHash -LiteralPath $PackagePath -Algorithm SHA256).Hash.ToLowerInvariant()
+        $CertSha = (Get-FileHash -LiteralPath $PackageCert -Algorithm SHA256).Hash.ToLowerInvariant()
+        $SignSha = (Get-FileHash -LiteralPath $PackageSign -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        Write-Host "PACKAGE_SIZE=$PackageSize"
+        Write-Host "PACKAGE_SHA256=$PackageSha"
+        Write-Host "PACKAGE_CRT_SIZE=$((Get-Item -LiteralPath $PackageCert).Length)"
+        Write-Host "PACKAGE_CRT_SHA256=$CertSha"
+        Write-Host "PACKAGE_SIGN_SIZE=$((Get-Item -LiteralPath $PackageSign).Length)"
+        Write-Host "PACKAGE_SIGN_SHA256=$SignSha"
+
+        # ----------------------------------------------------
+        # 8. Validate the new image certificate
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[8] VERIFYING NEW HP IMAGE CERTIFICATE"
+
+        $HpCertName = "SB${HpImageName}_0x90200000.crt"
+        $HpCertPath = Join-Path $CertDir $HpCertName
+
+        if (-not (Test-Path -LiteralPath $HpCertPath -PathType Leaf)) {
+            throw "New HP image secure-boot certificate missing: $HpCertPath"
+        }
+
+        $HpCertItem = Get-Item -LiteralPath $HpCertPath
+
+        if ($HpCertItem.Length -le 0 -or
+            $HpCertItem.LastWriteTime -lt $GenerationStarted.AddSeconds(-2)) {
+            throw "New HP image certificate is empty or stale."
+        }
+
+        Write-Host "PASS: $HpCertPath"
+        Write-Host "HP_IMAGE_CERT_SIZE=$($HpCertItem.Length)"
+        Write-Host "HP_IMAGE_CERT_SHA256=$((Get-FileHash -LiteralPath $HpCertPath -Algorithm SHA256).Hash.ToLowerInvariant())"
+
+        # ----------------------------------------------------
+        # 9. Validate the app-package-map.txt image rows
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[9] VERIFYING APP-PACKAGE-MAP.TXT"
+
+        $MapText = Get-Content -LiteralPath $MapPath -Raw
+        $MapLines = $MapText -split "\r?\n"
+
+        $Rows = @(
+            foreach ($Line in $MapLines) {
+                if ($Line -match '^\s*(0x[0-9a-fA-F]{8})\s+(0x[0-9a-fA-F]+)\s+(\d+)\s+signed\s+(.+?)\s*$') {
+                    [PSCustomObject]@{
+                        Address = $Matches[1]
+                        HexSize = $Matches[2]
+                        Size = [long]$Matches[3]
+                        Name = $Matches[4]
+                    }
+                }
+            }
+        )
+
+        if ($Rows.Count -ne 3) {
+            throw "Expected exactly 3 signed MRAM image rows; found $($Rows.Count)."
+        }
+
+        $ExpectedRows = @(
+            @{ Address = "0x80000000"; Name = $HeName; Size = 267696 },
+            @{ Address = "0x80100000"; Name = $LoaderName; Size = 8176 },
+            @{ Address = "0x80200000"; Name = $HpImageName; Size = 675696 }
+        )
+
+        foreach ($Expected in $ExpectedRows) {
+            $Found = @(
+                $Rows | Where-Object {
+                    $_.Address -ieq $Expected.Address -and
+                    $_.Name -ceq $Expected.Name -and
+                    $_.Size -eq $Expected.Size
+                }
+            )
+
+            if ($Found.Count -ne 1) {
+                throw "Image map mismatch: $($Expected.Address) $($Expected.Name) expected allocation $($Expected.Size)."
+            }
+
+            Write-Host "PASS: $($Expected.Address) -> $($Expected.Name), allocated $($Expected.Size)"
+        }
+
+        # ----------------------------------------------------
+        # 10. Check certificate records and ATOC entries
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[10] VERIFYING CERTIFICATE RECORDS AND TOC ENTRIES"
+
+        $KeyCertCount = ([regex]::Matches($MapText, 'Key1/Key2 Certificates')).Count
+        $SbCertCount = ([regex]::Matches($MapText, 'SB[^ \r\n]+\.crt')).Count
+
+        Write-Host "KEY_CERTIFICATE_RECORDS=$KeyCertCount"
+        Write-Host "SECURE_BOOT_CERTIFICATE_RECORDS=$SbCertCount"
+
+        if ($KeyCertCount -ne 4 -or $SbCertCount -ne 4) {
+            throw "Unexpected certificate records in ATOC map."
+        }
+
+        foreach ($Pattern in @(
+            "APP TOC entry for DEVICE",
+            "APP TOC entry for HP_APP_B",
+            "APP TOC entry for HP_APP_Z",
+            "APP TOC entry for HE_COORD"
+        )) {
+            if ($MapText -notmatch [regex]::Escape($Pattern)) {
+                throw "Missing ATOC record: $Pattern"
+            }
+
+            Write-Host "PASS: $Pattern"
+        }
+
+        # ----------------------------------------------------
+        # 11. Check ATOC package boundary and image overlap
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[11] VERIFYING MRAM PACKAGE BOUNDARY"
+
+        $SizeMatch = [regex]::Match($MapText, 'APP Package total size:\s*(\d+)')
+        $StartMatch = [regex]::Match($MapText, 'APP Package Start Address:\s*(0x[0-9a-fA-F]+)')
+
+        if (-not $SizeMatch.Success -or -not $StartMatch.Success) {
+            throw "Package map is missing total size or start address."
+        }
+
+        [UInt64]$MapSize = [UInt64]::Parse($SizeMatch.Groups[1].Value)
+        [UInt64]$StartAddress = [Convert]::ToUInt64($StartMatch.Groups[1].Value.Substring(2), 16)
+        [UInt64]$EndAddress = $StartAddress + $MapSize
+
+        [UInt64]$AppBase = [Convert]::ToUInt64("80000000", 16)
+        [UInt64]$AppEnd = [Convert]::ToUInt64("80580000", 16)
+
+        if ($MapSize -ne [UInt64]$PackageSize) {
+            throw "Package file size differs from map total size."
+        }
+
+        if ($StartAddress -lt $AppBase -or $EndAddress -gt $AppEnd) {
+            throw "Package exceeds application MRAM range."
+        }
+
+        if ($EndAddress -ne $AppEnd) {
+            throw "Package does not end at the application MRAM boundary."
+        }
+
+        foreach ($Row in $Rows) {
+            [UInt64]$ImageStart = [Convert]::ToUInt64($Row.Address.Substring(2), 16)
+            [UInt64]$ImageEnd = $ImageStart + [UInt64]$Row.Size
+
+            if ($ImageStart -lt $AppBase -or $ImageEnd -gt $StartAddress) {
+                throw "Image overlaps package or lies outside app MRAM: $($Row.Name)"
+            }
+        }
+
+        Write-Host "PASS: PACKAGE_SIZE=$MapSize"
+        Write-Host ("PASS: PACKAGE_RANGE=0x{0:X8} .. 0x{1:X8} (exclusive)" -f $StartAddress, $EndAddress)
+        Write-Host "PASS: All three firmware images fit below the ATOC package."
+
+        # ----------------------------------------------------
+        # 12. Final report and log
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "============================================================"
+        Write-Host "ATOC_GENERATION=PASS"
+        Write-Host "HE_COORDINATOR=UNCHANGED"
+        Write-Host "HP_FIRST_STAGE_LOADER=UNCHANGED"
+        Write-Host "HP_APP_Z=NEW_DIAGNOSTIC_IMAGE"
+        Write-Host "HP_APP_Z_ADDRESS=0x80200000"
+        Write-Host "HP_APP_Z_ALLOCATED_SIZE=675696"
+        Write-Host "PACKAGE_CERTIFICATE=PRESENT"
+        Write-Host "PACKAGE_SIGNATURE=PRESENT"
+        Write-Host "ATOC_MAP=PASS"
+        Write-Host "PACKAGE_BOUNDARY=PASS"
+        Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+        Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+        Write-Host "TARGET_ERASE=NOT_PERFORMED"
+        Write-Host "OSPI1=NOT_TOUCHED"
+        Write-Host "PACKAGE=$PackagePath"
+        Write-Host "PACKAGE_CERT=$PackageCert"
+        Write-Host "PACKAGE_SIGN=$PackageSign"
+        Write-Host "MAP=$MapPath"
+        Write-Host "CONFIG=$NewConfigPath"
+        Write-Host "BACKUP=$BackupDir"
+        Write-Host "LOG=$LogPath"
+        Write-Host "============================================================"
+
+        $Result = "PASS"
+    }
+    catch {
+        Write-Host ""
+        Write-Host "ATOC_GENERATION=STOP"
+        Write-Host "ERROR=$($_.Exception.Message)"
+        Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+        Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+        Write-Host "TARGET_ERASE=NOT_PERFORMED"
+        Write-Host "OSPI1=NOT_TOUCHED"
+        Write-Host "BACKUP=$BackupDir"
+        Write-Host "LOG=$LogPath"
+    }
+
+    Write-Host ""
+    Write-Host "FINAL_RESULT=$Result"
+    Write-Host "LOG=$LogPath"
+
+    Stop-Transcript | Out-Null
+}
+============================================================
+E8 HP STARTUP DIAGNOSTIC - ATOC REGENERATION
+TIME=20270102_211841
+LOCAL PACKAGE GENERATION ONLY
+NO TARGET CONNECTION - NO MRAM - NO ERASE - NO OSPI
+============================================================
+
+[1] CHECKING SETOOLS AND EXISTING IMAGES
+HE_COORDINATOR SIZE=267692
+HE_COORDINATOR SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+HP_FIRST_STAGE_LOADER SIZE=8176
+HP_FIRST_STAGE_LOADER SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+ORIGINAL_HP_IMAGE SIZE=675036
+ORIGINAL_HP_IMAGE SHA256=b966603d0cc9157c11b7cfc3bd1a93a1404a9cdfff9d371960e1a97ad8ffa0e9
+
+[2] BACKING UP EXISTING ATOC OUTPUTS
+BACKUP: C:\app-release-exec\build\AppTocPackage.bin
+BACKUP: C:\app-release-exec\build\AppTocPackage.bin.sign
+BACKUP: C:\app-release-exec\build\app-package-map.txt
+BACKED_UP_CERTIFICATE_FILES=72
+BACKUP_DIR=C:\app-release-exec\build\previous_atoc_diag_regen_20270102_211841
+
+[3] STAGING NEW HP DIAGNOSTIC IMAGE
+
+
+ATOC_GENERATION=STOP
+ERROR=SCP failed for diagnostic firmware. Exit=255
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+BACKUP=C:\app-release-exec\build\previous_atoc_diag_regen_20270102_211841
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_atoc_regeneration_20270102_211841.log
+
+FINAL_RESULT=STOP
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_atoc_regeneration_20270102_211841.log
+PS C:\app-release-exec> & {
+    $ErrorActionPreference = "Continue"
+
+    $RemoteHost = "user@user-Swift-SFL14-52M"
+
+    $RemoteBin = "/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin"
+    $RemoteDts = "/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts"
+
+    $ExpectedSha = "cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e"
+    $ExpectedSize = 675688
+
+    $Root = "C:\app-release-exec"
+    $BuildDir = Join-Path $Root "build"
+    $LogDir = Join-Path $BuildDir "logs"
+
+    $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $ProbeDir = Join-Path $BuildDir "scp_probe_$Stamp"
+    $Log = Join-Path $LogDir "e8_hp_diagnostic_scp_recovery_$Stamp.log"
+
+    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+    New-Item -ItemType Directory -Force -Path $ProbeDir | Out-Null
+
+    Start-Transcript -Path $Log -Force | Out-Null
+
+    $Result = "STOP"
+
+    Write-Host "============================================================"
+    Write-Host "HP DIAGNOSTIC IMAGE - SSH/SCP RECOVERY"
+    Write-Host "TIME=$Stamp"
+    Write-Host "NO TARGET CONNECTION - NO FLASH - NO ERASE - NO OSPI"
+    Write-Host "============================================================"
+
+    $SshCommand = Get-Command ssh.exe -ErrorAction SilentlyContinue
+    $ScpCommand = Get-Command scp.exe -ErrorAction SilentlyContinue
+
+    if (-not $SshCommand -or -not $ScpCommand) {
+        Write-Host "ERROR: Windows OpenSSH ssh.exe/scp.exe unavailable."
+    }
+    else {
+        Write-Host "SSH_EXE=$($SshCommand.Source)"
+        Write-Host "SCP_EXE=$($ScpCommand.Source)"
+
+        & $SshCommand.Source -V 2>&1
+        & $ScpCommand.Source -V 2>&1
+
+        Write-Host ""
+        Write-Host "[1] TESTING SSH CONNECTION AND REMOTE FILES"
+
+        $RemoteCheck = "printf 'REMOTE_CONNECTION_OK\n'; test -r '$RemoteBin' && test -r '$RemoteDts' && stat -c '%n %s bytes' '$RemoteBin' '$RemoteDts' && sha256sum '$RemoteBin'"
+
+        & $SshCommand.Source `
+            -v `
+            -o BatchMode=yes `
+            -o ConnectTimeout=15 `
+            $RemoteHost `
+            $RemoteCheck 2>&1 | Tee-Object -FilePath $Log -Append
+
+        $SshExit = $LASTEXITCODE
+        Write-Host "SSH_EXIT_CODE=$SshExit"
+
+        if ($SshExit -ne 0) {
+            Write-Host "STOP: SSH connection or remote file check failed."
+        }
+        else {
+            Write-Host ""
+            Write-Host "[2] COPYING HP DIAGNOSTIC IMAGE USING SFTP MODE"
+
+            $ProbeBin = Join-Path $ProbeDir "hp_diagnostic_probe.bin"
+
+            & $ScpCommand.Source `
+                -v `
+                -o BatchMode=yes `
+                -o ConnectTimeout=15 `
+                "${RemoteHost}:$RemoteBin" `
+                $ProbeBin 2>&1 | Tee-Object -FilePath $Log -Append
+
+            $ScpExit = $LASTEXITCODE
+            Write-Host "SCP_SFTP_EXIT_CODE=$ScpExit"
+
+            # If SFTP subsystem is unsupported, test legacy SCP mode.
+            if ($ScpExit -ne 0) {
+                Write-Host ""
+                Write-Host "[3] TESTING LEGACY SCP PROTOCOL"
+
+                $ProbeBinLegacy = Join-Path $ProbeDir "hp_diagnostic_probe_legacy.bin"
+
+                & $ScpCommand.Source `
+                    -O `
+                    -v `
+                    -o BatchMode=yes `
+                    -o ConnectTimeout=15 `
+                    "${RemoteHost}:$RemoteBin" `
+                    $ProbeBinLegacy 2>&1 | Tee-Object -FilePath $Log -Append
+
+                $LegacyExit = $LASTEXITCODE
+                Write-Host "SCP_LEGACY_EXIT_CODE=$LegacyExit"
+
+                if ($LegacyExit -eq 0) {
+                    $ProbeBin = $ProbeBinLegacy
+                    $ScpExit = 0
+                    Write-Host "PASS: Legacy SCP transfer succeeded."
+                }
+            }
+
+            if ($ScpExit -eq 0) {
+                Write-Host ""
+                Write-Host "[4] VERIFYING TRANSFERRED IMAGE"
+
+                $Item = Get-Item -LiteralPath $ProbeBin
+                $Sha = (Get-FileHash -LiteralPath $ProbeBin -Algorithm SHA256).Hash.ToLowerInvariant()
+
+                Write-Host "PROBE_BIN=$ProbeBin"
+                Write-Host "SIZE=$($Item.Length)"
+                Write-Host "SHA256=$Sha"
+
+                if ($Item.Length -ne $ExpectedSize -or $Sha -ne $ExpectedSha) {
+                    Write-Host "STOP: Transferred image failed size/SHA256 verification."
+                }
+                else {
+                    Write-Host "PASS: HP diagnostic image transfer verified."
+
+                    Write-Host ""
+                    Write-Host "[5] TRANSFERRING DEVICETREE"
+
+                    $ProbeDts = Join-Path $ProbeDir "hp_diagnostic_probe.dts"
+
+                    & $ScpCommand.Source `
+                        -o BatchMode=yes `
+                        -o ConnectTimeout=15 `
+                        "${RemoteHost}:$RemoteDts" `
+                        $ProbeDts 2>&1 | Tee-Object -FilePath $Log -Append
+
+                    $DtsExit = $LASTEXITCODE
+
+                    if ($DtsExit -ne 0) {
+                        Write-Host "STOP: Devicetree SCP failed. Exit=$DtsExit"
+                    }
+                    elseif (-not (Test-Path -LiteralPath $ProbeDts -PathType Leaf)) {
+                        Write-Host "STOP: Devicetree transfer did not produce a file."
+                    }
+                    else {
+                        Write-Host "PASS: Devicetree transferred."
+                        Write-Host "DTS_SIZE=$((Get-Item -LiteralPath $ProbeDts).Length)"
+
+                        # Copy verified files into the intended staging directory.
+                        $ImageDir = Join-Path $BuildDir "images"
+                        New-Item -ItemType Directory -Force -Path $ImageDir | Out-Null
+
+                        $FinalBin = Join-Path $ImageDir "zephyr-hp-startup-diagnostic-20270102_210711.bin"
+                        $FinalDts = Join-Path $ImageDir "zephyr-hp-startup-diagnostic-20270102_210711.dts"
+
+                        Copy-Item -LiteralPath $ProbeBin -Destination $FinalBin -Force
+                        Copy-Item -LiteralPath $ProbeDts -Destination $FinalDts -Force
+
+                        $FinalSha = (Get-FileHash -LiteralPath $FinalBin -Algorithm SHA256).Hash.ToLowerInvariant()
+
+                        if ($FinalSha -ne $ExpectedSha -or (Get-Item -LiteralPath $FinalBin).Length -ne $ExpectedSize) {
+                            Write-Host "STOP: Final staged binary verification failed."
+                        }
+                        else {
+                            Write-Host "PASS: Final diagnostic image staged and verified."
+                            Write-Host "HP_IMAGE=$FinalBin"
+                            Write-Host "HP_DTS=$FinalDts"
+                            $Result = "PASS"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Write-Host ""
+    Write-Host "============================================================"
+    Write-Host "RESULT=$Result"
+    Write-Host "PROBE_DIR=$ProbeDir"
+    Write-Host "APP_GEN_TOC=NOT_INVOKED"
+    Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+    Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+    Write-Host "TARGET_ERASE=NOT_PERFORMED"
+    Write-Host "OSPI1=NOT_TOUCHED"
+    Write-Host "LOG=$Log"
+    Write-Host "============================================================"
+
+    Stop-Transcript | Out-Null
+}
+============================================================
+HP DIAGNOSTIC IMAGE - SSH/SCP RECOVERY
+TIME=20270102_212049
+NO TARGET CONNECTION - NO FLASH - NO ERASE - NO OSPI
+============================================================
+SSH_EXE=C:\WINDOWS\System32\OpenSSH\ssh.exe
+SCP_EXE=C:\WINDOWS\System32\OpenSSH\scp.exe
+ssh.exe : OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+位於 線路:43 字元:9
++         & $SshCommand.Source -V 2>&1
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (OpenSSH_for_Win... LibreSSL 3.8.2:Stri
+   ng) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+scp.exe : C:\WINDOWS\System32\OpenSSH\scp.exe: unknown option -- V
+位於 線路:44 字元:9
++         & $ScpCommand.Source -V 2>&1
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\WINDOWS\Syst...own option -- V:Stri
+   ng) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+usage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]
+           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]
+           [-P port] [-S program] [-X sftp_option] source ... target
+
+
+[1] TESTING SSH CONNECTION AND REMOTE FILES
+PS C:\app-release-exec> 終止錯誤(out-file): "由於另一個處理序正在使用檔案 'C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recovery_20270102_212049.log'，所以無法存取該檔案。"
+out-file : 由於另一個處理序正在使用檔案 'C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recovery_20270102_212049.log'，所以無法存取該檔案。
+位於 線路:51 字元:9
++         & $SshCommand.Source `
++         ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OpenError: (:) [out-file], IOException
+    + FullyQualifiedErrorId : FileOpenFailure,Microsoft.PowerShell.Commands.OutFileCommand
+out-file : 由於另一個處理序正在使用檔案 'C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recov
+ery_20270102_212049.log'，所以無法存取該檔案。
+位於 線路:51 字元:9
++         & $SshCommand.Source `
++         ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OpenError: (:) [out-file], IOException
+    + FullyQualifiedErrorId : FileOpenFailure,Microsoft.PowerShell.Commands.OutFile
+   Command
+
+SSH_EXIT_CODE=-1
+STOP: SSH connection or remote file check failed.
+
+============================================================
+RESULT=STOP
+PROBE_DIR=C:\app-release-exec\build\scp_probe_20270102_212049
+APP_GEN_TOC=NOT_INVOKED
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recovery_20270102_212049.log
+============================================================
+PS C:\app-release-exec> & {
+    $ErrorActionPreference = "Continue"
+
+    $RemoteHost = "user@user-Swift-SFL14-52M"
+
+    $RemoteBin = "/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin"
+    $RemoteDts = "/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts"
+
+    $ExpectedSha = "cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e"
+    $ExpectedSize = 675688
+
+    $Root = "C:\app-release-exec"
+    $BuildDir = Join-Path $Root "build"
+    $ImageDir = Join-Path $BuildDir "images"
+    $LogDir = Join-Path $BuildDir "logs"
+
+    $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $ProbeDir = Join-Path $BuildDir "scp_probe_$Stamp"
+    $Log = Join-Path $LogDir "e8_hp_diagnostic_scp_recovery_$Stamp.log"
+
+    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+    New-Item -ItemType Directory -Force -Path $ProbeDir | Out-Null
+
+    Start-Transcript -Path $Log -Force | Out-Null
+
+    $Result = "STOP"
+
+    function Invoke-LoggedNative {
+        param(
+            [string]$Executable,
+            [string[]]$Arguments
+        )
+
+        Write-Host ""
+        Write-Host "COMMAND=$Executable $($Arguments -join ' ')"
+
+        $Output = @(& $Executable @Arguments 2>&1)
+        $Code = $LASTEXITCODE
+
+        foreach ($Line in $Output) {
+            Write-Host "$Line"
+        }
+
+        Write-Host "EXIT_CODE=$Code"
+        return $Code
+    }
+
+    function Copy-RemoteFile {
+        param(
+            [string]$RemotePath,
+            [string]$LocalPath
+        )
+
+        $RemoteSpec = "${RemoteHost}:$RemotePath"
+
+        Write-Host ""
+        Write-Host "COPY_SOURCE=$RemoteSpec"
+        Write-Host "COPY_DESTINATION=$LocalPath"
+
+        $Code = Invoke-LoggedNative $Scp @(
+            "-v",
+            "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=15",
+            $RemoteSpec,
+            $LocalPath
+        )
+
+        if ($Code -eq 0 -and (Test-Path -LiteralPath $LocalPath -PathType Leaf)) {
+            return 0
+        }
+
+        Write-Host "SFTP-BASED SCP FAILED. TESTING LEGACY SCP PROTOCOL."
+
+        if (Test-Path -LiteralPath $LocalPath -PathType Leaf) {
+            Remove-Item -LiteralPath $LocalPath -Force
+        }
+
+        $Code = Invoke-LoggedNative $Scp @(
+            "-O",
+            "-v",
+            "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=15",
+            $RemoteSpec,
+            $LocalPath
+        )
+
+        if ($Code -eq 0 -and (Test-Path -LiteralPath $LocalPath -PathType Leaf)) {
+            return 0
+        }
+
+        return 1
+    }
+
+    try {
+        Write-Host "============================================================"
+        Write-Host "HP DIAGNOSTIC IMAGE - CORRECTED SSH/SCP RECOVERY"
+        Write-Host "TIME=$Stamp"
+        Write-Host "TRANSCRIPT-ONLY LOGGING"
+        Write-Host "NO TARGET CONNECTION - NO FLASH - NO ERASE - NO OSPI"
+        Write-Host "============================================================"
+
+        $SshCommand = Get-Command ssh.exe -ErrorAction SilentlyContinue
+        $ScpCommand = Get-Command scp.exe -ErrorAction SilentlyContinue
+
+        if (-not $SshCommand -or -not $ScpCommand) {
+            throw "Windows OpenSSH ssh.exe or scp.exe not found."
+        }
+
+        $Ssh = $SshCommand.Source
+        $Scp = $ScpCommand.Source
+
+        Write-Host "SSH_EXE=$Ssh"
+        Write-Host "SCP_EXE=$Scp"
+
+        # ----------------------------------------------------
+        # 1. Test SSH and remote file availability
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[1] SSH CONNECTION TEST"
+
+        $RemoteCommand = "printf 'REMOTE_CONNECTION_OK\n'; test -r '$RemoteBin' && test -r '$RemoteDts' && stat -c '%n %s bytes' '$RemoteBin' '$RemoteDts' && sha256sum '$RemoteBin'"
+
+        $SshCode = Invoke-LoggedNative $Ssh @(
+            "-vvv",
+            "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=15",
+            "-o", "ServerAliveInterval=10",
+            "-o", "ServerAliveCountMax=2",
+            $RemoteHost,
+            $RemoteCommand
+        )
+
+        if ($SshCode -ne 0) {
+            throw "SSH connection or remote file check failed. Exit=$SshCode"
+        }
+
+        # ----------------------------------------------------
+        # 2. Copy diagnostic binary
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[2] TRANSFERRING HP DIAGNOSTIC IMAGE"
+
+        $ProbeBin = Join-Path $ProbeDir "hp_diagnostic_probe.bin"
+
+        $CopyCode = Copy-RemoteFile $RemoteBin $ProbeBin
+
+        if ($CopyCode -ne 0) {
+            throw "Both SCP transfer methods failed for diagnostic firmware."
+        }
+
+        # ----------------------------------------------------
+        # 3. Verify the transferred binary
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[3] VERIFYING TRANSFERRED BINARY"
+
+        $Item = Get-Item -LiteralPath $ProbeBin
+        $Sha = (Get-FileHash -LiteralPath $ProbeBin -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        Write-Host "PROBE_BIN=$ProbeBin"
+        Write-Host "SIZE=$($Item.Length)"
+        Write-Host "SHA256=$Sha"
+
+        if ($Item.Length -ne $ExpectedSize -or $Sha -ne $ExpectedSha) {
+            throw "Transferred HP binary failed expected size/SHA256 verification."
+        }
+
+        Write-Host "PASS: HP diagnostic image verified."
+
+        # ----------------------------------------------------
+        # 4. Copy effective Devicetree
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[4] TRANSFERRING EFFECTIVE DEVICETREE"
+
+        $ProbeDts = Join-Path $ProbeDir "hp_diagnostic_probe.dts"
+
+        $CopyCode = Copy-RemoteFile $RemoteDts $ProbeDts
+
+        if ($CopyCode -ne 0) {
+            throw "Both SCP transfer methods failed for Devicetree."
+        }
+
+        $Dts = Get-Content -LiteralPath $ProbeDts -Raw
+
+        if ($Dts -notmatch '(?i)zephyr,sram\s*=\s*&sram0') {
+            throw "Transferred Devicetree does not select SRAM0."
+        }
+
+        if ($Dts -notmatch '(?i)zephyr,cortex-m-idle-timer\s*=\s*&rtc0') {
+            throw "Transferred Devicetree does not select RTC0."
+        }
+
+        if ($Dts -notmatch '(?i)vtor-address\s*=\s*<\s*0x0*80100000\s*>') {
+            throw "Transferred Devicetree has unexpected HP loader VTOR."
+        }
+
+        Write-Host "PASS: SRAM0 selected."
+        Write-Host "PASS: RTC0 selected."
+        Write-Host "PASS: HP loader VTOR = 0x80100000."
+
+        # ----------------------------------------------------
+        # 5. Stage verified files for ATOC generation
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[5] STAGING VERIFIED FILES"
+
+        New-Item -ItemType Directory -Force -Path $ImageDir | Out-Null
+
+        $FinalBin = Join-Path $ImageDir "zephyr-hp-startup-diagnostic-20270102_210711.bin"
+        $FinalDts = Join-Path $ImageDir "zephyr-hp-startup-diagnostic-20270102_210711.dts"
+
+        Copy-Item -LiteralPath $ProbeBin -Destination $FinalBin -Force
+        Copy-Item -LiteralPath $ProbeDts -Destination $FinalDts -Force
+
+        $FinalSha = (Get-FileHash -LiteralPath $FinalBin -Algorithm SHA256).Hash.ToLowerInvariant()
+        $FinalSize = (Get-Item -LiteralPath $FinalBin).Length
+
+        if ($FinalSha -ne $ExpectedSha -or $FinalSize -ne $ExpectedSize) {
+            throw "Final staged image integrity check failed."
+        }
+
+        Write-Host "PASS: Final staged image verified."
+        Write-Host "HP_IMAGE=$FinalBin"
+        Write-Host "HP_DTS=$FinalDts"
+
+        $Result = "PASS"
+    }
+    catch {
+        Write-Host ""
+        Write-Host "ERROR=$($_.Exception.Message)"
+    }
+
+    Write-Host ""
+    Write-Host "============================================================"
+    Write-Host "RESULT=$Result"
+    Write-Host "PROBE_DIR=$ProbeDir"
+    Write-Host "APP_GEN_TOC=NOT_INVOKED"
+    Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+    Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+    Write-Host "TARGET_ERASE=NOT_PERFORMED"
+    Write-Host "OSPI1=NOT_TOUCHED"
+    Write-Host "LOG=$Log"
+    Write-Host "============================================================"
+
+    Stop-Transcript | Out-Null
+}
+============================================================
+HP DIAGNOSTIC IMAGE - CORRECTED SSH/SCP RECOVERY
+TIME=20270102_212216
+TRANSCRIPT-ONLY LOGGING
+NO TARGET CONNECTION - NO FLASH - NO ERASE - NO OSPI
+============================================================
+SSH_EXE=C:\WINDOWS\System32\OpenSSH\ssh.exe
+SCP_EXE=C:\WINDOWS\System32\OpenSSH\scp.exe
+
+[1] SSH CONNECTION TEST
+
+COMMAND=C:\WINDOWS\System32\OpenSSH\ssh.exe -vvv -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 user@user-Swift-SFL14-52M printf 'REMOTE_CONNECTION_OK\n'; test -r '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin' && test -r '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts' && stat -c '%n %s bytes' '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin' '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts' && sha256sum '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin'
+OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+debug1: Reading configuration data C:\\Users\\User/.ssh/config
+debug3: Failed to open file:C:/ProgramData/ssh/ssh_config error:2
+debug3: expanded UserKnownHostsFile '~/.ssh/known_hosts' -> 'C:\\Users\\User/.ssh/known_hosts'
+debug3: expanded UserKnownHostsFile '~/.ssh/known_hosts2' -> 'C:\\Users\\User/.ssh/known_hosts2'
+debug2: resolving "user-swift-sfl14-52m" port 22
+debug3: resolve_host: lookup user-swift-sfl14-52m:22
+ssh: Could not resolve hostname user-swift-sfl14-52m: \265L\252k\303\321\247O\263o\245x\245D\276\367\241C
+EXIT_CODE=255
+
+ERROR=SSH connection or remote file check failed. Exit=255
+
+============================================================
+RESULT=STOP
+PROBE_DIR=C:\app-release-exec\build\scp_probe_20270102_212216
+APP_GEN_TOC=NOT_INVOKED
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recovery_20270102_212216.log
+============================================================
+PS C:\app-release-exec> & {
+    $ErrorActionPreference = "Continue"
+
+    # Linux build machine: use IP address, not hostname.
+    $RemoteHost = "user@192.168.0.28"
+
+    $RemoteBin = "/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin"
+    $RemoteDts = "/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts"
+
+    $ExpectedSha = "cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e"
+    $ExpectedSize = 675688
+
+    $Root = "C:\app-release-exec"
+    $BuildDir = Join-Path $Root "build"
+    $ImageDir = Join-Path $BuildDir "images"
+    $LogDir = Join-Path $BuildDir "logs"
+
+    $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $ProbeDir = Join-Path $BuildDir "scp_probe_$Stamp"
+    $Log = Join-Path $LogDir "e8_hp_diagnostic_scp_recovery_$Stamp.log"
+
+    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+    New-Item -ItemType Directory -Force -Path $ProbeDir | Out-Null
+
+    Start-Transcript -Path $Log -Force | Out-Null
+
+    $Result = "STOP"
+
+    function Invoke-LoggedNative {
+        param(
+            [string]$Executable,
+            [string[]]$Arguments
+        )
+
+        Write-Host ""
+        Write-Host "COMMAND=$Executable $($Arguments -join ' ')"
+
+        $Output = @(& $Executable @Arguments 2>&1)
+        $Code = $LASTEXITCODE
+
+        foreach ($Line in $Output) {
+            Write-Host "$Line"
+        }
+
+        Write-Host "EXIT_CODE=$Code"
+        return $Code
+    }
+
+    function Copy-RemoteFile {
+        param(
+            [string]$RemotePath,
+            [string]$LocalPath
+        )
+
+        $RemoteSpec = "${RemoteHost}:$RemotePath"
+
+        Write-Host ""
+        Write-Host "COPY_SOURCE=$RemoteSpec"
+        Write-Host "COPY_DESTINATION=$LocalPath"
+
+        # Try default SFTP-based SCP first.
+        $Code = Invoke-LoggedNative $Scp @(
+            "-v",
+            "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=15",
+            $RemoteSpec,
+            $LocalPath
+        )
+
+        if ($Code -eq 0 -and (Test-Path -LiteralPath $LocalPath -PathType Leaf)) {
+            return 0
+        }
+
+        Write-Host "SFTP-BASED SCP FAILED. TESTING LEGACY SCP PROTOCOL."
+
+        if (Test-Path -LiteralPath $LocalPath -PathType Leaf) {
+            Remove-Item -LiteralPath $LocalPath -Force
+        }
+
+        # Fall back to legacy SCP protocol.
+        $Code = Invoke-LoggedNative $Scp @(
+            "-O",
+            "-v",
+            "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=15",
+            $RemoteSpec,
+            $LocalPath
+        )
+
+        if ($Code -eq 0 -and (Test-Path -LiteralPath $LocalPath -PathType Leaf)) {
+            return 0
+        }
+
+        return 1
+    }
+
+    try {
+        Write-Host "============================================================"
+        Write-Host "HP DIAGNOSTIC IMAGE - CORRECTED SSH/SCP RECOVERY"
+        Write-Host "TIME=$Stamp"
+        Write-Host "REMOTE_HOST=$RemoteHost"
+        Write-Host "TRANSCRIPT-ONLY LOGGING"
+        Write-Host "NO TARGET CONNECTION - NO FLASH - NO ERASE - NO OSPI"
+        Write-Host "============================================================"
+
+        $SshCommand = Get-Command ssh.exe -ErrorAction SilentlyContinue
+        $ScpCommand = Get-Command scp.exe -ErrorAction SilentlyContinue
+
+        if (-not $SshCommand -or -not $ScpCommand) {
+            throw "Windows OpenSSH ssh.exe or scp.exe not found."
+        }
+
+        $Ssh = $SshCommand.Source
+        $Scp = $ScpCommand.Source
+
+        Write-Host "SSH_EXE=$Ssh"
+        Write-Host "SCP_EXE=$Scp"
+
+        # ----------------------------------------------------
+        # 1. Test SSH and remote file availability
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[1] SSH CONNECTION TEST"
+
+        $RemoteCommand = "printf 'REMOTE_CONNECTION_OK\n'; test -r '$RemoteBin' && test -r '$RemoteDts' && stat -c '%n %s bytes' '$RemoteBin' '$RemoteDts' && sha256sum '$RemoteBin'"
+
+        $SshCode = Invoke-LoggedNative $Ssh @(
+            "-vvv",
+            "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=15",
+            "-o", "ServerAliveInterval=10",
+            "-o", "ServerAliveCountMax=2",
+            $RemoteHost,
+            $RemoteCommand
+        )
+
+        if ($SshCode -ne 0) {
+            throw "SSH connection or remote file check failed. Exit=$SshCode"
+        }
+
+        # ----------------------------------------------------
+        # 2. Copy diagnostic binary
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[2] TRANSFERRING HP DIAGNOSTIC IMAGE"
+
+        $ProbeBin = Join-Path $ProbeDir "hp_diagnostic_probe.bin"
+
+        $CopyCode = Copy-RemoteFile $RemoteBin $ProbeBin
+
+        if ($CopyCode -ne 0) {
+            throw "Both SCP transfer methods failed for diagnostic firmware."
+        }
+
+        # ----------------------------------------------------
+        # 3. Verify transferred binary
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[3] VERIFYING TRANSFERRED BINARY"
+
+        $Item = Get-Item -LiteralPath $ProbeBin
+        $Sha = (Get-FileHash -LiteralPath $ProbeBin -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        Write-Host "PROBE_BIN=$ProbeBin"
+        Write-Host "SIZE=$($Item.Length)"
+        Write-Host "SHA256=$Sha"
+
+        if ($Item.Length -ne $ExpectedSize -or $Sha -ne $ExpectedSha) {
+            throw "Transferred HP binary failed expected size/SHA256 verification."
+        }
+
+        Write-Host "PASS: HP diagnostic image verified."
+
+        # ----------------------------------------------------
+        # 4. Copy effective Devicetree
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[4] TRANSFERRING EFFECTIVE DEVICETREE"
+
+        $ProbeDts = Join-Path $ProbeDir "hp_diagnostic_probe.dts"
+
+        $CopyCode = Copy-RemoteFile $RemoteDts $ProbeDts
+
+        if ($CopyCode -ne 0) {
+            throw "Both SCP transfer methods failed for Devicetree."
+        }
+
+        $Dts = Get-Content -LiteralPath $ProbeDts -Raw
+
+        if ($Dts -notmatch '(?i)zephyr,sram\s*=\s*&sram0') {
+            throw "Transferred Devicetree does not select SRAM0."
+        }
+
+        if ($Dts -notmatch '(?i)zephyr,cortex-m-idle-timer\s*=\s*&rtc0') {
+            throw "Transferred Devicetree does not select RTC0."
+        }
+
+        if ($Dts -notmatch '(?i)vtor-address\s*=\s*<\s*0x0*80100000\s*>') {
+            throw "Transferred Devicetree has unexpected HP loader VTOR."
+        }
+
+        Write-Host "PASS: SRAM0 selected."
+        Write-Host "PASS: RTC0 selected."
+        Write-Host "PASS: HP loader VTOR = 0x80100000."
+
+        # ----------------------------------------------------
+        # 5. Stage verified files for ATOC generation
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[5] STAGING VERIFIED FILES"
+
+        New-Item -ItemType Directory -Force -Path $ImageDir | Out-Null
+
+        $FinalBin = Join-Path $ImageDir "zephyr-hp-startup-diagnostic-20270102_210711.bin"
+        $FinalDts = Join-Path $ImageDir "zephyr-hp-startup-diagnostic-20270102_210711.dts"
+
+        Copy-Item -LiteralPath $ProbeBin -Destination $FinalBin -Force
+        Copy-Item -LiteralPath $ProbeDts -Destination $FinalDts -Force
+
+        $FinalSha = (Get-FileHash -LiteralPath $FinalBin -Algorithm SHA256).Hash.ToLowerInvariant()
+        $FinalSize = (Get-Item -LiteralPath $FinalBin).Length
+
+        if ($FinalSha -ne $ExpectedSha -or $FinalSize -ne $ExpectedSize) {
+            throw "Final staged image integrity check failed."
+        }
+
+        Write-Host "PASS: Final diagnostic image verified."
+        Write-Host "HP_IMAGE=$FinalBin"
+        Write-Host "HP_DTS=$FinalDts"
+
+        $Result = "PASS"
+    }
+    catch {
+        Write-Host ""
+        Write-Host "ERROR=$($_.Exception.Message)"
+    }
+
+    Write-Host ""
+    Write-Host "============================================================"
+    Write-Host "RESULT=$Result"
+    Write-Host "PROBE_DIR=$ProbeDir"
+    Write-Host "APP_GEN_TOC=NOT_INVOKED"
+    Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+    Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+    Write-Host "TARGET_ERASE=NOT_PERFORMED"
+    Write-Host "OSPI1=NOT_TOUCHED"
+    Write-Host "LOG=$Log"
+    Write-Host "============================================================"
+
+    Stop-Transcript | Out-Null
+}
+============================================================
+HP DIAGNOSTIC IMAGE - CORRECTED SSH/SCP RECOVERY
+TIME=20270102_213428
+REMOTE_HOST=user@192.168.0.28
+TRANSCRIPT-ONLY LOGGING
+NO TARGET CONNECTION - NO FLASH - NO ERASE - NO OSPI
+============================================================
+SSH_EXE=C:\WINDOWS\System32\OpenSSH\ssh.exe
+SCP_EXE=C:\WINDOWS\System32\OpenSSH\scp.exe
+
+[1] SSH CONNECTION TEST
+
+COMMAND=C:\WINDOWS\System32\OpenSSH\ssh.exe -vvv -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 user@192.168.0.28 printf 'REMOTE_CONNECTION_OK\n'; test -r '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin' && test -r '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts' && stat -c '%n %s bytes' '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin' '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts' && sha256sum '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin'
+OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+debug1: Reading configuration data C:\\Users\\User/.ssh/config
+debug3: Failed to open file:C:/ProgramData/ssh/ssh_config error:2
+debug2: resolve_canonicalize: hostname 192.168.0.28 is address
+debug3: expanded UserKnownHostsFile '~/.ssh/known_hosts' -> 'C:\\Users\\User/.ssh/known_hosts'
+debug3: expanded UserKnownHostsFile '~/.ssh/known_hosts2' -> 'C:\\Users\\User/.ssh/known_hosts2'
+debug3: ssh_connect_direct: entering
+debug1: Connecting to 192.168.0.28 [192.168.0.28] port 22.
+debug2: fd 3 setting O_NONBLOCK
+debug1: fd 3 clearing O_NONBLOCK
+debug1: Connection established.
+debug3: timeout: 14927 ms remain after connect
+debug3: Failed to open file:C:/Users/User/.ssh/id_rsa error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_rsa.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_rsa error:2
+debug1: identity file C:\\Users\\User/.ssh/id_rsa type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_rsa-cert error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_rsa-cert.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_rsa-cert error:2
+debug1: identity file C:\\Users\\User/.ssh/id_rsa-cert type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_ecdsa error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_ecdsa.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_ecdsa error:2
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_ecdsa-cert error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_ecdsa-cert.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_ecdsa-cert error:2
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa-cert type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_ecdsa_sk error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_ecdsa_sk.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_ecdsa_sk error:2
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa_sk type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_ecdsa_sk-cert error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_ecdsa_sk-cert.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_ecdsa_sk-cert error:2
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa_sk-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519 type 3
+debug3: Failed to open file:C:/Users/User/.ssh/id_ed25519-cert error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_ed25519-cert.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_ed25519-cert error:2
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519-cert type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_ed25519_sk error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_ed25519_sk.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_ed25519_sk error:2
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519_sk type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_ed25519_sk-cert error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_ed25519_sk-cert.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_ed25519_sk-cert error:2
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519_sk-cert type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_xmss error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_xmss.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_xmss error:2
+debug1: identity file C:\\Users\\User/.ssh/id_xmss type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_xmss-cert error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_xmss-cert.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_xmss-cert error:2
+debug1: identity file C:\\Users\\User/.ssh/id_xmss-cert type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_dsa error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_dsa.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_dsa error:2
+debug1: identity file C:\\Users\\User/.ssh/id_dsa type -1
+debug3: Failed to open file:C:/Users/User/.ssh/id_dsa-cert error:2
+debug3: Failed to open file:C:/Users/User/.ssh/id_dsa-cert.pub error:2
+debug3: failed to open file:C:/Users/User/.ssh/id_dsa-cert error:2
+debug1: identity file C:\\Users\\User/.ssh/id_dsa-cert type -1
+debug1: Local version string SSH-2.0-OpenSSH_for_Windows_9.5
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: compat_banner: match: OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 pat OpenSSH* compat 0x04000000
+debug2: fd 3 setting O_NONBLOCK
+debug1: Authenticating to 192.168.0.28:22 as 'user'
+debug3: record_hostkey: found key type ED25519 in file C:\\Users\\User/.ssh/known_hosts:1
+debug3: record_hostkey: found key type RSA in file C:\\Users\\User/.ssh/known_hosts:2
+debug3: record_hostkey: found key type ECDSA in file C:\\Users\\User/.ssh/known_hosts:3
+debug3: load_hostkeys_file: loaded 3 keys from 192.168.0.28
+debug3: Failed to open file:C:/Users/User/.ssh/known_hosts2 error:2
+debug1: load_hostkeys: fopen C:\\Users\\User/.ssh/known_hosts2: No such file or directory
+debug3: Failed to open file:C:/ProgramData/ssh/ssh_known_hosts error:2
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+debug3: Failed to open file:C:/ProgramData/ssh/ssh_known_hosts2 error:2
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+debug3: order_hostkeyalgs: have matching best-preference key type ssh-ed25519-cert-v01@openssh.com, using HostkeyAlgorithms verbatim
+debug3: send packet: type 20
+debug1: SSH2_MSG_KEXINIT sent
+debug3: receive packet: type 20
+debug1: SSH2_MSG_KEXINIT received
+debug2: local client KEXINIT proposal
+debug2: KEX algorithms: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,ext-info-c,kex-strict-c-v00@openssh.com
+debug2: host key algorithms: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256
+debug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com
+debug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com
+debug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512
+debug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512
+debug2: compression ctos: none,zlib@openssh.com,zlib
+debug2: compression stoc: none,zlib@openssh.com,zlib
+debug2: languages ctos:
+debug2: languages stoc:
+debug2: first_kex_follows 0
+debug2: reserved 0
+debug2: peer server KEXINIT proposal
+debug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,ext-info-s,kex-strict-s-v00@openssh.com
+debug2: host key algorithms: rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519
+debug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+debug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+debug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+debug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+debug2: compression ctos: none,zlib@openssh.com
+debug2: compression stoc: none,zlib@openssh.com
+debug2: languages ctos:
+debug2: languages stoc:
+debug2: first_kex_follows 0
+debug2: reserved 0
+debug3: kex_choose_conf: will use strict KEX ordering
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug3: send packet: type 30
+debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
+debug3: receive packet: type 31
+debug1: SSH2_MSG_KEX_ECDH_REPLY received
+debug1: Server host key: ssh-ed25519 SHA256:pYCzH5c6f61yNfrh919zZiVKiC2D+UOR8j/KRZtKcys
+debug3: record_hostkey: found key type ED25519 in file C:\\Users\\User/.ssh/known_hosts:1
+debug3: record_hostkey: found key type RSA in file C:\\Users\\User/.ssh/known_hosts:2
+debug3: record_hostkey: found key type ECDSA in file C:\\Users\\User/.ssh/known_hosts:3
+debug3: load_hostkeys_file: loaded 3 keys from 192.168.0.28
+debug3: Failed to open file:C:/Users/User/.ssh/known_hosts2 error:2
+debug1: load_hostkeys: fopen C:\\Users\\User/.ssh/known_hosts2: No such file or directory
+debug3: Failed to open file:C:/ProgramData/ssh/ssh_known_hosts error:2
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+debug3: Failed to open file:C:/ProgramData/ssh/ssh_known_hosts2 error:2
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+debug1: Host '192.168.0.28' is known and matches the ED25519 host key.
+debug1: Found key in C:\\Users\\User/.ssh/known_hosts:1
+debug3: send packet: type 21
+debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
+debug2: ssh_set_newkeys: mode 1
+debug1: rekey out after 134217728 blocks
+debug1: SSH2_MSG_NEWKEYS sent
+debug1: expecting SSH2_MSG_NEWKEYS
+debug3: receive packet: type 21
+debug1: ssh_packet_read_poll2: resetting read seqnr 3
+debug1: SSH2_MSG_NEWKEYS received
+debug2: ssh_set_newkeys: mode 0
+debug1: rekey in after 134217728 blocks
+debug3: ssh_get_authentication_socket_path: path '\\\\.\\pipe\\openssh-ssh-agent'
+debug3: unable to connect to pipe \\\\.\\pipe\\openssh-ssh-agent, error: 2
+debug1: get_agent_identities: ssh_get_authentication_socket: No such file or directory
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_rsa
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ecdsa
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ecdsa_sk
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ed25519 ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ed25519_sk
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_xmss
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_dsa
+debug2: pubkey_prepare: done
+debug3: send packet: type 5
+debug3: receive packet: type 7
+debug1: SSH2_MSG_EXT_INFO received
+debug1: kex_input_ext_info: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256>
+debug1: kex_ext_info_check_ver: publickey-hostbound@openssh.com=<0>
+debug1: kex_ext_info_check_ver: ping@openssh.com=<0>
+debug3: receive packet: type 6
+debug2: service_accept: ssh-userauth
+debug1: SSH2_MSG_SERVICE_ACCEPT received
+debug3: send packet: type 50
+debug3: receive packet: type 51
+debug1: Authentications that can continue: publickey,password
+debug3: start over, passed a different list publickey,password
+debug3: preferred publickey
+debug3: authmethod_lookup publickey
+debug3: remaining preferred:
+debug3: authmethod_is_enabled publickey
+debug1: Next authentication method: publickey
+debug1: Trying private key: C:\\Users\\User/.ssh/id_rsa
+debug3: no such identity: C:\\Users\\User/.ssh/id_rsa: No such file or directory
+debug1: Trying private key: C:\\Users\\User/.ssh/id_ecdsa
+debug3: no such identity: C:\\Users\\User/.ssh/id_ecdsa: No such file or directory
+debug1: Trying private key: C:\\Users\\User/.ssh/id_ecdsa_sk
+debug3: no such identity: C:\\Users\\User/.ssh/id_ecdsa_sk: No such file or directory
+debug1: Offering public key: C:\\Users\\User/.ssh/id_ed25519 ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+debug3: send packet: type 50
+debug2: we sent a publickey packet, wait for reply
+debug3: receive packet: type 60
+debug1: Server accepts key: C:\\Users\\User/.ssh/id_ed25519 ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+debug3: sign_and_send_pubkey: using publickey-hostbound-v00@openssh.com with ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+debug3: sign_and_send_pubkey: signing using ssh-ed25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+debug3: send packet: type 50
+debug3: receive packet: type 52
+Authenticated to 192.168.0.28 ([192.168.0.28]:22) using "publickey".
+debug2: fd 5 setting O_NONBLOCK
+debug2: fd 6 setting O_NONBLOCK
+debug1: channel 0: new session [client-session] (inactive timeout: 0)
+debug3: ssh_session2_open: channel_new: 0
+debug2: channel 0: send open
+debug3: send packet: type 90
+debug1: Requesting no-more-sessions@openssh.com
+debug3: send packet: type 80
+debug1: Entering interactive session.
+debug1: pledge: filesystem
+debug3: client_repledge: enter
+debug3: receive packet: type 80
+debug1: client_input_global_request: rtype hostkeys-00@openssh.com want_reply 0
+debug3: client_input_hostkeys: received RSA key SHA256:4jo8KvKV/uqnyaFrpRtHlmZoayy8pzNEXac2j9TO9mw
+debug3: client_input_hostkeys: received ECDSA key SHA256:b2vfFvDbnh8NUFbZRssl9+Y2DeCVOfG0LAtycprKjd8
+debug3: client_input_hostkeys: received ED25519 key SHA256:pYCzH5c6f61yNfrh919zZiVKiC2D+UOR8j/KRZtKcys
+debug1: client_input_hostkeys: searching C:\\Users\\User/.ssh/known_hosts for 192.168.0.28 / (none)
+debug3: hostkeys_foreach: reading file "C:\\Users\\User/.ssh/known_hosts"
+debug3: hostkeys_find: found ssh-ed25519 key at C:\\Users\\User/.ssh/known_hosts:1
+debug3: hostkeys_find: found ssh-rsa key at C:\\Users\\User/.ssh/known_hosts:2
+debug3: hostkeys_find: found ecdsa-sha2-nistp256 key at C:\\Users\\User/.ssh/known_hosts:3
+debug1: client_input_hostkeys: searching C:\\Users\\User/.ssh/known_hosts2 for 192.168.0.28 / (none)
+debug3: Failed to open file:C:/Users/User/.ssh/known_hosts2 error:2
+debug1: client_input_hostkeys: hostkeys file C:\\Users\\User/.ssh/known_hosts2 does not exist
+debug3: client_input_hostkeys: 3 server keys: 0 new, 3 retained, 0 incomplete match. 0 to remove
+debug1: client_input_hostkeys: no new or deprecated keys from server
+debug3: client_repledge: enter
+debug3: receive packet: type 4
+debug1: Remote: /home/user/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug3: receive packet: type 4
+debug1: Remote: /home/user/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug3: receive packet: type 91
+debug2: channel_input_open_confirmation: channel 0: callback start
+debug2: fd 3 setting TCP_NODELAY
+debug2: client_session2_setup: id 0
+debug1: Sending command: printf 'REMOTE_CONNECTION_OK\\n'; test -r '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin' && test -r '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts' && stat -c '%n %s bytes' '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin' '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts' && sha256sum '/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin'
+debug2: channel 0: request exec confirm 1
+debug3: send packet: type 98
+debug3: client_repledge: enter
+debug1: pledge: fork
+debug2: channel_input_open_confirmation: channel 0: callback done
+debug2: channel 0: open confirm rwindow 0 rmax 32768
+debug2: channel 0: rcvd adjust 2097152
+debug3: receive packet: type 99
+debug2: channel_input_status_confirm: type 99 id 0
+debug2: exec request accepted on channel 0
+REMOTE_CONNECTION_OK
+/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin 675688 bytes
+/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts 96510 bytes
+cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e  /home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin
+debug3: receive packet: type 96
+debug2: channel 0: rcvd eof
+debug2: channel 0: output open -> drain
+debug2: channel 0: obuf empty
+debug2: chan_shutdown_write: channel 0: (i0 o1 sock -1 wfd 5 efd 6 [write])
+debug2: channel 0: output drain -> closed
+debug3: receive packet: type 98
+debug1: client_input_channel_req: channel 0 rtype exit-status reply 0
+debug3: receive packet: type 98
+debug1: client_input_channel_req: channel 0 rtype eow@openssh.com reply 0
+debug2: channel 0: rcvd eow
+debug2: chan_shutdown_read: channel 0: (i0 o3 sock -1 wfd 4 efd 6 [write])
+debug2: channel 0: input open -> closed
+debug3: receive packet: type 97
+debug2: channel 0: rcvd close
+debug3: channel 0: will not send data after close
+debug2: channel 0: almost dead
+debug2: channel 0: gc: notify user
+debug2: channel 0: gc: user detached
+debug2: channel 0: send close
+debug3: send packet: type 97
+debug2: channel 0: is dead
+debug2: channel 0: garbage collecting
+debug1: channel 0: free: client-session, nchannels 1
+debug3: channel 0: status: The following connections are open:
+  #0 client-session (t4 [session] r0 i3/0 o3/0 e[write]/0 fd -1/-1/6 sock -1 cc -1 io 0x00/0x00)
+System.Management.Automation.RemoteException
+debug3: send packet: type 1
+Transferred: sent 2756, received 3208 bytes, in 0.1 seconds
+Bytes per second: sent 24828.9, received 28900.9
+debug1: Exit status 0
+EXIT_CODE=0
+
+[2] TRANSFERRING HP DIAGNOSTIC IMAGE
+
+COPY_SOURCE=user@192.168.0.28:/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin
+COPY_DESTINATION=C:\app-release-exec\build\scp_probe_20270102_213428\hp_diagnostic_probe.bin
+
+COMMAND=C:\WINDOWS\System32\OpenSSH\scp.exe -v -o BatchMode=yes -o ConnectTimeout=15 user@192.168.0.28:/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin C:\app-release-exec\build\scp_probe_20270102_213428\hp_diagnostic_probe.bin
+Executing: program ssh.exe host 192.168.0.28, user user, command sftp
+OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+debug1: Reading configuration data C:\\Users\\User/.ssh/config
+debug1: Connecting to 192.168.0.28 [192.168.0.28] port 22.
+debug1: fd 3 clearing O_NONBLOCK
+debug1: Connection established.
+debug1: identity file C:\\Users\\User/.ssh/id_rsa type -1
+debug1: identity file C:\\Users\\User/.ssh/id_rsa-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa_sk type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa_sk-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519 type 3
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519_sk type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519_sk-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_xmss type -1
+debug1: identity file C:\\Users\\User/.ssh/id_xmss-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_dsa type -1
+debug1: identity file C:\\Users\\User/.ssh/id_dsa-cert type -1
+debug1: Local version string SSH-2.0-OpenSSH_for_Windows_9.5
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: compat_banner: match: OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 pat OpenSSH* compat 0x04000000
+debug1: Authenticating to 192.168.0.28:22 as 'user'
+debug1: load_hostkeys: fopen C:\\Users\\User/.ssh/known_hosts2: No such file or directory
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+debug1: SSH2_MSG_KEXINIT sent
+debug1: SSH2_MSG_KEXINIT received
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
+debug1: SSH2_MSG_KEX_ECDH_REPLY received
+debug1: Server host key: ssh-ed25519 SHA256:pYCzH5c6f61yNfrh919zZiVKiC2D+UOR8j/KRZtKcys
+debug1: load_hostkeys: fopen C:\\Users\\User/.ssh/known_hosts2: No such file or directory
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+debug1: Host '192.168.0.28' is known and matches the ED25519 host key.
+debug1: Found key in C:\\Users\\User/.ssh/known_hosts:1
+debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
+debug1: rekey out after 134217728 blocks
+debug1: SSH2_MSG_NEWKEYS sent
+debug1: expecting SSH2_MSG_NEWKEYS
+debug1: ssh_packet_read_poll2: resetting read seqnr 3
+debug1: SSH2_MSG_NEWKEYS received
+debug1: rekey in after 134217728 blocks
+debug1: get_agent_identities: ssh_get_authentication_socket: No such file or directory
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_rsa
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ecdsa
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ecdsa_sk
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ed25519 ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ed25519_sk
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_xmss
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_dsa
+debug1: SSH2_MSG_EXT_INFO received
+debug1: kex_input_ext_info: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256>
+debug1: kex_ext_info_check_ver: publickey-hostbound@openssh.com=<0>
+debug1: kex_ext_info_check_ver: ping@openssh.com=<0>
+debug1: SSH2_MSG_SERVICE_ACCEPT received
+debug1: Authentications that can continue: publickey,password
+debug1: Next authentication method: publickey
+debug1: Trying private key: C:\\Users\\User/.ssh/id_rsa
+debug1: Trying private key: C:\\Users\\User/.ssh/id_ecdsa
+debug1: Trying private key: C:\\Users\\User/.ssh/id_ecdsa_sk
+debug1: Offering public key: C:\\Users\\User/.ssh/id_ed25519 ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+debug1: Server accepts key: C:\\Users\\User/.ssh/id_ed25519 ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+Authenticated to 192.168.0.28 ([192.168.0.28]:22) using "publickey".
+debug1: channel 0: new session [client-session] (inactive timeout: 0)
+debug1: Requesting no-more-sessions@openssh.com
+debug1: Entering interactive session.
+debug1: pledge: filesystem
+debug1: client_input_global_request: rtype hostkeys-00@openssh.com want_reply 0
+debug1: client_input_hostkeys: searching C:\\Users\\User/.ssh/known_hosts for 192.168.0.28 / (none)
+debug1: client_input_hostkeys: searching C:\\Users\\User/.ssh/known_hosts2 for 192.168.0.28 / (none)
+debug1: client_input_hostkeys: hostkeys file C:\\Users\\User/.ssh/known_hosts2 does not exist
+debug1: client_input_hostkeys: no new or deprecated keys from server
+debug1: Remote: /home/user/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug1: Remote: /home/user/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug1: Sending subsystem: sftp
+debug1: pledge: fork
+C:\WINDOWS\System32\OpenSSH\scp.exe: debug1: Fetching /home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.bin to C:/app-release-exec/build/scp_probe_20270102_213428/hp_diagnostic_probe.bin
+System.Management.Automation.RemoteException
+C:\WINDOWS\System32\OpenSSH\scp.exe: debug1: truncating at 675688
+debug1: client_input_channel_req: channel 0 rtype exit-status reply 0
+debug1: channel 0: free: client-session, nchannels 1
+Transferred: sent 4140, received 679884 bytes, in 0.3 seconds
+Bytes per second: sent 15563.9, received 2555956.9
+debug1: Exit status 0
+EXIT_CODE=0
+
+[3] VERIFYING TRANSFERRED BINARY
+PROBE_BIN=C:\app-release-exec\build\scp_probe_20270102_213428\hp_diagnostic_probe.bin
+SIZE=675688
+SHA256=cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e
+PASS: HP diagnostic image verified.
+
+[4] TRANSFERRING EFFECTIVE DEVICETREE
+
+COPY_SOURCE=user@192.168.0.28:/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts
+COPY_DESTINATION=C:\app-release-exec\build\scp_probe_20270102_213428\hp_diagnostic_probe.dts
+
+COMMAND=C:\WINDOWS\System32\OpenSSH\scp.exe -v -o BatchMode=yes -o ConnectTimeout=15 user@192.168.0.28:/home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts C:\app-release-exec\build\scp_probe_20270102_213428\hp_diagnostic_probe.dts
+Executing: program ssh.exe host 192.168.0.28, user user, command sftp
+OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+debug1: Reading configuration data C:\\Users\\User/.ssh/config
+debug1: Connecting to 192.168.0.28 [192.168.0.28] port 22.
+debug1: fd 3 clearing O_NONBLOCK
+debug1: Connection established.
+debug1: identity file C:\\Users\\User/.ssh/id_rsa type -1
+debug1: identity file C:\\Users\\User/.ssh/id_rsa-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa_sk type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ecdsa_sk-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519 type 3
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519_sk type -1
+debug1: identity file C:\\Users\\User/.ssh/id_ed25519_sk-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_xmss type -1
+debug1: identity file C:\\Users\\User/.ssh/id_xmss-cert type -1
+debug1: identity file C:\\Users\\User/.ssh/id_dsa type -1
+debug1: identity file C:\\Users\\User/.ssh/id_dsa-cert type -1
+debug1: Local version string SSH-2.0-OpenSSH_for_Windows_9.5
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: compat_banner: match: OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 pat OpenSSH* compat 0x04000000
+debug1: Authenticating to 192.168.0.28:22 as 'user'
+debug1: load_hostkeys: fopen C:\\Users\\User/.ssh/known_hosts2: No such file or directory
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+debug1: SSH2_MSG_KEXINIT sent
+debug1: SSH2_MSG_KEXINIT received
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
+debug1: SSH2_MSG_KEX_ECDH_REPLY received
+debug1: Server host key: ssh-ed25519 SHA256:pYCzH5c6f61yNfrh919zZiVKiC2D+UOR8j/KRZtKcys
+debug1: load_hostkeys: fopen C:\\Users\\User/.ssh/known_hosts2: No such file or directory
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+debug1: Host '192.168.0.28' is known and matches the ED25519 host key.
+debug1: Found key in C:\\Users\\User/.ssh/known_hosts:1
+debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
+debug1: rekey out after 134217728 blocks
+debug1: SSH2_MSG_NEWKEYS sent
+debug1: expecting SSH2_MSG_NEWKEYS
+debug1: ssh_packet_read_poll2: resetting read seqnr 3
+debug1: SSH2_MSG_NEWKEYS received
+debug1: rekey in after 134217728 blocks
+debug1: get_agent_identities: ssh_get_authentication_socket: No such file or directory
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_rsa
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ecdsa
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ecdsa_sk
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ed25519 ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_ed25519_sk
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_xmss
+debug1: Will attempt key: C:\\Users\\User/.ssh/id_dsa
+debug1: SSH2_MSG_EXT_INFO received
+debug1: kex_input_ext_info: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256>
+debug1: kex_ext_info_check_ver: publickey-hostbound@openssh.com=<0>
+debug1: kex_ext_info_check_ver: ping@openssh.com=<0>
+debug1: SSH2_MSG_SERVICE_ACCEPT received
+debug1: Authentications that can continue: publickey,password
+debug1: Next authentication method: publickey
+debug1: Trying private key: C:\\Users\\User/.ssh/id_rsa
+debug1: Trying private key: C:\\Users\\User/.ssh/id_ecdsa
+debug1: Trying private key: C:\\Users\\User/.ssh/id_ecdsa_sk
+debug1: Offering public key: C:\\Users\\User/.ssh/id_ed25519 ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+debug1: Server accepts key: C:\\Users\\User/.ssh/id_ed25519 ED25519 SHA256:rKc3WmbQFogLpTv8fWyrWoNH5MkuhtGnf9yUKVP1MUA
+Authenticated to 192.168.0.28 ([192.168.0.28]:22) using "publickey".
+debug1: channel 0: new session [client-session] (inactive timeout: 0)
+debug1: Requesting no-more-sessions@openssh.com
+debug1: Entering interactive session.
+debug1: pledge: filesystem
+debug1: client_input_global_request: rtype hostkeys-00@openssh.com want_reply 0
+debug1: client_input_hostkeys: searching C:\\Users\\User/.ssh/known_hosts for 192.168.0.28 / (none)
+debug1: client_input_hostkeys: searching C:\\Users\\User/.ssh/known_hosts2 for 192.168.0.28 / (none)
+debug1: client_input_hostkeys: hostkeys file C:\\Users\\User/.ssh/known_hosts2 does not exist
+debug1: client_input_hostkeys: no new or deprecated keys from server
+debug1: Remote: /home/user/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug1: Remote: /home/user/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug1: Sending subsystem: sftp
+debug1: pledge: fork
+C:\WINDOWS\System32\OpenSSH\scp.exe: debug1: Fetching /home/user/sdk-alif/build_work_demand_hp_startup_diag_snippetfix_20270102_210711/zephyr/zephyr.dts to C:/app-release-exec/build/scp_probe_20270102_213428/hp_diagnostic_probe.dts
+System.Management.Automation.RemoteException
+C:\WINDOWS\System32\OpenSSH\scp.exe: debug1: truncating at 96510
+debug1: client_input_channel_req: channel 0 rtype exit-status reply 0
+debug1: channel 0: free: client-session, nchannels 1
+Transferred: sent 3092, received 99988 bytes, in 0.3 seconds
+Bytes per second: sent 10552.9, received 341256.0
+debug1: Exit status 0
+EXIT_CODE=0
+PASS: SRAM0 selected.
+PASS: RTC0 selected.
+PASS: HP loader VTOR = 0x80100000.
+
+[5] STAGING VERIFIED FILES
+PASS: Final diagnostic image verified.
+HP_IMAGE=C:\app-release-exec\build\images\zephyr-hp-startup-diagnostic-20270102_210711.bin
+HP_DTS=C:\app-release-exec\build\images\zephyr-hp-startup-diagnostic-20270102_210711.dts
+
+============================================================
+RESULT=PASS
+PROBE_DIR=C:\app-release-exec\build\scp_probe_20270102_213428
+APP_GEN_TOC=NOT_INVOKED
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_scp_recovery_20270102_213428.log
+============================================================
+PS C:\app-release-exec> & {
+    $ErrorActionPreference = "Continue"
+
+    $Root = "C:\app-release-exec"
+    $BuildDir = Join-Path $Root "build"
+    $ImageDir = Join-Path $BuildDir "images"
+    $ConfigDir = Join-Path $BuildDir "config"
+    $CertDir = Join-Path $Root "cert"
+    $LogDir = Join-Path $BuildDir "logs"
+
+    $GenToc = Join-Path $Root "app-gen-toc.exe"
+
+    $HeName = "zephyr-he-20270102_201508.bin"
+    $LoaderName = "demo_pm_M55_HP-20270102_201508.bin"
+    $HpName = "zephyr-hp-startup-diagnostic-20270102_210711.bin"
+
+    $HpPath = Join-Path $ImageDir $HpName
+    $DtsPath = Join-Path $ImageDir "zephyr-hp-startup-diagnostic-20270102_210711.dts"
+
+    $ExpectedHpSize = 675688
+    $ExpectedHpSha = "cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e"
+
+    $PackagePath = Join-Path $BuildDir "AppTocPackage.bin"
+    $PackageCert = "$PackagePath.crt"
+    $PackageSign = "$PackagePath.sign"
+    $MapPath = Join-Path $BuildDir "app-package-map.txt"
+
+    $HpImageSign = "$HpPath.sign"
+    $HpImageCert = Join-Path $CertDir "SB${HpName}_0x90200000.crt"
+
+    $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $ConfigName = "app-cfg-e8-hp-startup-diagnostic_$Stamp.json"
+    $ConfigPath = Join-Path $ConfigDir $ConfigName
+
+    $BackupDir = Join-Path $BuildDir "previous_atoc_diag_verified_$Stamp"
+    $LogPath = Join-Path $LogDir "e8_hp_diagnostic_atoc_regeneration_$Stamp.log"
+
+    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+    Start-Transcript -Path $LogPath -Force | Out-Null
+
+    $Result = "STOP"
+
+    function Assert-File {
+        param([string]$Path, [string]$Label)
+
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+            throw "$Label missing: $Path"
+        }
+
+        $Item = Get-Item -LiteralPath $Path
+        if ($Item.Length -le 0) {
+            throw "$Label is empty: $Path"
+        }
+
+        Write-Host "FOUND: $Label"
+        Write-Host "PATH=$Path"
+        Write-Host "SIZE=$($Item.Length)"
+        return $Item
+    }
+
+    function Assert-Image {
+        param(
+            [string]$Path,
+            [long]$ExpectedSize,
+            [string]$ExpectedSha,
+            [string]$Label
+        )
+
+        $Item = Assert-File $Path $Label
+        $Sha = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        Write-Host "$Label SHA256=$Sha"
+
+        if ($Item.Length -ne $ExpectedSize -or $Sha -ne $ExpectedSha) {
+            throw "$Label size or SHA256 mismatch."
+        }
+
+        Write-Host "PASS: $Label integrity"
+    }
+
+    try {
+        Write-Host "============================================================"
+        Write-Host "E8 HP STARTUP DIAGNOSTIC - ATOC REGENERATION"
+        Write-Host "TIME=$Stamp"
+        Write-Host "STAGED INPUTS - NO SSH/SCP REQUIRED"
+        Write-Host "NO TARGET CONNECTION - NO MRAM - NO ERASE - NO OSPI"
+        Write-Host "============================================================"
+
+        # ----------------------------------------------------
+        # 1. Verify staged HP diagnostic firmware
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[1] VERIFYING STAGED DIAGNOSTIC FIRMWARE"
+
+        Assert-Image $HpPath $ExpectedHpSize $ExpectedHpSha "HP_DIAGNOSTIC_IMAGE"
+        Assert-File $DtsPath "HP_DIAGNOSTIC_DEVICETREE" | Out-Null
+
+        $Dts = Get-Content -LiteralPath $DtsPath -Raw
+
+        if ($Dts -notmatch '(?i)zephyr,sram\s*=\s*&sram0') {
+            throw "HP Devicetree does not select SRAM0."
+        }
+        if ($Dts -notmatch '(?i)zephyr,cortex-m-idle-timer\s*=\s*&rtc0') {
+            throw "HP Devicetree does not select RTC0."
+        }
+        if ($Dts -notmatch '(?i)vtor-address\s*=\s*<\s*0x0*80100000\s*>') {
+            throw "HP Devicetree does not preserve HP loader VTOR."
+        }
+
+        Write-Host "PASS: SRAM0 selected"
+        Write-Host "PASS: RTC0 selected"
+        Write-Host "PASS: HP loader VTOR = 0x80100000"
+
+        # ----------------------------------------------------
+        # 2. Verify existing HE and HP loader images
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[2] VERIFYING UNCHANGED HE AND HP LOADER INPUTS"
+
+        Assert-Image `
+            (Join-Path $ImageDir $HeName) `
+            267692 `
+            "e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375" `
+            "HE_COORDINATOR"
+
+        Assert-Image `
+            (Join-Path $ImageDir $LoaderName) `
+            8176 `
+            "0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e" `
+            "HP_FIRST_STAGE_LOADER"
+
+        Assert-File (Join-Path $ImageDir "app-device-config-e8.json") "E8_DEVICE_CONFIGURATION" | Out-Null
+
+        # ----------------------------------------------------
+        # 3. Back up and move previous package outputs
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[3] BACKING UP PREVIOUS PACKAGE OUTPUTS"
+
+        New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
+
+        foreach ($Path in @(
+            $PackagePath,
+            $PackageCert,
+            $PackageSign,
+            $MapPath,
+            $HpImageSign,
+            $HpImageCert
+        )) {
+            if (Test-Path -LiteralPath $Path -PathType Leaf) {
+                $Destination = Join-Path $BackupDir (Split-Path $Path -Leaf)
+                Move-Item -LiteralPath $Path -Destination $Destination -Force
+                Write-Host "BACKED UP: $Path"
+            }
+        }
+
+        Write-Host "BACKUP_DIR=$BackupDir"
+
+        # ----------------------------------------------------
+        # 4. Write new ATOC JSON
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[4] CREATING NEW ATOC CONFIGURATION"
+
+        $ConfigObject = [ordered]@{
+            DEVICE = [ordered]@{
+                disabled = $false
+                binary = "app-device-config-e8.json"
+                version = "0.5.00"
+                signed = $true
+            }
+
+            HP_APP_BL = [ordered]@{
+                disabled = $false
+                binary = $LoaderName
+                version = "1.0.0"
+                signed = $true
+                mramAddress = "0x80100000"
+                cpu_id = "M55_HP"
+                flags = @("boot")
+            }
+
+            HP_APP_Z = [ordered]@{
+                disabled = $false
+                binary = $HpName
+                version = "1.0.0"
+                signed = $true
+                mramAddress = "0x80200000"
+                cpu_id = "M55_HP"
+                flags = @("deferred")
+            }
+
+            HE_COORDINATOR = [ordered]@{
+                disabled = $false
+                binary = $HeName
+                version = "1.0.0"
+                signed = $true
+                mramAddress = "0x80000000"
+                cpu_id = "M55_HE"
+                flags = @("boot")
+            }
+        }
+
+        $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        $Json = $ConfigObject | ConvertTo-Json -Depth 8
+        [System.IO.File]::WriteAllText($ConfigPath, $Json, $Utf8NoBom)
+
+        $Config = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
+
+        if ($Config.HP_APP_Z.binary -cne $HpName -or
+            $Config.HP_APP_Z.mramAddress -cne "0x80200000" -or
+            $Config.HP_APP_Z.cpu_id -cne "M55_HP" -or
+            $Config.HP_APP_Z.flags[0] -cne "deferred") {
+            throw "New HP_APP_Z configuration is incorrect."
+        }
+
+        if ($Config.HP_APP_BL.binary -cne $LoaderName -or
+            $Config.HE_COORDINATOR.binary -cne $HeName) {
+            throw "HE coordinator or HP loader reference changed."
+        }
+
+        Write-Host "PASS: HP_APP_Z references diagnostic firmware."
+        Write-Host "PASS: HP_APP_Z address = 0x80200000."
+        Write-Host "PASS: HP_APP_Z is deferred."
+        Write-Host "PASS: HE coordinator and HP loader unchanged."
+        Write-Host "CONFIG=$ConfigPath"
+
+        # ----------------------------------------------------
+        # 5. Run app-gen-toc
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[5] RUNNING APP-GEN-TOC"
+
+        Push-Location $Root
+        try {
+            $GenOutput = @(& $GenToc -f "build/config/$ConfigName" 2>&1)
+            $GenExit = $LASTEXITCODE
+        }
+        finally {
+            Pop-Location
+        }
+
+        foreach ($Line in $GenOutput) {
+            Write-Host "$Line"
+        }
+
+        Write-Host "APP_GEN_TOC_EXIT_CODE=$GenExit"
+
+        if ($GenExit -ne 0) {
+            throw "app-gen-toc failed with exit code $GenExit."
+        }
+
+        # ----------------------------------------------------
+        # 6. Check all four mandatory outputs
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[6] VERIFYING GENERATED ATOC OUTPUTS"
+
+        Assert-File $PackagePath "ATOC_PACKAGE" | Out-Null
+        Assert-File $PackageCert "ATOC_PACKAGE_CERTIFICATE" | Out-Null
+        Assert-File $PackageSign "ATOC_PACKAGE_SIGNATURE" | Out-Null
+        Assert-File $MapPath "ATOC_MEMORY_MAP" | Out-Null
+
+        Assert-File $HpImageSign "HP_IMAGE_SIGNATURE" | Out-Null
+        Assert-File $HpImageCert "HP_IMAGE_CONTENT_CERTIFICATE" | Out-Null
+
+        $PackageSize = (Get-Item -LiteralPath $PackagePath).Length
+        $PackageSha = (Get-FileHash -LiteralPath $PackagePath -Algorithm SHA256).Hash.ToLowerInvariant()
+        $PackageCertSha = (Get-FileHash -LiteralPath $PackageCert -Algorithm SHA256).Hash.ToLowerInvariant()
+        $PackageSignSha = (Get-FileHash -LiteralPath $PackageSign -Algorithm SHA256).Hash.ToLowerInvariant()
+        $HpCertSha = (Get-FileHash -LiteralPath $HpImageCert -Algorithm SHA256).Hash.ToLowerInvariant()
+        $HpSignSha = (Get-FileHash -LiteralPath $HpImageSign -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        Write-Host "PACKAGE_SIZE=$PackageSize"
+        Write-Host "PACKAGE_SHA256=$PackageSha"
+        Write-Host "PACKAGE_CRT_SHA256=$PackageCertSha"
+        Write-Host "PACKAGE_SIGN_SHA256=$PackageSignSha"
+        Write-Host "HP_IMAGE_CRT_SHA256=$HpCertSha"
+        Write-Host "HP_IMAGE_SIGN_SHA256=$HpSignSha"
+
+        # ----------------------------------------------------
+        # 7. Validate signed firmware map rows
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[7] VERIFYING FIRMWARE MAP ROWS"
+
+        $MapText = Get-Content -LiteralPath $MapPath -Raw
+        $MapLines = $MapText -split "\r?\n"
+
+        $Rows = @(
+            foreach ($Line in $MapLines) {
+                if ($Line -match '^\s*(0x[0-9a-fA-F]{8})\s+(0x[0-9a-fA-F]+)\s+(\d+)\s+signed\s+(.+?)\s*$') {
+                    [PSCustomObject]@{
+                        Address = $Matches[1]
+                        HexSize = $Matches[2]
+                        Size = [long]$Matches[3]
+                        Name = $Matches[4]
+                    }
+                }
+            }
+        )
+
+        if ($Rows.Count -ne 3) {
+            throw "Expected 3 signed MRAM firmware rows; found $($Rows.Count)."
+        }
+
+        $ExpectedRows = @(
+            @{ Address = "0x80000000"; Name = $HeName; Size = 267696 },
+            @{ Address = "0x80100000"; Name = $LoaderName; Size = 8176 },
+            @{ Address = "0x80200000"; Name = $HpName; Size = 675696 }
+        )
+
+        foreach ($Expected in $ExpectedRows) {
+            $Found = @(
+                $Rows | Where-Object {
+                    $_.Address -ieq $Expected.Address -and
+                    $_.Name -ceq $Expected.Name -and
+                    $_.Size -eq $Expected.Size
+                }
+            )
+
+            if ($Found.Count -ne 1) {
+                throw "Map mismatch: $($Expected.Address) -> $($Expected.Name), allocation $($Expected.Size)."
+            }
+
+            Write-Host "PASS: $($Expected.Address) -> $($Expected.Name), $($Expected.Size) bytes"
+        }
+
+        # ----------------------------------------------------
+        # 8. Verify certificate entries and TOC references
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[8] VERIFYING SECURE-BOOT RECORDS"
+
+        $KeyCertCount = ([regex]::Matches($MapText, 'Key1/Key2 Certificates')).Count
+        $SbCertCount = ([regex]::Matches($MapText, 'SB[^ \r\n]+\.crt')).Count
+
+        Write-Host "KEY_CERTIFICATE_RECORDS=$KeyCertCount"
+        Write-Host "SECURE_BOOT_CERTIFICATE_RECORDS=$SbCertCount"
+
+        if ($KeyCertCount -ne 4 -or $SbCertCount -ne 4) {
+            throw "Unexpected secure-boot certificate record count."
+        }
+
+        foreach ($Pattern in @(
+            "APP TOC entry for DEVICE",
+            "APP TOC entry for HP_APP_B",
+            "APP TOC entry for HP_APP_Z",
+            "APP TOC entry for HE_COORD"
+        )) {
+            if ($MapText -notmatch [regex]::Escape($Pattern)) {
+                throw "Missing ATOC record: $Pattern"
+            }
+
+            Write-Host "PASS: $Pattern"
+        }
+
+        # ----------------------------------------------------
+        # 9. Verify package boundary and image non-overlap
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "[9] VERIFYING APPLICATION MRAM BOUNDARY"
+
+        $SizeMatch = [regex]::Match($MapText, 'APP Package total size:\s*(\d+)')
+        $StartMatch = [regex]::Match($MapText, 'APP Package Start Address:\s*(0x[0-9a-fA-F]+)')
+        $CrcMatch = [regex]::Match($MapText, 'APP CRC32:\s*(0x[0-9a-fA-F]+)')
+
+        if (-not $SizeMatch.Success -or -not $StartMatch.Success -or -not $CrcMatch.Success) {
+            throw "Package summary fields are incomplete."
+        }
+
+        [UInt64]$MapSize = [UInt64]::Parse($SizeMatch.Groups[1].Value)
+        [UInt64]$StartAddress = [Convert]::ToUInt64($StartMatch.Groups[1].Value.Substring(2), 16)
+        [UInt64]$EndAddress = $StartAddress + $MapSize
+
+        [UInt64]$AppBase = [Convert]::ToUInt64("80000000", 16)
+        [UInt64]$AppEnd = [Convert]::ToUInt64("80580000", 16)
+
+        if ($MapSize -ne [UInt64]$PackageSize) {
+            throw "Package size does not match map."
+        }
+
+        if ($StartAddress -lt $AppBase -or $EndAddress -gt $AppEnd) {
+            throw "Package is outside the E8 application MRAM range."
+        }
+
+        if ($EndAddress -ne $AppEnd) {
+            throw "Package does not end at 0x80580000."
+        }
+
+        foreach ($Row in $Rows) {
+            [UInt64]$ImageStart = [Convert]::ToUInt64($Row.Address.Substring(2), 16)
+            [UInt64]$ImageEnd = $ImageStart + [UInt64]$Row.Size
+
+            if ($ImageStart -lt $AppBase -or $ImageEnd -gt $StartAddress) {
+                throw "Image overlaps ATOC package or is outside application MRAM: $($Row.Name)"
+            }
+        }
+
+        Write-Host "PASS: Package total size = $MapSize"
+        Write-Host "PASS: Package CRC32 field = $($CrcMatch.Groups[1].Value)"
+        Write-Host ("PASS: Package range = 0x{0:X8} .. 0x{1:X8} (exclusive)" -f $StartAddress, $EndAddress)
+        Write-Host "PASS: All firmware images fit below ATOC package."
+
+        # ----------------------------------------------------
+        # 10. Final report
+        # ----------------------------------------------------
+
+        Write-Host ""
+        Write-Host "============================================================"
+        Write-Host "ATOC_GENERATION=PASS"
+        Write-Host "HE_COORDINATOR=UNCHANGED"
+        Write-Host "HP_FIRST_STAGE_LOADER=UNCHANGED"
+        Write-Host "HP_APP_Z=DIAGNOSTIC_IMAGE"
+        Write-Host "HP_APP_Z_ADDRESS=0x80200000"
+        Write-Host "HP_APP_Z_ALLOCATED_SIZE=675696"
+        Write-Host "PACKAGE_CERTIFICATE=PRESENT"
+        Write-Host "PACKAGE_SIGNATURE=PRESENT"
+        Write-Host "HP_IMAGE_CERTIFICATE=PRESENT"
+        Write-Host "HP_IMAGE_SIGNATURE=PRESENT"
+        Write-Host "ATOC_MAP=PASS"
+        Write-Host "MRAM_BOUNDARY=PASS"
+        Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+        Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+        Write-Host "TARGET_ERASE=NOT_PERFORMED"
+        Write-Host "OSPI1=NOT_TOUCHED"
+        Write-Host "PACKAGE=$PackagePath"
+        Write-Host "PACKAGE_CERT=$PackageCert"
+        Write-Host "PACKAGE_SIGN=$PackageSign"
+        Write-Host "MAP=$MapPath"
+        Write-Host "CONFIG=$ConfigPath"
+        Write-Host "BACKUP=$BackupDir"
+        Write-Host "LOG=$LogPath"
+        Write-Host "============================================================"
+
+        $Result = "PASS"
+    }
+    catch {
+        Write-Host ""
+        Write-Host "ATOC_GENERATION=STOP"
+        Write-Host "ERROR=$($_.Exception.Message)"
+        Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+        Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+        Write-Host "TARGET_ERASE=NOT_PERFORMED"
+        Write-Host "OSPI1=NOT_TOUCHED"
+        Write-Host "BACKUP=$BackupDir"
+        Write-Host "LOG=$LogPath"
+    }
+
+    Write-Host ""
+    Write-Host "FINAL_RESULT=$Result"
+    Write-Host "LOG=$LogPath"
+
+    Stop-Transcript | Out-Null
+}
+============================================================
+E8 HP STARTUP DIAGNOSTIC - ATOC REGENERATION
+TIME=20270102_213744
+STAGED INPUTS - NO SSH/SCP REQUIRED
+NO TARGET CONNECTION - NO MRAM - NO ERASE - NO OSPI
+============================================================
+
+[1] VERIFYING STAGED DIAGNOSTIC FIRMWARE
+FOUND: HP_DIAGNOSTIC_IMAGE
+PATH=C:\app-release-exec\build\images\zephyr-hp-startup-diagnostic-20270102_210711.bin
+SIZE=675688
+HP_DIAGNOSTIC_IMAGE SHA256=cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e
+PASS: HP_DIAGNOSTIC_IMAGE integrity
+FOUND: HP_DIAGNOSTIC_DEVICETREE
+PATH=C:\app-release-exec\build\images\zephyr-hp-startup-diagnostic-20270102_210711.dts
+SIZE=96510
+PASS: SRAM0 selected
+PASS: RTC0 selected
+PASS: HP loader VTOR = 0x80100000
+
+[2] VERIFYING UNCHANGED HE AND HP LOADER INPUTS
+FOUND: HE_COORDINATOR
+PATH=C:\app-release-exec\build\images\zephyr-he-20270102_201508.bin
+SIZE=267692
+HE_COORDINATOR SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+PASS: HE_COORDINATOR integrity
+FOUND: HP_FIRST_STAGE_LOADER
+PATH=C:\app-release-exec\build\images\demo_pm_M55_HP-20270102_201508.bin
+SIZE=8176
+HP_FIRST_STAGE_LOADER SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+PASS: HP_FIRST_STAGE_LOADER integrity
+FOUND: E8_DEVICE_CONFIGURATION
+PATH=C:\app-release-exec\build\images\app-device-config-e8.json
+SIZE=3705
+
+[3] BACKING UP PREVIOUS PACKAGE OUTPUTS
+BACKED UP: C:\app-release-exec\build\AppTocPackage.bin
+BACKED UP: C:\app-release-exec\build\AppTocPackage.bin.sign
+BACKED UP: C:\app-release-exec\build\app-package-map.txt
+BACKUP_DIR=C:\app-release-exec\build\previous_atoc_diag_verified_20270102_213744
+
+[4] CREATING NEW ATOC CONFIGURATION
+PASS: HP_APP_Z references diagnostic firmware.
+PASS: HP_APP_Z address = 0x80200000.
+PASS: HP_APP_Z is deferred.
+PASS: HE coordinator and HP loader unchanged.
+CONFIG=C:\app-release-exec\build\config\app-cfg-e8-hp-startup-diagnostic_20270102_213744.json
+
+[5] RUNNING APP-GEN-TOC
+None
+Generating APP Package with:
+Device Part# E8 (AE822FA0E5597LS0) - 5.5 MRAM / 9.75 SRAM - Rev: A1
+- System MRAM Base Address: 0x80580000
+- APP MRAM Base Address: 0x80000000
+- APP MRAM Size: 5767168
+- Configuration file: build/config/app-cfg-e8-hp-startup-diagnostic_20270102_213744.json
+- Output file: build/AppTocPackage.bin
+
+Generating Device Configuration for: app-device-config-e8.json
+Calculating APP area...
+Creating Content Certificates...
+2027-01-02 21:37:46,058 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+2027-01-02 21:37:46,304 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+2027-01-02 21:37:46,578 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+2027-01-02 21:37:46,863 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Creating APP TOC Package...
+Creating Signature...
+Binary File:  ../build/images/zephyr-he-20270102_201508.bin
+2027-01-02 21:37:47,128 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Content Certificate File:  build/images/zephyr-he-20270102_201508.bin.crt
+Signature File:  build/images/zephyr-he-20270102_201508.bin.sign
+Creating Signature...
+Binary File:  ../build/images/demo_pm_M55_HP-20270102_201508.bin
+2027-01-02 21:37:47,395 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Content Certificate File:  build/images/demo_pm_M55_HP-20270102_201508.bin.crt
+Signature File:  build/images/demo_pm_M55_HP-20270102_201508.bin.sign
+Creating Signature...
+Binary File:  ../build/images/zephyr-hp-startup-diagnostic-20270102_210711.bin
+2027-01-02 21:37:47,709 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Content Certificate File:  build/images/zephyr-hp-startup-diagnostic-20270102_210711.bin.crt
+Signature File:  build/images/zephyr-hp-startup-diagnostic-20270102_210711.bin.sign
+Adding ATOC...
+APP TOC Package size: 10752 bytes
+Creating Signature...
+Binary File:  ../build/AppTocPackage.bin
+2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Content Certificate File:  build/AppTocPackage.bin.crt
+Signature File:  build/AppTocPackage.bin.sign
+Done!
+APP_GEN_TOC_EXIT_CODE=0
+
+[6] VERIFYING GENERATED ATOC OUTPUTS
+FOUND: ATOC_PACKAGE
+PATH=C:\app-release-exec\build\AppTocPackage.bin
+SIZE=10752
+PS C:\app-release-exec> 終止錯誤(): "ATOC_PACKAGE_CERTIFICATE missing: C:\app-release-exec\build\AppTocPackage.bin.crt"
+
+ATOC_GENERATION=STOP
+ERROR=ATOC_PACKAGE_CERTIFICATE missing: C:\app-release-exec\build\AppTocPackage.bin.crt
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+BACKUP=C:\app-release-exec\build\previous_atoc_diag_verified_20270102_213744
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_atoc_regeneration_20270102_213744.log
+
+FINAL_RESULT=STOP
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_atoc_regeneration_20270102_213744.log
+PS C:\app-release-exec> & {
+    $ErrorActionPreference = "Continue"
+
+    $Root = "C:\app-release-exec"
+    $BuildDir = Join-Path $Root "build"
+    $CertDir = Join-Path $Root "cert"
+    $LogDir = Join-Path $BuildDir "logs"
+
+    $Package = Join-Path $BuildDir "AppTocPackage.bin"
+    $PackageSign = "$Package.sign"
+    $Map = Join-Path $BuildDir "app-package-map.txt"
+
+    $Cutoff = [datetime]::ParseExact(
+        "20270102213744",
+        "yyyyMMddHHmmss",
+        [System.Globalization.CultureInfo]::InvariantCulture
+    )
+
+    $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $Log = Join-Path $LogDir "e8_atoc_postgeneration_certificate_audit_$Stamp.log"
+
+    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+    Start-Transcript -Path $Log -Force | Out-Null
+
+    $Result = "STOP"
+
+    try {
+        Write-Host "============================================================"
+        Write-Host "E8 ATOC POST-GENERATION CERTIFICATE AUDIT"
+        Write-Host "TIME=$Stamp"
+        Write-Host "READ ONLY - NO APP-GEN-TOC - NO TARGET - NO FLASH - NO ERASE"
+        Write-Host "============================================================"
+
+        Write-Host ""
+        Write-Host "[1] CURRENT ATOC PACKAGE AND SIGNATURE"
+
+        foreach ($Path in @($Package, $PackageSign, $Map)) {
+            if (Test-Path -LiteralPath $Path -PathType Leaf) {
+                $Item = Get-Item -LiteralPath $Path
+                $Sha = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+
+                Write-Host "FOUND=$Path"
+                Write-Host "SIZE=$($Item.Length)"
+                Write-Host "LAST_WRITE=$($Item.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+                Write-Host "SHA256=$Sha"
+            }
+            else {
+                Write-Host "MISSING=$Path"
+            }
+        }
+
+        Write-Host ""
+        Write-Host "[2] FILES GENERATED SINCE 2027-01-02 21:37:44"
+
+        $RecentFiles = @(
+            Get-ChildItem -LiteralPath $BuildDir -File -Recurse -ErrorAction SilentlyContinue |
+            Where-Object {
+                $_.LastWriteTime -ge $Cutoff -and
+                $_.Extension.ToLowerInvariant() -in @(".bin", ".sign", ".crt", ".txt")
+            }
+
+            Get-ChildItem -LiteralPath $CertDir -File -Recurse -ErrorAction SilentlyContinue |
+            Where-Object {
+                $_.LastWriteTime -ge $Cutoff -and
+                $_.Extension.ToLowerInvariant() -in @(".bin", ".sign", ".crt", ".txt")
+            }
+        ) | Sort-Object FullName -Unique
+
+        Write-Host "RECENT_FILE_COUNT=$($RecentFiles.Count)"
+
+        foreach ($File in $RecentFiles) {
+            $Sha = (Get-FileHash -LiteralPath $File.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+
+            Write-Host ""
+            Write-Host "FILE=$($File.FullName)"
+            Write-Host "SIZE=$($File.Length)"
+            Write-Host "LAST_WRITE=$($File.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+            Write-Host "SHA256=$Sha"
+        }
+
+        Write-Host ""
+        Write-Host "[3] SEARCHING PACKAGE CERTIFICATES"
+
+        $PackageCertCandidates = @(
+            Get-ChildItem -LiteralPath $CertDir -File -Recurse -ErrorAction SilentlyContinue |
+            Where-Object {
+                $_.Name -match '(?i)AppTocPackage|Package.*\.crt|SB.*AppToc'
+            }
+        )
+
+        Write-Host "PACKAGE_CERT_CANDIDATE_COUNT=$($PackageCertCandidates.Count)"
+
+        foreach ($Cert in $PackageCertCandidates) {
+            Write-Host ""
+            Write-Host "PACKAGE_CERT_CANDIDATE=$($Cert.FullName)"
+            Write-Host "SIZE=$($Cert.Length)"
+            Write-Host "LAST_WRITE=$($Cert.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+            Write-Host "SHA256=$((Get-FileHash -LiteralPath $Cert.FullName -Algorithm SHA256).Hash.ToLowerInvariant())"
+        }
+
+        Write-Host ""
+        Write-Host "[4] VERIFYING NEW HP IMAGE CERTIFICATE AND SIGNATURE"
+
+        $HpCert = Join-Path $CertDir "SBzephyr-hp-startup-diagnostic-20270102_210711.bin_0x90200000.crt"
+        $HpSign = Join-Path (Join-Path $BuildDir "images") "zephyr-hp-startup-diagnostic-20270102_210711.bin.sign"
+
+        foreach ($Path in @($HpCert, $HpSign)) {
+            if (Test-Path -LiteralPath $Path -PathType Leaf) {
+                $Item = Get-Item -LiteralPath $Path
+                Write-Host "FOUND=$Path"
+                Write-Host "SIZE=$($Item.Length)"
+                Write-Host "LAST_WRITE=$($Item.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+                Write-Host "SHA256=$((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant())"
+            }
+            else {
+                Write-Host "MISSING=$Path"
+            }
+        }
+
+        Write-Host ""
+        Write-Host "[5] INSPECTING APP-PACKAGE-MAP.TXT"
+
+        if (Test-Path -LiteralPath $Map -PathType Leaf) {
+            $MapLines = Get-Content -LiteralPath $Map
+
+            Write-Host "MAP_LINE_COUNT=$($MapLines.Count)"
+
+            $Patterns = 'AppTocPackage|0x80000000|0x80100000|0x80200000|0x8057|Certificate|certificate|SB[A-Za-z0-9_.-]+\.crt|APP CRC32|APP Package total size|APP Package Start Address|APP TOC entry'
+
+            for ($i = 0; $i -lt $MapLines.Count; $i++) {
+                if ($MapLines[$i] -match $Patterns) {
+                    Write-Host ("MAP_LINE_{0}={1}" -f ($i + 1), $MapLines[$i])
+                }
+            }
+        }
+        else {
+            Write-Host "MAP_MISSING"
+        }
+
+        Write-Host ""
+        Write-Host "[6] INSPECTING THE NEW SBContent LOG TAIL"
+
+        $SbLog = Join-Path $LogDir "SBContent.log"
+
+        if (Test-Path -LiteralPath $SbLog -PathType Leaf) {
+            $SbLines = @(Get-Content -LiteralPath $SbLog)
+            Write-Host "SB_LOG=$SbLog"
+            Write-Host "SB_LOG_LINE_COUNT=$($SbLines.Count)"
+
+            $RecentSbLines = @(
+                $SbLines | Where-Object {
+                    $_ -match '^2027-01-02 21:37:'
+                }
+            )
+
+            foreach ($Line in $RecentSbLines) {
+                Write-Host "SB_CONTENT=$Line"
+            }
+        }
+        else {
+            Write-Host "SBContent.log missing."
+        }
+
+        Write-Host ""
+        Write-Host "============================================================"
+        Write-Host "AUDIT_RESULT=INSPECTION_COMPLETE"
+        Write-Host "APP_GEN_TOC=NOT_INVOKED"
+        Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+        Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+        Write-Host "TARGET_ERASE=NOT_PERFORMED"
+        Write-Host "OSPI1=NOT_TOUCHED"
+        Write-Host "LOG=$Log"
+        Write-Host "============================================================"
+
+        $Result = "PASS"
+    }
+    catch {
+        Write-Host "AUDIT_ERROR=$($_.Exception.Message)"
+    }
+
+    Write-Host "FINAL_RESULT=$Result"
+    Write-Host "LOG=$Log"
+
+    Stop-Transcript | Out-Null
+}
+============================================================
+E8 ATOC POST-GENERATION CERTIFICATE AUDIT
+TIME=20270102_214024
+READ ONLY - NO APP-GEN-TOC - NO TARGET - NO FLASH - NO ERASE
+============================================================
+
+[1] CURRENT ATOC PACKAGE AND SIGNATURE
+FOUND=C:\app-release-exec\build\AppTocPackage.bin
+SIZE=10752
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=f09723a1855914bf27d2fcf0da8a4da44ee25367e5b6c9a2b35be47f8fa14c43
+FOUND=C:\app-release-exec\build\AppTocPackage.bin.sign
+SIZE=2560
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=ba2ca73a92ba5d29d4f9e71e6b3f839717a30937e6ba1ce66b5e8ab5187ed374
+FOUND=C:\app-release-exec\build\app-package-map.txt
+SIZE=1493
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=55b673b2e823b3ca7785172097c83e2dfd4f2198cd0b44cef11a79877f7ebdd2
+
+[2] FILES GENERATED SINCE 2027-01-02 21:37:44
+RECENT_FILE_COUNT=12
+
+FILE=C:\app-release-exec\build\app-package-map.txt
+SIZE=1493
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=55b673b2e823b3ca7785172097c83e2dfd4f2198cd0b44cef11a79877f7ebdd2
+
+FILE=C:\app-release-exec\build\AppTocPackage.bin
+SIZE=10752
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=f09723a1855914bf27d2fcf0da8a4da44ee25367e5b6c9a2b35be47f8fa14c43
+
+FILE=C:\app-release-exec\build\AppTocPackage.bin.sign
+SIZE=2560
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=ba2ca73a92ba5d29d4f9e71e6b3f839717a30937e6ba1ce66b5e8ab5187ed374
+
+FILE=C:\app-release-exec\build\images\app-device-config-e8.bin
+SIZE=336
+LAST_WRITE=2027-01-02 21:37:46
+SHA256=bb18dc242001d545175cd27c9c3faca55a859e9ac632ef39d9364b2b20af40f2
+
+FILE=C:\app-release-exec\build\images\demo_pm_M55_HP-20270102_201508.bin.sign
+SIZE=2560
+LAST_WRITE=2027-01-02 21:37:47
+SHA256=55009d10c987e476fea87f57ffa9d423c8637baf03bbd7b93794ef7abd24fe4b
+
+FILE=C:\app-release-exec\build\images\fw_temp.bin
+SIZE=192
+LAST_WRITE=2027-01-02 21:37:46
+SHA256=5369a553726bc27c5796e3b4611be4bd3d5b067f70d5a6030831ed847f386150
+
+FILE=C:\app-release-exec\build\images\zephyr-he-20270102_201508.bin.sign
+SIZE=2560
+LAST_WRITE=2027-01-02 21:37:47
+SHA256=db12a50a7858c620bb0a31141967de3e41cf5fece91391377d6cb02ac8f2c58c
+
+FILE=C:\app-release-exec\build\images\zephyr-hp-startup-diagnostic-20270102_210711.bin.sign
+SIZE=2560
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=b70f62014f3b8ec770c3f78dceb578c33a9e88c75c5c8a1b1b7502c2963337d9
+
+FILE=C:\app-release-exec\cert\SBapp-device-config-e8.bin_0x9057fe00.crt
+SIZE=868
+LAST_WRITE=2027-01-02 21:37:46
+SHA256=27e126f7df719839c52fe9d24ac4e59d78fd2530509e036651cd9c76f87578a5
+
+FILE=C:\app-release-exec\cert\SBdemo_pm_M55_HP-20270102_201508.bin_0x90100000.crt
+SIZE=868
+LAST_WRITE=2027-01-02 21:37:46
+SHA256=69247d2a45bbb660e1c76419c020131f9ea8c65b5d51f9c6183a4eb961922c17
+
+FILE=C:\app-release-exec\cert\SBzephyr-he-20270102_201508.bin_0x90000000.crt
+SIZE=868
+LAST_WRITE=2027-01-02 21:37:47
+SHA256=84f7f6a5b292f1ff91ccd10482bb5d67fda5b991fe6e76b911d6f599da11ed03
+
+FILE=C:\app-release-exec\cert\SBzephyr-hp-startup-diagnostic-20270102_210711.bin_0x90200000.crt
+SIZE=868
+LAST_WRITE=2027-01-02 21:37:46
+SHA256=4f27bb36c48ebcccd98a57a8ad47403e3a6726b502bfd5200ddba2632342723c
+
+[3] SEARCHING PACKAGE CERTIFICATES
+PACKAGE_CERT_CANDIDATE_COUNT=0
+
+[4] VERIFYING NEW HP IMAGE CERTIFICATE AND SIGNATURE
+FOUND=C:\app-release-exec\cert\SBzephyr-hp-startup-diagnostic-20270102_210711.bin_0x90200000.crt
+SIZE=868
+LAST_WRITE=2027-01-02 21:37:46
+SHA256=4f27bb36c48ebcccd98a57a8ad47403e3a6726b502bfd5200ddba2632342723c
+FOUND=C:\app-release-exec\build\images\zephyr-hp-startup-diagnostic-20270102_210711.bin.sign
+SIZE=2560
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=b70f62014f3b8ec770c3f78dceb578c33a9e88c75c5c8a1b1b7502c2963337d9
+
+[5] INSPECTING APP-PACKAGE-MAP.TXT
+MAP_LINE_COUNT=36
+MAP_LINE_2=0x80000000	0x415b0	267696	signed	zephyr-he-20270102_201508.bin
+MAP_LINE_3=0x80100000	0x1ff0	8176	signed	demo_pm_M55_HP-20270102_201508.bin
+MAP_LINE_4=0x80200000	0xa4f70	675696	signed	zephyr-hp-startup-diagnostic-20270102_210711.bin
+MAP_LINE_6=* * * APP Package Start Address* * *
+MAP_LINE_8=  - Certificates for User managed images
+MAP_LINE_9=0x8057d600	0x690	1680	Key1/Key2 Certificates
+MAP_LINE_10=0x8057dc90	0x370	880	SBdemo_pm_M55_HP-20270102_201508.bin.crt
+MAP_LINE_11=0x8057e000	0x690	1680	Key1/Key2 Certificates
+MAP_LINE_12=0x8057e690	0x370	880	SBzephyr-hp-startup-diagnostic-20270102_210711.bin.crt
+MAP_LINE_13=0x8057ea00	0x690	1680	Key1/Key2 Certificates
+MAP_LINE_14=0x8057f090	0x370	880	SBzephyr-he-20270102_201508.bin.crt
+MAP_LINE_16=  - Certificates & images for Tool managed images
+MAP_LINE_17=0x8057f400	0x690	1680	Key1/Key2 Certificates
+MAP_LINE_18=0x8057fa90	0x370	880	SBapp-device-config-e8.bin.crt
+MAP_LINE_19=0x8057fe00	0x150	336	app-device-config-e8.bin
+MAP_LINE_22=0x8057ff50	0x20	32	APP TOC Header
+MAP_LINE_23=0x8057ff70	0x20	32	APP TOC entry for DEVICE   obj_address 0x8057f400
+MAP_LINE_24=0x8057ff90	0x20	32	APP TOC entry for HP_APP_B obj_address 0x8057d600
+MAP_LINE_25=0x8057ffb0	0x20	32	APP TOC entry for HP_APP_Z obj_address 0x8057e000
+MAP_LINE_26=0x8057ffd0	0x20	32	APP TOC entry for HE_COORD obj_address 0x8057ea00
+MAP_LINE_27=0x8057fff0	0x10	16	APP TOC Tail
+MAP_LINE_30= - APP Package total size: 10752 bytes
+MAP_LINE_31= - APP Package Start Address: 0x8057d600
+MAP_LINE_33= - APP TOC Start Address: 0x8057ff50
+MAP_LINE_34= - APP CRC32: 0x17c9572d
+
+[6] INSPECTING THE NEW SBContent LOG TAIL
+SBContent.log missing.
+
+============================================================
+AUDIT_RESULT=INSPECTION_COMPLETE
+APP_GEN_TOC=NOT_INVOKED
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+LOG=C:\app-release-exec\build\logs\e8_atoc_postgeneration_certificate_audit_20270102_214024.log
+============================================================
+FINAL_RESULT=PASS
+LOG=C:\app-release-exec\build\logs\e8_atoc_postgeneration_certificate_audit_20270102_214024.log
+PS C:\app-release-exec> & {
+    $ErrorActionPreference = "Continue"
+
+    $Root = "C:\app-release-exec"
+    $Build = Join-Path $Root "build"
+    $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $LogDir = Join-Path $Build "logs"
+    $Log = Join-Path $LogDir "e8_atoc_full_certificate_path_audit_$Stamp.log"
+
+    $Cutoff = [datetime]::ParseExact(
+        "20270102213744",
+        "yyyyMMddHHmmss",
+        [Globalization.CultureInfo]::InvariantCulture
+    )
+
+    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+    Start-Transcript -Path $Log -Force | Out-Null
+
+    try {
+        Write-Host "============================================================"
+        Write-Host "E8 FULL SETOOLS CERTIFICATE PATH AUDIT"
+        Write-Host "TIME=$Stamp"
+        Write-Host "READ ONLY - NO GENERATION - NO TARGET - NO FLASH - NO ERASE"
+        Write-Host "============================================================"
+
+        Write-Host ""
+        Write-Host "[1] SEARCHING ENTIRE SETOOLS ROOT FOR PACKAGE CERTIFICATE"
+
+        $AllFiles = @(
+            Get-ChildItem -LiteralPath $Root -File -Recurse -Force -ErrorAction SilentlyContinue
+        )
+
+        $PackageFiles = @(
+            $AllFiles | Where-Object {
+                $_.Name -match '(?i)AppTocPackage'
+            }
+        )
+
+        foreach ($File in $PackageFiles) {
+            Write-Host ""
+            Write-Host "PACKAGE_FILE=$($File.FullName)"
+            Write-Host "SIZE=$($File.Length)"
+            Write-Host "LAST_WRITE=$($File.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+
+            if ($File.Extension -in @(".bin", ".sign", ".crt")) {
+                Write-Host "SHA256=$((Get-FileHash -LiteralPath $File.FullName -Algorithm SHA256).Hash.ToLowerInvariant())"
+            }
+        }
+
+        $ExactCerts = @(
+            $AllFiles | Where-Object {
+                $_.Name -ieq "AppTocPackage.bin.crt"
+            }
+        )
+
+        Write-Host ""
+        Write-Host "EXACT_PACKAGE_CERT_COUNT=$($ExactCerts.Count)"
+
+        Write-Host ""
+        Write-Host "[2] ALL RECENT CERTIFICATES"
+
+        $RecentCerts = @(
+            $AllFiles | Where-Object {
+                $_.Extension -ieq ".crt" -and
+                $_.LastWriteTime -ge $Cutoff
+            }
+        )
+
+        Write-Host "RECENT_CERTIFICATE_COUNT=$($RecentCerts.Count)"
+
+        foreach ($File in $RecentCerts) {
+            Write-Host ""
+            Write-Host "CERT=$($File.FullName)"
+            Write-Host "SIZE=$($File.Length)"
+            Write-Host "LAST_WRITE=$($File.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+            Write-Host "SHA256=$((Get-FileHash -LiteralPath $File.FullName -Algorithm SHA256).Hash.ToLowerInvariant())"
+        }
+
+        Write-Host ""
+        Write-Host "[3] SEARCHING ALL SECURE-BOOT CONTENT LOGS"
+
+        $SbLogs = @(
+            $AllFiles | Where-Object {
+                $_.Name -like "SBContent*.log" -or
+                $_.Name -like "OEMSBContent*.log"
+            }
+        )
+
+        Write-Host "SB_LOG_COUNT=$($SbLogs.Count)"
+
+        foreach ($File in $SbLogs) {
+            Write-Host ""
+            Write-Host "SB_LOG=$($File.FullName)"
+            Write-Host "SIZE=$($File.Length)"
+            Write-Host "LAST_WRITE=$($File.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+
+            $Lines = @(Get-Content -LiteralPath $File.FullName -ErrorAction SilentlyContinue)
+
+            $Matches = @(
+                $Lines | Select-String -Pattern `
+                    '2027-01-02 21:37:|completed successfully|failed|error|exception|Traceback'
+            )
+
+            foreach ($Match in $Matches | Select-Object -Last 60) {
+                Write-Host "SB_ENTRY=$($Match.Line)"
+            }
+        }
+
+        Write-Host ""
+        Write-Host "[4] VERIFYING ATOC MAP CERTIFICATE REFERENCES"
+
+        $Map = Join-Path $Build "app-package-map.txt"
+
+        if (Test-Path -LiteralPath $Map -PathType Leaf) {
+            $Lines = Get-Content -LiteralPath $Map
+
+            foreach ($Line in $Lines) {
+                if ($Line -match 'Key1/Key2 Certificates|\.crt|APP Package total size|APP Package Start Address|APP CRC32') {
+                    Write-Host "MAP=$Line"
+                }
+            }
+        }
+        else {
+            Write-Host "MAP_MISSING=$Map"
+        }
+
+        Write-Host ""
+        Write-Host "============================================================"
+        Write-Host "AUDIT_RESULT=COMPLETE"
+        Write-Host "APP_GEN_TOC=NOT_INVOKED"
+        Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+        Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+        Write-Host "TARGET_ERASE=NOT_PERFORMED"
+        Write-Host "OSPI1=NOT_TOUCHED"
+        Write-Host "LOG=$Log"
+        Write-Host "============================================================"
+    }
+    catch {
+        Write-Host "AUDIT_ERROR=$($_.Exception.Message)"
+    }
+
+    Stop-Transcript | Out-Null
+}
+============================================================
+E8 FULL SETOOLS CERTIFICATE PATH AUDIT
+TIME=20270102_214359
+READ ONLY - NO GENERATION - NO TARGET - NO FLASH - NO ERASE
+============================================================
+
+[1] SEARCHING ENTIRE SETOOLS ROOT FOR PACKAGE CERTIFICATE
+
+PACKAGE_FILE=C:\app-release-exec\build\AppTocPackage.bin
+SIZE=10752
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=f09723a1855914bf27d2fcf0da8a4da44ee25367e5b6c9a2b35be47f8fa14c43
+
+PACKAGE_FILE=C:\app-release-exec\build\AppTocPackage.bin.sign
+SIZE=2560
+LAST_WRITE=2027-01-02 21:37:48
+SHA256=ba2ca73a92ba5d29d4f9e71e6b3f839717a30937e6ba1ce66b5e8ab5187ed374
+
+PACKAGE_FILE=C:\app-release-exec\build\previous_atoc_20270102_201435\AppTocPackage.bin
+SIZE=8160
+LAST_WRITE=2027-01-02 19:43:15
+SHA256=a5e92b951a1f4715ba85c4408277f5c55e8c73a68cb02c0cc6f631013af3401c
+
+PACKAGE_FILE=C:\app-release-exec\build\previous_atoc_20270102_201508\AppTocPackage.bin
+SIZE=8160
+LAST_WRITE=2027-01-02 19:43:15
+SHA256=a5e92b951a1f4715ba85c4408277f5c55e8c73a68cb02c0cc6f631013af3401c
+
+PACKAGE_FILE=C:\app-release-exec\build\previous_atoc_diag_regen_20270102_211841\AppTocPackage.bin
+SIZE=10752
+LAST_WRITE=2027-01-02 20:15:16
+SHA256=a6952e5aaa79d1df6520e72c2e1346034363fb5e2b808d307d4814f2c89d3a01
+
+PACKAGE_FILE=C:\app-release-exec\build\previous_atoc_diag_regen_20270102_211841\AppTocPackage.bin.sign
+SIZE=2560
+LAST_WRITE=2027-01-02 20:15:16
+SHA256=a748cadb20b84b1f9b46085ff9365278c46efe75c2a08bb4fa973aafa10db42d
+
+PACKAGE_FILE=C:\app-release-exec\build\previous_atoc_diag_verified_20270102_213744\AppTocPackage.bin
+SIZE=10752
+LAST_WRITE=2027-01-02 20:15:16
+SHA256=a6952e5aaa79d1df6520e72c2e1346034363fb5e2b808d307d4814f2c89d3a01
+
+PACKAGE_FILE=C:\app-release-exec\build\previous_atoc_diag_verified_20270102_213744\AppTocPackage.bin.sign
+SIZE=2560
+LAST_WRITE=2027-01-02 20:15:16
+SHA256=a748cadb20b84b1f9b46085ff9365278c46efe75c2a08bb4fa973aafa10db42d
+
+EXACT_PACKAGE_CERT_COUNT=0
+
+[2] ALL RECENT CERTIFICATES
+RECENT_CERTIFICATE_COUNT=4
+
+CERT=C:\app-release-exec\cert\SBapp-device-config-e8.bin_0x9057fe00.crt
+SIZE=868
+LAST_WRITE=2027-01-02 21:37:46
+SHA256=27e126f7df719839c52fe9d24ac4e59d78fd2530509e036651cd9c76f87578a5
+
+CERT=C:\app-release-exec\cert\SBdemo_pm_M55_HP-20270102_201508.bin_0x90100000.crt
+SIZE=868
+LAST_WRITE=2027-01-02 21:37:46
+SHA256=69247d2a45bbb660e1c76419c020131f9ea8c65b5d51f9c6183a4eb961922c17
+
+CERT=C:\app-release-exec\cert\SBzephyr-he-20270102_201508.bin_0x90000000.crt
+SIZE=868
+LAST_WRITE=2027-01-02 21:37:47
+SHA256=84f7f6a5b292f1ff91ccd10482bb5d67fda5b991fe6e76b911d6f599da11ed03
+
+CERT=C:\app-release-exec\cert\SBzephyr-hp-startup-diagnostic-20270102_210711.bin_0x90200000.crt
+SIZE=868
+LAST_WRITE=2027-01-02 21:37:46
+SHA256=4f27bb36c48ebcccd98a57a8ad47403e3a6726b502bfd5200ddba2632342723c
+
+[3] SEARCHING ALL SECURE-BOOT CONTENT LOGS
+SB_LOG_COUNT=2
+
+SB_LOG=C:\app-release-exec\build\logs\SBContent_20270102_213744.log
+SIZE=622646
+LAST_WRITE=2027-01-02 21:37:48
+SB_ENTRY=2026-08-05 20:34:49,994 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,260 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,260 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,566 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,566 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,566 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2027-01-02 21:37:46,058 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:46,304 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:46,304 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:46,578 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:46,578 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:46,578 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:46,863 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:46,863 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:46,863 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:46,863 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,128 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,128 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,128 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,128 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,128 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,395 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,395 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,395 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,395 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,395 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,395 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,709 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,709 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,709 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,709 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,709 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,709 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:47,709 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+SB_ENTRY=2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+
+SB_LOG=C:\app-release-exec\build\previous_atoc_diag_regen_20270102_211841\SBContent.log
+SIZE=618506
+LAST_WRITE=2027-01-02 20:15:16
+SB_ENTRY=2026-08-05 20:34:49,994 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,260 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,260 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,566 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,566 - **** Certificate file creation has been completed successfully ****
+SB_ENTRY=2026-08-05 20:34:50,566 - **** Certificate file creation has been completed successfully ****
+
+[4] VERIFYING ATOC MAP CERTIFICATE REFERENCES
+MAP=* * * APP Package Start Address* * *
+MAP=0x8057d600	0x690	1680	Key1/Key2 Certificates
+MAP=0x8057dc90	0x370	880	SBdemo_pm_M55_HP-20270102_201508.bin.crt
+MAP=0x8057e000	0x690	1680	Key1/Key2 Certificates
+MAP=0x8057e690	0x370	880	SBzephyr-hp-startup-diagnostic-20270102_210711.bin.crt
+MAP=0x8057ea00	0x690	1680	Key1/Key2 Certificates
+MAP=0x8057f090	0x370	880	SBzephyr-he-20270102_201508.bin.crt
+MAP=0x8057f400	0x690	1680	Key1/Key2 Certificates
+MAP=0x8057fa90	0x370	880	SBapp-device-config-e8.bin.crt
+MAP= - APP Package total size: 10752 bytes
+MAP= - APP Package Start Address: 0x8057d600
+MAP= - APP CRC32: 0x17c9572d
+
+============================================================
+AUDIT_RESULT=COMPLETE
+APP_GEN_TOC=NOT_INVOKED
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+LOG=C:\app-release-exec\build\logs\e8_atoc_full_certificate_path_audit_20270102_214359.log
+============================================================
+PS C:\app-release-exec> & {
+    $ErrorActionPreference = "Continue"
+
+    $Root = "C:\app-release-exec"
+    $Build = Join-Path $Root "build"
+    $Images = Join-Path $Build "images"
+    $CertDir = Join-Path $Root "cert"
+    $Logs = Join-Path $Build "logs"
+
+    $Package = Join-Path $Build "AppTocPackage.bin"
+    $PackageSign = "$Package.sign"
+    $Map = Join-Path $Build "app-package-map.txt"
+
+    $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $Log = Join-Path $Logs "e8_atoc_final_signing_preflight_$Stamp.log"
+
+    New-Item -ItemType Directory -Force -Path $Logs | Out-Null
+    Start-Transcript -Path $Log -Force | Out-Null
+
+    $Failures = 0
+
+    function Check-File {
+        param(
+            [string]$Path,
+            [string]$Label,
+            [long]$ExpectedSize = 0
+        )
+
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+            Write-Host "FAIL: $Label missing: $Path"
+            $script:Failures++
+            return
+        }
+
+        $Item = Get-Item -LiteralPath $Path
+        $Sha = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        Write-Host "FOUND: $Label"
+        Write-Host "  SIZE=$($Item.Length)"
+        Write-Host "  SHA256=$Sha"
+        Write-Host "  LAST_WRITE=$($Item.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))"
+
+        if ($ExpectedSize -gt 0 -and $Item.Length -ne $ExpectedSize) {
+            Write-Host "FAIL: Unexpected size for $Label"
+            $script:Failures++
+        }
+    }
+
+    try {
+        Write-Host "============================================================"
+        Write-Host "E8 FINAL ATOC SIGNING INPUT PREFLIGHT"
+        Write-Host "TIME=$Stamp"
+        Write-Host "READ ONLY - NO APP-GEN-TOC - NO TARGET - NO FLASH - NO ERASE"
+        Write-Host "============================================================"
+
+        Write-Host ""
+        Write-Host "[1] PACKAGE AND PACKAGE SIGNATURE"
+
+        Check-File $Package "ATOC package" 10752
+        Check-File $PackageSign "ATOC package signature" 2560
+        Check-File $Map "ATOC memory map"
+
+        if (Test-Path -LiteralPath $Package -PathType Leaf -and
+            Test-Path -LiteralPath $PackageSign -PathType Leaf) {
+            $P = Get-Item -LiteralPath $Package
+            $S = Get-Item -LiteralPath $PackageSign
+
+            if ($P.LastWriteTime -ne $S.LastWriteTime) {
+                Write-Host "WARN: Package and signature timestamps differ."
+            }
+            else {
+                Write-Host "PASS: Package and signature have matching timestamps."
+            }
+        }
+位於 線路:64 字元:13
++             Test-Path -LiteralPath $PackageSign -PathType Leaf) {
++             ~~~~~~~~~
+'if' 陳述式中的運算式後面遺失 ')'。
+
+位於 線路:49 字元:9
++     try {
++         ~
+陳述式區塊或類型定義中缺少 '}'。
+
+位於 線路:64 字元:63
++             Test-Path -LiteralPath $PackageSign -PathType Leaf) {
++                                                               ~
+Try 陳述式遺漏 Catch 區塊或 Finally 區塊。
+
+位於 線路:1 字元:3
++ & {
++   ~
+陳述式區塊或類型定義中缺少 '}'。
+
+位於 線路:64 字元:63
++             Test-Path -LiteralPath $PackageSign -PathType Leaf) {
++                                                               ~
+運算式或陳述式中有未預期的 ')' 語彙基元。
+位於 線路:64 字元:13
++             Test-Path -LiteralPath $PackageSign -PathType Leaf) {
++             ~~~~~~~~~
+'if' 陳述式中的運算式後面遺失 ')'。
+
+位於 線路:49 字元:9
++     try {
++         ~
+陳述式區塊或類型定義中缺少 '}'。
+
+位於 線路:64 字元:63
++             Test-Path -LiteralPath $PackageSign -PathType Leaf) {
++                                                               ~
+Try 陳述式遺漏 Catch 區塊或 Finally 區塊。
+
+位於 線路:1 字元:3
++ & {
++   ~
+陳述式區塊或類型定義中缺少 '}'。
+
+位於 線路:64 字元:63
++             Test-Path -LiteralPath $PackageSign -PathType Leaf) {
++                                                               ~
+運算式或陳述式中有未預期的 ')' 語彙基元。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordExcepti
+   on
+    + FullyQualifiedErrorId : MissingEndParenthesisAfterStatement
+
+PS C:\app-release-exec>         Write-Host ""
+
+PS C:\app-release-exec>         Write-Host "[2] USER IMAGE SIGNATURES"
+[2] USER IMAGE SIGNATURES
+PS C:\app-release-exec>         $ImageSigns = @(
+            "zephyr-he-20270102_201508.bin.sign",
+            "demo_pm_M55_HP-20270102_201508.bin.sign",
+            "zephyr-hp-startup-diagnostic-20270102_210711.bin.sign"
+        )
+PS C:\app-release-exec>         foreach ($Name in $ImageSigns) {
+            Check-File (Join-Path $Images $Name) "Image signature: $Name" 2560
+        }
+>> 終止錯誤(Join-Path): "無法將引數繫結到 'Path' 參數，因為它是 Null。"
+>> 終止錯誤(Join-Path): "無法將引數繫結到 'Path' 參數，因為它是 Null。"
+無法將引數繫結到 'Path' 參數，因為它是 Null。
+Join-Path : 無法將引數繫結到 'Path' 參數，因為它是 Null。
+位於 線路:2 字元:35
++             Check-File (Join-Path $Images $Name) "Image signature: $N ...
++                                   ~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Join-Path]，ParentContainsErrorRecor
+    dException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Micros
+   oft.PowerShell.Commands.JoinPathCommand
+
+PS C:\app-release-exec>         Write-Host ""
+
+PS C:\app-release-exec>         Write-Host "[3] IMAGE CONTENT CERTIFICATES"
+[3] IMAGE CONTENT CERTIFICATES
+PS C:\app-release-exec>         $Certificates = @(
+            "SBzephyr-he-20270102_201508.bin_0x90000000.crt",
+            "SBdemo_pm_M55_HP-20270102_201508.bin_0x90100000.crt",
+            "SBzephyr-hp-startup-diagnostic-20270102_210711.bin_0x90200000.crt",
+            "SBapp-device-config-e8.bin_0x9057fe00.crt"
+        )
+PS C:\app-release-exec>         foreach ($Name in $Certificates) {
+            Check-File (Join-Path $CertDir $Name) "Content certificate: $Name" 868
+        }
+>> 終止錯誤(Join-Path): "無法將引數繫結到 'Path' 參數，因為它是 Null。"
+>> 終止錯誤(Join-Path): "無法將引數繫結到 'Path' 參數，因為它是 Null。"
+無法將引數繫結到 'Path' 參數，因為它是 Null。
+Join-Path : 無法將引數繫結到 'Path' 參數，因為它是 Null。
+位於 線路:2 字元:35
++             Check-File (Join-Path $CertDir $Name) "Content certificat ...
++                                   ~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Join-Path]，ParentContainsErrorRecor
+    dException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Micros
+   oft.PowerShell.Commands.JoinPathCommand
+
+PS C:\app-release-exec>         Write-Host ""
+
+PS C:\app-release-exec>         Write-Host "[4] OEM ROOT-KEY CERTIFICATES"
+[4] OEM ROOT-KEY CERTIFICATES
+PS C:\app-release-exec>         Check-File (Join-Path $CertDir "OEMSBKey1.crt") "OEMSBKey1"
+>> 終止錯誤(Join-Path): "無法將引數繫結到 'Path' 參數，因為它是 Null。"
+>> 終止錯誤(Join-Path): "無法將引數繫結到 'Path' 參數，因為它是 Null。"
+無法將引數繫結到 'Path' 參數，因為它是 Null。
+Join-Path : 無法將引數繫結到 'Path' 參數，因為它是 Null。
+位於 線路:1 字元:31
++         Check-File (Join-Path $CertDir "OEMSBKey1.crt") "OEMSBKey1"
++                               ~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Join-Path]，ParentContainsErrorRecor
+    dException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Micros
+   oft.PowerShell.Commands.JoinPathCommand
+
+PS C:\app-release-exec>         Check-File (Join-Path $CertDir "OEMSBKey2.crt") "OEMSBKey2"
+>> 終止錯誤(Join-Path): "無法將引數繫結到 'Path' 參數，因為它是 Null。"
+>> 終止錯誤(Join-Path): "無法將引數繫結到 'Path' 參數，因為它是 Null。"
+無法將引數繫結到 'Path' 參數，因為它是 Null。
+Join-Path : 無法將引數繫結到 'Path' 參數，因為它是 Null。
+位於 線路:1 字元:31
++         Check-File (Join-Path $CertDir "OEMSBKey2.crt") "OEMSBKey2"
++                               ~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Join-Path]，ParentContainsErrorRecor
+    dException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Micros
+   oft.PowerShell.Commands.JoinPathCommand
+
+PS C:\app-release-exec>         Write-Host ""
+
+PS C:\app-release-exec>         Write-Host "[5] VERIFYING MAP ROWS"
+[5] VERIFYING MAP ROWS
+PS C:\app-release-exec>         if (Test-Path -LiteralPath $Map -PathType Leaf) {
+            $MapText = Get-Content -LiteralPath $Map -Raw
+
+            $ExpectedRows = @(
+                @{ Address = "0x80000000"; Size = 267696; Name = "zephyr-he-20270102_201508.bin" },
+                @{ Address = "0x80100000"; Size = 8176; Name = "demo_pm_M55_HP-20270102_201508.bin" },
+                @{ Address = "0x80200000"; Size = 675696; Name = "zephyr-hp-startup-diagnostic-20270102_210711.bin" }
+            )
+
+            foreach ($Expected in $ExpectedRows) {
+                $Pattern = "(?im)^\s*$($Expected.Address)\s+\S+\s+$($Expected.Size)\s+signed\s+$([regex]::Escape($Expected.Name))\s*$"
+
+                if ($MapText -match $Pattern) {
+                    Write-Host "PASS: $($Expected.Address) $($Expected.Name)"
+                }
+                else {
+                    Write-Host "FAIL: Missing or incorrect map row: $($Expected.Address) $($Expected.Name)"
+                    $Failures++
+                }
+            }
+
+            foreach ($CertPattern in @(
+                "SBzephyr-he-20270102_201508.bin.crt",
+                "SBdemo_pm_M55_HP-20270102_201508.bin.crt",
+                "SBzephyr-hp-startup-diagnostic-20270102_210711.bin.crt",
+                "SBapp-device-config-e8.bin.crt"
+            )) {
+                if ($MapText.Contains($CertPattern)) {
+                    Write-Host "PASS: Certificate referenced in map: $CertPattern"
+                }
+                else {
+                    Write-Host "FAIL: Map missing certificate reference: $CertPattern"
+                    $Failures++
+                }
+            }
+
+            if ($MapText -match 'APP CRC32:\s*(0x[0-9a-fA-F]+)') {
+                Write-Host "APP_CRC32=$($Matches[1])"
+            }
+            else {
+                Write-Host "FAIL: APP CRC32 missing."
+                $Failures++
+            }
+        }
+>> 終止錯誤(Test-Path): "無法將引數繫結到 'LiteralPath' 參數，因為它是 Null。"
+>> 終止錯誤(Test-Path): "無法將引數繫結到 'LiteralPath' 參數，因為它是 Null。"
+無法將引數繫結到 'LiteralPath' 參數，因為它是 Null。
+Test-Path : 無法將引數繫結到 'LiteralPath' 參數，因為它是 Null。
+位於 線路:1 字元:36
++         if (Test-Path -LiteralPath $Map -PathType Leaf) {
++                                    ~~~~
+    + CategoryInfo          : InvalidData: (:) [Test-Path]，ParentContainsErrorRecor
+    dException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Micros
+   oft.PowerShell.Commands.TestPathCommand
+
+PS C:\app-release-exec>         Write-Host ""
+
+PS C:\app-release-exec>         Write-Host "[6] PACKAGE CERTIFICATE DISCREPANCY"
+[6] PACKAGE CERTIFICATE DISCREPANCY
+PS C:\app-release-exec>         if (Test-Path -LiteralPath "$Package.crt" -PathType Leaf) {
+            Check-File "$Package.crt" "Package content certificate"
+        }
+PS C:\app-release-exec>         else {
+            Write-Host "INFO: AppTocPackage.bin.crt is absent."
+            Write-Host "INFO: No certificate substitution performed."
+            Write-Host "INFO: The ATOC map contains the four image/device certificates."
+            Write-Host "INFO: The package .sign remains the documented SE-LCS authentication input."
+        }
+>> 終止錯誤(): "無法辨識 'else' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名稱拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。"
+無法辨識 'else' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名稱拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。
+else : 無法辨識 'else' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名稱
+拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。
+位於 線路:1 字元:9
++         else {
++         ~~~~
+    + CategoryInfo          : ObjectNotFound: (else:String) [], ParentContainsError
+   RecordException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\app-release-exec>         Write-Host ""
+
+PS C:\app-release-exec>         Write-Host "============================================================"
+============================================================
+PS C:\app-release-exec>         if ($Failures -eq 0) {
+            Write-Host "SIGNING_INPUT_PREFLIGHT=PASS"
+        }
+PS C:\app-release-exec>         else {
+            Write-Host "SIGNING_INPUT_PREFLIGHT=FAIL"
+        }
+>> 終止錯誤(): "無法辨識 'else' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名稱拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。"
+無法辨識 'else' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名稱拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。
+else : 無法辨識 'else' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名稱
+拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。
+位於 線路:1 字元:9
++         else {
++         ~~~~
+    + CategoryInfo          : ObjectNotFound: (else:String) [], ParentContainsError
+   RecordException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\app-release-exec>         Write-Host "FAILURE_COUNT=$Failures"
+FAILURE_COUNT=
+PS C:\app-release-exec>         Write-Host "APP_GEN_TOC=NOT_INVOKED"
+APP_GEN_TOC=NOT_INVOKED
+PS C:\app-release-exec>         Write-Host "APP_WRITE_MRAM=NOT_INVOKED"
+APP_WRITE_MRAM=NOT_INVOKED
+PS C:\app-release-exec>         Write-Host "TARGET_PROGRAMMING=NOT_PERFORMED"
+TARGET_PROGRAMMING=NOT_PERFORMED
+PS C:\app-release-exec>         Write-Host "TARGET_ERASE=NOT_PERFORMED"
+TARGET_ERASE=NOT_PERFORMED
+PS C:\app-release-exec>         Write-Host "OSPI1=NOT_TOUCHED"
+OSPI1=NOT_TOUCHED
+PS C:\app-release-exec>         Write-Host "LOG=$Log"
+LOG=
+PS C:\app-release-exec>         Write-Host "============================================================"
+============================================================
+PS C:\app-release-exec>     }
+位於 線路:1 字元:5
++     }
++     ~
+運算式或陳述式中有未預期的 '}' 語彙基元。
+位於 線路:1 字元:5
++     }
++     ~
+運算式或陳述式中有未預期的 '}' 語彙基元。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordExcepti
+   on
+    + FullyQualifiedErrorId : UnexpectedToken
+
+PS C:\app-release-exec>     catch {
+        Write-Host "AUDIT_ERROR=$($_.Exception.Message)"
+    }
+>> 終止錯誤(): "無法辨識 'catch' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名稱拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。"
+無法辨識 'catch' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名稱拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。
+catch : 無法辨識 'catch' 詞彙是否為 Cmdlet、函數、指令檔或可執行程式的名稱。請檢查名
+稱拼字是否正確，如果包含路徑的話，請確認路徑是否正確，然後再試一次。
+位於 線路:1 字元:5
++     catch {
++     ~~~~~
+    + CategoryInfo          : ObjectNotFound: (catch:String) [], ParentContainsErro
+   rRecordException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\app-release-exec>     Stop-Transcript | Out-Null
+**********************
+Windows PowerShell 轉譯結束
+結束時間: 20270102214623
+**********************

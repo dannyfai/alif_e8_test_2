@@ -1,0 +1,165 @@
+﻿**********************
+Windows PowerShell 轉譯開始
+開始時間: 20270102203111
+使用者名稱: WOGO-PC01\User
+RunAs 使用者: WOGO-PC01\User
+設定名稱: 
+電腦: WOGO-PC01 (Microsoft Windows NT 10.0.26300.0)
+主應用程式: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+處理序識別碼: 19308
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PS C:\app-release-exec> try {
+    Write-Host '============================================================'
+    Write-Host 'E8 ATOC PACKAGE BOUNDARY RECHECK'
+    Write-Host "TIME=$Stamp"
+    Write-Host 'READ ONLY - NO ATOC REGENERATION - NO FLASH - NO ERASE'
+    Write-Host '============================================================'
+
+    if (-not (Test-Path -LiteralPath $MapPath -PathType Leaf)) {
+        throw "Package map missing: $MapPath"
+    }
+
+    if (-not (Test-Path -LiteralPath $PackagePath -PathType Leaf)) {
+        throw "ATOC package missing: $PackagePath"
+    }
+
+    $MapText = Get-Content -LiteralPath $MapPath -Raw
+
+    $SizeMatch = [regex]::Match(
+        $MapText, 'APP Package total size:\s*(\d+)'
+    )
+
+    $StartMatch = [regex]::Match(
+        $MapText, 'APP Package Start Address:\s*(0x[0-9a-fA-F]+)'
+    )
+
+    $CrcMatch = [regex]::Match(
+        $MapText, 'APP CRC32:\s*(0x[0-9a-fA-F]+)'
+    )
+
+    if (-not $SizeMatch.Success -or
+        -not $StartMatch.Success -or
+        -not $CrcMatch.Success) {
+        throw 'Package summary fields are incomplete.'
+    }
+
+    [UInt64]$MapSize = [UInt64]::Parse(
+        $SizeMatch.Groups[1].Value
+    )
+
+    [UInt64]$StartAddress = [Convert]::ToUInt64(
+        $StartMatch.Groups[1].Value.Substring(2), 16
+    )
+
+    [UInt64]$EndAddress = $StartAddress + $MapSize
+
+    # Compare formatted hexadecimal strings.
+    # This avoids PowerShell signed-hex-literal conversion issues.
+    $StartHex = '0x{0:X8}' -f $StartAddress
+    $EndHex = '0x{0:X8}' -f $EndAddress
+
+    $PackageItem = Get-Item -LiteralPath $PackagePath
+
+    $PackageSha = (
+        Get-FileHash -LiteralPath $PackagePath -Algorithm SHA256
+    ).Hash.ToLowerInvariant()
+
+    Write-Host ''
+    Write-Host '[1] PACKAGE MAP VALUES'
+    Write-Host "MAP_SIZE=$MapSize"
+    Write-Host "MAP_START=$StartHex"
+    Write-Host "MAP_END_EXCLUSIVE=$EndHex"
+    Write-Host "MAP_CRC32=$($CrcMatch.Groups[1].Value)"
+
+    Write-Host ''
+    Write-Host '[2] ACTUAL PACKAGE FILE'
+    Write-Host "PACKAGE_PATH=$PackagePath"
+    Write-Host "PACKAGE_FILE_SIZE=$($PackageItem.Length)"
+    Write-Host "PACKAGE_SHA256=$PackageSha"
+
+    Write-Host ''
+    Write-Host '[3] VALIDATING EXPECTED BOUNDARY'
+
+    if ($MapSize -ne [UInt64]10752) {
+        throw "Unexpected package-map size: $MapSize"
+    }
+
+    if ($PackageItem.Length -ne [long]$MapSize) {
+        throw "Package file size does not match map size."
+    }
+
+    if ($StartHex -cne '0x8057D600') {
+        throw "Unexpected package start address: $StartHex"
+    }
+
+    if ($EndHex -cne '0x80580000') {
+        throw "Unexpected package end address: $EndHex"
+    }
+
+    Write-Host 'PASS: Package size matches map.'
+    Write-Host 'PASS: Package file size matches map.'
+    Write-Host 'PASS: Package start address is correct.'
+    Write-Host 'PASS: Package ends exactly at app MRAM boundary.'
+
+    Write-Host ''
+    Write-Host '============================================================'
+    Write-Host 'RESULT=ATOC_PACKAGE_BOUNDARY_AUDIT_PASS'
+    Write-Host "PACKAGE_SIZE=$($PackageItem.Length)"
+    Write-Host "PACKAGE_SHA256=$PackageSha"
+    Write-Host "PACKAGE_RANGE=$StartHex .. $EndHex (exclusive)"
+    Write-Host 'APP_WRITE_MRAM=NOT_INVOKED'
+    Write-Host 'TARGET_PROGRAMMING=NOT_PERFORMED'
+    Write-Host 'TARGET_ERASE=NOT_PERFORMED'
+    Write-Host 'OSPI1=NOT_TOUCHED'
+    Write-Host "LOG=$LogPath"
+    Write-Host '============================================================'
+}
+catch {
+    Write-Host ''
+    Write-Host 'RESULT=STOP'
+    Write-Host "ERROR=$($_.Exception.Message)"
+    Write-Host "LOG=$LogPath"
+    throw
+}
+============================================================
+E8 ATOC PACKAGE BOUNDARY RECHECK
+TIME=20270102_203110
+READ ONLY - NO ATOC REGENERATION - NO FLASH - NO ERASE
+============================================================
+
+[1] PACKAGE MAP VALUES
+MAP_SIZE=10752
+MAP_START=0x8057D600
+MAP_END_EXCLUSIVE=0x80580000
+MAP_CRC32=0xc5cb9e15
+
+[2] ACTUAL PACKAGE FILE
+PACKAGE_PATH=C:\app-release-exec\build\AppTocPackage.bin
+PACKAGE_FILE_SIZE=10752
+PACKAGE_SHA256=a6952e5aaa79d1df6520e72c2e1346034363fb5e2b808d307d4814f2c89d3a01
+
+[3] VALIDATING EXPECTED BOUNDARY
+PASS: Package size matches map.
+PASS: Package file size matches map.
+PASS: Package start address is correct.
+PASS: Package ends exactly at app MRAM boundary.
+
+============================================================
+RESULT=ATOC_PACKAGE_BOUNDARY_AUDIT_PASS
+PACKAGE_SIZE=10752
+PACKAGE_SHA256=a6952e5aaa79d1df6520e72c2e1346034363fb5e2b808d307d4814f2c89d3a01
+PACKAGE_RANGE=0x8057D600 .. 0x80580000 (exclusive)
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+LOG=C:\app-release-exec\build\logs\e8_atoc_package_boundary_recheck_20270102_203110.log
+============================================================

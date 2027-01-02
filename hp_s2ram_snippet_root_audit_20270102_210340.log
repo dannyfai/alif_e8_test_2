@@ -1,0 +1,81 @@
+============================================================
+HP S2RAM CUSTOM SNIPPET ROOT AUDIT
+TIME=20270102_210340
+READ ONLY - NO SOURCE MODIFICATION - NO BUILD - NO FLASH
+============================================================
+
+[1] ORIGINAL CMAKE SNIPPET SETTINGS
+grep: /home/user/sdk-alif/build_four_model_wd_u55_256_s2ram_fixed_20270102_174149/CMakeCache.txt: No such file or directory
+
+[2] FINDING CUSTOM SNIPPET DEFINITIONS
+MATCHING_SNIPPET_FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets/pm-system-off-s2ram-sram0-hp-wd-cfg/snippet.yml
+SNIPPET_PARENT=/home/user/sdk-alif/beeinventor/test_heatstroke/power_retention_hp_sram0_cfgonly_20270101_110948/snippets
+----- CONTENT -----
+name: pm-system-off-s2ram-sram0-hp-wd-cfg
+append:
+  EXTRA_CONF_FILE: ../pm_s2ram_common.conf
+boards:
+  /alif_e8.*rtss_hp.*/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: pm_sram0_hp.overlay
+-------------------
+
+[3] SEARCHING ORIGINAL BUILD METADATA
+
+[4] CHECKING SOURCE TREE SNIPPET DIRECTORIES
+DIRECTORY_FOUND=/home/user/sdk-alif/alif/snippets
+/home/user/sdk-alif/alif/snippets/openthread-shell/snippet.yml
+/home/user/sdk-alif/alif/snippets/uart2-hfosc-clk/snippet.yml
+/home/user/sdk-alif/alif/snippets/ethos-u85-enable/snippet.yml
+/home/user/sdk-alif/alif/snippets/lpuart/snippet.yml
+/home/user/sdk-alif/alif/snippets/i2s-codec/snippet.yml
+/home/user/sdk-alif/alif/snippets/ethos-u55-enable/snippet.yml
+/home/user/sdk-alif/alif/snippets/pm-ble/snippet.yml
+/home/user/sdk-alif/alif/snippets/ospi-flash/snippet.yml
+/home/user/sdk-alif/alif/snippets/zephyr-bluetooth-shell/snippet.yml
+/home/user/sdk-alif/alif/snippets/ethos-u85-apss-enable/snippet.yml
+/home/user/sdk-alif/alif/snippets/i2s-duplex/snippet.yml
+/home/user/sdk-alif/alif/snippets/uart0-rts-cts/snippet.yml
+DIRECTORY_FOUND=/home/user/sdk-alif/zephyr/snippets
+/home/user/sdk-alif/zephyr/snippets/nordic-flpr-xip/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-i2s-echo/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-dhcpv4-client/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-i2s-output/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-blinky-pwm/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/nordic-ppr/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-button/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/nordic-log-stm/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-fade-led/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/nordic-log-stm-dict/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/nordic-flpr/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/bt-ll-sw-split/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/nus-console/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/serial-console/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-lfs-mram/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/wifi-ipv4/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/ram-console/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-lfs-ospi/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/xen_dom0/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-qdec/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/nordic-ppr-xip/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/alif-wdt/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/cdc-acm-console/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/rtt-console/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/rtt-tracing/snippet.yml
+/home/user/sdk-alif/zephyr/snippets/usbip-native-sim/snippet.yml
+
+[5] CHECKING DIAGNOSTIC SOURCE PATCH
+DIAGNOSTIC_MAIN=/home/user/sdk-alif/beeinventor/work_demand_hp_startup_diag_cpp_20270102_210128/src/application/main/Main.cc
+157:    printk("\nHP_DIAG_STAGE=PRE_KERNEL_2\n");
+166:    printk("HP_DIAG_STAGE=POST_KERNEL\n");
+175:    printk("HP_DIAG_STAGE=APPLICATION_INIT\n");
+194:        printk("\nHP_DIAG_FATAL_BEGIN reason=%08x esf=%p\n",
+
+RESULT=SNIPPET_ROOT_AUDIT_COMPLETE
+SOURCE_MODIFICATION=NONE
+BUILD=NOT_PERFORMED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/hp_s2ram_snippet_root_audit_20270102_210340.log
+============================================================

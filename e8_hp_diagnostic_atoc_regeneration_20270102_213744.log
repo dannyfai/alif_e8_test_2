@@ -1,0 +1,130 @@
+﻿**********************
+Windows PowerShell 轉譯開始
+開始時間: 20270102213744
+使用者名稱: WOGO-PC01\User
+RunAs 使用者: WOGO-PC01\User
+設定名稱: 
+電腦: WOGO-PC01 (Microsoft Windows NT 10.0.26300.0)
+主應用程式: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+處理序識別碼: 5072
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+============================================================
+E8 HP STARTUP DIAGNOSTIC - ATOC REGENERATION
+TIME=20270102_213744
+STAGED INPUTS - NO SSH/SCP REQUIRED
+NO TARGET CONNECTION - NO MRAM - NO ERASE - NO OSPI
+============================================================
+
+[1] VERIFYING STAGED DIAGNOSTIC FIRMWARE
+FOUND: HP_DIAGNOSTIC_IMAGE
+PATH=C:\app-release-exec\build\images\zephyr-hp-startup-diagnostic-20270102_210711.bin
+SIZE=675688
+HP_DIAGNOSTIC_IMAGE SHA256=cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e
+PASS: HP_DIAGNOSTIC_IMAGE integrity
+FOUND: HP_DIAGNOSTIC_DEVICETREE
+PATH=C:\app-release-exec\build\images\zephyr-hp-startup-diagnostic-20270102_210711.dts
+SIZE=96510
+PASS: SRAM0 selected
+PASS: RTC0 selected
+PASS: HP loader VTOR = 0x80100000
+
+[2] VERIFYING UNCHANGED HE AND HP LOADER INPUTS
+FOUND: HE_COORDINATOR
+PATH=C:\app-release-exec\build\images\zephyr-he-20270102_201508.bin
+SIZE=267692
+HE_COORDINATOR SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+PASS: HE_COORDINATOR integrity
+FOUND: HP_FIRST_STAGE_LOADER
+PATH=C:\app-release-exec\build\images\demo_pm_M55_HP-20270102_201508.bin
+SIZE=8176
+HP_FIRST_STAGE_LOADER SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+PASS: HP_FIRST_STAGE_LOADER integrity
+FOUND: E8_DEVICE_CONFIGURATION
+PATH=C:\app-release-exec\build\images\app-device-config-e8.json
+SIZE=3705
+
+[3] BACKING UP PREVIOUS PACKAGE OUTPUTS
+BACKED UP: C:\app-release-exec\build\AppTocPackage.bin
+BACKED UP: C:\app-release-exec\build\AppTocPackage.bin.sign
+BACKED UP: C:\app-release-exec\build\app-package-map.txt
+BACKUP_DIR=C:\app-release-exec\build\previous_atoc_diag_verified_20270102_213744
+
+[4] CREATING NEW ATOC CONFIGURATION
+PASS: HP_APP_Z references diagnostic firmware.
+PASS: HP_APP_Z address = 0x80200000.
+PASS: HP_APP_Z is deferred.
+PASS: HE coordinator and HP loader unchanged.
+CONFIG=C:\app-release-exec\build\config\app-cfg-e8-hp-startup-diagnostic_20270102_213744.json
+
+[5] RUNNING APP-GEN-TOC
+None
+Generating APP Package with:
+Device Part# E8 (AE822FA0E5597LS0) - 5.5 MRAM / 9.75 SRAM - Rev: A1
+- System MRAM Base Address: 0x80580000
+- APP MRAM Base Address: 0x80000000
+- APP MRAM Size: 5767168
+- Configuration file: build/config/app-cfg-e8-hp-startup-diagnostic_20270102_213744.json
+- Output file: build/AppTocPackage.bin
+
+Generating Device Configuration for: app-device-config-e8.json
+Calculating APP area...
+Creating Content Certificates...
+2027-01-02 21:37:46,058 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+2027-01-02 21:37:46,304 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+2027-01-02 21:37:46,578 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+2027-01-02 21:37:46,863 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Creating APP TOC Package...
+Creating Signature...
+Binary File:  ../build/images/zephyr-he-20270102_201508.bin
+2027-01-02 21:37:47,128 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Content Certificate File:  build/images/zephyr-he-20270102_201508.bin.crt
+Signature File:  build/images/zephyr-he-20270102_201508.bin.sign
+Creating Signature...
+Binary File:  ../build/images/demo_pm_M55_HP-20270102_201508.bin
+2027-01-02 21:37:47,395 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Content Certificate File:  build/images/demo_pm_M55_HP-20270102_201508.bin.crt
+Signature File:  build/images/demo_pm_M55_HP-20270102_201508.bin.sign
+Creating Signature...
+Binary File:  ../build/images/zephyr-hp-startup-diagnostic-20270102_210711.bin
+2027-01-02 21:37:47,709 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Content Certificate File:  build/images/zephyr-hp-startup-diagnostic-20270102_210711.bin.crt
+Signature File:  build/images/zephyr-hp-startup-diagnostic-20270102_210711.bin.sign
+Adding ATOC...
+APP TOC Package size: 10752 bytes
+Creating Signature...
+Binary File:  ../build/AppTocPackage.bin
+2027-01-02 21:37:48,021 - Content Certificate Generation Utility started (Logging to ../build/logs/SBContent.log)
+Content Certificate File:  build/AppTocPackage.bin.crt
+Signature File:  build/AppTocPackage.bin.sign
+Done!
+APP_GEN_TOC_EXIT_CODE=0
+
+[6] VERIFYING GENERATED ATOC OUTPUTS
+FOUND: ATOC_PACKAGE
+PATH=C:\app-release-exec\build\AppTocPackage.bin
+SIZE=10752
+PS C:\app-release-exec> 終止錯誤(): "ATOC_PACKAGE_CERTIFICATE missing: C:\app-release-exec\build\AppTocPackage.bin.crt"
+
+ATOC_GENERATION=STOP
+ERROR=ATOC_PACKAGE_CERTIFICATE missing: C:\app-release-exec\build\AppTocPackage.bin.crt
+APP_WRITE_MRAM=NOT_INVOKED
+TARGET_PROGRAMMING=NOT_PERFORMED
+TARGET_ERASE=NOT_PERFORMED
+OSPI1=NOT_TOUCHED
+BACKUP=C:\app-release-exec\build\previous_atoc_diag_verified_20270102_213744
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_atoc_regeneration_20270102_213744.log
+
+FINAL_RESULT=STOP
+LOG=C:\app-release-exec\build\logs\e8_hp_diagnostic_atoc_regeneration_20270102_213744.log
+**********************
+Windows PowerShell 轉譯結束
+結束時間: 20270102213748
+**********************

@@ -1,0 +1,821 @@
+============================================================
+HP S2RAM LINKED IMAGE AND INITIALIZATION AUDIT
+DATE=Sat Jan  2 10:37:47 AM HKT 2027
+BUILD=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+============================================================
+
+===== 1. VERIFY ALL INPUT FILES =====
+-rwxrwxr-x 1 user user 660K Jan  2 10:31 /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+31771a1ac8fe33b0c333fc8baf6b30f1c7d45573014180c2a6bc1239fa6212f3  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+-rwxrwxr-x 1 user user 32M Jan  2 10:31 /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf
+2e9c14707c404842d084e9a5856dc8a18ee478185bb5edc6b37afc3837f5afdd  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf
+-rw-rw-r-- 1 user user 2.4M Jan  2 10:31 /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.map
+7cbe7fbb7aedc24cdb5fff431e0bf3a49a232099e4eaf46cd59214172e0a10dd  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.map
+-rw-rw-r-- 1 user user 25K Jan  2 10:31 /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/CMakeFiles/app.dir/src/power/power_mgr.c.obj
+4e5bf8f4e3f712eff346215f4c8d8bbb5452b17c6359b90ecc883756bb9a0981  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/CMakeFiles/app.dir/src/power/power_mgr.c.obj
+-rw-rw-r-- 1 user user 9.5K Jan  2 10:18 /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/power/power_mgr.c
+1250b99c6f18796944c8c2379555f9221a888c2c629c844a282da6d2b20ab145  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/power/power_mgr.c
+
+===== 2. LINKED POWER MANAGER SYMBOLS =====
+80205938 t set_run_params
+802059b4 t prepare_application_config_hp
+80205a78 t app_pre_kernel_init
+8021c426 t pre_configure_profiles
+8021c448 T power_mgr_disable_sleep
+80222600 r __init_pre_configure_profiles
+80222618 r __init_app_pre_kernel_init
+802226a8 r __init_prepare_application_config_hp
+
+===== 3. DISASSEMBLE HP INITIALIZATION FUNCTION =====
+
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf:     file format elf32-littlearm
+
+
+Disassembly of section rom_start:
+
+Disassembly of section text:
+
+802059b4 <prepare_application_config_hp>:
+802059b4:	b570      	push	{r4, r5, r6, lr}
+802059b6:	4c29      	ldr	r4, [pc, #164]	; (80205a5c <prepare_application_config_hp+0xa8>)
+802059b8:	b086      	sub	sp, #24
+802059ba:	6826      	ldr	r6, [r4, #0]
+802059bc:	b176      	cbz	r6, 802059dc <prepare_application_config_hp+0x28>
+802059be:	4b28      	ldr	r3, [pc, #160]	; (80205a60 <prepare_application_config_hp+0xac>)
+802059c0:	2201      	movs	r2, #1
+802059c2:	9302      	str	r3, [sp, #8]
+802059c4:	2300      	movs	r3, #0
+802059c6:	4927      	ldr	r1, [pc, #156]	; (80205a64 <prepare_application_config_hp+0xb0>)
+802059c8:	4618      	mov	r0, r3
+802059ca:	e9cd 3300 	strd	r3, r3, [sp]
+802059ce:	9603      	str	r6, [sp, #12]
+802059d0:	f016 fd2b 	bl	8021c42a <z_log_msg_runtime_create.constprop.0>
+802059d4:	6824      	ldr	r4, [r4, #0]
+802059d6:	4620      	mov	r0, r4
+802059d8:	b006      	add	sp, #24
+802059da:	bd70      	pop	{r4, r5, r6, pc}
+802059dc:	4d22      	ldr	r5, [pc, #136]	; (80205a68 <prepare_application_config_hp+0xb4>)
+802059de:	4628      	mov	r0, r5
+802059e0:	f01b fabf 	bl	80220f62 <z_impl_device_is_ready>
+802059e4:	4603      	mov	r3, r0
+802059e6:	b960      	cbnz	r0, 80205a02 <prepare_application_config_hp+0x4e>
+802059e8:	682a      	ldr	r2, [r5, #0]
+802059ea:	491e      	ldr	r1, [pc, #120]	; (80205a64 <prepare_application_config_hp+0xb0>)
+802059ec:	9203      	str	r2, [sp, #12]
+802059ee:	4a1f      	ldr	r2, [pc, #124]	; (80205a6c <prepare_application_config_hp+0xb8>)
+802059f0:	9000      	str	r0, [sp, #0]
+802059f2:	e9cd 0201 	strd	r0, r2, [sp, #4]
+802059f6:	2201      	movs	r2, #1
+802059f8:	f016 fd17 	bl	8021c42a <z_log_msg_runtime_create.constprop.0>
+802059fc:	f06f 0412 	mvn.w	r4, #18
+80205a00:	e7e9      	b.n	802059d6 <prepare_application_config_hp+0x22>
+80205a02:	68ab      	ldr	r3, [r5, #8]
+80205a04:	4628      	mov	r0, r5
+80205a06:	681b      	ldr	r3, [r3, #0]
+80205a08:	4798      	blx	r3
+80205a0a:	4604      	mov	r4, r0
+80205a0c:	b180      	cbz	r0, 80205a30 <prepare_application_config_hp+0x7c>
+80205a0e:	f110 0f78 	cmn.w	r0, #120	; 0x78
+80205a12:	d00d      	beq.n	80205a30 <prepare_application_config_hp+0x7c>
+80205a14:	682b      	ldr	r3, [r5, #0]
+80205a16:	9004      	str	r0, [sp, #16]
+80205a18:	9303      	str	r3, [sp, #12]
+80205a1a:	4b15      	ldr	r3, [pc, #84]	; (80205a70 <prepare_application_config_hp+0xbc>)
+80205a1c:	2201      	movs	r2, #1
+80205a1e:	e9cd 6301 	strd	r6, r3, [sp, #4]
+80205a22:	4630      	mov	r0, r6
+80205a24:	4633      	mov	r3, r6
+80205a26:	490f      	ldr	r1, [pc, #60]	; (80205a64 <prepare_application_config_hp+0xb0>)
+80205a28:	9600      	str	r6, [sp, #0]
+80205a2a:	f016 fcfe 	bl	8021c42a <z_log_msg_runtime_create.constprop.0>
+80205a2e:	e7d2      	b.n	802059d6 <prepare_application_config_hp+0x22>
+80205a30:	2400      	movs	r4, #0
+80205a32:	21ff      	movs	r1, #255	; 0xff
+80205a34:	2004      	movs	r0, #4
+80205a36:	f002 faa1 	bl	80207f7c <pm_policy_state_lock_put>
+80205a3a:	21ff      	movs	r1, #255	; 0xff
+80205a3c:	2002      	movs	r0, #2
+80205a3e:	f002 fa9d 	bl	80207f7c <pm_policy_state_lock_put>
+80205a42:	682b      	ldr	r3, [r5, #0]
+80205a44:	2203      	movs	r2, #3
+80205a46:	9303      	str	r3, [sp, #12]
+80205a48:	4b0a      	ldr	r3, [pc, #40]	; (80205a74 <prepare_application_config_hp+0xc0>)
+80205a4a:	4620      	mov	r0, r4
+80205a4c:	9302      	str	r3, [sp, #8]
+80205a4e:	e9cd 4400 	strd	r4, r4, [sp]
+80205a52:	4623      	mov	r3, r4
+80205a54:	4903      	ldr	r1, [pc, #12]	; (80205a64 <prepare_application_config_hp+0xb0>)
+80205a56:	f016 fce8 	bl	8021c42a <z_log_msg_runtime_create.constprop.0>
+80205a5a:	e7bc      	b.n	802059d6 <prepare_application_config_hp+0x22>
+80205a5c:	0200169c 	.word	0x0200169c
+80205a60:	8029ddff 	.word	0x8029ddff
+80205a64:	802239e0 	.word	0x802239e0
+80205a68:	80222920 	.word	0x80222920
+80205a6c:	8029de24 	.word	0x8029de24
+80205a70:	8029de48 	.word	0x8029de48
+80205a74:	8029de6a 	.word	0x8029de6a
+
+===== 4. POWER MANAGER OBJECT RELOCATIONS =====
+24-  26:	b009      	add	sp, #36	; 0x24
+25-  28:	bd30      	pop	{r4, r5, pc}
+26-  2a:	bf00      	nop
+27-	...
+28-			2c: R_ARM_ABS32	.rodata
+29:			30: R_ARM_ABS32	.bss.se_service_status
+30-
+31-Disassembly of section .text.pre_configure_profiles:
+32-
+33-00000000 <pre_configure_profiles>:
+34-   0:	f7ff bffe 	b.w	0 <pre_configure_profiles>
+35-			0: R_ARM_THM_JUMP24	set_run_params
+36-
+37-Disassembly of section .text.pm_notify_pre_device_resume:
+38-
+39-00000000 <pm_notify_pre_device_resume>:
+40-   0:	f000 03fd 	and.w	r3, r0, #253	; 0xfd
+41-   4:	2b04      	cmp	r3, #4
+--
+87-  14:	f7ff fffe 	bl	0 <z_log_msg_runtime_vcreate>
+88-			14: R_ARM_THM_CALL	z_log_msg_runtime_vcreate
+89-  18:	b007      	add	sp, #28
+90-  1a:	f85d fb04 	ldr.w	pc, [sp], #4
+91-
+92:Disassembly of section .text.prepare_application_config_hp:
+93-
+94:00000000 <prepare_application_config_hp>:
+95-   0:	b570      	push	{r4, r5, r6, lr}
+96:   2:	4c29      	ldr	r4, [pc, #164]	; (a8 <prepare_application_config_hp+0xa8>)
+97-   4:	b086      	sub	sp, #24
+98-   6:	6826      	ldr	r6, [r4, #0]
+99:   8:	b176      	cbz	r6, 28 <prepare_application_config_hp+0x28>
+100:   a:	4b28      	ldr	r3, [pc, #160]	; (ac <prepare_application_config_hp+0xac>)
+101-   c:	2201      	movs	r2, #1
+102-   e:	9302      	str	r3, [sp, #8]
+103-  10:	2300      	movs	r3, #0
+104:  12:	4927      	ldr	r1, [pc, #156]	; (b0 <prepare_application_config_hp+0xb0>)
+105-  14:	4618      	mov	r0, r3
+106-  16:	e9cd 3300 	strd	r3, r3, [sp]
+107-  1a:	9603      	str	r6, [sp, #12]
+108:  1c:	f7ff fffe 	bl	0 <prepare_application_config_hp>
+109-			1c: R_ARM_THM_CALL	z_log_msg_runtime_create.constprop.0
+110-  20:	6824      	ldr	r4, [r4, #0]
+111-  22:	4620      	mov	r0, r4
+112-  24:	b006      	add	sp, #24
+113-  26:	bd70      	pop	{r4, r5, r6, pc}
+114:  28:	4d22      	ldr	r5, [pc, #136]	; (b4 <prepare_application_config_hp+0xb4>)
+115-  2a:	4628      	mov	r0, r5
+116:  2c:	f7ff fffe 	bl	0 <z_impl_device_is_ready>
+117:			2c: R_ARM_THM_CALL	z_impl_device_is_ready
+118-  30:	4603      	mov	r3, r0
+119:  32:	b960      	cbnz	r0, 4e <prepare_application_config_hp+0x4e>
+120-  34:	682a      	ldr	r2, [r5, #0]
+121:  36:	491e      	ldr	r1, [pc, #120]	; (b0 <prepare_application_config_hp+0xb0>)
+122-  38:	9203      	str	r2, [sp, #12]
+123:  3a:	4a1f      	ldr	r2, [pc, #124]	; (b8 <prepare_application_config_hp+0xb8>)
+124-  3c:	9000      	str	r0, [sp, #0]
+125-  3e:	e9cd 0201 	strd	r0, r2, [sp, #4]
+126-  42:	2201      	movs	r2, #1
+127:  44:	f7ff fffe 	bl	0 <prepare_application_config_hp>
+128-			44: R_ARM_THM_CALL	z_log_msg_runtime_create.constprop.0
+129-  48:	f06f 0412 	mvn.w	r4, #18
+130:  4c:	e7e9      	b.n	22 <prepare_application_config_hp+0x22>
+131-  4e:	68ab      	ldr	r3, [r5, #8]
+132-  50:	4628      	mov	r0, r5
+133-  52:	681b      	ldr	r3, [r3, #0]
+134-  54:	4798      	blx	r3
+135-  56:	4604      	mov	r4, r0
+136:  58:	b180      	cbz	r0, 7c <prepare_application_config_hp+0x7c>
+137-  5a:	f110 0f78 	cmn.w	r0, #120	; 0x78
+138:  5e:	d00d      	beq.n	7c <prepare_application_config_hp+0x7c>
+139-  60:	682b      	ldr	r3, [r5, #0]
+140-  62:	9004      	str	r0, [sp, #16]
+141-  64:	9303      	str	r3, [sp, #12]
+142:  66:	4b15      	ldr	r3, [pc, #84]	; (bc <prepare_application_config_hp+0xbc>)
+143-  68:	2201      	movs	r2, #1
+144-  6a:	e9cd 6301 	strd	r6, r3, [sp, #4]
+145-  6e:	4630      	mov	r0, r6
+146-  70:	4633      	mov	r3, r6
+147:  72:	490f      	ldr	r1, [pc, #60]	; (b0 <prepare_application_config_hp+0xb0>)
+148-  74:	9600      	str	r6, [sp, #0]
+149:  76:	f7ff fffe 	bl	0 <prepare_application_config_hp>
+150-			76: R_ARM_THM_CALL	z_log_msg_runtime_create.constprop.0
+151:  7a:	e7d2      	b.n	22 <prepare_application_config_hp+0x22>
+152-  7c:	2400      	movs	r4, #0
+153-  7e:	21ff      	movs	r1, #255	; 0xff
+154-  80:	2004      	movs	r0, #4
+155:  82:	f7ff fffe 	bl	0 <pm_policy_state_lock_put>
+156:			82: R_ARM_THM_CALL	pm_policy_state_lock_put
+157-  86:	21ff      	movs	r1, #255	; 0xff
+158-  88:	2002      	movs	r0, #2
+159:  8a:	f7ff fffe 	bl	0 <pm_policy_state_lock_put>
+160:			8a: R_ARM_THM_CALL	pm_policy_state_lock_put
+161-  8e:	682b      	ldr	r3, [r5, #0]
+162-  90:	2203      	movs	r2, #3
+163-  92:	9303      	str	r3, [sp, #12]
+164:  94:	4b0a      	ldr	r3, [pc, #40]	; (c0 <prepare_application_config_hp+0xc0>)
+165-  96:	4620      	mov	r0, r4
+166-  98:	9302      	str	r3, [sp, #8]
+167-  9a:	e9cd 4400 	strd	r4, r4, [sp]
+168-  9e:	4623      	mov	r3, r4
+169:  a0:	4903      	ldr	r1, [pc, #12]	; (b0 <prepare_application_config_hp+0xb0>)
+170:  a2:	f7ff fffe 	bl	0 <prepare_application_config_hp>
+171-			a2: R_ARM_THM_CALL	z_log_msg_runtime_create.constprop.0
+172:  a6:	e7bc      	b.n	22 <prepare_application_config_hp+0x22>
+173-	...
+174:			a8: R_ARM_ABS32	.bss.se_service_status
+175:			ac: R_ARM_ABS32	.rodata.prepare_application_config_hp.str1.1
+176-			b0: R_ARM_ABS32	log_const_common_ble_power_mgr
+177-			b4: R_ARM_ABS32	__device_dts_ord_189
+178-  b8:	00000025 	.word	0x00000025
+179:			b8: R_ARM_ABS32	.rodata.prepare_application_config_hp.str1.1
+180-  bc:	00000049 	.word	0x00000049
+181:			bc: R_ARM_ABS32	.rodata.prepare_application_config_hp.str1.1
+182-  c0:	0000006b 	.word	0x0000006b
+183:			c0: R_ARM_ABS32	.rodata.prepare_application_config_hp.str1.1
+184-
+185-Disassembly of section .text.power_mgr_disable_sleep:
+186-
+187-00000000 <power_mgr_disable_sleep>:
+188-   0:	b508      	push	{r3, lr}
+189-   2:	21ff      	movs	r1, #255	; 0xff
+190-   4:	2006      	movs	r0, #6
+191-   6:	f7ff fffe 	bl	0 <pm_policy_state_lock_get>
+192-			6: R_ARM_THM_CALL	pm_policy_state_lock_get
+193-   a:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+194-   e:	21ff      	movs	r1, #255	; 0xff
+195-  10:	2004      	movs	r0, #4
+--
+218-
+219-00000000 <power_mgr_allow_sleep>:
+220-   0:	b508      	push	{r3, lr}
+221-   2:	21ff      	movs	r1, #255	; 0xff
+222-   4:	2006      	movs	r0, #6
+223:   6:	f7ff fffe 	bl	0 <pm_policy_state_lock_put>
+224:			6: R_ARM_THM_CALL	pm_policy_state_lock_put
+225-   a:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+226-   e:	21ff      	movs	r1, #255	; 0xff
+227-  10:	2004      	movs	r0, #4
+228:  12:	f7ff bffe 	b.w	0 <pm_policy_state_lock_put>
+229:			12: R_ARM_THM_JUMP24	pm_policy_state_lock_put
+230-
+231-Disassembly of section .text.print_se_err:
+232-
+233-00000000 <print_se_err>:
+234-   0:	b51f      	push	{r0, r1, r2, r3, r4, lr}
+235-   2:	4b08      	ldr	r3, [pc, #32]	; (24 <print_se_err+0x24>)
+236-   4:	681b      	ldr	r3, [r3, #0]
+237-   6:	b153      	cbz	r3, 1e <print_se_err+0x1e>
+238-   8:	9303      	str	r3, [sp, #12]
+239-   a:	4b07      	ldr	r3, [pc, #28]	; (28 <print_se_err+0x28>)
+240-   c:	2201      	movs	r2, #1
+241-   e:	9302      	str	r3, [sp, #8]
+--
+246-  1a:	f7ff fffe 	bl	0 <print_se_err>
+247-			1a: R_ARM_THM_CALL	z_log_msg_runtime_create.constprop.0
+248-  1e:	b005      	add	sp, #20
+249-  20:	f85d fb04 	ldr.w	pc, [sp], #4
+250-	...
+251:			24: R_ARM_ABS32	.bss.se_service_status
+252-			28: R_ARM_ABS32	.rodata.print_se_err.str1.1
+253-			2c: R_ARM_ABS32	log_const_common_ble_power_mgr
+
+===== 5. LINK MAP: POWER MANAGER AND INIT ENTRY =====
+9-                              (--whole-archive)
+10-app/libapp.a(WorkDemandModel.cpp.obj)
+11-                              (--whole-archive)
+12-app/libapp.a(WorkDemandRunner.cpp.obj)
+13-                              (--whole-archive)
+14:app/libapp.a(power_mgr.c.obj)
+15-                              (--whole-archive)
+16-app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+17-                              (--whole-archive)
+18-app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+19-                              (--whole-archive)
+20-zephyr/libzephyr.a(cpp_dtors.c.obj)
+21-                              (--whole-archive)
+22-zephyr/libzephyr.a(heap.c.obj)
+23-                              (--whole-archive)
+24-zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+25-                              (--whole-archive)
+26-zephyr/libzephyr.a(printk.c.obj)
+27-                              (--whole-archive)
+28-zephyr/libzephyr.a(sem.c.obj)
+29-                              (--whole-archive)
+--
+1558- .text._ZN3arm3app3fwk4tflm9TflmModelD0Ev
+1559-                0x0000000000000000       0x14 app/libapp.a(WorkDemandModel.cpp.obj)
+1560- .text          0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1561- .data          0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1562- .bss           0x0000000000000000        0x0 app/libapp.a(WorkDemandRunner.cpp.obj)
+1563: .text          0x0000000000000000        0x0 app/libapp.a(power_mgr.c.obj)
+1564: .data          0x0000000000000000        0x0 app/libapp.a(power_mgr.c.obj)
+1565: .bss           0x0000000000000000        0x0 app/libapp.a(power_mgr.c.obj)
+1566- .text.power_mgr_allow_sleep
+1567:                0x0000000000000000       0x16 app/libapp.a(power_mgr.c.obj)
+1568- .rodata.print_se_err.str1.1
+1569:                0x0000000000000000       0x33 app/libapp.a(power_mgr.c.obj)
+1570- .text.print_se_err
+1571:                0x0000000000000000       0x30 app/libapp.a(power_mgr.c.obj)
+1572- .text          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1573- .data          0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1574- .bss           0x0000000000000000        0x0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+1575- .group         0x0000000000000000        0x8 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1576- .group         0x0000000000000000        0xc app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1577- .group         0x0000000000000000        0xc app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1578- .text          0x0000000000000000        0x0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1579- .data          0x0000000000000000        0x0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1580- .bss           0x0000000000000000        0x0 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1581- .text._ZN6tflite12_GLOBAL__N_118GetInputEvalTensorEP13TfLiteContextP10TfLiteNodei
+1582-                0x0000000000000000       0x28 app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1583- .text._ZN6tflite12_GLOBAL__N_118TensorElementCountEPK16TfLiteEvalTensor
+1584-                0x0000000000000000       0x2e app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+1585- .text._ZN6tflite12_GLOBAL__N_117IsFloatTensorTypeEPK16TfLiteEvalTensor
+1586-                0x0000000000000000        0xc app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+--
+17966-                0x0000000080205698       0xa8 app/libapp.a(WorkDemandRunner.cpp.obj)
+17967- .text._ZN16WorkDemandRunner4InitEv
+17968-                0x0000000080205740      0x1f8 app/libapp.a(WorkDemandRunner.cpp.obj)
+17969-                0x0000000080205740                WorkDemandRunner::Init()
+17970- .text.set_run_params
+17971:                0x0000000080205938       0x34 app/libapp.a(power_mgr.c.obj)
+17972- .text.pm_notify_pre_device_resume
+17973:                0x000000008020596c       0x48 app/libapp.a(power_mgr.c.obj)
+17974: .text.prepare_application_config_hp
+17975:                0x00000000802059b4       0xc4 app/libapp.a(power_mgr.c.obj)
+17976- .text.app_pre_kernel_init
+17977:                0x0000000080205a78       0x1c app/libapp.a(power_mgr.c.obj)
+17978- .text._ZN3arm3app16polyu_heatstroke15GetModelPointerEv
+17979-                0x0000000080205a94        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+17980-                0x0000000080205a94                arm::app::polyu_heatstroke::GetModelPointer()
+17981- .text._ZN3arm3app16polyu_heatstroke11GetModelLenEv
+17982-                0x0000000080205a9c        0x8 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+17983-                0x0000000080205a9c                arm::app::polyu_heatstroke::GetModelLen()
+17984- .text.sys_heap_free
+17985-                0x0000000080205aa4       0x8c zephyr/libzephyr.a(heap.c.obj)
+17986-                0x0000000080205aa4                sys_heap_free
+17987- .text.sys_heap_aligned_alloc
+17988-                0x0000000080205b30      0x104 zephyr/libzephyr.a(heap.c.obj)
+17989-                0x0000000080205b30                sys_heap_aligned_alloc
+17990- .text.sys_heap_init
+17991-                0x0000000080205c34      0x11c zephyr/libzephyr.a(heap.c.obj)
+17992-                0x0000000080205c34                sys_heap_init
+--
+19486-                0x000000008021c404       0x1e app/libapp.a(WorkDemandRunner.cpp.obj)
+19487- .text._ZNK16WorkDemandRunner14GetVectorCountEv
+19488-                0x000000008021c422        0x4 app/libapp.a(WorkDemandRunner.cpp.obj)
+19489-                0x000000008021c422                WorkDemandRunner::GetVectorCount() const
+19490- .text.pre_configure_profiles
+19491:                0x000000008021c426        0x4 app/libapp.a(power_mgr.c.obj)
+19492- .text.z_log_msg_runtime_create.constprop.0
+19493:                0x000000008021c42a       0x1e app/libapp.a(power_mgr.c.obj)
+19494- .text.power_mgr_disable_sleep
+19495:                0x000000008021c448       0x16 app/libapp.a(power_mgr.c.obj)
+19496-                0x000000008021c448                power_mgr_disable_sleep
+19497- .text.__cxa_atexit
+19498-                0x000000008021c45e        0x4 zephyr/libzephyr.a(cpp_dtors.c.obj)
+19499-                0x000000008021c45e                __cxa_atexit
+19500- .text.chunk_size
+19501-                0x000000008021c462        0xa zephyr/libzephyr.a(heap.c.obj)
+19502- .text.free_list_add
+19503-                0x000000008021c46c       0x4e zephyr/libzephyr.a(heap.c.obj)
+19504- .text.free_list_remove_bidx
+19505-                0x000000008021c4ba       0x3a zephyr/libzephyr.a(heap.c.obj)
+19506- .text.free_list_remove
+19507-                0x000000008021c4f4       0x1a zephyr/libzephyr.a(heap.c.obj)
+19508- .text.alloc_chunk
+19509-                0x000000008021c50e       0x6e zephyr/libzephyr.a(heap.c.obj)
+19510- .text.merge_chunks
+--
+21312- .z_init_PRE_KERNEL_11_0_
+21313-                0x00000000802225f0        0x8 zephyr/libzephyr.a(soc_common.c.obj)
+21314- .z_init_PRE_KERNEL_11_0_
+21315-                0x00000000802225f8        0x8 modules/alif/se_services/lib..__modules__hal__alif__se_services.a(se_service.c.obj)
+21316- .z_init_PRE_KERNEL_13_0_
+21317:                0x0000000080222600        0x8 app/libapp.a(power_mgr.c.obj)
+21318- *(SORT_BY_NAME(SORT_BY_ALIGNMENT(.z_init_PRE_KERNEL_1??_*)))
+21319- .z_init_PRE_KERNEL_130_00074_
+21320-                0x0000000080222608        0x8 zephyr/drivers/clock_control/libdrivers__clock_control.a(clock_control_alif_ensemble.c.obj)
+21321- .z_init_PRE_KERNEL_130_0_
+21322-                0x0000000080222610        0x8 zephyr/kernel/libkernel.a(kheap.c.obj)
+21323- .z_init_PRE_KERNEL_139_0_
+21324:                0x0000000080222618        0x8 app/libapp.a(power_mgr.c.obj)
+21325- .z_init_PRE_KERNEL_140_00021_
+21326-                0x0000000080222620        0x8 zephyr/drivers/gpio/libdrivers__gpio.a(gpio_dw.c.obj)
+21327- .z_init_PRE_KERNEL_140_00047_
+21328-                0x0000000080222628        0x8 zephyr/drivers/gpio/libdrivers__gpio.a(gpio_dw.c.obj)
+21329- .z_init_PRE_KERNEL_147_00004_
+21330-                0x0000000080222630        0x8 zephyr/drivers/power_domain/libdrivers__power_domain.a(power_domain_alif.c.obj)
+21331- .z_init_PRE_KERNEL_147_00154_
+21332-                0x0000000080222638        0x8 zephyr/drivers/power_domain/libdrivers__power_domain.a(power_domain_alif.c.obj)
+21333- .z_init_PRE_KERNEL_150_00227_
+21334-                0x0000000080222640        0x8 zephyr/drivers/serial/libdrivers__serial.a(uart_ns16550.c.obj)
+21335- .z_init_PRE_KERNEL_160_0_
+21336-                0x0000000080222648        0x8 zephyr/drivers/console/libdrivers__console.a(uart_console.c.obj)
+21337-                0x0000000080222650                __init_PRE_KERNEL_2_start = .
+21338- *(SORT_BY_NAME(SORT_BY_ALIGNMENT(.z_init_PRE_KERNEL_2?_*)))
+21339- .z_init_PRE_KERNEL_20_0_
+--
+21363- .z_init_POST_KERNEL60_00247_
+21364-                0x00000000802226a0        0x8 modules/sdk_alif/drivers/codec/wm8904/lib..__alif__drivers__codec__wm8904.a(wm8904.c.obj)
+21365-                0x00000000802226a8                __init_APPLICATION_start = .
+21366- *(SORT_BY_NAME(SORT_BY_ALIGNMENT(.z_init_APPLICATION?_*)))
+21367- .z_init_APPLICATION0_0_
+21368:                0x00000000802226a8        0x8 app/libapp.a(power_mgr.c.obj)
+21369- .z_init_APPLICATION0_0_
+21370-                0x00000000802226b0        0x8 zephyr/libzephyr.a(soc_common.c.obj)
+21371- *(SORT_BY_NAME(SORT_BY_ALIGNMENT(.z_init_APPLICATION??_*)))
+21372-                0x00000000802226b8                __init_SMP_start = .
+21373- *(SORT_BY_NAME(SORT_BY_ALIGNMENT(.z_init_SMP?_*)))
+21374- *(SORT_BY_NAME(SORT_BY_ALIGNMENT(.z_init_SMP??_*)))
+21375-                0x00000000802226b8                __init_end = .
+21376-                0x00000000802226b8                __deferred_init_list_start = .
+21377- *(SORT_BY_ALIGNMENT(.z_deferred_init*))
+21378-                0x00000000802226b8                __deferred_init_list_end = .
+21379-
+21380-device_area     0x00000000802226b8      0x2a0
+21381-                0x00000000802226b8                _device_list_start = .
+21382- *(SORT_BY_NAME(SORT_BY_ALIGNMENT(._device.static.*_?_*)))
+21383- ._device.static.1_0_
+--
+22096-                0x00000000802239d0                log_const_alif_clock_control
+22097- ._log_const.static.log_const_cbprintf_package_
+22098-                0x00000000802239d8        0x8 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+22099-                0x00000000802239d8                log_const_cbprintf_package
+22100- ._log_const.static.log_const_common_ble_power_mgr_
+22101:                0x00000000802239e0        0x8 app/libapp.a(power_mgr.c.obj)
+22102-                0x00000000802239e0                log_const_common_ble_power_mgr
+22103- ._log_const.static.log_const_counter_dw_rtc_
+22104-                0x00000000802239e8        0x8 zephyr/drivers/counter/libdrivers__counter.a(counter_dw_rtc.c.obj)
+22105-                0x00000000802239e8                log_const_counter_dw_rtc
+22106- ._log_const.static.log_const_ethos_u_
+22107-                0x00000000802239f0        0x8 zephyr/drivers/misc/ethos_u/libdrivers__misc__ethos_u.a(ethos_u.c.obj)
+22108-                0x00000000802239f0                log_const_ethos_u
+22109- ._log_const.static.log_const_flash_
+22110-                0x00000000802239f8        0x8 zephyr/libzephyr.a(flash_util.c.obj)
+22111-                0x00000000802239f8                log_const_flash
+22112- ._log_const.static.log_const_flash_mram_alif_
+22113-                0x0000000080223a00        0x8 zephyr/drivers/flash/libdrivers__flash.a(flash_mram_alif.c.obj)
+22114-                0x0000000080223a00                log_const_flash_mram_alif
+22115- ._log_const.static.log_const_i2c_
+22116-                0x0000000080223a08        0x8 zephyr/drivers/i2c/libdrivers__i2c.a(i2c_common.c.obj)
+--
+22218-                0x0000000080223a88                _cfb_font_list_end = .
+22219-
+22220-rodata          0x0000000080223a88    0x80730
+22221- *(SORT_BY_ALIGNMENT(.rodata))
+22222- .rodata        0x0000000080223a88       0x14 app/libapp.a(WorkDemandRunner.cpp.obj)
+22223: .rodata        0x0000000080223a9c       0x20 app/libapp.a(power_mgr.c.obj)
+22224- *(SORT_BY_ALIGNMENT(.rodata.*))
+22225- *fill*         0x0000000080223abc        0x4 
+22226- .rodata.__exp2f_data
+22227-                0x0000000080223ac0      0x148 /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libm.a(lib_a-sf_exp2_data.o)
+22228-                0x0000000080223ac0                __exp2f_data
+22229- .rodata.__mprec_bigtens
+22230-                0x0000000080223c08       0x28 /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-mprec.o)
+22231-                0x0000000080223c08                __mprec_bigtens
+22232- .rodata.__mprec_tens
+22233-                0x0000000080223c30       0xc8 /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-mprec.o)
+22234-                0x0000000080223c30                __mprec_tens
+22235- .rodata._ZTVN6tflite22MicroMutableOpResolverILj12EEE
+22236-                0x0000000080223cf8       0x1c app/libapp.a(MainLoop.cc.obj)
+22237-                0x0000000080223cf8                vtable for tflite::MicroMutableOpResolver<12u>
+22238- .rodata._ZTV15WorkDemandModel
+--
+22581- .rodata.str1.1
+22582-                0x0000000080295669       0x11 app/libapp.a(WorkDemandRunner.cpp.obj)
+22583- .rodata._ZL17wd_rf_f32_feature
+22584-                0x000000008029567a     0x86d2 app/libapp.a(WorkDemandRunner.cpp.obj)
+22585- .rodata.pm_notify_pre_device_resume.str1.1
+22586:                0x000000008029dd4c       0xb3 app/libapp.a(power_mgr.c.obj)
+22587-                                         0xb5 (size before relaxing)
+22588: .rodata.prepare_application_config_hp.str1.1
+22589:                0x000000008029ddff       0xc5 app/libapp.a(power_mgr.c.obj)
+22590- .rodata.str1.1
+22591:                0x000000008029dec4       0x15 app/libapp.a(power_mgr.c.obj)
+22592- .rodata.sys_heap_free.str1.1
+22593-                0x000000008029ded9       0xce zephyr/libzephyr.a(heap.c.obj)
+22594-                                         0xeb (size before relaxing)
+22595- .rodata.sys_heap_aligned_alloc.str1.1
+22596-                0x000000008029dfa7       0x38 zephyr/libzephyr.a(heap.c.obj)
+22597- .rodata.sys_heap_init.str1.1
+22598-                0x000000008029dfdf       0xbb zephyr/libzephyr.a(heap.c.obj)
+22599- .rodata.cbvprintf_package.str1.1
+22600-                0x000000008029e09a       0x95 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+22601-                                         0xb4 (size before relaxing)
+22602- .rodata.str1.1
+22603-                0x000000008029e12f       0x11 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+22604- .rodata.z_cbvprintf_impl.str1.1
+22605-                0x000000008029e140        0x6 zephyr/libzephyr.a(cbprintf_complete.c.obj)
+22606- .rodata.str1.1
+--
+23199-                0x0000000002000000      0x290 /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-impure.o)
+23200- .data.__malloc_av_
+23201-                0x0000000002000290      0x408 /home/user/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/lib/thumb/v8-m.main+dp/hard/libc.a(lib_a-mallocr.o)
+23202-                0x0000000002000290                __malloc_av_
+23203- .data.notifier
+23204:                0x0000000002000698       0x10 app/libapp.a(power_mgr.c.obj)
+23205- .data._char_out
+23206-                0x00000000020006a8        0x4 zephyr/libzephyr.a(printk.c.obj)
+23207- .data.soc_pm_notifier
+23208-                0x00000000020006ac       0x10 zephyr/libzephyr.a(soc_common.c.obj)
+23209- .data.timestamp_func
+23210-                0x00000000020006bc        0x4 zephyr/libzephyr.a(log_core.c.obj)
+23211- .data.backend_cb_log_backend_uart
+23212-                0x00000000020006c0        0x8 zephyr/libzephyr.a(log_backend_uart.c.obj)
+23213- .data.max_latency_cyc
+23214-                0x00000000020006c8        0x4 zephyr/libzephyr.a(policy_latency.c.obj)
+23215-                0x00000000020006c8                max_latency_cyc
+23216- .data.substate_lock_t
+23217-                0x00000000020006cc       0x18 zephyr/libzephyr.a(policy_state_lock.c.obj)
+23218- .data.handler  0x00000000020006e4        0x4 zephyr/arch/arch/arm/core/libarch__arm__core.a(nmi.c.obj)
+23219- .data._stdin_hook
+--
+23481- .comment       0x0000000000000020       0x21 app/libapp.a(Main.cc.obj)
+23482- .comment       0x0000000000000020       0x21 app/libapp.a(MainLoop.cc.obj)
+23483- .comment       0x0000000000000020       0x21 app/libapp.a(PolyUModel1.cc.obj)
+23484- .comment       0x0000000000000020       0x21 app/libapp.a(WorkDemandModel.cpp.obj)
+23485- .comment       0x0000000000000020       0x21 app/libapp.a(WorkDemandRunner.cpp.obj)
+23486: .comment       0x0000000000000020       0x21 app/libapp.a(power_mgr.c.obj)
+23487- .comment       0x0000000000000020       0x21 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23488- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(cpp_dtors.c.obj)
+23489- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(heap.c.obj)
+23490- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+23491- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(printk.c.obj)
+23492- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(thread_entry.c.obj)
+23493- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(cbprintf_complete.c.obj)
+23494- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(assert.c.obj)
+23495- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(configs.c.obj)
+23496- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(power.c.obj)
+23497- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(soc_common.c.obj)
+23498- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(mpu_regions.c.obj)
+23499- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(log_core.c.obj)
+23500- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(log_mgmt.c.obj)
+23501- .comment       0x0000000000000020       0x21 zephyr/libzephyr.a(log_msg.c.obj)
+--
+23670- .debug_aranges
+23671-                0x0000000000000298       0x58 app/libapp.a(WorkDemandModel.cpp.obj)
+23672- .debug_aranges
+23673-                0x00000000000002f0       0x58 app/libapp.a(WorkDemandRunner.cpp.obj)
+23674- .debug_aranges
+23675:                0x0000000000000348       0x60 app/libapp.a(power_mgr.c.obj)
+23676- .debug_aranges
+23677-                0x00000000000003a8       0x28 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23678- .debug_aranges
+23679-                0x00000000000003d0       0x20 zephyr/libzephyr.a(cpp_dtors.c.obj)
+23680- .debug_aranges
+23681-                0x00000000000003f0       0x88 zephyr/libzephyr.a(heap.c.obj)
+23682- .debug_aranges
+23683-                0x0000000000000478       0x48 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+23684- .debug_aranges
+23685-                0x00000000000004c0       0x60 zephyr/libzephyr.a(printk.c.obj)
+23686- .debug_aranges
+23687-                0x0000000000000520       0x20 zephyr/libzephyr.a(thread_entry.c.obj)
+23688- .debug_aranges
+23689-                0x0000000000000540       0x48 zephyr/libzephyr.a(cbprintf_complete.c.obj)
+23690- .debug_aranges
+--
+23973- .debug_info    0x00000000000005c7     0x30fb app/libapp.a(Main.cc.obj)
+23974- .debug_info    0x00000000000036c2    0x81772 app/libapp.a(MainLoop.cc.obj)
+23975- .debug_info    0x0000000000084e34    0x5a42c app/libapp.a(PolyUModel1.cc.obj)
+23976- .debug_info    0x00000000000df260    0x558d3 app/libapp.a(WorkDemandModel.cpp.obj)
+23977- .debug_info    0x0000000000134b33   0x10dd76 app/libapp.a(WorkDemandRunner.cpp.obj)
+23978: .debug_info    0x00000000002428a9     0x1513 app/libapp.a(power_mgr.c.obj)
+23979- .debug_info    0x0000000000243dbc   0xa84407 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23980- .debug_info    0x0000000000cc81c3       0x9d zephyr/libzephyr.a(cpp_dtors.c.obj)
+23981- .debug_info    0x0000000000cc8260     0x340e zephyr/libzephyr.a(heap.c.obj)
+23982- .debug_info    0x0000000000ccb66e     0x18e1 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+23983- .debug_info    0x0000000000cccf4f      0x647 zephyr/libzephyr.a(printk.c.obj)
+23984- .debug_info    0x0000000000ccd596      0x803 zephyr/libzephyr.a(thread_entry.c.obj)
+23985- .debug_info    0x0000000000ccdd99     0x158f zephyr/libzephyr.a(cbprintf_complete.c.obj)
+23986- .debug_info    0x0000000000ccf328      0x24e zephyr/libzephyr.a(assert.c.obj)
+23987- .debug_info    0x0000000000ccf576       0x38 zephyr/libzephyr.a(configs.c.obj)
+23988- .debug_info    0x0000000000ccf5ae     0x1257 zephyr/libzephyr.a(power.c.obj)
+23989- .debug_info    0x0000000000cd0805      0x72a zephyr/libzephyr.a(soc_common.c.obj)
+23990- .debug_info    0x0000000000cd0f2f       0x23 zephyr/libzephyr.a(startup.S.obj)
+23991- .debug_info    0x0000000000cd0f52      0x1b3 zephyr/libzephyr.a(mpu_regions.c.obj)
+23992- .debug_info    0x0000000000cd1105     0x3144 zephyr/libzephyr.a(log_core.c.obj)
+23993- .debug_info    0x0000000000cd4249     0x26c1 zephyr/libzephyr.a(log_mgmt.c.obj)
+--
+24135- .debug_abbrev  0x00000000000001eb      0x759 app/libapp.a(Main.cc.obj)
+24136- .debug_abbrev  0x0000000000000944     0x14a8 app/libapp.a(MainLoop.cc.obj)
+24137- .debug_abbrev  0x0000000000001dec     0x134c app/libapp.a(PolyUModel1.cc.obj)
+24138- .debug_abbrev  0x0000000000003138     0x1074 app/libapp.a(WorkDemandModel.cpp.obj)
+24139- .debug_abbrev  0x00000000000041ac     0x127c app/libapp.a(WorkDemandRunner.cpp.obj)
+24140: .debug_abbrev  0x0000000000005428      0x4fd app/libapp.a(power_mgr.c.obj)
+24141- .debug_abbrev  0x0000000000005925      0x14f app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24142- .debug_abbrev  0x0000000000005a74       0xa6 zephyr/libzephyr.a(cpp_dtors.c.obj)
+24143- .debug_abbrev  0x0000000000005b1a      0x44d zephyr/libzephyr.a(heap.c.obj)
+24144- .debug_abbrev  0x0000000000005f67      0x53f zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+24145- .debug_abbrev  0x00000000000064a6      0x319 zephyr/libzephyr.a(printk.c.obj)
+24146- .debug_abbrev  0x00000000000067bf      0x24b zephyr/libzephyr.a(thread_entry.c.obj)
+24147- .debug_abbrev  0x0000000000006a0a      0x41f zephyr/libzephyr.a(cbprintf_complete.c.obj)
+24148- .debug_abbrev  0x0000000000006e29      0x1ca zephyr/libzephyr.a(assert.c.obj)
+24149- .debug_abbrev  0x0000000000006ff3       0x2e zephyr/libzephyr.a(configs.c.obj)
+24150- .debug_abbrev  0x0000000000007021      0x487 zephyr/libzephyr.a(power.c.obj)
+24151- .debug_abbrev  0x00000000000074a8      0x345 zephyr/libzephyr.a(soc_common.c.obj)
+24152- .debug_abbrev  0x00000000000077ed       0x14 zephyr/libzephyr.a(startup.S.obj)
+24153- .debug_abbrev  0x0000000000007801       0xf4 zephyr/libzephyr.a(mpu_regions.c.obj)
+24154- .debug_abbrev  0x00000000000078f5      0x877 zephyr/libzephyr.a(log_core.c.obj)
+24155- .debug_abbrev  0x000000000000816c      0x677 zephyr/libzephyr.a(log_mgmt.c.obj)
+--
+24297- .debug_line    0x000000000000043a      0xb7a app/libapp.a(Main.cc.obj)
+24298- .debug_line    0x0000000000000fb4     0x21b7 app/libapp.a(MainLoop.cc.obj)
+24299- .debug_line    0x000000000000316b     0x2f6f app/libapp.a(PolyUModel1.cc.obj)
+24300- .debug_line    0x00000000000060da     0x1328 app/libapp.a(WorkDemandModel.cpp.obj)
+24301- .debug_line    0x0000000000007402     0x250f app/libapp.a(WorkDemandRunner.cpp.obj)
+24302: .debug_line    0x0000000000009911      0x749 app/libapp.a(power_mgr.c.obj)
+24303- .debug_line    0x000000000000a05a      0x371 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24304- .debug_line    0x000000000000a3cb       0x6f zephyr/libzephyr.a(cpp_dtors.c.obj)
+24305- .debug_line    0x000000000000a43a     0x1343 zephyr/libzephyr.a(heap.c.obj)
+24306- .debug_line    0x000000000000b77d     0x122d zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+24307- .debug_line    0x000000000000c9aa      0x429 zephyr/libzephyr.a(printk.c.obj)
+24308- .debug_line    0x000000000000cdd3      0x3b4 zephyr/libzephyr.a(thread_entry.c.obj)
+24309- .debug_line    0x000000000000d187     0x13fb zephyr/libzephyr.a(cbprintf_complete.c.obj)
+24310- .debug_line    0x000000000000e582      0x2f6 zephyr/libzephyr.a(assert.c.obj)
+24311- .debug_line    0x000000000000e878      0x2b8 zephyr/libzephyr.a(configs.c.obj)
+24312- .debug_line    0x000000000000eb30      0x888 zephyr/libzephyr.a(power.c.obj)
+24313- .debug_line    0x000000000000f3b8      0x44f zephyr/libzephyr.a(soc_common.c.obj)
+24314- .debug_line    0x000000000000f807       0x7a zephyr/libzephyr.a(startup.S.obj)
+24315- .debug_line    0x000000000000f881      0x1d5 zephyr/libzephyr.a(mpu_regions.c.obj)
+24316- .debug_line    0x000000000000fa56      0xfed zephyr/libzephyr.a(log_core.c.obj)
+24317- .debug_line    0x0000000000010a43      0xcff zephyr/libzephyr.a(log_mgmt.c.obj)
+--
+24457- .debug_frame   0x0000000000000020       0x60 app/libapp.a(Main.cc.obj)
+24458- .debug_frame   0x0000000000000080      0x190 app/libapp.a(MainLoop.cc.obj)
+24459- .debug_frame   0x0000000000000210      0x2d0 app/libapp.a(PolyUModel1.cc.obj)
+24460- .debug_frame   0x00000000000004e0       0xf0 app/libapp.a(WorkDemandModel.cpp.obj)
+24461- .debug_frame   0x00000000000005d0      0x140 app/libapp.a(WorkDemandRunner.cpp.obj)
+24462: .debug_frame   0x0000000000000710      0x104 app/libapp.a(power_mgr.c.obj)
+24463- .debug_frame   0x0000000000000814       0x30 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24464- .debug_frame   0x0000000000000844       0x20 zephyr/libzephyr.a(cpp_dtors.c.obj)
+24465- .debug_frame   0x0000000000000864      0x1f0 zephyr/libzephyr.a(heap.c.obj)
+24466- .debug_frame   0x0000000000000a54      0x104 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+24467- .debug_frame   0x0000000000000b58       0xfc zephyr/libzephyr.a(printk.c.obj)
+24468- .debug_frame   0x0000000000000c54       0x28 zephyr/libzephyr.a(thread_entry.c.obj)
+24469- .debug_frame   0x0000000000000c7c       0xe0 zephyr/libzephyr.a(cbprintf_complete.c.obj)
+24470- .debug_frame   0x0000000000000d5c       0x50 zephyr/libzephyr.a(assert.c.obj)
+24471- .debug_frame   0x0000000000000dac       0x20 zephyr/libzephyr.a(configs.c.obj)
+24472- .debug_frame   0x0000000000000dcc       0xcc zephyr/libzephyr.a(power.c.obj)
+24473- .debug_frame   0x0000000000000e98       0x88 zephyr/libzephyr.a(soc_common.c.obj)
+24474- .debug_frame   0x0000000000000f20      0x314 zephyr/libzephyr.a(log_core.c.obj)
+24475- .debug_frame   0x0000000000001234      0x1f8 zephyr/libzephyr.a(log_mgmt.c.obj)
+24476- .debug_frame   0x000000000000142c      0x16c zephyr/libzephyr.a(log_msg.c.obj)
+24477- .debug_frame   0x0000000000001598      0x160 zephyr/libzephyr.a(log_output.c.obj)
+--
+24653-                                      0xa1c81 (size before relaxing)
+24654- .debug_str     0x00000000000a4b5e      0x41f app/libapp.a(WorkDemandModel.cpp.obj)
+24655-                                      0x9fe39 (size before relaxing)
+24656- .debug_str     0x00000000000a4f7d      0x8f2 app/libapp.a(WorkDemandRunner.cpp.obj)
+24657-                                      0x96a31 (size before relaxing)
+24658: .debug_str     0x00000000000a586f      0xc77 app/libapp.a(power_mgr.c.obj)
+24659-                                       0x158b (size before relaxing)
+24660- .debug_str     0x00000000000a64e6       0xc0 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+24661-                                        0x671 (size before relaxing)
+24662- .debug_str     0x00000000000a65a6       0x5f zephyr/libzephyr.a(cpp_dtors.c.obj)
+24663-                                        0x1fe (size before relaxing)
+24664- .debug_str     0x00000000000a6605      0x389 zephyr/libzephyr.a(heap.c.obj)
+24665-                                        0x72c (size before relaxing)
+24666- .debug_str     0x00000000000a698e      0x34a zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+24667-                                        0x88e (size before relaxing)
+24668- .debug_str     0x00000000000a6cd8       0xe3 zephyr/libzephyr.a(printk.c.obj)
+24669-                                        0x5d8 (size before relaxing)
+24670- .debug_str     0x00000000000a6dbb       0xa1 zephyr/libzephyr.a(thread_entry.c.obj)
+24671-                                        0x60d (size before relaxing)
+24672- .debug_str     0x00000000000a6e5c      0x3b0 zephyr/libzephyr.a(cbprintf_complete.c.obj)
+24673-                                        0x754 (size before relaxing)
+--
+24963- .debug_loc     0x0000000000000000       0x94 app/libapp.a(Main.cc.obj)
+24964- .debug_loc     0x0000000000000094     0x1e6a app/libapp.a(MainLoop.cc.obj)
+24965- .debug_loc     0x0000000000001efe     0x47aa app/libapp.a(PolyUModel1.cc.obj)
+24966- .debug_loc     0x00000000000066a8      0x969 app/libapp.a(WorkDemandModel.cpp.obj)
+24967- .debug_loc     0x0000000000007011     0x1ec6 app/libapp.a(WorkDemandRunner.cpp.obj)
+24968: .debug_loc     0x0000000000008ed7      0x1ee app/libapp.a(power_mgr.c.obj)
+24969- .debug_loc     0x00000000000090c5       0x25 zephyr/libzephyr.a(cpp_dtors.c.obj)
+24970- .debug_loc     0x00000000000090ea     0x396c zephyr/libzephyr.a(heap.c.obj)
+24971- .debug_loc     0x000000000000ca56     0x2399 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+24972- .debug_loc     0x000000000000edef      0x263 zephyr/libzephyr.a(printk.c.obj)
+24973- .debug_loc     0x000000000000f052       0xc0 zephyr/libzephyr.a(thread_entry.c.obj)
+24974- .debug_loc     0x000000000000f112     0x1b9a zephyr/libzephyr.a(cbprintf_complete.c.obj)
+24975- .debug_loc     0x0000000000010cac       0x51 zephyr/libzephyr.a(assert.c.obj)
+24976- .debug_loc     0x0000000000010cfd      0x3fc zephyr/libzephyr.a(power.c.obj)
+24977- .debug_loc     0x00000000000110f9      0x1a3 zephyr/libzephyr.a(soc_common.c.obj)
+24978- .debug_loc     0x000000000001129c      0xaf0 zephyr/libzephyr.a(log_core.c.obj)
+24979- .debug_loc     0x0000000000011d8c      0xd35 zephyr/libzephyr.a(log_mgmt.c.obj)
+24980- .debug_loc     0x0000000000012ac1      0xd60 zephyr/libzephyr.a(log_msg.c.obj)
+24981- .debug_loc     0x0000000000013821     0x172d zephyr/libzephyr.a(log_output.c.obj)
+24982- .debug_loc     0x0000000000014f4e      0x436 zephyr/libzephyr.a(log_backend_uart.c.obj)
+24983- .debug_loc     0x0000000000015384      0x24f zephyr/libzephyr.a(mem_attr.c.obj)
+--
+25127- .debug_ranges  0x0000000000000050       0x68 app/libapp.a(Main.cc.obj)
+25128- .debug_ranges  0x00000000000000b8      0x548 app/libapp.a(MainLoop.cc.obj)
+25129- .debug_ranges  0x0000000000000600      0xd00 app/libapp.a(PolyUModel1.cc.obj)
+25130- .debug_ranges  0x0000000000001300       0xc8 app/libapp.a(WorkDemandModel.cpp.obj)
+25131- .debug_ranges  0x00000000000013c8      0x560 app/libapp.a(WorkDemandRunner.cpp.obj)
+25132: .debug_ranges  0x0000000000001928       0x68 app/libapp.a(power_mgr.c.obj)
+25133- .debug_ranges  0x0000000000001990       0x18 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+25134- .debug_ranges  0x00000000000019a8       0x10 zephyr/libzephyr.a(cpp_dtors.c.obj)
+25135- .debug_ranges  0x00000000000019b8      0x4c0 zephyr/libzephyr.a(heap.c.obj)
+25136- .debug_ranges  0x0000000000001e78      0x230 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+25137- .debug_ranges  0x00000000000020a8       0x68 zephyr/libzephyr.a(printk.c.obj)
+25138- .debug_ranges  0x0000000000002110       0x10 zephyr/libzephyr.a(thread_entry.c.obj)
+25139- .debug_ranges  0x0000000000002120      0x240 zephyr/libzephyr.a(cbprintf_complete.c.obj)
+25140- .debug_ranges  0x0000000000002360       0x18 zephyr/libzephyr.a(assert.c.obj)
+25141- .debug_ranges  0x0000000000002378       0x10 zephyr/libzephyr.a(configs.c.obj)
+25142- .debug_ranges  0x0000000000002388       0xc8 zephyr/libzephyr.a(power.c.obj)
+25143- .debug_ranges  0x0000000000002450       0x80 zephyr/libzephyr.a(soc_common.c.obj)
+25144- .debug_ranges  0x00000000000024d0      0x368 zephyr/libzephyr.a(log_core.c.obj)
+25145- .debug_ranges  0x0000000000002838      0x320 zephyr/libzephyr.a(log_mgmt.c.obj)
+25146- .debug_ranges  0x0000000000002b58       0xf0 zephyr/libzephyr.a(log_msg.c.obj)
+25147- .debug_ranges  0x0000000000002c48      0x298 zephyr/libzephyr.a(log_output.c.obj)
+--
+25323- .ARM.attributes
+25324-                0x00000000000001f0       0x3e app/libapp.a(WorkDemandModel.cpp.obj)
+25325- .ARM.attributes
+25326-                0x000000000000022e       0x3e app/libapp.a(WorkDemandRunner.cpp.obj)
+25327- .ARM.attributes
+25328:                0x000000000000026c       0x3e app/libapp.a(power_mgr.c.obj)
+25329- .ARM.attributes
+25330-                0x00000000000002aa       0x3e app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+25331- .ARM.attributes
+25332-                0x00000000000002e8       0x3e app/libapp.a(heatstroke_bidirectional_lstm.cc.obj)
+25333- .ARM.attributes
+25334-                0x0000000000000326       0x3e zephyr/libzephyr.a(cpp_dtors.c.obj)
+25335- .ARM.attributes
+25336-                0x0000000000000364       0x3e zephyr/libzephyr.a(heap.c.obj)
+25337- .ARM.attributes
+25338-                0x00000000000003a2       0x3e zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+25339- .ARM.attributes
+25340-                0x00000000000003e0       0x3e zephyr/libzephyr.a(printk.c.obj)
+25341- .ARM.attributes
+25342-                0x000000000000041e       0x3e zephyr/libzephyr.a(sem.c.obj)
+25343- .ARM.attributes
+--
+26794- .bss._ZN12_GLOBAL__N_1L11g_wdSamplesE
+26795-                0x0000000002001074      0x578 app/libapp.a(WorkDemandRunner.cpp.obj)
+26796- .bss._ZN12_GLOBAL__N_1L12g_wdTemporalE
+26797-                0x00000000020015ec       0xb0 app/libapp.a(WorkDemandRunner.cpp.obj)
+26798- .bss.se_service_status
+26799:                0x000000000200169c        0x4 app/libapp.a(power_mgr.c.obj)
+26800- .bss.__dso_handle
+26801-                0x00000000020016a0        0x4 zephyr/libzephyr.a(cpp_dtors.c.obj)
+26802-                0x00000000020016a0                __dso_handle
+26803- .bss.dropped_cnt
+26804-                0x00000000020016a4        0x4 zephyr/libzephyr.a(log_core.c.obj)
+26805- .bss.buffered_cnt
+26806-                0x00000000020016a8        0x4 zephyr/libzephyr.a(log_core.c.obj)
+26807- .bss.initialized
+26808-                0x00000000020016ac        0x4 zephyr/libzephyr.a(log_core.c.obj)
+26809- .bss.timestamp_div
+26810-                0x00000000020016b0        0x4 zephyr/libzephyr.a(log_output.c.obj)
+26811- .bss.freq      0x00000000020016b4        0x4 zephyr/libzephyr.a(log_output.c.obj)
+26812- .bss.lbu_data  0x00000000020016b8       0x18 zephyr/libzephyr.a(log_backend_uart.c.obj)
+26813- .bss.lbu_output_control_block
+26814-                0x00000000020016d0        0xc zephyr/libzephyr.a(log_backend_uart.c.obj)
+
+===== 6. LINKED ELF INITIALIZATION SECTIONS =====
+  [ 5] initlevel         PROGBITS        80222590 0226a8 000128 00   A  0   0  4
+  [ 6] device_area       PROGBITS        802226b8 0227d0 0002a0 00   A  0   0  4
+  [ 8] device_deps       PROGBITS        80223858 023970 0000a0 00   A  0   0  2
+  [14] init_array        INIT_ARRAY      802239a8 023ac0 000008 04  WA  0   0  4
+  [20] device_states     PROGBITS        02000aa8 0a4d78 000030 00  WA  0   0  1
+  [21] pm_device_slots_area PROGBITS        02000ad8 0a4da8 0000c4 00  WA  0   0  4
+  [41] noinit            NOBITS          02002010 000120 02ac9c 00  WA  0   0  8
+
+===== 7. ELF PROGRAM HEADERS =====
+
+Elf file type is EXEC (Executable file)
+Entry point 0x80208ac5
+There are 7 program headers, starting at offset 52
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x022478 0x80222360 0x80222360 0x00230 0x00230 R   0x4
+  LOAD           0x000000 0x02000000 0x02000000 0x00000 0x91000 RW  0x10
+  LOAD           0x000000 0x02000c40 0x02000c40 0x00000 0x2c06c RW  0x20
+  LOAD           0x000118 0x80200000 0x80200000 0xa41b8 0xa41b8 RWE 0x8
+  LOAD           0x0a42d0 0x02000000 0x802a41b8 0x00c3c 0x00c3c RW  0x8
+  LOAD           0x0a4f0c 0x802a4df4 0x802a4df4 0x00004 0x00004 R   0x1
+  LOAD           0x0a4f10 0xc0000000 0xc0000000 0xa83f20 0xa83f20 R   0x10
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .ARM.exidx 
+   01     SRAM0 bss noinit 
+   02     bss noinit 
+   03     rom_start text .ARM.extab .ARM.exidx initlevel device_area sw_isr_table device_deps gpio_driver_api_area i2c_driver_api_area clock_control_driver_api_area uart_driver_api_area ctors init_array log_const_area log_backend_area rodata 
+   04     datas device_states pm_device_slots_area log_msg_ptr_area k_heap_area k_mutex_area k_sem_area k_fifo_area 
+   05     .last_section 
+   06     ospi1 
+
+===== 8. IMAGE CONTENT: HP INITIALIZATION LOG STRING =====
+HP S2RAM ready: RTC=%s; S2RAM unlocked; SUSPEND_TO_IDLE unlocked; SOFT_OFF remains locked
+
+===== 9. FINAL IMAGE HASH =====
+31771a1ac8fe33b0c333fc8baf6b30f1c7d45573014180c2a6bc1239fa6212f3  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+2e9c14707c404842d084e9a5856dc8a18ee478185bb5edc6b37afc3837f5afdd  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf
+
+===== 10. AUDIT SCOPE =====
+Read-only ELF, object, and map inspection.
+No source modifications.
+No rebuild.
+No flash, erase, or OSPI programming.

@@ -1,0 +1,65 @@
+﻿[2027-01-02 22:28:49] ============================================================
+[2027-01-02 22:28:49] E8 DM APPLICATION-MRAM ATOC PROGRAMMING
+[2027-01-02 22:28:49] Toolkit root : C:\app-release-exec
+[2027-01-02 22:28:49] SE-UART      : COM3
+[2027-01-02 22:28:49] Log file     : C:\app-release-exec\build\logs\e8_atoc_dm_application_mram_program_20270102_222845.log
+[2027-01-02 22:28:49] Expected PN  : AE822FA0E5597LS0
+[2027-01-02 22:28:49] Expected LCS : 0x1 (DM)
+[2027-01-02 22:28:49] Scope        : Application MRAM ATOC package and managed images
+[2027-01-02 22:28:49] Erase        : DISABLED
+[2027-01-02 22:28:49] OSPI         : DISABLED
+[2027-01-02 22:28:49] JFlash       : DISABLED
+[2027-01-02 22:28:49] ============================================================
+[2027-01-02 22:28:49] 
+[2027-01-02 22:28:49] --- 1. VERIFY PACKAGE, IMAGE AND SIGNING ARTIFACTS ---
+[2027-01-02 22:28:49] [PASS] ATOC package : size=10752; SHA256=f09723a1855914bf27d2fcf0da8a4da44ee25367e5b6c9a2b35be47f8fa14c43
+[2027-01-02 22:28:49] [PASS] ATOC package signature : size=2560; SHA256=ba2ca73a92ba5d29d4f9e71e6b3f839717a30937e6ba1ce66b5e8ab5187ed374
+[2027-01-02 22:28:49] [PASS] ATOC package map : size=1493; SHA256=55b673b2e823b3ca7785172097c83e2dfd4f2198cd0b44cef11a79877f7ebdd2
+[2027-01-02 22:28:49] [PASS] HE coordinator binary : size=267692; SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+[2027-01-02 22:28:49] [PASS] HP first-stage loader binary : size=8176; SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+[2027-01-02 22:28:49] [PASS] HP startup-diagnostic binary : size=675688; SHA256=cb4118d8b83840142c56d297196c569cb3f33e9987ba09ef7745f72f29c89f2e
+[2027-01-02 22:28:49] [PASS] HE coordinator signature : size=2560; SHA256=db12a50a7858c620bb0a31141967de3e41cf5fece91391377d6cb02ac8f2c58c
+[2027-01-02 22:28:49] [PASS] HP loader signature : size=2560; SHA256=55009d10c987e476fea87f57ffa9d423c8637baf03bbd7b93794ef7abd24fe4b
+[2027-01-02 22:28:49] [PASS] HP diagnostic signature : size=2560; SHA256=b70f62014f3b8ec770c3f78dceb578c33a9e88c75c5c8a1b1b7502c2963337d9
+[2027-01-02 22:28:49] [PASS] Device-config content certificate : size=868; SHA256=27e126f7df719839c52fe9d24ac4e59d78fd2530509e036651cd9c76f87578a5
+[2027-01-02 22:28:49] [PASS] HP loader content certificate : size=868; SHA256=69247d2a45bbb660e1c76419c020131f9ea8c65b5d51f9c6183a4eb961922c17
+[2027-01-02 22:28:49] [PASS] HE coordinator content certificate : size=868; SHA256=84f7f6a5b292f1ff91ccd10482bb5d67fda5b991fe6e76b911d6f599da11ed03
+[2027-01-02 22:28:49] [PASS] HP diagnostic content certificate : size=868; SHA256=4f27bb36c48ebcccd98a57a8ad47403e3a6726b502bfd5200ddba2632342723c
+[2027-01-02 22:28:49] 
+[2027-01-02 22:28:49] --- 2. VERIFY ATOC MAP STRUCTURE ---
+[2027-01-02 22:28:49] [PASS] HE coordinator placement = 0x80000000
+[2027-01-02 22:28:49] [PASS] HP loader placement = 0x80100000
+[2027-01-02 22:28:49] [PASS] HP diagnostic placement = 0x80200000
+[2027-01-02 22:28:49] [PASS] ATOC map certificate references, device-config address, header address and CRC record
+[2027-01-02 22:28:49] [PASS] ATOC package boundary: 0x8057D600 + 10752 bytes = 0x80580000 exclusive
+[2027-01-02 22:28:49] [INFO] Package-level .crt is absent. No substitute certificate will be used. This target is confirmed DM, not SE.
+[2027-01-02 22:28:49] [PASS] Package/signature/map timestamps aligned; maximum difference 0.3 seconds.
+[2027-01-02 22:28:49] 
+[2027-01-02 22:28:49] --- 3. LOCATE AND CHECK app-write-mram ---
+[2027-01-02 22:28:49] [PASS] Found app-write-mram: C:\app-release-exec\app-write-mram.exe
+[2027-01-02 22:28:49] RUN: "C:\app-release-exec\app-write-mram.exe" -h
+[2027-01-02 22:28:49] WORKDIR: C:\app-release-exec\bin
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP : Traceback (most recent call last):
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "app-write-mram.py", line 34, in <module>
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "<frozen importlib._bootstrap>", line 991, in _find_and_load
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "<frozen importlib._bootstrap>", line 975, in _find_and_load_unlocked
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "<frozen importlib._bootstrap>", line 671, in _load_unlocked
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "PyInstaller\loader\pyimod03_importers.py", line 495, in exec_module
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "isp_util.py", line 13, in <module>
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "<frozen importlib._bootstrap>", line 991, in _find_and_load
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "<frozen importlib._bootstrap>", line 975, in _find_and_load_unlocked
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "<frozen importlib._bootstrap>", line 671, in _load_unlocked
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "PyInstaller\loader\pyimod03_importers.py", line 495, in exec_module
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "toc_common.py", line 7, in <module>
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "<frozen importlib._bootstrap>", line 991, in _find_and_load
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "<frozen importlib._bootstrap>", line 975, in _find_and_load_unlocked
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "<frozen importlib._bootstrap>", line 671, in _load_unlocked
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "PyInstaller\loader\pyimod03_importers.py", line 495, in exec_module
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP :   File "cert_sb_content_util.py", line 44, in <module>
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP : FileNotFoundError: [WinError 3] �t�Χ䤣����w����|�C: 'C:\\app-release-exec\\bin\\utils'
+[2027-01-02 22:28:51] APP_WRITE_MRAM_HELP : [5812] Failed to execute script 'app-write-mram' due to unhandled exception!
+[2027-01-02 22:28:51] [STOP] Could not recognize app-write-mram help output. No target write was attempted.
+[2027-01-02 22:28:51] FATAL: Could not recognize app-write-mram help output. No target write was attempted.
+[2027-01-02 22:28:51] WRITE_COMPLETION_NOT_CONFIRMED=YES
+[2027-01-02 22:28:51] DO NOT automatically retry, erase or start JFlash.
+[2027-01-02 22:28:51] Review the complete log before taking any recovery action.

@@ -1,0 +1,28 @@
+﻿============================================================
+E8 ATOC SECURE BOOT ARTIFACT PREFLIGHT
+TIME=20270102_203829
+READ ONLY - NO TARGET CONNECTION - NO FLASH - NO ERASE
+============================================================
+
+[1] VERIFYING ATOC CONFIGURATION
+PASS: HE_COORDINATOR 0x80000000 M55_HE boot signed=true
+PASS: HP_APP_BL 0x80100000 M55_HP boot signed=true
+PASS: HP_APP_Z 0x80200000 M55_HP deferred signed=true
+PASS: DEVICE entry signed=true
+
+[2] VERIFYING FIRMWARE IMAGE FILES
+HE coordinator: SIZE=267692
+HE coordinator: SHA256=e9e13598540518d09052e5730014e824272ac66cf656157545807598f7020375
+HE coordinator: SIZE_MOD_16=12
+HP loader: SIZE=8176
+HP loader: SHA256=0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e
+HP loader: SIZE_MOD_16=0
+HP Work-Demand: SIZE=675036
+HP Work-Demand: SHA256=b966603d0cc9157c11b7cfc3bd1a93a1404a9cdfff9d371960e1a97ad8ffa0e9
+HP Work-Demand: SIZE_MOD_16=12
+
+[3] VERIFYING MRAM IMAGE DESTINATIONS
+
+RESULT=STOP
+ERROR=Map row mismatch: 0x80000000
+LOG=C:\app-release-exec\build\logs\e8_atoc_secureboot_preflight_20270102_203829.log

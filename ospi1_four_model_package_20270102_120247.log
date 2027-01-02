@@ -1,0 +1,107 @@
+============================================================
+FOUR-MODEL OSPI1 BENCHMARK IMAGE PACKAGING
+DATE=2027-01-02T12:02:47+0800
+449 SAMPLE DATA: EXCLUDED
+NO BUILD - NO SOURCE MODIFICATION - NO FLASHING
+OUTPUT=/home/user/sdk-alif/beeinventor/test_heatstroke/ospi1_four_model_benchmark_20270102_120247.bin
+MANIFEST=/home/user/sdk-alif/beeinventor/test_heatstroke/ospi1_four_model_benchmark_20270102_120247.bin.manifest.txt
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/ospi1_four_model_package_20270102_120247.log
+============================================================
+
+--- 1. Validate all source assets ---
+
+MODEL=Heat-Stroke HE U55-128 V46
+FILE=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/ospi1.bin
+SIZE=9690576
+EXPECTED_SIZE=9690576
+SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+EXPECTED_SHA256=0681cb13544c456dc8ababbf8b7b3b6aeeab95b939a52af7bd5309096506d681
+
+MODEL=Work-Demand HE U55-128
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_he_u55_128_performance_20261218_233032/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+SIZE=18634560
+EXPECTED_SIZE=18634560
+SHA256=3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76
+EXPECTED_SHA256=3eecc138a4ea8ea898ac66e3487c26ad36875103e8387f1d6be800b5b6ee1f76
+
+MODEL=Heat-Stroke HP U55-256 V42
+FILE=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/ospi1.bin
+SIZE=9690064
+EXPECTED_SIZE=9690064
+SHA256=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+EXPECTED_SHA256=bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad
+
+MODEL=Work-Demand HP U55-256
+FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/work_demand_conversion/combined_fourcnn_20261118_224101/vela_e8_hp_u55_256/Performance/combined_4cnn_int8_SYNTHETIC_NOT_FOR_FINAL_vela.tflite
+SIZE=18652944
+EXPECTED_SIZE=18652944
+SHA256=9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0
+EXPECTED_SHA256=9f28f06f16074252125cf71749156ddf8a840fdc2002464200d2e6f1786a22a0
+
+--- 2. Verify address ranges and overlap ---
+
+MODEL=Heat-Stroke HE U55-128 V46
+OFFSET=0x00000000
+XIP_START=0xC0000000
+XIP_END_EXCLUSIVE=0xC093DDD0
+SIZE=9690576
+OVERLAP=NO
+
+MODEL=Work-Demand HE U55-128
+OFFSET=0x00AA0000
+XIP_START=0xC0AA0000
+XIP_END_EXCLUSIVE=0xC1C65740
+SIZE=18634560
+OVERLAP=NO
+
+MODEL=Heat-Stroke HP U55-256 V42
+OFFSET=0x01C70000
+XIP_START=0xC1C70000
+XIP_END_EXCLUSIVE=0xC25ADBD0
+SIZE=9690064
+OVERLAP=NO
+
+MODEL=Work-Demand HP U55-256
+OFFSET=0x025B0000
+XIP_START=0xC25B0000
+XIP_END_EXCLUSIVE=0xC3779F10
+SIZE=18652944
+OVERLAP=NO
+
+--- 3. Image capacity ---
+IMAGE_END_OFFSET=0x3779F10
+IMAGE_SIZE=58171152 bytes
+IMAGE_SIZE_MIB=55.476
+LINKER_REGION_SIZE=67108864 bytes
+REMAINING_REGION=8937712 bytes
+
+--- 4. Construct image with 0xFF gaps ---
+
+--- 5. Verify generated image segments ---
+Heat-Stroke HE U55-128 V46: OFFSET=0x0 SIZE=9690576 SHA_MATCH=PASS
+Work-Demand HE U55-128: OFFSET=0xAA0000 SIZE=18634560 SHA_MATCH=PASS
+Heat-Stroke HP U55-256 V42: OFFSET=0x1C70000 SIZE=9690064 SHA_MATCH=PASS
+Work-Demand HP U55-256: OFFSET=0x25B0000 SIZE=18652944 SHA_MATCH=PASS
+
+--- 6. Verify inter-model gaps ---
+GAP 0x0..0x0: 0 bytes, EMPTY
+GAP 0x93DDD0..0xAA0000: 1450544 bytes, ALL_FF
+GAP 0x1C65740..0x1C70000: 43200 bytes, ALL_FF
+GAP 0x25ADBD0..0x25B0000: 9264 bytes, ALL_FF
+
+--- 7. Final outputs ---
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/ospi1_four_model_benchmark_20270102_120247.bin
+IMAGE_SIZE=58171152
+IMAGE_SHA256=fbbc49206205452551c674850a8082d6974499bc18a89cc2dca2bcc95172cee6
+MANIFEST=/home/user/sdk-alif/beeinventor/test_heatstroke/ospi1_four_model_benchmark_20270102_120247.bin.manifest.txt
+PACKAGING_VERIFICATION=PASS
+FLASHING=NOT PERFORMED
+
+============================================================
+PACKAGE SCRIPT FINISHED
+IMAGE=/home/user/sdk-alif/beeinventor/test_heatstroke/ospi1_four_model_benchmark_20270102_120247.bin
+MANIFEST=/home/user/sdk-alif/beeinventor/test_heatstroke/ospi1_four_model_benchmark_20270102_120247.bin.manifest.txt
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/ospi1_four_model_package_20270102_120247.log
+NO FLASHING OR ERASING PERFORMED
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 

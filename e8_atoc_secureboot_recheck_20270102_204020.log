@@ -1,0 +1,31 @@
+﻿============================================================
+E8 ATOC SECURE BOOT RECHECK
+TIME=20270102_204020
+READ ONLY - NO TARGET CONNECTION - NO FLASH - NO ERASE
+============================================================
+
+[1] PARSING SIGNED IMAGE MAP ROWS
+PASS: 0X80000000 -> zephyr-he-20270102_201508.bin
+ALLOCATED_SIZE=267696
+SIZE_MOD_16=0
+PASS: 0X80100000 -> demo_pm_M55_HP-20270102_201508.bin
+ALLOCATED_SIZE=8176
+SIZE_MOD_16=0
+PASS: 0X80200000 -> zephyr-hp-20270102_201508.bin
+ALLOCATED_SIZE=675040
+SIZE_MOD_16=0
+PASS: Three signed image destinations are in MRAM.
+PASS: All three allocations are 16-byte aligned.
+
+[2] VERIFYING PACKAGE BOUNDARY AND SHA256
+PACKAGE_SIZE=10752
+PACKAGE_SHA256=a6952e5aaa79d1df6520e72c2e1346034363fb5e2b808d307d4814f2c89d3a01
+PACKAGE_RANGE=0x8057D600 .. 0x80580000 (exclusive)
+PASS: Package boundary and checksum.
+
+[3] CHECKING SECURE BOOT COMPANION FILES
+NOT FOUND AT EXPECTED LOCATION: C:\app-release-exec\build\AppTocPackage.bin.crt
+
+RESULT=STOP
+ERROR=Secure Boot artifact needs location verification: AppTocPackage.bin.crt
+LOG=C:\app-release-exec\build\logs\e8_atoc_secureboot_recheck_20270102_204020.log

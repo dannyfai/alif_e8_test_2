@@ -1,0 +1,502 @@
+============================================================
+E8 HP S2RAM DEPLOYMENT PACKAGE AUDIT
+DATE=Sat Jan  2 10:41:46 AM HKT 2027
+BUILD=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+============================================================
+
+===== 1. OFFICIAL LOADER README =====
+1-.. _alif-pm-sram0-binaries:
+2-
+3:HP SRAM0 S2RAM — Companion Binaries
+4-#####################################
+5-
+6-Overview
+7-********
+8-
+9-The ``pm-system-off-s2ram-sram0`` snippet for the HP core requires two
+10-companion binaries in addition to the Zephyr application:
+11-
+12-.. list-table::
+13-   :header-rows: 1
+14-   :widths: 30 70
+15-
+16-   * - File
+17-     - Description
+18:   * - ``demo_pm_M55_HP.bin``
+19:     - HP first-stage loader: powers up SRAM0/1 via SE run profile and
+20-       jumps to the Zephyr image.
+21:   * - ``demo_pm_M55_HE.bin``
+22-     - HE auto-off binary: puts the HE core into the off-state. HE domain will be
+23-       switched ON when any low power peripherals like RTC/LPTIMER are accessed
+24-       by other cores. The HE core must be in the off-state to test the
+25-       complete PM state transition on HP.
+26-
+27-.. note::
+28-   Requires SE Firmware v1.111 or higher.
+29-
+30-Memory Map
+31-**********
+32-
+33-.. code-block:: text
+34-
+35-   MRAM
+36:     0x8000_0000    HE auto-off binary     (demo_pm_M55_HE.bin)
+37:     0x8010_0000    HP first-stage loader  (demo_pm_M55_HP.bin)
+38-     0x8020_0000    HP Zephyr application  (M55_HP.bin)
+39-
+40:   SRAM0
+41-     0x0200_0000    Zephyr application data RAM
+42-
+43:The Zephyr application runs from MRAM (``0x8020_0000``) with SRAM0 as data
+44-RAM (``CONFIG_SRAM_BASE_ADDRESS = 0x02000000``).
+45-
+46-SE and aiPM Profile Reference
+47-******************************
+48-
+49-The profiles below document the SE power configuration used by each
+50-pre-built binary.  They are provided as a reference; users may adapt
+51-wakeup sources, clock settings, and power domains to suit their own
+52-requirements.
+53-
+54:HP First-Stage Loader (``demo_pm_M55_HP.bin``)
+55-===============================================
+56-
+57:The loader applies a minimal SE run profile to power up SRAM0 and SRAM1,
+58-then transfers execution to the Zephyr image entry point.
+59-
+60-Reference run-profile configuration:
+61-
+62-.. code-block:: c
+63-
+64:   /* Enable SYSTOP and bring up SRAM0/SRAM1 before jumping to Zephyr */
+65-   runp.power_domains = PD_SSE700_AON_MASK | PD_SYST_MASK;
+66:   runp.memory_blocks = MRAM_MASK | SERAM_MASK | SRAM0_MASK | SRAM1_MASK;
+67-
+68:HE Auto-Off Binary (``demo_pm_M55_HE.bin``)
+69-============================================
+70-
+71-The HE binary boots from MRAM, applies the SE run and off profiles below,
+72-then immediately enters deep sleep.  The RTC is not used as an
+73-idle timer by this binary.
+74-
+75-Reference run and off profile configuration:
+76-
+77-.. code-block:: c
+78-
+79-   /* Run profile */
+80-   runp.dcdc_voltage    = 825;
+81-   runp.dcdc_mode       = DCDC_MODE_PWM;
+82-   runp.run_clk_src     = CLK_SRC_PLL;
+83-   runp.vdd_ioflex_3V3  = IOFLEX_LEVEL_1V8;
+84-   runp.ip_clock_gating = 0;
+85-   runp.phy_pwr_gating  = 0;
+86-   runp.cpu_clk_freq    = CLOCK_FREQUENCY_160MHZ;
+87-   runp.scaled_clk_freq = SCALED_FREQ_XO_LOW_DIV_38_4_MHZ;
+88-   runp.power_domains   = PD_SYST_MASK | PD_SSE700_AON_MASK;
+89-   runp.aon_clk_src     = CLK_SRC_LFRC;
+90-   runp.memory_blocks   = MRAM_MASK | SERAM_MASK;
+91-
+92-   /* Off profile (SOFT_OFF) */
+93-   offp.power_domains   = PD_VBAT_AON_MASK;
+94-   offp.aon_clk_src     = CLK_SRC_LFRC;
+95-   offp.stby_clk_src    = CLK_SRC_HFRC;
+96-   offp.stby_clk_freq   = SCALED_FREQ_RC_STDBY_76_8_MHZ;
+97-   offp.ewic_cfg        = EWIC_RTC_A | EWIC_VBAT_TIMER | EWIC_VBAT_GPIO;
+98-   offp.wakeup_events   = WE_LPRTC | WE_LPTIMER | WE_LPGPIO;
+99-   offp.vtor_address    = SCB->VTOR;   /* HE MRAM boot address */
+100-   offp.memory_blocks   = MRAM_MASK | SERAM_MASK;
+101-   offp.dcdc_mode       = DCDC_MODE_PWM;
+102-   offp.dcdc_voltage    = 825;
+103-
+104-Dual-Core Setup
+105-***************
+106-
+107-The HP Zephyr application configures RTC as its idle timer
+108-(``zephyr,cortex-m-idle-timer``).  Ensure no other core is using RTC
+109-while it runs.  Two options:
+110-
+111-**Option A — Pre-built binaries (this directory):**
+112-
+113:Use ``demo_pm_M55_HE.bin`` and ``demo_pm_M55_HP.bin`` directly.  Flash
+114-using the SE Tools JSON below.
+115-
+116-**Option B — Custom implementation:**
+117-
+118-Users may implement their own binaries that meet the same requirements,
+119-using the reference profiles above as a starting point:
+120-
+121-* HE binary: must enter ``PM_STATE_SOFT_OFF`` without using the RTC as an
+122-  idle timer; the off-profile wakeup events and EWIC configuration may be
+123-  adapted for the application.
+124:* HP binary: must power up SRAM0 and SRAM1 via the SE run profile before
+125-  transferring execution to the Zephyr entry point.
+126-
+127-SE Tools JSON
+128-*************
+129-
+130-.. code-block:: json
+131-
+132-   {
+133-       "DEVICE": {
+134-           "disabled": false,
+135-           "binary": "app-device-config.json",
+136-           "version": "0.5.00",
+137-           "signed": true
+138-       },
+139-       "A32_APP": {
+140-           "disabled": true,
+141-           "binary": "a32_stub_0.bin",
+142-           "version": "1.0.0",
+143-           "signed": true,
+144-           "loadAddress": "0x02000000",
+145-           "cpu_id": "A32_0",
+146-           "flags": ["load", "boot"]
+147-       },
+148-       "HP_APP_BL": {
+149-           "disabled": false,
+150:           "binary": "demo_pm_M55_HP.bin",
+151-           "version": "1.0.0",
+152-           "signed": true,
+153:           "mramAddress": "0x80100000",
+154-           "cpu_id": "M55_HP",
+155-           "flags": ["boot"]
+156-       },
+157-       "HP_APP_Z": {
+158-           "disabled": false,
+159-           "binary": "M55_HP.bin",
+160-           "version": "1.0.0",
+161-           "signed": true,
+162:           "mramAddress": "0x80200000",
+163-           "cpu_id": "M55_HP",
+164-           "flags": ["deferred"]
+165-       },
+166-       "HE_APP_MRAM": {
+167-           "disabled": false,
+168:           "binary": "demo_pm_M55_HE.bin",
+169-           "version": "1.0.0",
+170-           "signed": true,
+171:           "mramAddress": "0x80000000",
+172-           "cpu_id": "M55_HE",
+173-           "flags": ["boot"]
+174-       }
+175-   }
+
+===== 2. OFFICIAL LOADER BINARIES =====
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+-rw-rw-r-- 1 user user 8.0K Oct 13 18:19 /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+0cd32e9f69b7f58ea009e9087bc16b4c6ed7f6be20fa0e9a92a9ac5a5cb6ea1e  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HP.bin
+/home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+-rw-rw-r-- 1 user user 9.2K Oct 13 18:19 /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+9c47e4dd34ab4b59369ae47905079a1415242d304142c9b67c6d0ad0e7e48841  /home/user/sdk-alif/alif/samples/drivers/pm/system_off/binaries/demo_pm_M55_HE.bin
+
+===== 3. ALL GENERATED BUILD BINARIES AND HEX FILES =====
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin  11026208 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin  675320 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.elf  32881640 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr_pre0.elf  32882760 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr_pre1.elf  32883836 bytes
+
+===== 4. ELF LOAD SEGMENTS =====
+
+Elf file type is EXEC (Executable file)
+Entry point 0x80208ac5
+There are 7 program headers, starting at offset 52
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  EXIDX          0x022478 0x80222360 0x80222360 0x00230 0x00230 R   0x4
+  LOAD           0x000000 0x02000000 0x02000000 0x00000 0x91000 RW  0x10
+  LOAD           0x000000 0x02000c40 0x02000c40 0x00000 0x2c06c RW  0x20
+  LOAD           0x000118 0x80200000 0x80200000 0xa41b8 0xa41b8 RWE 0x8
+  LOAD           0x0a42d0 0x02000000 0x802a41b8 0x00c3c 0x00c3c RW  0x8
+  LOAD           0x0a4f0c 0x802a4df4 0x802a4df4 0x00004 0x00004 R   0x1
+  LOAD           0x0a4f10 0xc0000000 0xc0000000 0xa83f20 0xa83f20 R   0x10
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .ARM.exidx 
+   01     SRAM0 bss noinit 
+   02     bss noinit 
+   03     rom_start text .ARM.extab .ARM.exidx initlevel device_area sw_isr_table device_deps gpio_driver_api_area i2c_driver_api_area clock_control_driver_api_area uart_driver_api_area ctors init_array log_const_area log_backend_area rodata 
+   04     datas device_states pm_device_slots_area log_msg_ptr_area k_heap_area k_mutex_area k_sem_area k_fifo_area 
+   05     .last_section 
+   06     ospi1 
+
+===== 5. OSPI1 MEMORY MAP =====
+17741-FLASH            0x0000000080200000 0x0000000000380000 xr
+17742-RAM              0x0000000002000000 0x0000000000400000 xw
+17743-SRAM0            0x0000000002000000 0x0000000000400000 rw
+17744-HOST_PERIPHERAL  0x000000001a000000 0x0000000001000000 rw
+17745-SRAM1            0x0000000002400000 0x0000000000400000 rw
+17746:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+17747-IDT_LIST         0x00000000ffff7fff 0x0000000000008000 xw
+17748-*default*        0x0000000000000000 0xffffffffffffffff
+17749-
+17750-Linker script and memory map
+17751-
+17752-LOAD zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+17753-LOAD zephyr/CMakeFiles/zephyr_final.dir/device_deps.c.obj
+17754-LOAD zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+17755-LOAD zephyr/CMakeFiles/offsets.dir/./arch/arm/core/offsets/offsets.c.obj
+17756-LOAD app/libapp.a
+17757-LOAD zephyr/libzephyr.a
+17758-LOAD zephyr/arch/common/libarch__common.a
+--
+22083-                0x00000000802239b0        0x8 app/libapp.a(MainLoop.cc.obj)
+22084-                0x00000000802239b0                log_const_MainLoop
+22085- ._log_const.static.log_const_Main_
+22086-                0x00000000802239b8        0x8 app/libapp.a(Main.cc.obj)
+22087-                0x00000000802239b8                log_const_Main
+22088: ._log_const.static.log_const_OSPI_FLASH_
+22089-                0x00000000802239c0        0x8 zephyr/drivers/flash/libdrivers__flash.a(flash_ospi_is25wx.c.obj)
+22090:                0x00000000802239c0                log_const_OSPI_FLASH
+22091- ._log_const.static.log_const_WorkDemandRunner_
+22092-                0x00000000802239c8        0x8 app/libapp.a(WorkDemandRunner.cpp.obj)
+22093-                0x00000000802239c8                log_const_WorkDemandRunner
+22094- ._log_const.static.log_const_alif_clock_control_
+22095-                0x00000000802239d0        0x8 zephyr/drivers/clock_control/libdrivers__clock_control.a(clock_control_alif_ensemble.c.obj)
+22096-                0x00000000802239d0                log_const_alif_clock_control
+22097- ._log_const.static.log_const_cbprintf_package_
+22098-                0x00000000802239d8        0x8 zephyr/libzephyr.a(cbprintf_packaged.c.obj)
+22099-                0x00000000802239d8                log_const_cbprintf_package
+22100- ._log_const.static.log_const_common_ble_power_mgr_
+22101-                0x00000000802239e0        0x8 app/libapp.a(power_mgr.c.obj)
+22102-                0x00000000802239e0                log_const_common_ble_power_mgr
+--
+23439-
+23440-.gcc_except_table
+23441- *(SORT_BY_ALIGNMENT(.gcc_except_table) SORT_BY_ALIGNMENT(.gcc_except_table.*))
+23442-                0x0000000002000c3c                __data_region_end = .
+23443-
+23444:ospi1           0x00000000c0000000   0xa83f20
+23445: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23446: .alif_extflash_OSPI1
+23447-                0x00000000c0000000   0xa83f20 app/libapp.a(qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc.obj)
+23448: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+23449-
+23450-/DISCARD/
+23451- *(SORT_BY_ALIGNMENT(.irq_info*))
+23452- *(SORT_BY_ALIGNMENT(.intList*))
+23453-
+23454-.stab
+23455- *(SORT_BY_ALIGNMENT(.stab))
+23456-
+23457-.stabstr
+23458- *(SORT_BY_ALIGNMENT(.stabstr))
+23459-
+23460-.stab.excl
+--
+26738- *(SORT_BY_ALIGNMENT(SRAM1.*))
+26739-                0x0000000002400000                __SRAM1_end = .
+26740-                0x0000000000000000                __SRAM1_size = (__SRAM1_end - __SRAM1_start)
+26741-                0x0000000002400000                __SRAM1_load_start = LOADADDR (SRAM1)
+26742-
+26743:OSPI1           0x00000000c0a83f20        0x0
+26744:                0x00000000c0a83f20                __OSPI1_start = .
+26745: *(SORT_BY_ALIGNMENT(OSPI1))
+26746: *(SORT_BY_ALIGNMENT(OSPI1.*))
+26747:                0x00000000c0a83f20                __OSPI1_end = .
+26748:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+26749:                0x00000000c0a83f20                __OSPI1_load_start = LOADADDR (OSPI1)
+26750-
+26751-.last_section   0x00000000802a4df4        0x4
+26752-                0x00000000802a4df4        0x4 LONG 0xe015e015
+26753-                0x00000000000a4df8                _flash_used = ((LOADADDR (.last_section) + SIZEOF (.last_section)) - __rom_region_start)
+26754-
+26755-bss             0x0000000002000c40     0x13cb
+26756-                0x0000000002000c40                . = ALIGN (0x4)
+26757-                0x0000000002000c40                __bss_start = .
+26758-                0x0000000002000c40                __kernel_ram_start = .
+26759- *(SORT_BY_ALIGNMENT(.bss))
+26760- *(SORT_BY_ALIGNMENT(.bss.*))
+26761- .bss.se_service_all_svc_buf
+
+===== 6. GENERATED OSPI ARTIFACTS =====
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/modules/alif/drivers/ospi/lib..__modules__hal__alif__drivers__ospi.a  62480 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/CMakeFiles/zephyr.dir/drivers/flash/flash_util.c.obj  23336 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/flash_mram_alif.c.obj  31788 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/flash_ospi_is25wx.c.obj  71872 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/flash_page_layout.c.obj  11432 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/drivers/flash/libdrivers__flash.a  115832 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/include/generated/zephyr/syscalls/flash.h  16994 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/include/generated/zephyr/syscalls/flash_simulator.h  1517 bytes
+/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/ospi1.bin  11026208 bytes
+
+===== 7. APPLICATION BINARY =====
+-rwxrwxr-x 1 user user 660K Jan  2 10:31 /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+31771a1ac8fe33b0c333fc8baf6b30f1c7d45573014180c2a6bc1239fa6212f3  /home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.bin
+
+===== 8. MEMORY CONFIGURATION =====
+5-	#size-cells = < 0x1 >;
+6-	compatible = "arm,alif-e8-dk-ae822fa0e5597xx0-rtss-hp";
+7-	chosen {
+8-		zephyr,entropy = &rng;
+9:		zephyr,flash-controller = &mram_flash;
+10-		zephyr,display = &cdc200;
+11-		zephyr,flash = &mram_storage;
+12-		zephyr,code-partition = &slot0_partition;
+13:		zephyr,sram = &sram0;
+14-		zephyr,console = &uart4;
+15-		zephyr,shell-uart = &uart4;
+16-		zephyr,uart-mcumgr = &uart4;
+17-		zephyr,cortex-m-idle-timer = &rtc0;
+18-	};
+19-	aliases {
+20-		mipi-dsi = &mipi_dsi;
+21-		panel = &mw405;
+22-		led0 = &aled0;
+23-		sw0 = &button0;
+24-		watchdog0 = &wdog0;
+25-		rtsshemhu0r = &rtsshp_rtsshe_mhu0_r;
+26-		rtsshemhu0s = &rtsshe_rtsshp_mhu0_s;
+27-		rtsshemhu1r = &rtsshp_rtsshe_mhu1_r;
+28-		rtsshemhu1s = &rtsshe_rtsshp_mhu1_s;
+29-		audio-codec = &wm8904;
+30:		spi-flash0 = &ospi_flash;
+31-	};
+32-	soc {
+33-		#address-cells = < 0x1 >;
+34-		#size-cells = < 0x1 >;
+35-		compatible = "simple-bus";
+36-		interrupt-parent = < &nvic >;
+37-		ranges;
+38-		nvic: interrupt-controller@e000e100 {
+39-			#address-cells = < 0x1 >;
+40-			compatible = "arm,v8.1m-nvic";
+41-			reg = < 0xe000e100 0xc00 >;
+42-			interrupt-controller;
+43-			#interrupt-cells = < 0x2 >;
+44-			arm,num-irq-priority-bits = < 0x8 >;
+45-			phandle = < 0x1 >;
+46-		};
+47-		systick: timer@e000e010 {
+48-			compatible = "arm,armv8.1m-systick";
+49-			reg = < 0xe000e010 0x10 >;
+50-		};
+51-		ethosu0: ethosu55@400e1000 {
+52-			compatible = "arm,ethos-u";
+53-			reg = < 0x400e1000 0x1000 >;
+54-			interrupts = < 0x37 0x0 >;
+55-			interrupt-parent = < &nvic >;
+--
+536-					drive-strength = < 0xc >;
+537-					slew-rate = < 0x1 >;
+538-				};
+539-			};
+540:			pinctrl_ospi1: pinctrl_ospi1 {
+541-				group0 {
+542-					pinmux = < 0x169 >, < 0x241 >, < 0x179 >, < 0x269 >, < 0x271 >, < 0x279 >, < 0x281 >, < 0x289 >, < 0x291 >, < 0x299 >, < 0x2a1 >;
+543-					read-enable = < 0x1 >;
+544-					drive-strength = < 0xc >;
+545-					slew-rate = < 0x1 >;
+546-				};
+547-			};
+548-			pinctrl_s80k2564: pinctrl_s80k2564 {
+549-				group0 {
+550-					pinmux = < 0x269 >, < 0x271 >, < 0x279 >, < 0x281 >, < 0x289 >, < 0x291 >, < 0x299 >, < 0x2a1 >, < 0x441 >, < 0x449 >, < 0x451 >, < 0x459 >, < 0x461 >, < 0x469 >, < 0x471 >, < 0x479 >, < 0x2bf >, < 0x241 >;
+551-					read-enable = < 0x1 >;
+552-					drive-strength = < 0xc >;
+553-					slew-rate = < 0x1 >;
+554-				};
+555-				group1 {
+556-					pinmux = < 0x169 >, < 0x179 >, < 0x3c7 >;
+557-					read-enable = < 0x0 >;
+558-					drive-strength = < 0xc >;
+559-				};
+560-			};
+561-			pinctrl_gpio0: pinctrl_gpio0 {
+562-				phandle = < 0x37 >;
+563-				group0 {
+564-					pinmux = < 0x0 >, < 0x8 >, < 0x10 >, < 0x18 >, < 0x20 >, < 0x28 >, < 0x30 >, < 0x38 >;
+565-					read-enable = < 0x1 >;
+--
+2708-			csi-vfp = < 0x4 >;
+2709-			csi-vact = < 0x230 >;
+2710-			status = "disabled";
+2711-		};
+2712:		ospi1: ospi1@83002000 {
+2713-			compatible = "snps,designware-ospi";
+2714-			#address-cells = < 0x1 >;
+2715-			#size-cells = < 0x0 >;
+2716-			reg = < 0x83002000 0x1000 >;
+2717-			pinctrl-0 = < &pinctrl_flash >;
+2718-			pinctrl-names = "default";
+2719-			interrupt-parent = < &nvic >;
+2720-			interrupts = < 0x61 0x0 >;
+2721-			aes-reg = < 0x83003000 0x100 >;
+2722-			bus-speed = < 0x5f5e100 >;
+2723-			clock-frequency = < 0x17d78400 >;
+2724-			cs-pin = < 0x0 >;
+2725-			ddr-drive-edge = < 0x1 >;
+2726-			rx-ds-delay = < 0xb >;
+2727-			tx-fifo-threshold = < 0x40 >;
+2728-			xip-wait-cycles = < 0x10 >;
+2729-			xip-base-address = < 0xc0000000 0x20000000 >;
+2730-			status = "okay";
+2731:			ospi_flash: ospi_flash@0 {
+2732-				compatible = "issi,xspi-flash-controller";
+2733-				reg = < 0x0 >;
+2734-				erase-value = < 0xff >;
+2735-				num-of-sector = < 0x8000 >;
+2736-				page-size = < 0x1000 >;
+2737-				sector-size = < 0x1000 >;
+2738-				write-block-size = < 0x2 >;
+2739-				#address-cells = < 0x1 >;
+2740-				#size-cells = < 0x1 >;
+2741-				status = "okay";
+2742-				flash_storage: flash_storage@0 {
+2743-					compatible = "soc-nv-flash";
+2744-					reg = < 0x0 0x8000000 >;
+2745-					erase-block-size = < 0x1000 >;
+2746-					write-block-size = < 0x2 >;
+2747-				};
+2748-			};
+2749-		};
+2750-		sram1: sram@2400000 {
+2751-			compatible = "zephyr,memory-region", "mmio-sram";
+2752-			reg = < 0x2400000 0x400000 >;
+2753-			zephyr,memory-region = "SRAM1";
+2754-			zephyr,memory-attr = < 0x100000 >;
+2755-		};
+2756-		ethosu1: ethosu85@49042000 {
+--
+3114-			vdd-ioflex = < 0x1 >;
+3115-			cpu-clk-freq = < 0x1 >;
+3116-		};
+3117-	};
+3118:	aipm_off: aipm-off {
+3119-		compatible = "alif,aipm-off";
+3120-		status = "okay";
+3121:		vtor-address = < 0x80100000 >;
+3122-		off_profile_standby: off-profile-standby {
+3123-			status = "okay";
+3124-			pm-state = < 0x4 >;
+3125-			pm-substate = < 0x0 >;
+3126-			aipm-power-domains = < 0x5 >;
+3127-			dcdc-voltage = < 0x339 >;
+3128-			dcdc-mode = "pwm";
+3129-			aon-clk-src = "lfxo";
+3130-			stby-clk-src = "hfrc";
+3131-			stby-clk-freq = < 0x8 >;
+3132-			memory-blocks = < 0x7cc8003 >;
+3133-			ip-clock-gating = < 0x0 >;
+3134-			phy-pwr-gating = < 0x0 >;
+3135-			vdd-ioflex = < 0x1 >;
+3136-			wakeup-events = < 0x20 >;
+3137-			ewic-cfg = < 0x40 >;
+3138-		};
+3139-		off_profile_stop: off-profile-stop {
+3140-			status = "okay";
+3141-			pm-state = < 0x4 >;
+3142-			pm-substate = < 0x1 >;
+3143-			aipm-power-domains = < 0x1 >;
+3144-			dcdc-voltage = < 0x339 >;
+3145-			dcdc-mode = "pwm";
+3146-			aon-clk-src = "lfxo";
+
+===== 9. DEPLOYMENT SAFETY SUMMARY =====
+No JFlash invoked.
+No SETool invoked.
+No MRAM programming.
+No OSPI erase or programming.
+No existing firmware changed.

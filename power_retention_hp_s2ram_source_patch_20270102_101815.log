@@ -1,0 +1,247 @@
+============================================================
+HP S2RAM APPLICATION INITIALIZATION PATCH
+DATE=Sat Jan  2 10:18:15 AM HKT 2027
+ORIGINAL=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+NEW_SOURCE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815
+============================================================
+
+===== 1. COPY ORIGINAL SOURCE TREE =====
+
+===== 2. PATCH ONLY THE NEW COPY =====
+PATCH_APPLIED=YES
+PATCHED_FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/power/power_mgr.c
+
+===== 3. ORIGINAL FILE SHA256 =====
+3682937260c6a9a12417f85a69f90da19f9b064e74fa0201e2fe0bd9d9e170a3  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c
+
+===== 4. NEW FILE SHA256 =====
+1250b99c6f18796944c8c2379555f9221a888c2c629c844a282da6d2b20ab145  /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/power/power_mgr.c
+
+===== 5. REVIEW EXACT SOURCE DIFFERENCE =====
+--- /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851/src/power/power_mgr.c	2026-11-17 14:44:53.671733493 +0800
++++ /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/power/power_mgr.c	2027-01-02 10:18:15.666080459 +0800
+@@ -304,3 +304,59 @@
+ }
+ SYS_INIT(prepare_application_config, APPLICATION, 0);
+ #endif /* !CONFIG_ARM_ETHOS_U55_256 */
++
++#if defined(CONFIG_ARM_ETHOS_U55_256)
++/*
++ * HP S2RAM preparation.
++ *
++ * The SE-services PM notifier automatically selects the matching
++ * DeviceTree AIPM off profile when S2RAM is entered. Do not call
++ * set_off_profile() here: the HP loader vector is supplied by DTS
++ * and must remain 0x80100000.
++ */
++static int prepare_application_config_hp(void)
++{
++    if (se_service_status) {
++        LOG_ERR("SE service initialization failed: %d",
++                se_service_status);
++        return se_service_status;
++    }
++
++    const struct device *const wakeup_dev =
++        DEVICE_DT_GET(DT_NODELABEL(rtc0));
++
++    if (!device_is_ready(wakeup_dev)) {
++        LOG_ERR("RTC wakeup device '%s' is not ready",
++                wakeup_dev->name);
++        return -ENODEV;
++    }
++
++    int ret = counter_start(wakeup_dev);
++
++    if (ret && ret != -EALREADY) {
++        LOG_ERR("RTC counter '%s' start failed: %d",
++                wakeup_dev->name, ret);
++        return ret;
++    }
++
++#if PREKERNEL_DISABLE_SLEEP
++    /*
++     * Release only the locks acquired during pre-kernel startup.
++     * Keep PM_STATE_SOFT_OFF locked permanently.
++     */
++    pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM,
++                             PM_ALL_SUBSTATES);
++
++    pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE,
++                             PM_ALL_SUBSTATES);
++#endif
++
++    LOG_INF("HP S2RAM ready: RTC=%s; S2RAM unlocked; "
++            "SUSPEND_TO_IDLE unlocked; SOFT_OFF remains locked",
++            wakeup_dev->name);
++
++    return 0;
++}
++
++SYS_INIT(prepare_application_config_hp, APPLICATION, 0);
++#endif /* CONFIG_ARM_ETHOS_U55_256 */
+
+===== 6. VERIFY HP INITIALIZATION AND LOCK OPERATIONS =====
+25-{
+26-	// uses reference counting!!
+27-	pm_policy_state_lock_get(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+28-	pm_policy_state_lock_get(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+29-}
+30-
+31-void power_mgr_allow_sleep(void)
+32-{
+33:	pm_policy_state_lock_put(PM_STATE_SOFT_OFF, PM_ALL_SUBSTATES);
+34:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM, PM_ALL_SUBSTATES);
+35-}
+36-
+37-#if !defined(CONFIG_ARM_ETHOS_U55_256)
+38-#if !DT_NODE_HAS_COMPAT_STATUS(DT_NODELABEL(rtc0), snps_dw_apb_rtc, okay)
+39-#error "RTC device not enabled in the dts. It is mandatory for wakeup from low power modes."
+40-#endif
+41-
+42-#if !DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(stop_s2ram))
+43-#error "stop_s2ram node not enabled in the dts. It is mandatory for low power mode."
+44-#endif
+45-
+46-#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+47-
+48-LOG_MODULE_REGISTER(common_ble_power_mgr, LOG_LEVEL_INF);
+49-
+50-/**
+51- * SRAM4 == SRAM0
+52- * SRAM5 == SRAM1
+53- *
+54- * See HWRM Figure 9-1 M55-HE TCM Retention
+55- *
+56- * MB_SRAM4_1 : M55-HE ITCM RET1 itcm 64kb
+57- * MB_SRAM4_2 : M55-HE ITCM RET2 itcm 64kb
+58- * MB_SRAM4_3 : M55-HE ITCM RET3 itcm 128kb
+59- * MB_SRAM4_4 : M55-HE ITCM RET4 itcm 256kb
+60- * MB_SRAM5_1 : M55-HE DTCM RET1 dtcm 64kb
+61- * MB_SRAM5_2 : M55-HE DTCM RET2 dtcm 64kb
+62- * MB_SRAM5_3 : M55-HE DTCM RET3 dtcm 128kb
+63- * MB_SRAM5_4 : M55-HE DTCM RET4 dtcm 256kb
+64- * MB_SRAM5_5 : M55-HE DTCM RET5 dtcm 1024kb
+65- */
+66-
+67-#define RET_A1 SRAM4_1_MASK
+68-#define RET_A2 SRAM5_1_MASK
+69-#define RET_B  (SRAM4_2_MASK | SRAM5_2_MASK)
+70-#if (IS_ENABLED(CONFIG_SOC_SERIES_E1C) || IS_ENABLED(CONFIG_SOC_SERIES_B1))
+71-#define RET_C (SRAM4_3_MASK | SRAM5_3_MASK)
+72-#define RET_D (SRAM4_4_MASK | SRAM5_4_MASK)
+73-#define RET_E (SRAM5_5_MASK)
+74-
+75-#define MEMORY_RETENTION_CONFIG                                                                    \
+76-	(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | RET_C |    \
+77-	 RET_D | RET_E | SERAM_MASK)
+78-
+79-#elif defined(CONFIG_ENSEMBLE_GEN2)
+80-#define MEMORY_RETENTION_CONFIG                                                                    \
+81-	(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B |            \
+82-	 SERAM_MASK | SRAM0_1_RET_MASK | SRAM0_2_RET_MASK | SRAM0_3_RET_MASK | SRAM0_4_RET_MASK)
+83-#else
+84-#define MEMORY_RETENTION_CONFIG                                                                    \
+85-	(((CONFIG_FLASH_BASE_ADDRESS == 0) ? 0 : MRAM_MASK) | RET_A1 | RET_A2 | RET_B | SERAM_MASK)
+86-#endif
+87-
+88-#define DEFAULT_DCDC_VOLTAGE 825
+89-
+--
+282-
+283-	const struct device *const wakeup_dev = DEVICE_DT_GET(DT_NODELABEL(rtc0));
+284-
+285-	if (!device_is_ready(wakeup_dev)) {
+286-		LOG_ERR("device '%s' not ready", wakeup_dev->name);
+287-		return -1;
+288-	}
+289-
+290:	int ret = counter_start(wakeup_dev);
+291-
+292-	if (ret && ret != -EALREADY) {
+293-		LOG_ERR("Counter '%s' start failed!", wakeup_dev->name);
+294-		return -1;
+295-	}
+296-
+297-	ret = set_off_profile(OFF_STATE_STOP);
+298-
+299-#if PREKERNEL_DISABLE_SLEEP
+300:	pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE, PM_ALL_SUBSTATES);
+301-#endif
+302-
+303-	return ret;
+304-}
+305-SYS_INIT(prepare_application_config, APPLICATION, 0);
+306-#endif /* !CONFIG_ARM_ETHOS_U55_256 */
+307-
+308-#if defined(CONFIG_ARM_ETHOS_U55_256)
+309-/*
+310- * HP S2RAM preparation.
+311- *
+312- * The SE-services PM notifier automatically selects the matching
+313- * DeviceTree AIPM off profile when S2RAM is entered. Do not call
+314- * set_off_profile() here: the HP loader vector is supplied by DTS
+315- * and must remain 0x80100000.
+316- */
+317:static int prepare_application_config_hp(void)
+318-{
+319-    if (se_service_status) {
+320-        LOG_ERR("SE service initialization failed: %d",
+321-                se_service_status);
+322-        return se_service_status;
+323-    }
+324-
+325-    const struct device *const wakeup_dev =
+326-        DEVICE_DT_GET(DT_NODELABEL(rtc0));
+327-
+328-    if (!device_is_ready(wakeup_dev)) {
+329-        LOG_ERR("RTC wakeup device '%s' is not ready",
+330-                wakeup_dev->name);
+331-        return -ENODEV;
+332-    }
+333-
+334:    int ret = counter_start(wakeup_dev);
+335-
+336-    if (ret && ret != -EALREADY) {
+337-        LOG_ERR("RTC counter '%s' start failed: %d",
+338-                wakeup_dev->name, ret);
+339-        return ret;
+340-    }
+341-
+342-#if PREKERNEL_DISABLE_SLEEP
+343-    /*
+344-     * Release only the locks acquired during pre-kernel startup.
+345-     * Keep PM_STATE_SOFT_OFF locked permanently.
+346-     */
+347:    pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_RAM,
+348-                             PM_ALL_SUBSTATES);
+349-
+350:    pm_policy_state_lock_put(PM_STATE_SUSPEND_TO_IDLE,
+351-                             PM_ALL_SUBSTATES);
+352-#endif
+353-
+354-    LOG_INF("HP S2RAM ready: RTC=%s; S2RAM unlocked; "
+355:            "SUSPEND_TO_IDLE unlocked; SOFT_OFF remains locked",
+356-            wakeup_dev->name);
+357-
+358-    return 0;
+359-}
+360-
+361:SYS_INIT(prepare_application_config_hp, APPLICATION, 0);
+362-#endif /* CONFIG_ARM_ETHOS_U55_256 */
+
+===== 7. VERIFY ORIGINAL SOURCE REMAINS UNCHANGED =====
+Git HEAD comparison unavailable or original has local changes; no original files were written.
+
+===== 8. PATCH SUMMARY =====
+Original source: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_20261219_095851
+Isolated source: /home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815
+Changed file: src/power/power_mgr.c
+RTC start: enabled for HP.
+S2RAM lock: released after RTC initialization.
+SUSPEND_TO_IDLE lock: released after RTC initialization.
+SOFT_OFF lock: retained.
+DTS AIPM off profile: unchanged.
+HP loader VTOR: unchanged.
+Build: NOT RUN.
+Flash/erase: NOT RUN.

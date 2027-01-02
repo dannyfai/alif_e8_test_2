@@ -1,0 +1,2302 @@
+============================================================
+FOUR-MODEL MODEL RELOCATION DEEP AUDIT
+DATE=2027-01-02T12:09:44+0800
+READ ONLY - NO COPY - NO PATCH - NO BUILD - NO FLASH
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/four_model_model_relocation_deep_audit_20270102_120944.log
+============================================================
+
+============================================================
+1. WORK-DEMAND HE CMAKE MODEL GENERATION
+============================================================
+
+----- FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/CMakeLists.txt LINES=80-270 -----
+    80	
+    81	project(alif_asr)
+    82	
+    83	# Silence "changed in GCC 7.1" warnigns from C++ headers
+    84	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-psabi")
+    85	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
+    86	
+    87	set(PLATFORM_DRIVERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/hal/source/platform/zephyr)
+    88	
+    89	set(ML_FRAMEWORK TensorFlowLiteMicro)
+    90	
+    91	# ---------------------------------------------------------------------------
+    92	# Build-time model and labels generation from MLEK resources
+    93	# ---------------------------------------------------------------------------
+    94	set(MLEK_SCRIPTS_DIR ${MLEK_ROOT}/scripts)
+    95	set(RESOURCES_PATH ${MLEK_ROOT}/resources_downloaded CACHE PATH
+    96	    "Path to MLEK resources (models compiled with Vela)")
+    97	setup_source_generator()
+    98	
+    99	# Source generation output directories
+   100	set(SRC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/src)
+   101	set(INC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/include)
+   102	file(MAKE_DIRECTORY ${SRC_GEN_DIR} ${INC_GEN_DIR})
+   103	
+   104	message(STATUS "Using SRC_GEN_DIR:    ${SRC_GEN_DIR}")
+   105	message(STATUS "Using INC_GEN_DIR:    ${INC_GEN_DIR}")
+   106	
+   107	# Determine NPU config ID based on Zephyr Kconfig.
+   108	# If ETHOSU_TARGET_NPU_CONFIG was supplied on the command line, ETHOS_U_NPU_CONFIG_ID
+   109	# has already been computed above. Otherwise fall back to the board Kconfig defaults.
+   110	if (NOT DEFINED ETHOS_U_NPU_CONFIG_ID)
+   111	    if (CONFIG_ARM_ETHOS_U85_256)
+   112	        set(ETHOS_U_NPU_CONFIG_ID "Z256")
+   113	    elseif (CONFIG_ARM_ETHOS_U55_256)
+   114	        set(ETHOS_U_NPU_CONFIG_ID "H256")
+   115	    else()
+   116	        set(ETHOS_U_NPU_CONFIG_ID "H128")
+   117	    endif()
+   118	endif()
+   119	
+   120	# Opt-in experiment. Default remains the production model and kernel.
+   121	option(HEATSTROKE_SINGLE_STEP_EXPERIMENT
+   122	    "Use repaired Vela model and single-step BiLSTM experiment" OFF)
+   123	
+   124	if (HEATSTROKE_SINGLE_STEP_EXPERIMENT)
+   125	    set(POLYU_MODEL_PATH
+   126	        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite"
+   127	        CACHE FILEPATH "Experimental PolyU heat-stress model" FORCE)
+   128	else()
+   129	    set(POLYU_MODEL_PATH
+   130	        "${CMAKE_CURRENT_SOURCE_DIR}/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite"
+   131	        CACHE FILEPATH "Production PolyU heat-stress model" FORCE)
+   132	endif()
+   133	
+   134	if (HEATSTROKE_LAYER_NORM_FUSION_EXPERIMENT)
+   135	    set(POLYU_MODEL_PATH
+   136	        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp.tflite"
+   137	        CACHE FILEPATH "Fused LayerNorm heat-stress experimental model" FORCE)
+   138	endif()
+   139	
+   140	option(HEATSTROKE_ETHOSU_ALIGNED_MODEL_EXPERIMENT
+   141	    "Use the FlatBuffer with 16-byte-aligned Ethos-U command streams" OFF)
+   142	
+   143	if (HEATSTROKE_ETHOSU_ALIGNED_MODEL_EXPERIMENT)
+   144	    set(POLYU_MODEL_PATH
+   145	        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp_ethosu_aligned16_20261111.tflite"
+   146	        CACHE FILEPATH "16-byte-aligned Ethos-U heat-stress model" FORCE)
+   147	endif()
+   148	
+   149	# E8 HP U55-256 Vela model selection
+   150	option(HEATSTROKE_E8_U55_256_VELA_EXPERIMENT
+   151	    "Use the E8 HP Ethos-U55-256 Vela model" OFF)
+   152	
+   153	if (HEATSTROKE_E8_U55_256_VELA_EXPERIMENT)
+   154	    if (NOT CONFIG_ARM_ETHOS_U55_256)
+   155	        message(FATAL_ERROR "The E8 HP U55-256 model requires CONFIG_ARM_ETHOS_U55_256")
+   156	    endif()
+   157	    set(POLYU_MODEL_PATH
+   158	        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_e8_hp_u55_256_20261117.tflite"
+   159	        CACHE FILEPATH "E8 HP Ethos-U55-256 Vela model" FORCE)
+   160	endif()
+   161	
+   162	if (NOT EXISTS "${POLYU_MODEL_PATH}")
+   163	    message(FATAL_ERROR "Combined PolyU model not found: ${POLYU_MODEL_PATH}")
+   164	endif()
+   165	
+   166	if (HEATSTROKE_SINGLE_STEP_EXPERIMENT)
+   167	    set(POLYU_MODEL_SHA256_EXPECTED
+   168	        "72bf7dba9d0234458108fc413915cdb161050edccf4327dd6cf34597e1cb556a")
+   169	else()
+   170	    set(POLYU_MODEL_SHA256_EXPECTED
+   171	        "b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3")
+   172	endif()
+   173	if (HEATSTROKE_LAYER_NORM_FUSION_EXPERIMENT)
+   174	    set(POLYU_MODEL_SHA256_EXPECTED "06455fa9d1b41e2b920485b9bfd4a1a48d68ae0474d1aa7d9558c0a0afd02125")
+   175	endif()
+   176	
+   177	if (HEATSTROKE_ETHOSU_ALIGNED_MODEL_EXPERIMENT)
+   178	    set(POLYU_MODEL_SHA256_EXPECTED
+   179	        "f76150bcfef7b5fb0378eff51196045d8139c7ba805b5af9192afd178702389d")
+   180	endif()
+   181	
+   182	# E8 HP U55-256 model integrity check
+   183	if (HEATSTROKE_E8_U55_256_VELA_EXPERIMENT)
+   184	    set(POLYU_MODEL_SHA256_EXPECTED "4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d")
+   185	endif()
+   186	
+   187	
+   188	# Work-Demand U55-128 benchmark only:
+   189	# Keep the known H256 Heat-Stroke blob as an unused placeholder at OSPI base.
+   190	# This benchmark does NOT initialise or run Heat-Stroke.
+   191	if (DEFINED WORK_DEMAND_U55_128_BENCHMARK AND WORK_DEMAND_U55_128_BENCHMARK)
+   192	    if (NOT CONFIG_ARM_ETHOS_U55_128)
+   193	        message(FATAL_ERROR "Work-Demand U55-128 benchmark requires CONFIG_ARM_ETHOS_U55_128")
+   194	    endif()
+   195	
+   196	    set(POLYU_MODEL_PATH
+   197	        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_e8_hp_u55_256_20261117.tflite"
+   198	        CACHE FILEPATH "Unused H256 Heat-Stroke placeholder for WD U55-128 benchmark" FORCE)
+   199	
+   200	    set(POLYU_MODEL_SHA256_EXPECTED
+   201	        "4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d")
+   202	
+   203	    message(STATUS "Work-Demand U55-128 benchmark: H256 Heat-Stroke blob is an unused OSPI placeholder.")
+   204	endif()
+   205	
+   206	file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+   207	if (NOT "${POLYU_MODEL_SHA256_ACTUAL}" STREQUAL "${POLYU_MODEL_SHA256_EXPECTED}")
+   208	    message(FATAL_ERROR
+   209	        "Combined PolyU model SHA256 mismatch. "
+   210	        "Expected ${POLYU_MODEL_SHA256_EXPECTED}, got ${POLYU_MODEL_SHA256_ACTUAL}")
+   211	endif()
+   212	
+   213	message(STATUS "Using combined heat-stress model: ${POLYU_MODEL_PATH}")
+   214	message(STATUS "Combined model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+   215	
+   216	# The generator output filename is the complete model filename plus .cc.
+   217	generate_model_code(
+   218	    MODEL_PATH "${POLYU_MODEL_PATH}"
+   219	    DESTINATION "${SRC_GEN_DIR}"
+   220	    NAMESPACE "arm" "app" "polyu_heatstroke")
+   221	
+   222	get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+   223	set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+   224	set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+   225	
+   226	# Application-local includes for the heat-stress TFLM model.
+   227	target_include_directories(app PRIVATE
+   228	    src/application/main/include
+   229	    src/use_case/alif_asr/include
+   230	    src/use_case/work_demand/include
+   231	    src/power
+   232	    "${INC_GEN_DIR}"
+   233	)
+   234	
+   235	target_compile_definitions(app PRIVATE ACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ)
+   236	
+   237	
+   238	if (CONFIG_USE_APP_MENU)
+   239	target_compile_definitions(app PRIVATE USE_APP_MENU)
+   240	endif()
+   241	
+   242	target_sources(app PRIVATE
+   243	    src/application/main/Main.cc
+   244	    src/use_case/alif_asr/src/MainLoop.cc
+   245	    src/use_case/alif_asr/src/reverse_v2.cc
+   246	    src/use_case/alif_asr/src/PolyUModel1.cc
+   247	    src/use_case/work_demand/src/WorkDemandModel.cpp
+   248	    src/use_case/work_demand/src/WorkDemandRunner.cpp
+   249	    "${POLYU_MODEL_CPP}"
+   250	)
+   251	
+   252	if (HEATSTROKE_SINGLE_STEP_EXPERIMENT)
+   253	    target_sources(app PRIVATE
+   254	        src/use_case/alif_asr/src/heatstroke_bidirectional_lstm_single_step_experiment.cc)
+   255	    target_compile_definitions(app PRIVATE
+   256	        HEATSTROKE_SINGLE_STEP_EXPERIMENT=1)
+   257	else()
+   258	    target_sources(app PRIVATE
+   259	        src/use_case/alif_asr/src/heatstroke_bidirectional_lstm.cc)
+   260	endif()
+   261	
+   262	
+   263	option(HEATSTROKE_INT64_CAST_SUM_EXPERIMENT
+   264	       "Use application-local INT64-compatible CAST and SUM kernels" OFF)
+   265	
+   266	if (HEATSTROKE_INT64_CAST_SUM_EXPERIMENT)
+   267	    target_sources(app PRIVATE
+   268	        src/use_case/alif_asr/src/heatstroke_int64_cast_sum.cc
+   269	    )
+   270	    target_compile_definitions(app PRIVATE
+
+============================================================
+2. WORK-DEMAND HP S2RAM CMAKE MODEL GENERATION
+============================================================
+
+----- FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/CMakeLists.txt LINES=80-255 -----
+    80	
+    81	project(alif_asr)
+    82	
+    83	# Silence "changed in GCC 7.1" warnigns from C++ headers
+    84	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-psabi")
+    85	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
+    86	
+    87	set(PLATFORM_DRIVERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/hal/source/platform/zephyr)
+    88	
+    89	set(ML_FRAMEWORK TensorFlowLiteMicro)
+    90	
+    91	# ---------------------------------------------------------------------------
+    92	# Build-time model and labels generation from MLEK resources
+    93	# ---------------------------------------------------------------------------
+    94	set(MLEK_SCRIPTS_DIR ${MLEK_ROOT}/scripts)
+    95	set(RESOURCES_PATH ${MLEK_ROOT}/resources_downloaded CACHE PATH
+    96	    "Path to MLEK resources (models compiled with Vela)")
+    97	setup_source_generator()
+    98	
+    99	# Source generation output directories
+   100	set(SRC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/src)
+   101	set(INC_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/include)
+   102	file(MAKE_DIRECTORY ${SRC_GEN_DIR} ${INC_GEN_DIR})
+   103	
+   104	message(STATUS "Using SRC_GEN_DIR:    ${SRC_GEN_DIR}")
+   105	message(STATUS "Using INC_GEN_DIR:    ${INC_GEN_DIR}")
+   106	
+   107	# Determine NPU config ID based on Zephyr Kconfig.
+   108	# If ETHOSU_TARGET_NPU_CONFIG was supplied on the command line, ETHOS_U_NPU_CONFIG_ID
+   109	# has already been computed above. Otherwise fall back to the board Kconfig defaults.
+   110	if (NOT DEFINED ETHOS_U_NPU_CONFIG_ID)
+   111	    if (CONFIG_ARM_ETHOS_U85_256)
+   112	        set(ETHOS_U_NPU_CONFIG_ID "Z256")
+   113	    elseif (CONFIG_ARM_ETHOS_U55_256)
+   114	        set(ETHOS_U_NPU_CONFIG_ID "H256")
+   115	    else()
+   116	        set(ETHOS_U_NPU_CONFIG_ID "H128")
+   117	    endif()
+   118	endif()
+   119	
+   120	# Opt-in experiment. Default remains the production model and kernel.
+   121	option(HEATSTROKE_SINGLE_STEP_EXPERIMENT
+   122	    "Use repaired Vela model and single-step BiLSTM experiment" OFF)
+   123	
+   124	if (HEATSTROKE_SINGLE_STEP_EXPERIMENT)
+   125	    set(POLYU_MODEL_PATH
+   126	        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_performance/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_bilstm_rank4_mean_shapes_fixed_exp_vela.tflite"
+   127	        CACHE FILEPATH "Experimental PolyU heat-stress model" FORCE)
+   128	else()
+   129	    set(POLYU_MODEL_PATH
+   130	        "${CMAKE_CURRENT_SOURCE_DIR}/../PolyU/Heat_Stress_Model_1_v20260514/export/vela_h128_performance_broadcast_shape_fold/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite"
+   131	        CACHE FILEPATH "Production PolyU heat-stress model" FORCE)
+   132	endif()
+   133	
+   134	if (HEATSTROKE_LAYER_NORM_FUSION_EXPERIMENT)
+   135	    set(POLYU_MODEL_PATH
+   136	        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp.tflite"
+   137	        CACHE FILEPATH "Fused LayerNorm heat-stress experimental model" FORCE)
+   138	endif()
+   139	
+   140	option(HEATSTROKE_ETHOSU_ALIGNED_MODEL_EXPERIMENT
+   141	    "Use the FlatBuffer with 16-byte-aligned Ethos-U command streams" OFF)
+   142	
+   143	if (HEATSTROKE_ETHOSU_ALIGNED_MODEL_EXPERIMENT)
+   144	    set(POLYU_MODEL_PATH
+   145	        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_rank4_mean_shapes_fixed_layernorm_sub_div_fused_exp_ethosu_aligned16_20261111.tflite"
+   146	        CACHE FILEPATH "16-byte-aligned Ethos-U heat-stress model" FORCE)
+   147	endif()
+   148	
+   149	# E8 HP U55-256 Vela model selection
+   150	option(HEATSTROKE_E8_U55_256_VELA_EXPERIMENT
+   151	    "Use the E8 HP Ethos-U55-256 Vela model" OFF)
+   152	
+   153	if (HEATSTROKE_E8_U55_256_VELA_EXPERIMENT)
+   154	    if (NOT CONFIG_ARM_ETHOS_U55_256)
+   155	        message(FATAL_ERROR "The E8 HP U55-256 model requires CONFIG_ARM_ETHOS_U55_256")
+   156	    endif()
+   157	    set(POLYU_MODEL_PATH
+   158	        "${CMAKE_CURRENT_SOURCE_DIR}/model_candidates/vela_e8_hp_u55_256_20261117.tflite"
+   159	        CACHE FILEPATH "E8 HP Ethos-U55-256 Vela model" FORCE)
+   160	endif()
+   161	
+   162	if (NOT EXISTS "${POLYU_MODEL_PATH}")
+   163	    message(FATAL_ERROR "Combined PolyU model not found: ${POLYU_MODEL_PATH}")
+   164	endif()
+   165	
+   166	if (HEATSTROKE_SINGLE_STEP_EXPERIMENT)
+   167	    set(POLYU_MODEL_SHA256_EXPECTED
+   168	        "72bf7dba9d0234458108fc413915cdb161050edccf4327dd6cf34597e1cb556a")
+   169	else()
+   170	    set(POLYU_MODEL_SHA256_EXPECTED
+   171	        "b8056848e68ecdb1fc1cd35f65639db6f836b53abf603033f58f90ec7f1003b3")
+   172	endif()
+   173	if (HEATSTROKE_LAYER_NORM_FUSION_EXPERIMENT)
+   174	    set(POLYU_MODEL_SHA256_EXPECTED "06455fa9d1b41e2b920485b9bfd4a1a48d68ae0474d1aa7d9558c0a0afd02125")
+   175	endif()
+   176	
+   177	if (HEATSTROKE_ETHOSU_ALIGNED_MODEL_EXPERIMENT)
+   178	    set(POLYU_MODEL_SHA256_EXPECTED
+   179	        "f76150bcfef7b5fb0378eff51196045d8139c7ba805b5af9192afd178702389d")
+   180	endif()
+   181	
+   182	# E8 HP U55-256 model integrity check
+   183	if (HEATSTROKE_E8_U55_256_VELA_EXPERIMENT)
+   184	    set(POLYU_MODEL_SHA256_EXPECTED "4f44b4810c500d25a7ae42d4b721fde30474f4aa0f34efad12f92ef77b8eb90d")
+   185	endif()
+   186	
+   187	file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+   188	if (NOT "${POLYU_MODEL_SHA256_ACTUAL}" STREQUAL "${POLYU_MODEL_SHA256_EXPECTED}")
+   189	    message(FATAL_ERROR
+   190	        "Combined PolyU model SHA256 mismatch. "
+   191	        "Expected ${POLYU_MODEL_SHA256_EXPECTED}, got ${POLYU_MODEL_SHA256_ACTUAL}")
+   192	endif()
+   193	
+   194	message(STATUS "Using combined heat-stress model: ${POLYU_MODEL_PATH}")
+   195	message(STATUS "Combined model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+   196	
+   197	# The generator output filename is the complete model filename plus .cc.
+   198	generate_model_code(
+   199	    MODEL_PATH "${POLYU_MODEL_PATH}"
+   200	    DESTINATION "${SRC_GEN_DIR}"
+   201	    NAMESPACE "arm" "app" "polyu_heatstroke")
+   202	
+   203	get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+   204	set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+   205	set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+   206	
+   207	# Application-local includes for the heat-stress TFLM model.
+   208	target_include_directories(app PRIVATE
+   209	    src/application/main/include
+   210	    src/use_case/alif_asr/include
+   211	    src/use_case/work_demand/include
+   212	    src/power
+   213	    "${INC_GEN_DIR}"
+   214	)
+   215	
+   216	target_compile_definitions(app PRIVATE ACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ)
+   217	
+   218	
+   219	if (CONFIG_USE_APP_MENU)
+   220	target_compile_definitions(app PRIVATE USE_APP_MENU)
+   221	endif()
+   222	
+   223	target_sources(app PRIVATE
+   224	    src/application/main/Main.cc
+   225	    src/use_case/alif_asr/src/MainLoop.cc
+   226	    src/use_case/alif_asr/src/reverse_v2.cc
+   227	    src/use_case/alif_asr/src/PolyUModel1.cc
+   228	    src/use_case/work_demand/src/WorkDemandModel.cpp
+   229	    src/use_case/work_demand/src/WorkDemandRunner.cpp
+   230	    src/power/power_mgr.c
+   231	    "${POLYU_MODEL_CPP}"
+   232	)
+   233	
+   234	if (HEATSTROKE_SINGLE_STEP_EXPERIMENT)
+   235	    target_sources(app PRIVATE
+   236	        src/use_case/alif_asr/src/heatstroke_bidirectional_lstm_single_step_experiment.cc)
+   237	    target_compile_definitions(app PRIVATE
+   238	        HEATSTROKE_SINGLE_STEP_EXPERIMENT=1)
+   239	else()
+   240	    target_sources(app PRIVATE
+   241	        src/use_case/alif_asr/src/heatstroke_bidirectional_lstm.cc)
+   242	endif()
+   243	
+   244	
+   245	option(HEATSTROKE_INT64_CAST_SUM_EXPERIMENT
+   246	       "Use application-local INT64-compatible CAST and SUM kernels" OFF)
+   247	
+   248	if (HEATSTROKE_INT64_CAST_SUM_EXPERIMENT)
+   249	    target_sources(app PRIVATE
+   250	        src/use_case/alif_asr/src/heatstroke_int64_cast_sum.cc
+   251	    )
+   252	    target_compile_definitions(app PRIVATE
+   253	        HEATSTROKE_INT64_CAST_SUM_EXPERIMENT=1
+   254	    )
+   255	endif()
+
+============================================================
+3. HEAT-STROKE HE CMAKE MODEL GENERATION
+============================================================
+
+----- FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/CMakeLists.txt LINES=55-185 -----
+    55	        "TFLM target modules__tflite-micro is unavailable")
+    56	endif()
+    57	
+    58	if(NOT EXISTS "${_heatstroke_tflm_candidate_div}")
+    59	    message(FATAL_ERROR
+    60	        "Candidate DIV source does not exist: ${_heatstroke_tflm_candidate_div}")
+    61	endif()
+    62	
+    63	get_target_property(
+    64	    _heatstroke_tflm_original_sources
+    65	    modules__tflite-micro
+    66	    SOURCES)
+    67	
+    68	if(NOT _heatstroke_tflm_original_sources)
+    69	    message(FATAL_ERROR
+    70	        "Could not read modules__tflite-micro SOURCES property")
+    71	endif()
+    72	
+    73	set(_heatstroke_tflm_replaced_sources "")
+    74	set(_heatstroke_tflm_div_removed_count 0)
+    75	
+    76	foreach(_heatstroke_tflm_source IN LISTS
+    77	        _heatstroke_tflm_original_sources)
+    78	
+    79	    get_filename_component(
+    80	        _heatstroke_tflm_source_abs
+    81	        "${_heatstroke_tflm_source}"
+    82	        ABSOLUTE)
+    83	
+    84	    if("${_heatstroke_tflm_source_abs}"
+    85	       STREQUAL "${_heatstroke_tflm_original_div}")
+    86	
+    87	        math(EXPR _heatstroke_tflm_div_removed_count
+    88	            "${_heatstroke_tflm_div_removed_count} + 1")
+    89	
+    90	        # Replace in place to preserve the original source ordering.
+    91	        list(APPEND _heatstroke_tflm_replaced_sources
+    92	            "${_heatstroke_tflm_candidate_div}")
+    93	
+    94	    else()
+    95	
+    96	        list(APPEND _heatstroke_tflm_replaced_sources
+    97	            "${_heatstroke_tflm_source}")
+    98	
+    99	    endif()
+   100	endforeach()
+   101	
+   102	if(NOT _heatstroke_tflm_div_removed_count EQUAL 1)
+   103	    message(FATAL_ERROR
+   104	        "Expected exactly one original DIV source; removed count="
+   105	        "${_heatstroke_tflm_div_removed_count}")
+   106	endif()
+   107	
+   108	set_property(
+   109	    TARGET modules__tflite-micro
+   110	    PROPERTY SOURCES "${_heatstroke_tflm_replaced_sources}")
+   111	
+   112	get_target_property(
+   113	    _heatstroke_tflm_final_sources
+   114	    modules__tflite-micro
+   115	    SOURCES)
+   116	
+   117	set(_heatstroke_tflm_candidate_count 0)
+   118	set(_heatstroke_tflm_original_count 0)
+   119	set(_heatstroke_tflm_topk_count 0)
+   120	
+   121	foreach(_heatstroke_tflm_source IN LISTS
+   122	        _heatstroke_tflm_final_sources)
+   123	
+   124	    get_filename_component(
+   125	        _heatstroke_tflm_source_abs
+   126	        "${_heatstroke_tflm_source}"
+   127	        ABSOLUTE)
+   128	
+   129	    if("${_heatstroke_tflm_source_abs}"
+   130	       STREQUAL "${_heatstroke_tflm_candidate_div}")
+   131	        math(EXPR _heatstroke_tflm_candidate_count
+   132	            "${_heatstroke_tflm_candidate_count} + 1")
+   133	    endif()
+   134	
+   135	    if("${_heatstroke_tflm_source_abs}"
+   136	       STREQUAL "${_heatstroke_tflm_original_div}")
+   137	        math(EXPR _heatstroke_tflm_original_count
+   138	            "${_heatstroke_tflm_original_count} + 1")
+   139	    endif()
+   140	
+   141	    if("${_heatstroke_tflm_source}" MATCHES
+   142	       "tensorflow/lite/micro/kernels/topk_int8\\.cc$")
+   143	        math(EXPR _heatstroke_tflm_topk_count
+   144	            "${_heatstroke_tflm_topk_count} + 1")
+   145	    endif()
+   146	endforeach()
+   147	
+   148	if(NOT _heatstroke_tflm_candidate_count EQUAL 1)
+   149	    message(FATAL_ERROR
+   150	        "Candidate DIV source count is not one: "
+   151	        "${_heatstroke_tflm_candidate_count}")
+   152	endif()
+   153	
+   154	if(NOT _heatstroke_tflm_original_count EQUAL 0)
+   155	    message(FATAL_ERROR
+   156	        "Original shared DIV source is still registered")
+   157	endif()
+   158	
+   159	if(NOT _heatstroke_tflm_topk_count EQUAL 1)
+   160	    message(FATAL_ERROR
+   161	        "Existing TopK source registration was not preserved; count="
+   162	        "${_heatstroke_tflm_topk_count}")
+   163	endif()
+   164	
+   165	message(STATUS
+   166	    "HEATSTROKE_DIV_SOURCE_SWAP=PASS")
+   167	
+   168	message(STATUS
+   169	    "HEATSTROKE_DIV_ORIGINAL_REMOVED=${_heatstroke_tflm_div_removed_count}")
+   170	
+   171	message(STATUS
+   172	    "HEATSTROKE_DIV_CANDIDATE_REGISTERED=${_heatstroke_tflm_candidate_count}")
+   173	
+   174	message(STATUS
+   175	    "HEATSTROKE_DIV_ORIGINAL_REMAINING=${_heatstroke_tflm_original_count}")
+   176	
+   177	message(STATUS
+   178	    "HEATSTROKE_TFLM_TOPK_REGISTERED=${_heatstroke_tflm_topk_count}")
+   179	
+   180	message(STATUS
+   181	    "HEATSTROKE_DIV_CANDIDATE_PATH=${_heatstroke_tflm_candidate_div}")
+   182	
+   183	# ------------------------------------------------------------
+   184	# End isolated TFLM DIV source replacement.
+   185	# ------------------------------------------------------------
+
+============================================================
+4. HEAT-STROKE HP CMAKE MODEL GENERATION
+============================================================
+
+----- FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/CMakeLists.txt LINES=55-185 -----
+    55	    CACHE STRING "E8 OSPI and external model flash overlay" FORCE)
+    56	
+    57	find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+    58	
+    59	# Fail during configuration if Zephyr did not resolve the same NPU target.
+    60	if (NOT CONFIG_ARM_ETHOS_U55_256)
+    61	    message(FATAL_ERROR "Zephyr did not select CONFIG_ARM_ETHOS_U55_256")
+    62	endif()
+    63	
+    64	if (CONFIG_ARM_ETHOS_U55_128)
+    65	    message(FATAL_ERROR "Unexpected CONFIG_ARM_ETHOS_U55_128 selection")
+    66	endif()
+    67	
+    68	if (NOT "${CONFIG_ARM_ETHOS_U_NPU_NAME}" STREQUAL "ethos-u55-256")
+    69	    message(FATAL_ERROR
+    70	        "Zephyr Ethos-U name mismatch: ${CONFIG_ARM_ETHOS_U_NPU_NAME}")
+    71	endif()
+    72	
+    73	message(STATUS "Verified Zephyr NPU target: ${CONFIG_ARM_ETHOS_U_NPU_NAME}")
+    74	
+    75	project(heatstroke_tcn_v6_multisample_xip)
+    76	
+    77	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-psabi")
+    78	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
+    79	
+    80	set(ML_FRAMEWORK TensorFlowLiteMicro)
+    81	set(MLEK_SCRIPTS_DIR "${MLEK_ROOT}/scripts")
+    82	set(RESOURCES_PATH "${MLEK_ROOT}/resources_downloaded" CACHE PATH
+    83	    "MLEK resources")
+    84	
+    85	setup_source_generator()
+    86	
+    87	set(SRC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/src")
+    88	set(INC_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+    89	file(MAKE_DIRECTORY "${SRC_GEN_DIR}" "${INC_GEN_DIR}")
+    90	
+    91	set(POLYU_MODEL_PATH
+    92	    "/home/user/sdk-alif/beeinventor/test_heatstroke/vela_u55_256_rtss_hp_ospi_20261219_112521/symmetric394_int8mask_cast_cvf1_gather_vela.tflite")
+    93	
+    94	set(POLYU_MODEL_SHA256_EXPECTED
+    95	    "bc57f678e5ab395726882cdf3ba9362c0af174fc57d0012ab3968b71b732a6ad")
+    96	
+    97	if(NOT EXISTS "${POLYU_MODEL_PATH}")
+    98	    message(FATAL_ERROR "V6 Vela model not found: ${POLYU_MODEL_PATH}")
+    99	endif()
+   100	
+   101	file(SHA256 "${POLYU_MODEL_PATH}" POLYU_MODEL_SHA256_ACTUAL)
+   102	if(NOT POLYU_MODEL_SHA256_ACTUAL STREQUAL POLYU_MODEL_SHA256_EXPECTED)
+   103	    message(FATAL_ERROR
+   104	        "V6 Vela model SHA256 mismatch: ${POLYU_MODEL_SHA256_ACTUAL}")
+   105	endif()
+   106	
+   107	message(STATUS "TCN V6 model: ${POLYU_MODEL_PATH}")
+   108	message(STATUS "TCN V6 model SHA256: ${POLYU_MODEL_SHA256_ACTUAL}")
+   109	message(STATUS "Ethos-U config: ${ETHOS_U_NPU_CONFIG_ID}")
+   110	message(STATUS "Ethos-U memory mode: ${ETHOS_U_NPU_MEMORY_MODE}")
+   111	
+   112	generate_model_code(
+   113	    MODEL_PATH "${POLYU_MODEL_PATH}"
+   114	    DESTINATION "${SRC_GEN_DIR}"
+   115	    NAMESPACE "arm" "app" "polyu_heatstroke"
+   116	)
+   117	
+   118	get_filename_component(POLYU_MODEL_FILENAME "${POLYU_MODEL_PATH}" NAME)
+   119	set(POLYU_MODEL_CPP "${SRC_GEN_DIR}/${POLYU_MODEL_FILENAME}.cc")
+   120	set_source_files_properties("${POLYU_MODEL_CPP}" PROPERTIES GENERATED TRUE)
+   121	
+   122	target_include_directories(app PRIVATE
+   123	    "${CMAKE_CURRENT_SOURCE_DIR}/src/include"
+   124	    "${INC_GEN_DIR}"
+   125	)
+   126	
+   127	target_compile_definitions(app PRIVATE
+   128	    ACTIVATION_BUF_SZ=CONFIG_ACTIVATION_BUF_SZ
+   129	)
+   130	
+   131	target_sources(app PRIVATE
+   132	    src/Main.cc
+   133	    src/MainLoop.cc
+   134	    src/MultisampleDataPack.cc
+   135	    src/TcnV6Model.cc
+   136	    "${POLYU_MODEL_CPP}"
+   137	)
+   138	
+   139	target_link_libraries(app PRIVATE
+   140	    mlek::ml_framework_impl
+   141	)
+   142	
+   143	# Restore the previously validated V31 CPU kernel implementations.
+   144	include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/heatstroke_v31_kernel_overrides.cmake")
+   145	
+   146	
+   147	# HEATSTROKE_V32_TRANSPOSE_OVERRIDE_INCLUDE
+   148	include("${CMAKE_CURRENT_LIST_DIR}/heatstroke_v32_transpose_override.cmake")
+   149	
+   150	# HEATSTROKE_V41_SELECT_V2_OVERRIDE_INCLUDE
+   151	include("${CMAKE_CURRENT_LIST_DIR}/heatstroke_v41_select_v2_override.cmake")
+
+============================================================
+5. WORK-DEMAND HE MAINLOOP MODEL / SAMPLE USE
+============================================================
+
+----- SEARCH FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc PATTERN=GetModelPointer|GetModelLen|Heat.?Stroke|WorkDemand|pack|449|RunHeatstrokeSmokeInference|Init\( -----
+32:#include "WorkDemandRunner.hpp"
+168:extern const uint8_t* GetModelPointer();
+169:extern size_t GetModelLen();
+416:static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+595:        arm::app::polyu_heatstroke::GetModelPointer();
+597:        arm::app::polyu_heatstroke::GetModelLen();
+613:    // Standalone Work-Demand benchmark: Heat-Stroke model blob is retained in OSPI,
+618:    // Heat-Stroke is initialised above to preserve the combined
+619:    // application memory layout, but no Heat-Stroke inference
+630:    WorkDemandRunner workDemandRunner;
+632:    if (!workDemandRunner.Init()) {
+
+----- FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc LINES=330-455 -----
+   330	
+   331	    for (size_t i = 0; i < expectedInputs.size(); ++i) {
+   332	        if (!VerifyOneTensor(
+   333	                "Input", i, model.GetInputTensor(i), expectedInputs[i])) {
+   334	            LOG_ERR("Input contract failed for %s", inputNames[i]);
+   335	            return false;
+   336	        }
+   337	    }
+   338	
+   339	    const std::vector<std::vector<size_t>> expectedOutputs = {
+   340	        {1U, 4U},  /* rpe_logits */
+   341	        {1U, 4U}   /* psi_logits */
+   342	    };
+   343	
+   344	    const char* outputNames[] = {"rpe_logits", "psi_logits"};
+   345	
+   346	    for (size_t i = 0; i < expectedOutputs.size(); ++i) {
+   347	        if (!VerifyOneTensor(
+   348	                "Output", i, model.GetOutputTensor(i), expectedOutputs[i])) {
+   349	            LOG_ERR("Output contract failed for %s", outputNames[i]);
+   350	            return false;
+   351	        }
+   352	    }
+   353	
+   354	    return true;
+   355	}
+   356	
+   357	
+   358	static bool BindSmokeInputTensor(
+   359	    PolyUModel1& model,
+   360	    size_t index,
+   361	    const char* name,
+   362	    const std::uint32_t* sourceBits,
+   363	    size_t sourceBytes,
+   364	    const std::vector<size_t>& expectedShape)
+   365	{
+   366	    auto tensor = model.GetInputTensor(index);
+   367	    if (!VerifyOneTensor(name, index, tensor, expectedShape)) {
+   368	        return false;
+   369	    }
+   370	
+   371	    if (tensor->Bytes() != sourceBytes || sourceBits == nullptr) {
+   372	        LOG_ERR("%s[%u] input payload size mismatch",
+   373	                name, static_cast<unsigned int>(index));
+   374	        return false;
+   375	    }
+   376	
+   377	    std::memcpy(tensor->GetData(), sourceBits, sourceBytes);
+   378	    LOG_INF("%s[%u] bound: %u bytes",
+   379	            name,
+   380	            static_cast<unsigned int>(index),
+   381	            static_cast<unsigned int>(sourceBytes));
+   382	    return true;
+   383	}
+   384	
+   385	static float DecodeSmokeReference(const std::uint32_t bits)
+   386	{
+   387	    float value = 0.0F;
+   388	    std::memcpy(&value, &bits, sizeof(value));
+   389	    return value;
+   390	}
+   391	
+   392	static int SmokeFloatToMicro(const float value)
+   393	{
+   394	    const double scaled = static_cast<double>(value) * 1000000.0;
+   395	    if (scaled > 2147483647.0) {
+   396	        return 2147483647;
+   397	    }
+   398	    if (scaled < -2147483648.0) {
+   399	        return (-2147483647 - 1);
+   400	    }
+   401	    return static_cast<int>(scaled >= 0.0 ? scaled + 0.5 : scaled - 0.5);
+   402	}
+   403	
+   404	static unsigned int SmokeArgMax4(const float* values)
+   405	{
+   406	    unsigned int best = 0U;
+   407	    for (unsigned int i = 1U; i < 4U; ++i) {
+   408	        if (values[i] > values[best]) {
+   409	            best = i;
+   410	        }
+   411	    }
+   412	    return best;
+   413	}
+   414	
+   415	
+   416	static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+   417	{
+   418	    static_assert(sizeof(float) == sizeof(std::uint32_t),
+   419	                  "Smoke test requires 32-bit FP32");
+   420	
+   421	    LOG_INF("=== THREE-SAMPLE HEATSTROKE MCU INFERENCE ===");
+   422	    LOG_INF("Multi-sample vector count: %u",
+   423	            static_cast<unsigned int>(heatstroke_smoke::kSampleCount));
+   424	
+   425	    const auto& backendData = model.GetBackendData();
+   426	    if (!backendData.m_pInterpreter) {
+   427	        LOG_ERR("TFLM backend interpreter pointer is null");
+   428	        return false;
+   429	    }
+   430	
+   431	    for (std::uint32_t slot = 0U;
+   432	         slot < heatstroke_smoke::kSampleCount; ++slot) {
+   433	        const auto& sample = heatstroke_smoke::kSamples[slot];
+   434	
+   435	        LOG_INF("=== SAMPLE %u / %u ===",
+   436	                static_cast<unsigned int>(slot + 1U),
+   437	                static_cast<unsigned int>(heatstroke_smoke::kSampleCount));
+   438	        LOG_INF("Dataset position: %u; sample ID: %u",
+   439	                static_cast<unsigned int>(sample.dataset_position),
+   440	                static_cast<unsigned int>(sample.dataset_sample_id));
+   441	        LOG_INF("Missing positions: %u",
+   442	                static_cast<unsigned int>(sample.missing_count));
+   443	        LOG_INF("Ground-truth labels RPE=%u PSI=%u",
+   444	                static_cast<unsigned int>(sample.rpe_label),
+   445	                static_cast<unsigned int>(sample.psi_label));
+   446	        LOG_INF("Input-vector SHA256: %s", sample.input_sha256);
+   447	
+   448	        const auto resetStatus = backendData.m_pInterpreter->Reset();
+   449	        if (resetStatus != kTfLiteOk) {
+   450	            LOG_ERR("MicroInterpreter::Reset failed; status=%d",
+   451	                    static_cast<int>(resetStatus));
+   452	            return false;
+   453	        }
+   454	        LOG_INF("MicroInterpreter::Reset: SUCCESS");
+   455	
+
+----- FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc LINES=570-675 -----
+   570	        LOG_INF("Activation arena capacity: %u bytes",
+   571	                static_cast<unsigned int>(model.GetComputeBuffer().size));
+   572	        LOG_INF("Model buffer size: %u bytes",
+   573	                static_cast<unsigned int>(model.GetModelBuffer().size));
+   574	        LOG_INF("=== SAMPLE %u COMPLETE ===", static_cast<unsigned int>(slot));
+   575	    }
+   576	
+   577	    LOG_INF("=== THREE-SAMPLE HEATSTROKE INFERENCE COMPLETE ===");
+   578	    return true;
+   579	}
+   580	
+   581	void MainLoop()
+   582	{
+   583	    printk("HP_BOOT_TRACE: MainLoop entered\r\n");
+   584	    por_boot = true;
+   585	    k_sem_init(&button_wait_sem, 0, 1);
+   586	
+   587	    printk("HP_BOOT_TRACE: before configure_lpgpio\r\n");
+   588	    const int lpgpioRet = configure_lpgpio();
+   589	    printk("HP_BOOT_TRACE: configure_lpgpio returned %d\r\n", lpgpioRet);
+   590	    if (lpgpioRet) {
+   591	        LOG_WRN("LPGPIO setup failed (%d); continuing without button input for this benchmark", lpgpioRet);
+   592	    }
+   593	
+   594	    const uint8_t* modelPointer =
+   595	        arm::app::polyu_heatstroke::GetModelPointer();
+   596	    const size_t modelLength =
+   597	        arm::app::polyu_heatstroke::GetModelLen();
+   598	    printk("HP_BOOT_TRACE: model pointer=%p length=%u\r\n",
+   599	           static_cast<const void*>(modelPointer),
+   600	           static_cast<unsigned int>(modelLength));
+   601	
+   602	    if (modelPointer == nullptr || modelLength == 0U) {
+   603	        LOG_ERR("Combined heat-stress model pointer or length is invalid");
+   604	        return;
+   605	    }
+   606	
+   607	    LOG_INF("=====================");
+   608	    LOG_INF("Combined model pointer: %p",
+   609	            static_cast<const void*>(modelPointer));
+   610	    LOG_INF("Combined model size: %u bytes",
+   611	            static_cast<unsigned int>(modelLength));
+   612	
+   613	    // Standalone Work-Demand benchmark: Heat-Stroke model blob is retained in OSPI,
+   614	    // but its interpreter is deliberately not initialised or executed.
+   615	
+   616	    // --------------------------------------------------------
+   617	    // Work-Demand CNN-only latency benchmark.
+   618	    // Heat-Stroke is initialised above to preserve the combined
+   619	    // application memory layout, but no Heat-Stroke inference
+   620	    // is executed in this benchmark.
+   621	    // --------------------------------------------------------
+   622	
+   623	    LOG_INF("============================================================");
+   624	    LOG_INF("WORK-DEMAND FOUR-CNN BENCHMARK START");
+   625	    LOG_INF("Target: E8 RTSS-HE / Ethos-U55-128");
+   626	    LOG_INF("Input: synthetic Work-Demand test vectors");
+   627	    LOG_INF("Timing scope: TFLM RunInference() only");
+   628	    LOG_INF("============================================================");
+   629	
+   630	    WorkDemandRunner workDemandRunner;
+   631	
+   632	    if (!workDemandRunner.Init()) {
+   633	        LOG_ERR("Work-Demand model initialisation failed");
+   634	        return;
+   635	    }
+   636	
+   637	    const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+   638	    if (wdVectorCount == 0U) {
+   639	        LOG_ERR("Work-Demand test vector count is zero");
+   640	        return;
+   641	    }
+   642	
+   643	    constexpr std::size_t kWarmupRuns = 5U;
+   644	    constexpr std::size_t kMeasuredRuns = 50U;
+   645	
+   646	    std::uint32_t wdCycles[kMeasuredRuns]{};
+   647	
+   648	    const std::uint32_t cycleHz = sys_clock_hw_cycles_per_sec();
+   649	    if (cycleHz == 0U) {
+   650	        LOG_ERR("System cycle-counter frequency is zero");
+   651	        return;
+   652	    }
+   653	
+   654	    LOG_INF("WD_BENCH_VECTOR_COUNT=%u",
+   655	            static_cast<unsigned int>(wdVectorCount));
+   656	    LOG_INF("WD_BENCH_WARMUP_RUNS=%u",
+   657	            static_cast<unsigned int>(kWarmupRuns));
+   658	    LOG_INF("WD_BENCH_MEASURED_RUNS=%u",
+   659	            static_cast<unsigned int>(kMeasuredRuns));
+   660	    LOG_INF("WD_BENCH_CYCLE_HZ=%u",
+   661	            static_cast<unsigned int>(cycleHz));
+   662	
+   663	    // Warm-up executions are excluded from the reported statistics.
+   664	    for (std::size_t i = 0U; i < kWarmupRuns; ++i) {
+   665	        const std::size_t slot = i % wdVectorCount;
+   666	        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+   667	            LOG_ERR("Work-Demand warm-up failed at run %u",
+   668	                    static_cast<unsigned int>(i));
+   669	            return;
+   670	        }
+   671	    }
+   672	
+   673	    LOG_INF("WD_BENCH_WARMUP_COMPLETE");
+   674	
+   675	    // Each timed sample measures only RunInference().
+
+============================================================
+6. WORK-DEMAND HP S2RAM MAINLOOP MODEL / SAMPLE USE
+============================================================
+
+----- SEARCH FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc PATTERN=GetModelPointer|GetModelLen|Heat.?Stroke|WorkDemand|pack|449|RunHeatstrokeSmokeInference|Init\( -----
+32:#include "WorkDemandRunner.hpp"
+168:extern const uint8_t* GetModelPointer();
+169:extern size_t GetModelLen();
+416:static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+595:        arm::app::polyu_heatstroke::GetModelPointer();
+597:        arm::app::polyu_heatstroke::GetModelLen();
+613:    // Standalone Work-Demand benchmark: Heat-Stroke model blob is retained in OSPI,
+618:    // Heat-Stroke is initialised above to preserve the combined
+619:    // application memory layout, but no Heat-Stroke inference
+630:    WorkDemandRunner workDemandRunner;
+632:    if (!workDemandRunner.Init()) {
+
+----- FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc LINES=330-455 -----
+   330	
+   331	    for (size_t i = 0; i < expectedInputs.size(); ++i) {
+   332	        if (!VerifyOneTensor(
+   333	                "Input", i, model.GetInputTensor(i), expectedInputs[i])) {
+   334	            LOG_ERR("Input contract failed for %s", inputNames[i]);
+   335	            return false;
+   336	        }
+   337	    }
+   338	
+   339	    const std::vector<std::vector<size_t>> expectedOutputs = {
+   340	        {1U, 4U},  /* rpe_logits */
+   341	        {1U, 4U}   /* psi_logits */
+   342	    };
+   343	
+   344	    const char* outputNames[] = {"rpe_logits", "psi_logits"};
+   345	
+   346	    for (size_t i = 0; i < expectedOutputs.size(); ++i) {
+   347	        if (!VerifyOneTensor(
+   348	                "Output", i, model.GetOutputTensor(i), expectedOutputs[i])) {
+   349	            LOG_ERR("Output contract failed for %s", outputNames[i]);
+   350	            return false;
+   351	        }
+   352	    }
+   353	
+   354	    return true;
+   355	}
+   356	
+   357	
+   358	static bool BindSmokeInputTensor(
+   359	    PolyUModel1& model,
+   360	    size_t index,
+   361	    const char* name,
+   362	    const std::uint32_t* sourceBits,
+   363	    size_t sourceBytes,
+   364	    const std::vector<size_t>& expectedShape)
+   365	{
+   366	    auto tensor = model.GetInputTensor(index);
+   367	    if (!VerifyOneTensor(name, index, tensor, expectedShape)) {
+   368	        return false;
+   369	    }
+   370	
+   371	    if (tensor->Bytes() != sourceBytes || sourceBits == nullptr) {
+   372	        LOG_ERR("%s[%u] input payload size mismatch",
+   373	                name, static_cast<unsigned int>(index));
+   374	        return false;
+   375	    }
+   376	
+   377	    std::memcpy(tensor->GetData(), sourceBits, sourceBytes);
+   378	    LOG_INF("%s[%u] bound: %u bytes",
+   379	            name,
+   380	            static_cast<unsigned int>(index),
+   381	            static_cast<unsigned int>(sourceBytes));
+   382	    return true;
+   383	}
+   384	
+   385	static float DecodeSmokeReference(const std::uint32_t bits)
+   386	{
+   387	    float value = 0.0F;
+   388	    std::memcpy(&value, &bits, sizeof(value));
+   389	    return value;
+   390	}
+   391	
+   392	static int SmokeFloatToMicro(const float value)
+   393	{
+   394	    const double scaled = static_cast<double>(value) * 1000000.0;
+   395	    if (scaled > 2147483647.0) {
+   396	        return 2147483647;
+   397	    }
+   398	    if (scaled < -2147483648.0) {
+   399	        return (-2147483647 - 1);
+   400	    }
+   401	    return static_cast<int>(scaled >= 0.0 ? scaled + 0.5 : scaled - 0.5);
+   402	}
+   403	
+   404	static unsigned int SmokeArgMax4(const float* values)
+   405	{
+   406	    unsigned int best = 0U;
+   407	    for (unsigned int i = 1U; i < 4U; ++i) {
+   408	        if (values[i] > values[best]) {
+   409	            best = i;
+   410	        }
+   411	    }
+   412	    return best;
+   413	}
+   414	
+   415	
+   416	static bool RunHeatstrokeSmokeInference(PolyUModel1& model)
+   417	{
+   418	    static_assert(sizeof(float) == sizeof(std::uint32_t),
+   419	                  "Smoke test requires 32-bit FP32");
+   420	
+   421	    LOG_INF("=== THREE-SAMPLE HEATSTROKE MCU INFERENCE ===");
+   422	    LOG_INF("Multi-sample vector count: %u",
+   423	            static_cast<unsigned int>(heatstroke_smoke::kSampleCount));
+   424	
+   425	    const auto& backendData = model.GetBackendData();
+   426	    if (!backendData.m_pInterpreter) {
+   427	        LOG_ERR("TFLM backend interpreter pointer is null");
+   428	        return false;
+   429	    }
+   430	
+   431	    for (std::uint32_t slot = 0U;
+   432	         slot < heatstroke_smoke::kSampleCount; ++slot) {
+   433	        const auto& sample = heatstroke_smoke::kSamples[slot];
+   434	
+   435	        LOG_INF("=== SAMPLE %u / %u ===",
+   436	                static_cast<unsigned int>(slot + 1U),
+   437	                static_cast<unsigned int>(heatstroke_smoke::kSampleCount));
+   438	        LOG_INF("Dataset position: %u; sample ID: %u",
+   439	                static_cast<unsigned int>(sample.dataset_position),
+   440	                static_cast<unsigned int>(sample.dataset_sample_id));
+   441	        LOG_INF("Missing positions: %u",
+   442	                static_cast<unsigned int>(sample.missing_count));
+   443	        LOG_INF("Ground-truth labels RPE=%u PSI=%u",
+   444	                static_cast<unsigned int>(sample.rpe_label),
+   445	                static_cast<unsigned int>(sample.psi_label));
+   446	        LOG_INF("Input-vector SHA256: %s", sample.input_sha256);
+   447	
+   448	        const auto resetStatus = backendData.m_pInterpreter->Reset();
+   449	        if (resetStatus != kTfLiteOk) {
+   450	            LOG_ERR("MicroInterpreter::Reset failed; status=%d",
+   451	                    static_cast<int>(resetStatus));
+   452	            return false;
+   453	        }
+   454	        LOG_INF("MicroInterpreter::Reset: SUCCESS");
+   455	
+
+----- FILE=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc LINES=570-675 -----
+   570	        LOG_INF("Activation arena capacity: %u bytes",
+   571	                static_cast<unsigned int>(model.GetComputeBuffer().size));
+   572	        LOG_INF("Model buffer size: %u bytes",
+   573	                static_cast<unsigned int>(model.GetModelBuffer().size));
+   574	        LOG_INF("=== SAMPLE %u COMPLETE ===", static_cast<unsigned int>(slot));
+   575	    }
+   576	
+   577	    LOG_INF("=== THREE-SAMPLE HEATSTROKE INFERENCE COMPLETE ===");
+   578	    return true;
+   579	}
+   580	
+   581	void MainLoop()
+   582	{
+   583	    printk("HP_BOOT_TRACE: MainLoop entered\r\n");
+   584	    por_boot = true;
+   585	    k_sem_init(&button_wait_sem, 0, 1);
+   586	
+   587	    printk("HP_BOOT_TRACE: before configure_lpgpio\r\n");
+   588	    const int lpgpioRet = configure_lpgpio();
+   589	    printk("HP_BOOT_TRACE: configure_lpgpio returned %d\r\n", lpgpioRet);
+   590	    if (lpgpioRet) {
+   591	        LOG_WRN("LPGPIO setup failed (%d); continuing without button input for this benchmark", lpgpioRet);
+   592	    }
+   593	
+   594	    const uint8_t* modelPointer =
+   595	        arm::app::polyu_heatstroke::GetModelPointer();
+   596	    const size_t modelLength =
+   597	        arm::app::polyu_heatstroke::GetModelLen();
+   598	    printk("HP_BOOT_TRACE: model pointer=%p length=%u\r\n",
+   599	           static_cast<const void*>(modelPointer),
+   600	           static_cast<unsigned int>(modelLength));
+   601	
+   602	    if (modelPointer == nullptr || modelLength == 0U) {
+   603	        LOG_ERR("Combined heat-stress model pointer or length is invalid");
+   604	        return;
+   605	    }
+   606	
+   607	    LOG_INF("=====================");
+   608	    LOG_INF("Combined model pointer: %p",
+   609	            static_cast<const void*>(modelPointer));
+   610	    LOG_INF("Combined model size: %u bytes",
+   611	            static_cast<unsigned int>(modelLength));
+   612	
+   613	    // Standalone Work-Demand benchmark: Heat-Stroke model blob is retained in OSPI,
+   614	    // but its interpreter is deliberately not initialised or executed.
+   615	
+   616	    // --------------------------------------------------------
+   617	    // Work-Demand CNN-only latency benchmark.
+   618	    // Heat-Stroke is initialised above to preserve the combined
+   619	    // application memory layout, but no Heat-Stroke inference
+   620	    // is executed in this benchmark.
+   621	    // --------------------------------------------------------
+   622	
+   623	    LOG_INF("============================================================");
+   624	    LOG_INF("WORK-DEMAND FOUR-CNN BENCHMARK START");
+   625	    LOG_INF("Target: E8 RTSS-HP / Ethos-U55-256");
+   626	    LOG_INF("Input: synthetic Work-Demand test vectors");
+   627	    LOG_INF("Timing scope: TFLM RunInference() only");
+   628	    LOG_INF("============================================================");
+   629	
+   630	    WorkDemandRunner workDemandRunner;
+   631	
+   632	    if (!workDemandRunner.Init()) {
+   633	        LOG_ERR("Work-Demand model initialisation failed");
+   634	        return;
+   635	    }
+   636	
+   637	    const std::size_t wdVectorCount = workDemandRunner.GetVectorCount();
+   638	    if (wdVectorCount == 0U) {
+   639	        LOG_ERR("Work-Demand test vector count is zero");
+   640	        return;
+   641	    }
+   642	
+   643	    constexpr std::size_t kWarmupRuns = 5U;
+   644	    constexpr std::size_t kMeasuredRuns = 50U;
+   645	
+   646	    std::uint32_t wdCycles[kMeasuredRuns]{};
+   647	
+   648	    const std::uint32_t cycleHz = sys_clock_hw_cycles_per_sec();
+   649	    if (cycleHz == 0U) {
+   650	        LOG_ERR("System cycle-counter frequency is zero");
+   651	        return;
+   652	    }
+   653	
+   654	    LOG_INF("WD_BENCH_VECTOR_COUNT=%u",
+   655	            static_cast<unsigned int>(wdVectorCount));
+   656	    LOG_INF("WD_BENCH_WARMUP_RUNS=%u",
+   657	            static_cast<unsigned int>(kWarmupRuns));
+   658	    LOG_INF("WD_BENCH_MEASURED_RUNS=%u",
+   659	            static_cast<unsigned int>(kMeasuredRuns));
+   660	    LOG_INF("WD_BENCH_CYCLE_HZ=%u",
+   661	            static_cast<unsigned int>(cycleHz));
+   662	
+   663	    // Warm-up executions are excluded from the reported statistics.
+   664	    for (std::size_t i = 0U; i < kWarmupRuns; ++i) {
+   665	        const std::size_t slot = i % wdVectorCount;
+   666	        if (!workDemandRunner.RunOnce(slot, nullptr, true)) {
+   667	            LOG_ERR("Work-Demand warm-up failed at run %u",
+   668	                    static_cast<unsigned int>(i));
+   669	            return;
+   670	        }
+   671	    }
+   672	
+   673	    LOG_INF("WD_BENCH_WARMUP_COMPLETE");
+   674	
+   675	    // Each timed sample measures only RunInference().
+
+============================================================
+7. HEAT-STROKE HE MAINLOOP MODEL / PACK USE
+============================================================
+
+----- SEARCH FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc PATTERN=kExpectedModel|kExpectedPack|PackXip|pack|449|multisample_layout|model_pointer|GetModelPointer|GetModelLen|TcnV6Model|RunInference -----
+9:#include "TcnV6Model.hpp"
+22:extern const uint8_t* GetModelPointer();
+23:extern size_t GetModelLen();
+33:constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+34:constexpr size_t kExpectedModelBytes = 9690576U;
+35:constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+77:    const multisample_pack::SampleView& sample)
+187:    const multisample_pack::SampleView& sample,
+337:    using heatstroke_tcn_v6::TcnV6Model;
+341:    printk("HEAT-STROKE TCN V6 - ALL-449 ONE-PASS COVERAGE TEST\n");
+348:    const uint8_t* model_pointer =
+349:        arm::app::polyu_heatstroke::GetModelPointer();
+351:        arm::app::polyu_heatstroke::GetModelLen();
+353:    if (model_pointer == nullptr || model_length == 0U) {
+359:        reinterpret_cast<uintptr_t>(model_pointer);
+361:    const uintptr_t pack_address =
+362:        multisample_layout::kPackXipAddress;
+365:           model_pointer,
+369:           static_cast<unsigned long>(pack_address),
+370:           static_cast<unsigned int>(multisample_layout::kPackBytes));
+372:    if (model_address != kExpectedModelAddress ||
+373:        model_length != kExpectedModelBytes) {
+382:    if (pack_address != kExpectedPackAddress ||
+383:        pack_address != aligned_model_end) {
+384:        printk("MULTISAMPLE_ERROR: pack address does not follow model at audited offset\n");
+388:    if (pack_address + multisample_layout::kPackBytes >
+390:        printk("MULTISAMPLE_ERROR: pack exceeds OSPI1 128MiB mapping\n");
+394:    const uint8_t* pack_pointer =
+395:        reinterpret_cast<const uint8_t*>(pack_address);
+397:    multisample_pack::PackReader pack_reader;
+398:    multisample_pack::Error pack_error =
+399:        multisample_pack::Error::kOk;
+401:    if (!pack_reader.Open(
+402:            pack_pointer,
+403:            multisample_layout::kPackBytes,
+404:            multisample_layout::kModelSha256,
+405:            &pack_error)) {
+406:        printk("MULTISAMPLE_ERROR: pack open failed: %s\n",
+407:               multisample_pack::ErrorName(pack_error));
+412:           multisample_pack::kExpectedSampleCount);
+416:        const_cast<uint8_t*>(model_pointer), model_length);
+418:    static TcnV6Model model;
+456:    constexpr uint32_t kSampleCount = multisample_layout::kSampleCount;
+459:    static_assert(kSampleCount == multisample_pack::kExpectedSampleCount,
+460:                  "XIP pack layout/header sample counts must match");
+461:    static_assert(kSampleCount == 449U,
+462:                  "This validation must cover exactly 449 records");
+491:        multisample_pack::SampleView sample = {};
+493:        if (!pack_reader.GetSample(
+494:                sample_id, &sample, &pack_error)) {
+495:            printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+497:                   multisample_pack::ErrorName(pack_error));
+550:        const bool inference_ok = model.RunInference();
+
+----- FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc LINES=1-100 -----
+     1	#include "BufAttributes.hpp"
+     2	#include <stdint.h>
+     3	extern "C" void TcnDivReciprocalGetStatsV2(uint32_t* out);
+     4	extern "C" unsigned int TcnDivDiagGetTraceV3(
+     5	    unsigned int* out, unsigned int max_records);
+     6	
+     7	#include "MultisampleDataPack.hpp"
+     8	#include "MultisampleOspiLayout.hpp"
+     9	#include "TcnV6Model.hpp"
+    10	
+    11	#include <zephyr/kernel.h>
+    12	#include <zephyr/sys/printk.h>
+    13	
+    14	#include <cmath>
+    15	#include <cstddef>
+    16	#include <cstdint>
+    17	#include <cstring>
+    18	
+    19	#include "tensorflow/lite/c/common.h"
+    20	
+    21	namespace arm::app::polyu_heatstroke {
+    22	extern const uint8_t* GetModelPointer();
+    23	extern size_t GetModelLen();
+    24	}
+    25	
+    26	namespace {
+    27	
+    28	static uint8_t activationBuf[ACTIVATION_BUF_SZ] ACTIVATION_BUF_ATTRIBUTE;
+    29	
+    30	constexpr size_t kInputCount = 5U;
+    31	constexpr size_t kOutputElements = 900U * 6U;
+    32	
+    33	constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+    34	constexpr size_t kExpectedModelBytes = 9690576U;
+    35	constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+    36	
+    37	constexpr uint32_t kExpectedSeedBase = 20261210U;
+    38	
+    39	const int kExpectedRanks[kInputCount] = {
+    40	    3, 3, 3, 2, 3
+    41	};
+    42	
+    43	const int kExpectedDimensions[kInputCount][3] = {
+    44	    {1,  900,    6},
+    45	    {1,  900,    6},
+    46	    {1,  900,    3},
+    47	    {1,   18,    0},
+    48	    {1, 1800,    6}
+    49	};
+    50	
+    51	const TfLiteType kExpectedTypes[kInputCount] = {
+    52	    kTfLiteFloat32,
+    53	    kTfLiteInt8,
+    54	    kTfLiteFloat32,
+    55	    kTfLiteFloat32,
+    56	    kTfLiteFloat32
+    57	};
+    58	
+    59	uint32_t Crc32(const uint8_t* data, uint32_t bytes)
+    60	{
+    61	    uint32_t crc = 0xFFFFFFFFU;
+    62	
+    63	    for (uint32_t i = 0U; i < bytes; ++i) {
+    64	        crc ^= static_cast<uint32_t>(data[i]);
+    65	
+    66	        for (uint32_t bit = 0U; bit < 8U; ++bit) {
+    67	            const uint32_t mask = 0U - (crc & 1U);
+    68	            crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+    69	        }
+    70	    }
+    71	
+    72	    return ~crc;
+    73	}
+    74	
+    75	bool ValidateAndPopulateInputs(
+    76	    tflite::MicroInterpreter* interpreter,
+    77	    const multisample_pack::SampleView& sample)
+    78	{
+    79	    if (interpreter == nullptr) {
+    80	        printk("MULTISAMPLE_ERROR: null interpreter\n");
+    81	        return false;
+    82	    }
+    83	
+    84	    const void* source_data[kInputCount] = {
+    85	        sample.x_values,
+    86	        sample.missing_mask,
+    87	        sample.x_mark,
+    88	        sample.worker_features_18,
+    89	        sample.compact_values
+    90	    };
+    91	
+    92	    const size_t expected_bytes[kInputCount] = {
+    93	        900U * 6U * sizeof(float),
+    94	        900U * 6U * sizeof(int8_t),
+    95	        900U * 3U * sizeof(float),
+    96	        18U * sizeof(float),
+    97	        1800U * 6U * sizeof(float)
+    98	    };
+    99	
+   100	    for (size_t i = 0U; i < kInputCount; ++i) {
+
+----- FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc LINES=315-465 -----
+   315	            : 0.0;
+   316	
+   317	        if (false) printk("MULTISAMPLE_CHANNEL: sample=%u c=%u count=%u "
+   318	               "MAE=%f RMSE=%f max_abs=%f\n",
+   319	               sample.sample_id,
+   320	               static_cast<unsigned int>(c),
+   321	               static_cast<unsigned int>(channel_count[c]),
+   322	               channel_mae,
+   323	               channel_rmse,
+   324	               channel_maximum_absolute_error[c]);
+   325	    }
+   326	
+   327	    return finite_count == kOutputElements &&
+   328	           nonfinite_actual == 0U &&
+   329	           nonfinite_reference == 0U;
+   330	}
+   331	
+   332	}  // namespace
+   333	
+   334	void MainLoop()
+   335	{
+   336	    using arm::app::fwk::iface::MemoryRegion;
+   337	    using heatstroke_tcn_v6::TcnV6Model;
+   338	
+   339	    printk("\n");
+   340	    printk("============================================================\n");
+   341	    printk("HEAT-STROKE TCN V6 - ALL-449 ONE-PASS COVERAGE TEST\n");
+   342	    printk("============================================================\n");
+   343	
+   344	    printk("MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u\n",
+   345	           activationBuf,
+   346	           static_cast<unsigned int>(sizeof(activationBuf)));
+   347	
+   348	    const uint8_t* model_pointer =
+   349	        arm::app::polyu_heatstroke::GetModelPointer();
+   350	    const size_t model_length =
+   351	        arm::app::polyu_heatstroke::GetModelLen();
+   352	
+   353	    if (model_pointer == nullptr || model_length == 0U) {
+   354	        printk("MULTISAMPLE_ERROR: model pointer or length invalid\n");
+   355	        return;
+   356	    }
+   357	
+   358	    const uintptr_t model_address =
+   359	        reinterpret_cast<uintptr_t>(model_pointer);
+   360	
+   361	    const uintptr_t pack_address =
+   362	        multisample_layout::kPackXipAddress;
+   363	
+   364	    printk("MULTISAMPLE_MODEL: address=%p bytes=%u\n",
+   365	           model_pointer,
+   366	           static_cast<unsigned int>(model_length));
+   367	
+   368	    printk("MULTISAMPLE_PACK: address=0x%08lx bytes=%u\n",
+   369	           static_cast<unsigned long>(pack_address),
+   370	           static_cast<unsigned int>(multisample_layout::kPackBytes));
+   371	
+   372	    if (model_address != kExpectedModelAddress ||
+   373	        model_length != kExpectedModelBytes) {
+   374	        printk("MULTISAMPLE_ERROR: model address/length does not match audited XIP layout\n");
+   375	        return;
+   376	    }
+   377	
+   378	    const uintptr_t model_end = model_address + model_length;
+   379	    const uintptr_t aligned_model_end =
+   380	        (model_end + 4095U) & ~static_cast<uintptr_t>(4095U);
+   381	
+   382	    if (pack_address != kExpectedPackAddress ||
+   383	        pack_address != aligned_model_end) {
+   384	        printk("MULTISAMPLE_ERROR: pack address does not follow model at audited offset\n");
+   385	        return;
+   386	    }
+   387	
+   388	    if (pack_address + multisample_layout::kPackBytes >
+   389	        0xC8000000UL) {
+   390	        printk("MULTISAMPLE_ERROR: pack exceeds OSPI1 128MiB mapping\n");
+   391	        return;
+   392	    }
+   393	
+   394	    const uint8_t* pack_pointer =
+   395	        reinterpret_cast<const uint8_t*>(pack_address);
+   396	
+   397	    multisample_pack::PackReader pack_reader;
+   398	    multisample_pack::Error pack_error =
+   399	        multisample_pack::Error::kOk;
+   400	
+   401	    if (!pack_reader.Open(
+   402	            pack_pointer,
+   403	            multisample_layout::kPackBytes,
+   404	            multisample_layout::kModelSha256,
+   405	            &pack_error)) {
+   406	        printk("MULTISAMPLE_ERROR: pack open failed: %s\n",
+   407	               multisample_pack::ErrorName(pack_error));
+   408	        return;
+   409	    }
+   410	
+   411	    printk("MULTISAMPLE_PACK_OPEN: PASS records=%u\n",
+   412	           multisample_pack::kExpectedSampleCount);
+   413	
+   414	    MemoryRegion compute_buffer(activationBuf, sizeof(activationBuf));
+   415	    MemoryRegion model_buffer(
+   416	        const_cast<uint8_t*>(model_pointer), model_length);
+   417	
+   418	    static TcnV6Model model;
+   419	
+   420	    if (!model.PrepareResolver()) {
+   421	        printk("MULTISAMPLE_ERROR: resolver preparation failed\n");
+   422	        return;
+   423	    }
+   424	
+   425	    printk("MULTISAMPLE_MODEL_INIT: begin\n");
+   426	
+   427	    if (!model.Init(compute_buffer, model_buffer)) {
+   428	        printk("MULTISAMPLE_ERROR: TFLM initialization/AllocateTensors failed\n");
+   429	        return;
+   430	    }
+   431	
+   432	    if (model.GetNumInputs() != kInputCount ||
+   433	        model.GetNumOutputs() != 1U) {
+   434	        printk("MULTISAMPLE_ERROR: model interface count mismatch inputs=%u outputs=%u\n",
+   435	               static_cast<unsigned int>(model.GetNumInputs()),
+   436	               static_cast<unsigned int>(model.GetNumOutputs()));
+   437	        return;
+   438	    }
+   439	
+   440	    auto* interpreter =
+   441	        model.GetBackendData().m_pInterpreter.get();
+   442	
+   443	    if (interpreter == nullptr || !ValidateOutput(interpreter)) {
+   444	        printk("MULTISAMPLE_ERROR: interpreter/output validation failed\n");
+   445	        return;
+   446	    }
+   447	
+   448	    printk("MULTISAMPLE_MODEL_READY: inputs=%u outputs=%u ethosu=%u\n",
+   449	           static_cast<unsigned int>(model.GetNumInputs()),
+   450	           static_cast<unsigned int>(model.GetNumOutputs()),
+   451	           model.ContainsEthosUOperator() ? 1U : 0U);
+   452	
+   453	    printk("MULTISAMPLE_ARENA: used=%u capacity=%u bytes\n",
+   454	           static_cast<unsigned int>(interpreter->arena_used_bytes()),
+   455	           static_cast<unsigned int>(sizeof(activationBuf)));
+   456	    constexpr uint32_t kSampleCount = multisample_layout::kSampleCount;
+   457	    constexpr uint32_t kPassCount = 1U;
+   458	
+   459	    static_assert(kSampleCount == multisample_pack::kExpectedSampleCount,
+   460	                  "XIP pack layout/header sample counts must match");
+   461	    static_assert(kSampleCount == 449U,
+   462	                  "This validation must cover exactly 449 records");
+   463	
+   464	    constexpr uint32_t kCoverageBytes = (kSampleCount + 7U) / 8U;
+   465	    static uint8_t sample_seen[kCoverageBytes] = {};
+
+============================================================
+8. HEAT-STROKE HP MAINLOOP MODEL / PACK USE
+============================================================
+
+----- SEARCH FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc PATTERN=kExpectedModel|kExpectedPack|PackXip|pack|449|multisample_layout|model_pointer|GetModelPointer|GetModelLen|TcnV6Model|RunInference -----
+11:#include "TcnV6Model.hpp"
+24:extern const uint8_t* GetModelPointer();
+25:extern size_t GetModelLen();
+35:constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+36:constexpr size_t kExpectedModelBytes = 9690064U;
+37:constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+79:    const multisample_pack::SampleView& sample)
+189:    const multisample_pack::SampleView& sample,
+339:    using heatstroke_tcn_v6::TcnV6Model;
+343:    printk("HEAT-STROKE TCN V6 - ALL-449 ONE-PASS COVERAGE TEST\n");
+350:    const uint8_t* model_pointer =
+351:        arm::app::polyu_heatstroke::GetModelPointer();
+353:        arm::app::polyu_heatstroke::GetModelLen();
+355:    if (model_pointer == nullptr || model_length == 0U) {
+361:        reinterpret_cast<uintptr_t>(model_pointer);
+363:    const uintptr_t pack_address =
+364:        multisample_layout::kPackXipAddress;
+367:           model_pointer,
+371:           static_cast<unsigned long>(pack_address),
+372:           static_cast<unsigned int>(multisample_layout::kPackBytes));
+374:    if (model_address != kExpectedModelAddress ||
+375:        model_length != kExpectedModelBytes) {
+384:    if (pack_address != kExpectedPackAddress ||
+385:        pack_address != aligned_model_end) {
+386:        printk("MULTISAMPLE_ERROR: pack address does not follow model at audited offset\n");
+390:    if (pack_address + multisample_layout::kPackBytes >
+392:        printk("MULTISAMPLE_ERROR: pack exceeds OSPI1 128MiB mapping\n");
+396:    const uint8_t* pack_pointer =
+397:        reinterpret_cast<const uint8_t*>(pack_address);
+399:    multisample_pack::PackReader pack_reader;
+400:    multisample_pack::Error pack_error =
+401:        multisample_pack::Error::kOk;
+403:    if (!pack_reader.Open(
+404:            pack_pointer,
+405:            multisample_layout::kPackBytes,
+406:            multisample_layout::kModelSha256,
+407:            &pack_error)) {
+408:        printk("MULTISAMPLE_ERROR: pack open failed: %s\n",
+409:               multisample_pack::ErrorName(pack_error));
+414:           multisample_pack::kExpectedSampleCount);
+418:        const_cast<uint8_t*>(model_pointer), model_length);
+420:    static TcnV6Model model;
+458:    constexpr uint32_t kSampleCount = multisample_layout::kSampleCount;
+461:    static_assert(kSampleCount == multisample_pack::kExpectedSampleCount,
+462:                  "XIP pack layout/header sample counts must match");
+463:    static_assert(kSampleCount == 449U,
+464:                  "This validation must cover exactly 449 records");
+493:        multisample_pack::SampleView sample = {};
+495:        if (!pack_reader.GetSample(
+496:                sample_id, &sample, &pack_error)) {
+497:            printk("MULTISAMPLE_ABORT: sample=%u pack_error=%s\n",
+499:                   multisample_pack::ErrorName(pack_error));
+552:        const bool inference_ok = model.RunInference();
+
+----- FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc LINES=1-100 -----
+     1	#include "BufAttributes.hpp"
+     2	#include <stdint.h>
+     3	
+     4	extern "C" void TcnDivMveActualGetStatsV1(uint32_t* out);
+     5	extern "C" void TcnDivReciprocalGetStatsV2(uint32_t* out);
+     6	extern "C" unsigned int TcnDivDiagGetTraceV3(
+     7	    unsigned int* out, unsigned int max_records);
+     8	
+     9	#include "MultisampleDataPack.hpp"
+    10	#include "MultisampleOspiLayout.hpp"
+    11	#include "TcnV6Model.hpp"
+    12	
+    13	#include <zephyr/kernel.h>
+    14	#include <zephyr/sys/printk.h>
+    15	
+    16	#include <cmath>
+    17	#include <cstddef>
+    18	#include <cstdint>
+    19	#include <cstring>
+    20	
+    21	#include "tensorflow/lite/c/common.h"
+    22	
+    23	namespace arm::app::polyu_heatstroke {
+    24	extern const uint8_t* GetModelPointer();
+    25	extern size_t GetModelLen();
+    26	}
+    27	
+    28	namespace {
+    29	
+    30	static uint8_t activationBuf[ACTIVATION_BUF_SZ] ACTIVATION_BUF_ATTRIBUTE;
+    31	
+    32	constexpr size_t kInputCount = 5U;
+    33	constexpr size_t kOutputElements = 900U * 6U;
+    34	
+    35	constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+    36	constexpr size_t kExpectedModelBytes = 9690064U;
+    37	constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+    38	
+    39	constexpr uint32_t kExpectedSeedBase = 20261210U;
+    40	
+    41	const int kExpectedRanks[kInputCount] = {
+    42	    3, 3, 3, 2, 3
+    43	};
+    44	
+    45	const int kExpectedDimensions[kInputCount][3] = {
+    46	    {1,  900,    6},
+    47	    {1,  900,    6},
+    48	    {1,  900,    3},
+    49	    {1,   18,    0},
+    50	    {1, 1800,    6}
+    51	};
+    52	
+    53	const TfLiteType kExpectedTypes[kInputCount] = {
+    54	    kTfLiteFloat32,
+    55	    kTfLiteInt8,
+    56	    kTfLiteFloat32,
+    57	    kTfLiteFloat32,
+    58	    kTfLiteFloat32
+    59	};
+    60	
+    61	uint32_t Crc32(const uint8_t* data, uint32_t bytes)
+    62	{
+    63	    uint32_t crc = 0xFFFFFFFFU;
+    64	
+    65	    for (uint32_t i = 0U; i < bytes; ++i) {
+    66	        crc ^= static_cast<uint32_t>(data[i]);
+    67	
+    68	        for (uint32_t bit = 0U; bit < 8U; ++bit) {
+    69	            const uint32_t mask = 0U - (crc & 1U);
+    70	            crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+    71	        }
+    72	    }
+    73	
+    74	    return ~crc;
+    75	}
+    76	
+    77	bool ValidateAndPopulateInputs(
+    78	    tflite::MicroInterpreter* interpreter,
+    79	    const multisample_pack::SampleView& sample)
+    80	{
+    81	    if (interpreter == nullptr) {
+    82	        printk("MULTISAMPLE_ERROR: null interpreter\n");
+    83	        return false;
+    84	    }
+    85	
+    86	    const void* source_data[kInputCount] = {
+    87	        sample.x_values,
+    88	        sample.missing_mask,
+    89	        sample.x_mark,
+    90	        sample.worker_features_18,
+    91	        sample.compact_values
+    92	    };
+    93	
+    94	    const size_t expected_bytes[kInputCount] = {
+    95	        900U * 6U * sizeof(float),
+    96	        900U * 6U * sizeof(int8_t),
+    97	        900U * 3U * sizeof(float),
+    98	        18U * sizeof(float),
+    99	        1800U * 6U * sizeof(float)
+   100	    };
+
+----- FILE=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc LINES=315-465 -----
+   315	                  channel_squared_error[c] /
+   316	                  static_cast<double>(channel_count[c]))
+   317	            : 0.0;
+   318	
+   319	        if (false) printk("MULTISAMPLE_CHANNEL: sample=%u c=%u count=%u "
+   320	               "MAE=%f RMSE=%f max_abs=%f\n",
+   321	               sample.sample_id,
+   322	               static_cast<unsigned int>(c),
+   323	               static_cast<unsigned int>(channel_count[c]),
+   324	               channel_mae,
+   325	               channel_rmse,
+   326	               channel_maximum_absolute_error[c]);
+   327	    }
+   328	
+   329	    return finite_count == kOutputElements &&
+   330	           nonfinite_actual == 0U &&
+   331	           nonfinite_reference == 0U;
+   332	}
+   333	
+   334	}  // namespace
+   335	
+   336	void MainLoop()
+   337	{
+   338	    using arm::app::fwk::iface::MemoryRegion;
+   339	    using heatstroke_tcn_v6::TcnV6Model;
+   340	
+   341	    printk("\n");
+   342	    printk("============================================================\n");
+   343	    printk("HEAT-STROKE TCN V6 - ALL-449 ONE-PASS COVERAGE TEST\n");
+   344	    printk("============================================================\n");
+   345	
+   346	    printk("MULTISAMPLE_ACTIVATION_BUFFER: address=%p capacity=%u\n",
+   347	           activationBuf,
+   348	           static_cast<unsigned int>(sizeof(activationBuf)));
+   349	
+   350	    const uint8_t* model_pointer =
+   351	        arm::app::polyu_heatstroke::GetModelPointer();
+   352	    const size_t model_length =
+   353	        arm::app::polyu_heatstroke::GetModelLen();
+   354	
+   355	    if (model_pointer == nullptr || model_length == 0U) {
+   356	        printk("MULTISAMPLE_ERROR: model pointer or length invalid\n");
+   357	        return;
+   358	    }
+   359	
+   360	    const uintptr_t model_address =
+   361	        reinterpret_cast<uintptr_t>(model_pointer);
+   362	
+   363	    const uintptr_t pack_address =
+   364	        multisample_layout::kPackXipAddress;
+   365	
+   366	    printk("MULTISAMPLE_MODEL: address=%p bytes=%u\n",
+   367	           model_pointer,
+   368	           static_cast<unsigned int>(model_length));
+   369	
+   370	    printk("MULTISAMPLE_PACK: address=0x%08lx bytes=%u\n",
+   371	           static_cast<unsigned long>(pack_address),
+   372	           static_cast<unsigned int>(multisample_layout::kPackBytes));
+   373	
+   374	    if (model_address != kExpectedModelAddress ||
+   375	        model_length != kExpectedModelBytes) {
+   376	        printk("MULTISAMPLE_ERROR: model address/length does not match audited XIP layout\n");
+   377	        return;
+   378	    }
+   379	
+   380	    const uintptr_t model_end = model_address + model_length;
+   381	    const uintptr_t aligned_model_end =
+   382	        (model_end + 4095U) & ~static_cast<uintptr_t>(4095U);
+   383	
+   384	    if (pack_address != kExpectedPackAddress ||
+   385	        pack_address != aligned_model_end) {
+   386	        printk("MULTISAMPLE_ERROR: pack address does not follow model at audited offset\n");
+   387	        return;
+   388	    }
+   389	
+   390	    if (pack_address + multisample_layout::kPackBytes >
+   391	        0xC8000000UL) {
+   392	        printk("MULTISAMPLE_ERROR: pack exceeds OSPI1 128MiB mapping\n");
+   393	        return;
+   394	    }
+   395	
+   396	    const uint8_t* pack_pointer =
+   397	        reinterpret_cast<const uint8_t*>(pack_address);
+   398	
+   399	    multisample_pack::PackReader pack_reader;
+   400	    multisample_pack::Error pack_error =
+   401	        multisample_pack::Error::kOk;
+   402	
+   403	    if (!pack_reader.Open(
+   404	            pack_pointer,
+   405	            multisample_layout::kPackBytes,
+   406	            multisample_layout::kModelSha256,
+   407	            &pack_error)) {
+   408	        printk("MULTISAMPLE_ERROR: pack open failed: %s\n",
+   409	               multisample_pack::ErrorName(pack_error));
+   410	        return;
+   411	    }
+   412	
+   413	    printk("MULTISAMPLE_PACK_OPEN: PASS records=%u\n",
+   414	           multisample_pack::kExpectedSampleCount);
+   415	
+   416	    MemoryRegion compute_buffer(activationBuf, sizeof(activationBuf));
+   417	    MemoryRegion model_buffer(
+   418	        const_cast<uint8_t*>(model_pointer), model_length);
+   419	
+   420	    static TcnV6Model model;
+   421	
+   422	    if (!model.PrepareResolver()) {
+   423	        printk("MULTISAMPLE_ERROR: resolver preparation failed\n");
+   424	        return;
+   425	    }
+   426	
+   427	    printk("MULTISAMPLE_MODEL_INIT: begin\n");
+   428	
+   429	    if (!model.Init(compute_buffer, model_buffer)) {
+   430	        printk("MULTISAMPLE_ERROR: TFLM initialization/AllocateTensors failed\n");
+   431	        return;
+   432	    }
+   433	
+   434	    if (model.GetNumInputs() != kInputCount ||
+   435	        model.GetNumOutputs() != 1U) {
+   436	        printk("MULTISAMPLE_ERROR: model interface count mismatch inputs=%u outputs=%u\n",
+   437	               static_cast<unsigned int>(model.GetNumInputs()),
+   438	               static_cast<unsigned int>(model.GetNumOutputs()));
+   439	        return;
+   440	    }
+   441	
+   442	    auto* interpreter =
+   443	        model.GetBackendData().m_pInterpreter.get();
+   444	
+   445	    if (interpreter == nullptr || !ValidateOutput(interpreter)) {
+   446	        printk("MULTISAMPLE_ERROR: interpreter/output validation failed\n");
+   447	        return;
+   448	    }
+   449	
+   450	    printk("MULTISAMPLE_MODEL_READY: inputs=%u outputs=%u ethosu=%u\n",
+   451	           static_cast<unsigned int>(model.GetNumInputs()),
+   452	           static_cast<unsigned int>(model.GetNumOutputs()),
+   453	           model.ContainsEthosUOperator() ? 1U : 0U);
+   454	
+   455	    printk("MULTISAMPLE_ARENA: used=%u capacity=%u bytes\n",
+   456	           static_cast<unsigned int>(interpreter->arena_used_bytes()),
+   457	           static_cast<unsigned int>(sizeof(activationBuf)));
+   458	    constexpr uint32_t kSampleCount = multisample_layout::kSampleCount;
+   459	    constexpr uint32_t kPassCount = 1U;
+   460	
+   461	    static_assert(kSampleCount == multisample_pack::kExpectedSampleCount,
+   462	                  "XIP pack layout/header sample counts must match");
+   463	    static_assert(kSampleCount == 449U,
+   464	                  "This validation must cover exactly 449 records");
+   465	
+
+============================================================
+9. MODEL SECTION ATTRIBUTE DEFINITIONS
+============================================================
+
+----- SEARCH ROOT=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323 -----
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:168:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:169:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:595:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/use_case/alif_asr/src/MainLoop.cc:597:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/src/application/main/include/BufAttributes.hpp:36:#define MODEL_SECTION_ATTRIBUTE     MAKE_ATTRIBUTE(MODEL_SECTION)
+
+----- SEARCH ROOT=/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815 -----
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:168:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:169:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:595:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/use_case/alif_asr/src/MainLoop.cc:597:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/work_demand_cnn_rf_u55_256_rtss_hp_s2ram_unlock_20270102_101815/src/application/main/include/BufAttributes.hpp:36:#define MODEL_SECTION_ATTRIBUTE     MAKE_ATTRIBUTE(MODEL_SECTION)
+
+----- SEARCH ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application -----
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:22:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:23:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:349:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:351:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/BufAttributes.hpp:19:#define MODEL_SECTION_ATTRIBUTE     MAKE_ATTRIBUTE(MODEL_SECTION)
+
+----- SEARCH ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858 -----
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:24:extern const uint8_t* GetModelPointer();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:25:extern size_t GetModelLen();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:351:        arm::app::polyu_heatstroke::GetModelPointer();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:353:        arm::app::polyu_heatstroke::GetModelLen();
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/BufAttributes.hpp:19:#define MODEL_SECTION_ATTRIBUTE     MAKE_ATTRIBUTE(MODEL_SECTION)
+
+----- SEARCH ROOT=/home/user/sdk-alif/alif -----
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_kws/src/use_case/alif_kws/src/MainLoop.cc:35:extern uint8_t *GetModelPointer();
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_kws/src/use_case/alif_kws/src/MainLoop.cc:36:extern size_t GetModelLen();
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_kws/src/use_case/alif_kws/src/MainLoop.cc:63:	arm::app::fwk::iface::MemoryRegion modelMem{arm::app::kws::GetModelPointer(),
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_kws/src/use_case/alif_kws/src/MainLoop.cc:64:							arm::app::kws::GetModelLen()};
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_kws/src/application/main/include/BufAttributes.hpp:34:#define MODEL_SECTION_ATTRIBUTE     MAKE_ATTRIBUTE(MODEL_SECTION)
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_object_detection/src/use_case/object_detection/src/MainLoop.cc:37:        extern uint8_t* GetModelPointer();
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_object_detection/src/use_case/object_detection/src/MainLoop.cc:38:        extern size_t GetModelLen();
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_object_detection/src/use_case/object_detection/src/MainLoop.cc:55:    arm::app::fwk::iface::MemoryRegion modelMem{arm::app::object_detection::GetModelPointer(),
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_object_detection/src/use_case/object_detection/src/MainLoop.cc:56:                                                 arm::app::object_detection::GetModelLen()};
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_object_detection/src/application/main/include/BufAttributes.hpp:27:#define MODEL_SECTION_ATTRIBUTE     MAKE_ATTRIBUTE(MODEL_SECTION)
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/use_case/alif_asr/src/MainLoop.cc:77:        extern uint8_t* GetModelPointer();
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/use_case/alif_asr/src/MainLoop.cc:78:        extern size_t GetModelLen();
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/use_case/alif_asr/src/MainLoop.cc:182:    arm::app::fwk::iface::MemoryRegion modelMem{arm::app::asr::GetModelPointer(),
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/use_case/alif_asr/src/MainLoop.cc:183:                                                arm::app::asr::GetModelLen()};
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_asr/src/application/main/include/BufAttributes.hpp:36:#define MODEL_SECTION_ATTRIBUTE     MAKE_ATTRIBUTE(MODEL_SECTION)
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_img_class/src/use_case/alif_img_class/src/MainLoop.cc:36:        extern uint8_t* GetModelPointer();
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_img_class/src/use_case/alif_img_class/src/MainLoop.cc:37:        extern size_t GetModelLen();
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_img_class/src/use_case/alif_img_class/src/MainLoop.cc:56:    arm::app::fwk::iface::MemoryRegion modelMem{arm::app::img_class::GetModelPointer(),
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_img_class/src/use_case/alif_img_class/src/MainLoop.cc:57:                                                 arm::app::img_class::GetModelLen()};
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_img_class/src/application/main/include/BufAttributes.hpp:27:#define MODEL_SECTION_ATTRIBUTE     MAKE_ATTRIBUTE(MODEL_SECTION)
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_inference/src/BufAttributes.hpp:36:#define MODEL_SECTION_ATTRIBUTE  MODEL_TFLITE_ATTRIBUTE
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_inference/src/KWSModel.cpp:25:extern uint8_t *GetModelPointer();
+/home/user/sdk-alif/alif/samples/modules/tflite-micro/alif_inference/src/KWSModel.cpp:40:		tflite::GetModel(arm::app::kws::GetModelPointer()), m_resolver, tensorArena,
+/home/user/sdk-alif/alif/samples/modules/executorch/alif_asr/src/use_case/alif_asr/src/MainLoop.cc:48:        extern uint8_t* GetModelPointer();
+/home/user/sdk-alif/alif/samples/modules/executorch/alif_asr/src/use_case/alif_asr/src/MainLoop.cc:49:        extern size_t GetModelLen();
+/home/user/sdk-alif/alif/samples/modules/executorch/alif_asr/src/use_case/alif_asr/src/MainLoop.cc:62:    arm::app::fwk::iface::MemoryRegion modelMem{arm::app::asr::GetModelPointer(),
+/home/user/sdk-alif/alif/samples/modules/executorch/alif_asr/src/use_case/alif_asr/src/MainLoop.cc:63:                                                arm::app::asr::GetModelLen()};
+/home/user/sdk-alif/alif/samples/modules/executorch/alif_asr/src/application/main/include/BufAttributes.hpp:48:#define MODEL_SECTION_ATTRIBUTE     MAKE_ATTRIBUTE(MODEL_SECTION)
+
+----- SEARCH ROOT=/home/user/sdk-alif/zephyr -----
+/home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:32:  zephyr_linker_section_configure(SECTION ${CONFIG_OSPI1_XIP_REGION} INPUT ".alif_extflash_OSPI1" )
+/home/user/sdk-alif/zephyr/soc/alif/ensemble/CMakeLists.txt:33:  zephyr_linker_section_configure(SECTION ${CONFIG_OSPI1_XIP_REGION} INPUT ".alif_extflash_OSPI1.*" )
+
+============================================================
+10. HEAT-STROKE REPLAY PACK FILES / ADDRESS DEFINITIONS
+============================================================
+
+----- ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application -----
+2787 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/all449_source_adaptation_manifest.json
+8256 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/all449_source_adaptation.diff
+3129 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/tools/pack_reader_host_test.cpp
+46689 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc.before_multisample_20261210_121238
+1517 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/MultisampleDataPack.hpp
+860 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/MultisampleOspiLayout.hpp
+8314 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MultisampleDataPack.cc.before_header_fix_20261210_120403
+8801 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MultisampleDataPack.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/tools/pack_reader_host_test.cpp:12:        std::fprintf(stderr, "Usage: pack_reader_host_test PACK_FILE\n");
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/tools/pack_reader_host_test.cpp:24:            multisample_layout::kPackBytes)) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/tools/pack_reader_host_test.cpp:25:        std::fprintf(stderr, "PACK_FILE_SIZE_MISMATCH=%lld\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/tools/pack_reader_host_test.cpp:46:            multisample_layout::kModelSha256,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/tools/pack_reader_host_test.cpp:48:        std::fprintf(stderr, "PACK_OPEN_FAILED=%s\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/tools/pack_reader_host_test.cpp:58:    std::printf("PACK_OPEN=PASS\n");
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/tools/pack_reader_host_test.cpp:59:    std::printf("PACK_SAMPLE_COUNT=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:33:constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:35:constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:341:    printk("HEAT-STROKE TCN V6 - ALL-449 ONE-PASS COVERAGE TEST\n");
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:361:    const uintptr_t pack_address =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:362:        multisample_layout::kPackXipAddress;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:369:           static_cast<unsigned long>(pack_address),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:370:           static_cast<unsigned int>(multisample_layout::kPackBytes));
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:372:    if (model_address != kExpectedModelAddress ||
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:382:    if (pack_address != kExpectedPackAddress ||
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:383:        pack_address != aligned_model_end) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:388:    if (pack_address + multisample_layout::kPackBytes >
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:395:        reinterpret_cast<const uint8_t*>(pack_address);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:403:            multisample_layout::kPackBytes,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:404:            multisample_layout::kModelSha256,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:411:    printk("MULTISAMPLE_PACK_OPEN: PASS records=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:456:    constexpr uint32_t kSampleCount = multisample_layout::kSampleCount;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:461:    static_assert(kSampleCount == 449U,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MainLoop.cc:462:                  "This validation must cover exactly 449 records");
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/MultisampleDataPack.hpp:1:#ifndef TCN_V6_MULTISAMPLE_DATA_PACK_HPP
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/MultisampleDataPack.hpp:2:#define TCN_V6_MULTISAMPLE_DATA_PACK_HPP
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/MultisampleDataPack.hpp:11:constexpr uint32_t kExpectedSampleCount = 449U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/MultisampleOspiLayout.hpp:6:namespace multisample_layout {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/MultisampleOspiLayout.hpp:8:constexpr uintptr_t kPackXipAddress =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/MultisampleOspiLayout.hpp:13:constexpr uint32_t kSampleCount = 449U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/include/MultisampleOspiLayout.hpp:28:}  // namespace multisample_layout
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:168:    7.998577505e-02f, -9.418344498e-01f, 2.722836137e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:279:    1.756468564e-01f, -8.494854569e-01f, 3.074494898e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:381:    2.736485898e-01f, -7.754496932e-01f, 4.999371767e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:388:    2.957320511e-01f, -7.644930482e-01f, 5.106375813e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:415:    2.957320511e-01f, -7.644930482e-01f, 5.428506136e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:658:    -9.997000000e+03f, -9.053643942e-01f, 6.449143887e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:792:    7.536840439e-01f, -9.311907887e-01f, 6.741447449e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:828:    8.025323153e-01f, -9.418344498e-01f, 6.519088149e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:1990:    3.927892819e-02f, -9.418344498e-01f, 2.757509947e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:1991:    3.927892819e-02f, -9.418344498e-01f, 2.759187818e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2201:    8.583738655e-02f, -9.108427167e-01f, 3.074494898e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2202:    8.700770885e-02f, -9.092774987e-01f, 3.074494898e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2392:    1.487803459e-01f, -7.934499383e-01f, 4.968799353e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2417:    1.707620472e-01f, -7.754496932e-01f, 5.121662021e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2418:    1.719832420e-01f, -7.754496932e-01f, 5.129305124e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2431:    1.756468564e-01f, -7.644930482e-01f, 5.225310326e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2432:    1.756468564e-01f, -7.644930482e-01f, 5.232114792e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2472:    1.756468564e-01f, -7.583103776e-01f, 5.449943542e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2479:    1.756468564e-01f, -7.644930482e-01f, 5.471382141e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2480:    1.756468564e-01f, -7.644930482e-01f, 5.471382141e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2513:    1.756468564e-01f, -7.934499383e-01f, 5.617160797e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2824:    2.957320511e-01f, -8.544942141e-01f, 6.390571594e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2854:    2.957320511e-01f, -8.451810479e-01f, 6.401644945e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2937:    3.669690490e-01f, -8.998860717e-01f, 6.485234499e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2986:    6.978139281e-01f, -9.163210392e-01f, 6.449143887e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:2987:    6.994930506e-01f, -9.155384302e-01f, 6.449143887e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:3105:    7.414720058e-01f, -8.544942141e-01f, 6.495562196e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:3144:    7.491044998e-01f, -8.795379996e-01f, 6.686826944e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:3262:    8.025323153e-01f, -9.311907887e-01f, 6.741447449e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:3328:    8.217662573e-01f, -9.418344498e-01f, 6.552829742e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:3329:    8.217662573e-01f, -9.418344498e-01f, 6.546165347e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/sample317_tcn_v6_vectors.hpp:3440:    8.574865460e-01f, -1.034496427e+00f, 6.266677976e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/application/src/MultisampleDataPack.cc:288:        case Error::kBadPackSize: return "BAD_PACK_SIZE";
+
+----- ROOT=/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858 -----
+2787 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/all449_source_adaptation_manifest.json
+8256 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/all449_source_adaptation.diff
+3129 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/tools/pack_reader_host_test.cpp
+46689 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc.before_multisample_20261210_121238
+1517 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/MultisampleDataPack.hpp
+861 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/MultisampleOspiLayout.hpp
+8314 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MultisampleDataPack.cc.before_header_fix_20261210_120403
+8801 bytes /home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MultisampleDataPack.cc
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/source_v19/select.cc:225:  if (calls == 449U) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/source_v31/quantize_common.cc:141:      {255, 256, 1, 900,  32, 0.44952285289764404f},
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/source_v31/quantize_common.cc:143:      {271, 272, 1, 900,  32, 0.686407744884491f},
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/source_v31/quantize_common.cc:144:      {279, 280, 1, 900,  32, 0.686407744884491f},
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/source_v31/quantize_common.cc:450:  // 449 samples therefore produce 5,388 successful fastpath calls.
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/source_v31/quantize_common.cc:455:      if (target_calls[t] != 449U || !reference_checked[t]) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/source_v31/reduce_common.cc:126:  // TODO(b/144955155): Support uint8_t(b/144955155) and int8_t(b/144955018)
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/tools/pack_reader_host_test.cpp:12:        std::fprintf(stderr, "Usage: pack_reader_host_test PACK_FILE\n");
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/tools/pack_reader_host_test.cpp:24:            multisample_layout::kPackBytes)) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/tools/pack_reader_host_test.cpp:25:        std::fprintf(stderr, "PACK_FILE_SIZE_MISMATCH=%lld\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/tools/pack_reader_host_test.cpp:46:            multisample_layout::kModelSha256,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/tools/pack_reader_host_test.cpp:48:        std::fprintf(stderr, "PACK_OPEN_FAILED=%s\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/tools/pack_reader_host_test.cpp:58:    std::printf("PACK_OPEN=PASS\n");
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/tools/pack_reader_host_test.cpp:59:    std::printf("PACK_SAMPLE_COUNT=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:35:constexpr uintptr_t kExpectedModelAddress = 0xC0000000UL;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:37:constexpr uintptr_t kExpectedPackAddress = 0xC093E000UL;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:343:    printk("HEAT-STROKE TCN V6 - ALL-449 ONE-PASS COVERAGE TEST\n");
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:363:    const uintptr_t pack_address =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:364:        multisample_layout::kPackXipAddress;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:371:           static_cast<unsigned long>(pack_address),
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:372:           static_cast<unsigned int>(multisample_layout::kPackBytes));
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:374:    if (model_address != kExpectedModelAddress ||
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:384:    if (pack_address != kExpectedPackAddress ||
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:385:        pack_address != aligned_model_end) {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:390:    if (pack_address + multisample_layout::kPackBytes >
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:397:        reinterpret_cast<const uint8_t*>(pack_address);
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:405:            multisample_layout::kPackBytes,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:406:            multisample_layout::kModelSha256,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:413:    printk("MULTISAMPLE_PACK_OPEN: PASS records=%u\n",
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:458:    constexpr uint32_t kSampleCount = multisample_layout::kSampleCount;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:463:    static_assert(kSampleCount == 449U,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MainLoop.cc:464:                  "This validation must cover exactly 449 records");
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/MultisampleDataPack.hpp:1:#ifndef TCN_V6_MULTISAMPLE_DATA_PACK_HPP
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/MultisampleDataPack.hpp:2:#define TCN_V6_MULTISAMPLE_DATA_PACK_HPP
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/MultisampleDataPack.hpp:11:constexpr uint32_t kExpectedSampleCount = 449U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/MultisampleOspiLayout.hpp:6:namespace multisample_layout {
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/MultisampleOspiLayout.hpp:8:constexpr uintptr_t kPackXipAddress =
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/MultisampleOspiLayout.hpp:13:constexpr uint32_t kSampleCount = 449U;
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/include/MultisampleOspiLayout.hpp:28:}  // namespace multisample_layout
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:168:    7.998577505e-02f, -9.418344498e-01f, 2.722836137e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:279:    1.756468564e-01f, -8.494854569e-01f, 3.074494898e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:381:    2.736485898e-01f, -7.754496932e-01f, 4.999371767e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:388:    2.957320511e-01f, -7.644930482e-01f, 5.106375813e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:415:    2.957320511e-01f, -7.644930482e-01f, 5.428506136e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:658:    -9.997000000e+03f, -9.053643942e-01f, 6.449143887e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:792:    7.536840439e-01f, -9.311907887e-01f, 6.741447449e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:828:    8.025323153e-01f, -9.418344498e-01f, 6.519088149e-01f, -9.999000000e+03f, -9.999000000e+03f, -9.999000000e+03f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:1990:    3.927892819e-02f, -9.418344498e-01f, 2.757509947e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:1991:    3.927892819e-02f, -9.418344498e-01f, 2.759187818e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2201:    8.583738655e-02f, -9.108427167e-01f, 3.074494898e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2202:    8.700770885e-02f, -9.092774987e-01f, 3.074494898e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2392:    1.487803459e-01f, -7.934499383e-01f, 4.968799353e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2417:    1.707620472e-01f, -7.754496932e-01f, 5.121662021e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2418:    1.719832420e-01f, -7.754496932e-01f, 5.129305124e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2431:    1.756468564e-01f, -7.644930482e-01f, 5.225310326e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2432:    1.756468564e-01f, -7.644930482e-01f, 5.232114792e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2472:    1.756468564e-01f, -7.583103776e-01f, 5.449943542e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2479:    1.756468564e-01f, -7.644930482e-01f, 5.471382141e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2480:    1.756468564e-01f, -7.644930482e-01f, 5.471382141e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2513:    1.756468564e-01f, -7.934499383e-01f, 5.617160797e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2824:    2.957320511e-01f, -8.544942141e-01f, 6.390571594e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2854:    2.957320511e-01f, -8.451810479e-01f, 6.401644945e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2937:    3.669690490e-01f, -8.998860717e-01f, 6.485234499e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2986:    6.978139281e-01f, -9.163210392e-01f, 6.449143887e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:2987:    6.994930506e-01f, -9.155384302e-01f, 6.449143887e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:3105:    7.414720058e-01f, -8.544942141e-01f, 6.495562196e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:3144:    7.491044998e-01f, -8.795379996e-01f, 6.686826944e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:3262:    8.025323153e-01f, -9.311907887e-01f, 6.741447449e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:3328:    8.217662573e-01f, -9.418344498e-01f, 6.552829742e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:3329:    8.217662573e-01f, -9.418344498e-01f, 6.546165347e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/sample317_tcn_v6_vectors.hpp:3440:    8.574865460e-01f, -1.034496427e+00f, 6.266677976e-01f, 0.000000000e+00f, 0.000000000e+00f, 0.000000000e+00f,
+/home/user/sdk-alif/beeinventor/test_heatstroke/heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/src/MultisampleDataPack.cc:288:        case Error::kBadPackSize: return "BAD_PACK_SIZE";
+
+============================================================
+11. CURRENT BUILD MODEL OBJECTS
+============================================================
+
+============================================================
+MODEL OBJECT / LINK MAP: build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323
+============================================================
+
+----- FILE=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/generated/src/vela_e8_hp_u55_256_20261117.tflite.cc LINES=1-45 -----
+     1	
+     2	/*********************    Autogenerated file. DO NOT EDIT *******************
+     3	 * Generated from Arm ML Embedded Evaluation Kit (MLEK) project.
+     4	 * Script:          gen_utils.py
+     5	 * Original file:   vela_e8_hp_u55_256_20261117.tflite * Date:            2026-12-19 09:42:10.260307
+     6	 ***************************************************************************/
+     7	
+     8	#include "BufAttributes.hpp"
+     9	
+    10	#include <cstddef>
+    11	#include <cstdint>
+    12	
+    13	
+    14	namespace arm {
+    15	namespace app {
+    16	namespace polyu_heatstroke {
+    17	
+    18	
+    19	static const uint8_t nn_model[] MODEL_SECTION_ATTRIBUTE =
+    20	{
+    21	0x24, 0x00, 0x00, 0x00, 0x54, 0x46, 0x4c, 0x33, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x00, 0x1c, 0x00, 0x04, 0x00, 0x08, 0x00, 0x0c, 0x00, 0x10, 0x00, 0x14, 0x00, 
+    22	0x00, 0x00, 0x18, 0x00, 0x12, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x28, 0x03, 0x00, 0x00, 0x1c, 0x03, 0x00, 0x00, 0x04, 0x03, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 
+    23	0x01, 0x00, 0x00, 0x00, 0x98, 0x03, 0x00, 0x00, 0xbb, 0x00, 0x00, 0x00, 0x10, 0x33, 0xa8, 0x00, 0xf4, 0x32, 0xa8, 0x00, 0xd0, 0x32, 0xa8, 0x00, 0x9c, 0x1d, 0xa8, 0x00, 0x88, 0x1d, 0xa8, 0x00, 
+    24	0x74, 0x1d, 0xa8, 0x00, 0x60, 0x1d, 0xa8, 0x00, 0x4c, 0x1d, 0xa8, 0x00, 0x38, 0x1d, 0xa8, 0x00, 0x04, 0x1d, 0xa8, 0x00, 0xf0, 0x1c, 0xa8, 0x00, 0xcc, 0x1c, 0xa8, 0x00, 0xa8, 0x1c, 0xa8, 0x00, 
+    25	0x54, 0xe4, 0xa7, 0x00, 0x30, 0xe4, 0xa7, 0x00, 0x1c, 0xe4, 0xa7, 0x00, 0xc8, 0xab, 0xa7, 0x00, 0x84, 0xab, 0xa7, 0x00, 0x70, 0xab, 0xa7, 0x00, 0x5c, 0xab, 0xa7, 0x00, 0x38, 0xab, 0xa7, 0x00, 
+    26	0x64, 0x02, 0xa7, 0x00, 0x50, 0x02, 0xa7, 0x00, 0x3c, 0x02, 0xa7, 0x00, 0x28, 0x02, 0xa7, 0x00, 0x14, 0x02, 0xa7, 0x00, 0x00, 0x02, 0xa7, 0x00, 0xbc, 0x01, 0xa7, 0x00, 0xa8, 0x01, 0xa7, 0x00, 
+    27	0x94, 0x01, 0xa7, 0x00, 0x80, 0x01, 0xa7, 0x00, 0x6c, 0x01, 0xa7, 0x00, 0x58, 0x01, 0xa7, 0x00, 0x44, 0x01, 0xa7, 0x00, 0x30, 0x01, 0xa7, 0x00, 0x0c, 0x01, 0xa7, 0x00, 0xe8, 0x00, 0xa7, 0x00, 
+    28	0x14, 0xf9, 0xa6, 0x00, 0x20, 0x57, 0x0d, 0x00, 0x8c, 0x53, 0x0d, 0x00, 0x48, 0x4b, 0x0d, 0x00, 0xa4, 0x47, 0x0d, 0x00, 0xc0, 0x41, 0x0d, 0x00, 0x8c, 0x2c, 0x0d, 0x00, 0x78, 0x2c, 0x0d, 0x00, 
+    29	0x34, 0x2b, 0x0d, 0x00, 0xf0, 0x2a, 0x0d, 0x00, 0xdc, 0x2a, 0x0d, 0x00, 0x08, 0x29, 0x0d, 0x00, 0xa4, 0x26, 0x0d, 0x00, 0x40, 0x24, 0x0d, 0x00, 0xdc, 0x21, 0x0d, 0x00, 0x78, 0x1f, 0x0d, 0x00, 
+    30	0x14, 0x1d, 0x0d, 0x00, 0xd0, 0x1b, 0x0d, 0x00, 0xbc, 0x1b, 0x0d, 0x00, 0x88, 0x1b, 0x0d, 0x00, 0x44, 0x1a, 0x0d, 0x00, 0xb0, 0x18, 0x0d, 0x00, 0x1c, 0x17, 0x0d, 0x00, 0x88, 0x15, 0x0d, 0x00, 
+    31	0xf4, 0x13, 0x0d, 0x00, 0x60, 0x12, 0x0d, 0x00, 0xcc, 0x10, 0x0d, 0x00, 0x48, 0x0f, 0x0d, 0x00, 0xc4, 0x0d, 0x0d, 0x00, 0x40, 0x0c, 0x0d, 0x00, 0xbc, 0x0a, 0x0d, 0x00, 0x38, 0x09, 0x0d, 0x00, 
+    32	0x14, 0x07, 0x0d, 0x00, 0xd0, 0xdc, 0x0c, 0x00, 0xac, 0xdc, 0x0c, 0x00, 0xe8, 0xda, 0x0c, 0x00, 0xc4, 0xda, 0x0c, 0x00, 0x00, 0xd9, 0x0c, 0x00, 0xdc, 0xd8, 0x0c, 0x00, 0x18, 0xd7, 0x0c, 0x00, 
+    33	0xf4, 0xd6, 0x0c, 0x00, 0x30, 0xd5, 0x0c, 0x00, 0x6c, 0xd3, 0x0c, 0x00, 0x38, 0xd1, 0x0c, 0x00, 0x04, 0xbc, 0x0c, 0x00, 0xf0, 0xb7, 0x0c, 0x00, 0xdc, 0x97, 0x0c, 0x00, 0xc8, 0x77, 0x0c, 0x00, 
+    34	0xb4, 0x57, 0x0c, 0x00, 0xa0, 0x37, 0x0c, 0x00, 0x8c, 0x37, 0x0b, 0x00, 0x78, 0x37, 0x0a, 0x00, 0x64, 0x37, 0x09, 0x00, 0x50, 0x37, 0x08, 0x00, 0x3c, 0x35, 0x08, 0x00, 0x28, 0x33, 0x08, 0x00, 
+    35	0x14, 0x31, 0x08, 0x00, 0x00, 0x2f, 0x08, 0x00, 0xec, 0x0e, 0x08, 0x00, 0xd8, 0xee, 0x07, 0x00, 0xc4, 0xce, 0x07, 0x00, 0xb0, 0xae, 0x07, 0x00, 0x9c, 0xae, 0x06, 0x00, 0x88, 0xae, 0x05, 0x00, 
+    36	0x74, 0xae, 0x04, 0x00, 0x60, 0xae, 0x03, 0x00, 0x4c, 0xac, 0x03, 0x00, 0x38, 0xaa, 0x03, 0x00, 0x24, 0xa8, 0x03, 0x00, 0x10, 0xa6, 0x03, 0x00, 0x1c, 0xa4, 0x03, 0x00, 0x08, 0xa4, 0x03, 0x00, 
+    37	0xf4, 0xa3, 0x03, 0x00, 0xe0, 0xa1, 0x03, 0x00, 0xcc, 0x9f, 0x03, 0x00, 0x18, 0x9a, 0x03, 0x00, 0x04, 0x9a, 0x03, 0x00, 0xf0, 0x99, 0x03, 0x00, 0xdc, 0x97, 0x03, 0x00, 0xc8, 0x95, 0x03, 0x00, 
+    38	0x14, 0x90, 0x03, 0x00, 0x00, 0x90, 0x03, 0x00, 0xec, 0x8f, 0x03, 0x00, 0xd8, 0x8d, 0x03, 0x00, 0xc4, 0x8b, 0x03, 0x00, 0x10, 0x86, 0x03, 0x00, 0xfc, 0x85, 0x03, 0x00, 0xe8, 0x85, 0x03, 0x00, 
+    39	0xd4, 0x83, 0x03, 0x00, 0xc0, 0x81, 0x03, 0x00, 0x0c, 0x7c, 0x03, 0x00, 0xf8, 0x7b, 0x03, 0x00, 0xe4, 0x7b, 0x03, 0x00, 0xd0, 0x79, 0x03, 0x00, 0xbc, 0x77, 0x03, 0x00, 0x08, 0x72, 0x03, 0x00, 
+    40	0xf4, 0x71, 0x03, 0x00, 0xe0, 0x71, 0x03, 0x00, 0xcc, 0x6f, 0x03, 0x00, 0xb8, 0x6d, 0x03, 0x00, 0xb4, 0x68, 0x03, 0x00, 0x30, 0x65, 0x03, 0x00, 0x1c, 0x5f, 0x03, 0x00, 0x08, 0x59, 0x03, 0x00, 
+    41	0xf4, 0x52, 0x03, 0x00, 0xe0, 0x4c, 0x03, 0x00, 0xcc, 0x0c, 0x03, 0x00, 0xb8, 0xcc, 0x02, 0x00, 0xa4, 0x8c, 0x02, 0x00, 0x90, 0x4c, 0x02, 0x00, 0x7c, 0x4b, 0x02, 0x00, 0x68, 0x4a, 0x02, 0x00, 
+    42	0x54, 0x49, 0x02, 0x00, 0x40, 0x48, 0x02, 0x00, 0x2c, 0x42, 0x02, 0x00, 0x18, 0x3c, 0x02, 0x00, 0x04, 0x36, 0x02, 0x00, 0xf0, 0x2f, 0x02, 0x00, 0xdc, 0xef, 0x01, 0x00, 0xc8, 0xaf, 0x01, 0x00, 
+    43	0xb4, 0x6f, 0x01, 0x00, 0xa0, 0x2f, 0x01, 0x00, 0x8c, 0x2e, 0x01, 0x00, 0x78, 0x2d, 0x01, 0x00, 0x64, 0x2c, 0x01, 0x00, 0x50, 0x2b, 0x01, 0x00, 0x2c, 0x2b, 0x01, 0x00, 0xc8, 0x29, 0x01, 0x00, 
+    44	0xb4, 0x29, 0x01, 0x00, 0xa0, 0x29, 0x01, 0x00, 0x8c, 0x27, 0x01, 0x00, 0x78, 0x25, 0x01, 0x00, 0x54, 0x1f, 0x01, 0x00, 0x40, 0x1f, 0x01, 0x00, 0x2c, 0x1f, 0x01, 0x00, 0x18, 0x1d, 0x01, 0x00, 
+    45	0x04, 0x1b, 0x01, 0x00, 0x30, 0x17, 0x01, 0x00, 0x1c, 0x17, 0x01, 0x00, 0x08, 0x17, 0x01, 0x00, 0xf4, 0x0e, 0x01, 0x00, 0xe0, 0x06, 0x01, 0x00, 0xec, 0x02, 0x01, 0x00, 0x38, 0x01, 0x01, 0x00, 
+
+----- SEARCH FILE=/home/user/sdk-alif/build_work_demand_cnn_rf_u55_128_rtss_he_20261219_093323/zephyr/zephyr.map PATTERN=nn_model|alif_extflash_OSPI1|OSPI1 -----
+17746:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+23334: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23335: .alif_extflash_OSPI1
+23337: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+26606:OSPI1           0x00000000c0a83360        0x0
+26607:                0x00000000c0a83360                __OSPI1_start = .
+26608: *(SORT_BY_ALIGNMENT(OSPI1))
+26609: *(SORT_BY_ALIGNMENT(OSPI1.*))
+26610:                0x00000000c0a83360                __OSPI1_end = .
+26611:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+26612:                0x00000000c0a83360                __OSPI1_load_start = LOADADDR (OSPI1)
+
+----- LINK MAP: model symbol context -----
+
+----- ELF MODEL SYMBOLS -----
+80005921 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80005919 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 00a83360 r arm::app::polyu_heatstroke::nn_model
+
+----- ELF SECTION HEADERS -----
+  [18] rodata            PROGBITS        80022fa0 0230b8 080194 00   A  0   0  8
+  [28] ospi1             PROGBITS        c0000000 0a3e50 a83360 00   A  0   0 16
+
+============================================================
+MODEL OBJECT / LINK MAP: build_power_retention_hp_sram0_s2ram_unlock_20270102_102948
+============================================================
+
+----- FILE=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/generated/src/qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite.cc LINES=1-45 -----
+     1	
+     2	/*********************    Autogenerated file. DO NOT EDIT *******************
+     3	 * Generated from Arm ML Embedded Evaluation Kit (MLEK) project.
+     4	 * Script:          gen_utils.py
+     5	 * Original file:   qdq_both_variance_eps_preprocess_fp32_v2_concat_fp32_broadcast_shape_fold_vela.tflite * Date:            2027-01-02 10:29:53.508084
+     6	 ***************************************************************************/
+     7	
+     8	#include "BufAttributes.hpp"
+     9	
+    10	#include <cstddef>
+    11	#include <cstdint>
+    12	
+    13	
+    14	namespace arm {
+    15	namespace app {
+    16	namespace polyu_heatstroke {
+    17	
+    18	
+    19	static const uint8_t nn_model[] MODEL_SECTION_ATTRIBUTE =
+    20	{
+    21	0x20, 0x00, 0x00, 0x00, 0x54, 0x46, 0x4c, 0x33, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x00, 0x1c, 0x00, 0x04, 0x00, 0x08, 0x00, 0x0c, 0x00, 0x10, 0x00, 0x14, 0x00, 0x00, 0x00, 0x18, 0x00, 
+    22	0x12, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x2c, 0x03, 0x00, 0x00, 0x20, 0x03, 0x00, 0x00, 0x08, 0x03, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 
+    23	0x9c, 0x03, 0x00, 0x00, 0xbc, 0x00, 0x00, 0x00, 0xd4, 0x3e, 0xa8, 0x00, 0xb8, 0x3e, 0xa8, 0x00, 0x94, 0x3e, 0xa8, 0x00, 0x80, 0x3e, 0xa8, 0x00, 0x6c, 0x3e, 0xa8, 0x00, 0x58, 0x3e, 0xa8, 0x00, 
+    24	0x44, 0x3e, 0xa8, 0x00, 0x30, 0x3e, 0xa8, 0x00, 0xfc, 0x3d, 0xa8, 0x00, 0xe8, 0x3d, 0xa8, 0x00, 0xc4, 0x3d, 0xa8, 0x00, 0xa0, 0x3d, 0xa8, 0x00, 0x4c, 0x05, 0xa8, 0x00, 0x28, 0x05, 0xa8, 0x00, 
+    25	0x14, 0x05, 0xa8, 0x00, 0xc0, 0xcc, 0xa7, 0x00, 0x7c, 0xcc, 0xa7, 0x00, 0x68, 0xcc, 0xa7, 0x00, 0x54, 0xcc, 0xa7, 0x00, 0x30, 0xcc, 0xa7, 0x00, 0x5c, 0x23, 0xa7, 0x00, 0x48, 0x23, 0xa7, 0x00, 
+    26	0x34, 0x23, 0xa7, 0x00, 0x20, 0x23, 0xa7, 0x00, 0x0c, 0x23, 0xa7, 0x00, 0xf8, 0x22, 0xa7, 0x00, 0xb4, 0x22, 0xa7, 0x00, 0xa0, 0x22, 0xa7, 0x00, 0x8c, 0x22, 0xa7, 0x00, 0x78, 0x22, 0xa7, 0x00, 
+    27	0x64, 0x22, 0xa7, 0x00, 0x50, 0x22, 0xa7, 0x00, 0x3c, 0x22, 0xa7, 0x00, 0x28, 0x22, 0xa7, 0x00, 0x04, 0x22, 0xa7, 0x00, 0xe0, 0x21, 0xa7, 0x00, 0xac, 0x0c, 0xa7, 0x00, 0x78, 0x06, 0xa7, 0x00, 
+    28	0xd4, 0x64, 0x0d, 0x00, 0x30, 0x61, 0x0d, 0x00, 0x9c, 0x58, 0x0d, 0x00, 0xf8, 0x54, 0x0d, 0x00, 0xc4, 0x4e, 0x0d, 0x00, 0x90, 0x39, 0x0d, 0x00, 0x7c, 0x39, 0x0d, 0x00, 0x38, 0x38, 0x0d, 0x00, 
+    29	0xf4, 0x37, 0x0d, 0x00, 0xe0, 0x37, 0x0d, 0x00, 0x0c, 0x36, 0x0d, 0x00, 0xa8, 0x33, 0x0d, 0x00, 0x44, 0x31, 0x0d, 0x00, 0xe0, 0x2e, 0x0d, 0x00, 0x7c, 0x2c, 0x0d, 0x00, 0x18, 0x2a, 0x0d, 0x00, 
+    30	0xd4, 0x28, 0x0d, 0x00, 0xc0, 0x28, 0x0d, 0x00, 0x8c, 0x28, 0x0d, 0x00, 0x48, 0x27, 0x0d, 0x00, 0x54, 0x25, 0x0d, 0x00, 0x60, 0x23, 0x0d, 0x00, 0x6c, 0x21, 0x0d, 0x00, 0x78, 0x1f, 0x0d, 0x00, 
+    31	0x84, 0x1d, 0x0d, 0x00, 0x90, 0x1b, 0x0d, 0x00, 0x0c, 0x1a, 0x0d, 0x00, 0x88, 0x18, 0x0d, 0x00, 0x04, 0x17, 0x0d, 0x00, 0x80, 0x15, 0x0d, 0x00, 0xfc, 0x13, 0x0d, 0x00, 0xd8, 0x11, 0x0d, 0x00, 
+    32	0x94, 0xe7, 0x0c, 0x00, 0x40, 0xe5, 0x0c, 0x00, 0xec, 0xe2, 0x0c, 0x00, 0xc8, 0xe2, 0x0c, 0x00, 0x74, 0xe0, 0x0c, 0x00, 0x50, 0xe0, 0x0c, 0x00, 0xfc, 0xdd, 0x0c, 0x00, 0xd8, 0xdd, 0x0c, 0x00, 
+    33	0x84, 0xdb, 0x0c, 0x00, 0x60, 0xdb, 0x0c, 0x00, 0x9c, 0xd8, 0x0c, 0x00, 0x68, 0xc3, 0x0c, 0x00, 0xb4, 0xbd, 0x0c, 0x00, 0xa0, 0x9d, 0x0c, 0x00, 0x8c, 0x7d, 0x0c, 0x00, 0x78, 0x5d, 0x0c, 0x00, 
+    34	0x64, 0x3d, 0x0c, 0x00, 0x50, 0x3d, 0x0b, 0x00, 0x3c, 0x3d, 0x0a, 0x00, 0x28, 0x3d, 0x09, 0x00, 0x14, 0x3d, 0x08, 0x00, 0x00, 0x3b, 0x08, 0x00, 0xec, 0x38, 0x08, 0x00, 0xd8, 0x36, 0x08, 0x00, 
+    35	0xc4, 0x34, 0x08, 0x00, 0xb0, 0x14, 0x08, 0x00, 0x9c, 0xf4, 0x07, 0x00, 0x88, 0xd4, 0x07, 0x00, 0x74, 0xb4, 0x07, 0x00, 0x60, 0xb4, 0x06, 0x00, 0x4c, 0xb4, 0x05, 0x00, 0x38, 0xb4, 0x04, 0x00, 
+    36	0x24, 0xb4, 0x03, 0x00, 0x10, 0xb2, 0x03, 0x00, 0xfc, 0xaf, 0x03, 0x00, 0xe8, 0xad, 0x03, 0x00, 0xd4, 0xab, 0x03, 0x00, 0xb0, 0xab, 0x03, 0x00, 0xbc, 0xa9, 0x03, 0x00, 0xa8, 0xa9, 0x03, 0x00, 
+    37	0x94, 0xa9, 0x03, 0x00, 0x80, 0xa7, 0x03, 0x00, 0x6c, 0xa5, 0x03, 0x00, 0xa8, 0x9f, 0x03, 0x00, 0x94, 0x9f, 0x03, 0x00, 0x80, 0x9f, 0x03, 0x00, 0x6c, 0x9d, 0x03, 0x00, 0x58, 0x9b, 0x03, 0x00, 
+    38	0x84, 0x95, 0x03, 0x00, 0x70, 0x95, 0x03, 0x00, 0x5c, 0x95, 0x03, 0x00, 0x48, 0x93, 0x03, 0x00, 0x34, 0x91, 0x03, 0x00, 0x60, 0x8b, 0x03, 0x00, 0x4c, 0x8b, 0x03, 0x00, 0x38, 0x8b, 0x03, 0x00, 
+    39	0x24, 0x89, 0x03, 0x00, 0x10, 0x87, 0x03, 0x00, 0x3c, 0x81, 0x03, 0x00, 0x28, 0x81, 0x03, 0x00, 0x14, 0x81, 0x03, 0x00, 0x00, 0x7f, 0x03, 0x00, 0xec, 0x7c, 0x03, 0x00, 0x18, 0x77, 0x03, 0x00, 
+    40	0x04, 0x77, 0x03, 0x00, 0xf0, 0x76, 0x03, 0x00, 0xdc, 0x74, 0x03, 0x00, 0xc8, 0x72, 0x03, 0x00, 0x34, 0x6d, 0x03, 0x00, 0x70, 0x68, 0x03, 0x00, 0x5c, 0x68, 0x03, 0x00, 0x48, 0x68, 0x03, 0x00, 
+    41	0x34, 0x66, 0x03, 0x00, 0x20, 0x64, 0x03, 0x00, 0xac, 0x5c, 0x03, 0x00, 0x98, 0x56, 0x03, 0x00, 0x84, 0x50, 0x03, 0x00, 0x70, 0x4a, 0x03, 0x00, 0x5c, 0x44, 0x03, 0x00, 0x48, 0x04, 0x03, 0x00, 
+    42	0x34, 0xc4, 0x02, 0x00, 0x20, 0x84, 0x02, 0x00, 0x0c, 0x44, 0x02, 0x00, 0xf8, 0x42, 0x02, 0x00, 0xe4, 0x41, 0x02, 0x00, 0xd0, 0x40, 0x02, 0x00, 0xbc, 0x3f, 0x02, 0x00, 0xa8, 0x39, 0x02, 0x00, 
+    43	0x94, 0x33, 0x02, 0x00, 0x80, 0x2d, 0x02, 0x00, 0x6c, 0x27, 0x02, 0x00, 0x58, 0xe7, 0x01, 0x00, 0x44, 0xa7, 0x01, 0x00, 0x30, 0x67, 0x01, 0x00, 0x1c, 0x27, 0x01, 0x00, 0x08, 0x26, 0x01, 0x00, 
+    44	0xf4, 0x24, 0x01, 0x00, 0xe0, 0x23, 0x01, 0x00, 0xcc, 0x22, 0x01, 0x00, 0xa8, 0x22, 0x01, 0x00, 0x44, 0x21, 0x01, 0x00, 0x30, 0x21, 0x01, 0x00, 0x1c, 0x21, 0x01, 0x00, 0x08, 0x1f, 0x01, 0x00, 
+    45	0xf4, 0x1c, 0x01, 0x00, 0x60, 0x18, 0x01, 0x00, 0x4c, 0x18, 0x01, 0x00, 0x38, 0x18, 0x01, 0x00, 0x24, 0x10, 0x01, 0x00, 0x10, 0x08, 0x01, 0x00, 0x1c, 0x04, 0x01, 0x00, 0x08, 0x02, 0x01, 0x00, 
+
+----- SEARCH FILE=/home/user/sdk-alif/build_power_retention_hp_sram0_s2ram_unlock_20270102_102948/zephyr/zephyr.map PATTERN=nn_model|alif_extflash_OSPI1|OSPI1 -----
+17746:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+23445: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+23446: .alif_extflash_OSPI1
+23448: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+26743:OSPI1           0x00000000c0a83f20        0x0
+26744:                0x00000000c0a83f20                __OSPI1_start = .
+26745: *(SORT_BY_ALIGNMENT(OSPI1))
+26746: *(SORT_BY_ALIGNMENT(OSPI1.*))
+26747:                0x00000000c0a83f20                __OSPI1_end = .
+26748:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+26749:                0x00000000c0a83f20                __OSPI1_load_start = LOADADDR (OSPI1)
+
+----- LINK MAP: model symbol context -----
+
+----- ELF MODEL SYMBOLS -----
+80205a9d 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80205a95 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 00a83f20 r arm::app::polyu_heatstroke::nn_model
+
+----- ELF SECTION HEADERS -----
+  [17] rodata            PROGBITS        80223a88 023ba0 080730 00   A  0   0  8
+  [27] ospi1             PROGBITS        c0000000 0a4f10 a83f20 00   A  0   0 16
+
+============================================================
+MODEL OBJECT / LINK MAP: build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307
+============================================================
+
+----- FILE=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc LINES=1-45 -----
+     1	
+     2	/*********************    Autogenerated file. DO NOT EDIT *******************
+     3	 * Generated from Arm ML Embedded Evaluation Kit (MLEK) project.
+     4	 * Script:          gen_utils.py
+     5	 * Original file:   symmetric394_int8mask_cast_cvf1_gather_vela.tflite * Date:            2026-12-27 21:39:11.124768
+     6	 ***************************************************************************/
+     7	
+     8	#include "BufAttributes.hpp"
+     9	
+    10	#include <cstddef>
+    11	#include <cstdint>
+    12	
+    13	
+    14	namespace arm {
+    15	namespace app {
+    16	namespace polyu_heatstroke {
+    17	
+    18	
+    19	static const uint8_t nn_model[] MODEL_SECTION_ATTRIBUTE =
+    20	{
+    21	0x28, 0x00, 0x00, 0x00, 0x54, 0x46, 0x4c, 0x33, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x00, 0x1c, 0x00, 0x04, 0x00, 0x08, 0x00, 0x0c, 0x00, 
+    22	0x10, 0x00, 0x14, 0x00, 0x00, 0x00, 0x18, 0x00, 0x12, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0xa8, 0x01, 0x00, 0x00, 0x9c, 0x01, 0x00, 0x00, 0x84, 0x01, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 
+    23	0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x04, 0x02, 0x00, 0x00, 0x5b, 0x00, 0x00, 0x00, 0x7c, 0xdd, 0x93, 0x00, 0x40, 0xe0, 0x92, 0x00, 0x0c, 0xd2, 0x92, 0x00, 0xe8, 0xd1, 0x92, 0x00, 
+    24	0x74, 0x7d, 0x92, 0x00, 0x40, 0x7d, 0x92, 0x00, 0x0c, 0x7d, 0x92, 0x00, 0xf8, 0x7c, 0x92, 0x00, 0xe4, 0x7c, 0x92, 0x00, 0xd0, 0x7c, 0x92, 0x00, 0xbc, 0x7c, 0x92, 0x00, 0x88, 0x7c, 0x92, 0x00, 
+    25	0x74, 0x7c, 0x92, 0x00, 0x60, 0x7c, 0x92, 0x00, 0x4c, 0x7c, 0x92, 0x00, 0x38, 0x7c, 0x92, 0x00, 0x24, 0x7c, 0x92, 0x00, 0x10, 0x7c, 0x92, 0x00, 0x8c, 0x7a, 0x92, 0x00, 0x28, 0x1d, 0x01, 0x00, 
+    26	0xf4, 0x0e, 0x01, 0x00, 0x20, 0x0d, 0x01, 0x00, 0xfc, 0x0c, 0x01, 0x00, 0xe8, 0x0c, 0x01, 0x00, 0xc4, 0x0c, 0x01, 0x00, 0xa0, 0x0c, 0x01, 0x00, 0x8c, 0x0c, 0x01, 0x00, 0x68, 0x0c, 0x01, 0x00, 
+    27	0x54, 0x0c, 0x01, 0x00, 0x30, 0xfe, 0x00, 0x00, 0x0c, 0xf0, 0x00, 0x00, 0xf8, 0xef, 0x00, 0x00, 0xe4, 0xef, 0x00, 0x00, 0xd0, 0xef, 0x00, 0x00, 0xbc, 0xef, 0x00, 0x00, 0xa8, 0xef, 0x00, 0x00, 
+    28	0x94, 0xef, 0x00, 0x00, 0x80, 0xef, 0x00, 0x00, 0x6c, 0xef, 0x00, 0x00, 0x58, 0xef, 0x00, 0x00, 0x44, 0xef, 0x00, 0x00, 0x30, 0xef, 0x00, 0x00, 0x1c, 0xef, 0x00, 0x00, 0x08, 0xef, 0x00, 0x00, 
+    29	0xd4, 0xee, 0x00, 0x00, 0x00, 0xed, 0x00, 0x00, 0xcc, 0xec, 0x00, 0x00, 0xf8, 0xea, 0x00, 0x00, 0xd4, 0xea, 0x00, 0x00, 0xc0, 0xea, 0x00, 0x00, 0x9c, 0xea, 0x00, 0x00, 0x78, 0xea, 0x00, 0x00, 
+    30	0x64, 0xea, 0x00, 0x00, 0x40, 0xea, 0x00, 0x00, 0x2c, 0xea, 0x00, 0x00, 0x08, 0xdc, 0x00, 0x00, 0xe4, 0xcd, 0x00, 0x00, 0xd0, 0xcd, 0x00, 0x00, 0xbc, 0xcd, 0x00, 0x00, 0xa8, 0xcd, 0x00, 0x00, 
+    31	0x94, 0xcd, 0x00, 0x00, 0x80, 0xcd, 0x00, 0x00, 0x6c, 0xcd, 0x00, 0x00, 0x58, 0xcd, 0x00, 0x00, 0x44, 0xcd, 0x00, 0x00, 0x30, 0xcd, 0x00, 0x00, 0x1c, 0xcd, 0x00, 0x00, 0x08, 0xcd, 0x00, 0x00, 
+    32	0xf4, 0xcc, 0x00, 0x00, 0xe0, 0xcc, 0x00, 0x00, 0xac, 0xcc, 0x00, 0x00, 0xe8, 0xc9, 0x00, 0x00, 0xc4, 0xc9, 0x00, 0x00, 0xa0, 0xc9, 0x00, 0x00, 0x7c, 0xc9, 0x00, 0x00, 0x58, 0xc9, 0x00, 0x00, 
+    33	0x34, 0xc9, 0x00, 0x00, 0x10, 0xc9, 0x00, 0x00, 0xfc, 0xc8, 0x00, 0x00, 0xb8, 0xc3, 0x00, 0x00, 0xc4, 0xbf, 0x00, 0x00, 0xe0, 0xbb, 0x00, 0x00, 0xdc, 0xb7, 0x00, 0x00, 0xf8, 0xb3, 0x00, 0x00, 
+    34	0x04, 0xb0, 0x00, 0x00, 0x20, 0xac, 0x00, 0x00, 0x2c, 0xa8, 0x00, 0x00, 0x38, 0xa4, 0x00, 0x00, 0x44, 0xa0, 0x00, 0x00, 0xc0, 0x9e, 0x00, 0x00, 0xbc, 0x00, 0x00, 0x00, 0x0e, 0x00, 0x00, 0x00, 
+    35	0x56, 0x65, 0x6c, 0x61, 0x20, 0x4f, 0x70, 0x74, 0x69, 0x6d, 0x69, 0x73, 0x65, 0x64, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0xac, 0x05, 0x00, 0x00, 0x1a, 0x00, 0x00, 0x00, 0x8c, 0x9e, 0x00, 0x00, 
+    36	0xec, 0x9c, 0x00, 0x00, 0xf4, 0x9b, 0x00, 0x00, 0x04, 0x9b, 0x00, 0x00, 0x20, 0x9a, 0x00, 0x00, 0xf4, 0x98, 0x00, 0x00, 0xf4, 0x97, 0x00, 0x00, 0x60, 0x96, 0x00, 0x00, 0x90, 0x94, 0x00, 0x00, 
+    37	0x10, 0x94, 0x00, 0x00, 0x14, 0x93, 0x00, 0x00, 0x90, 0x92, 0x00, 0x00, 0xd0, 0x91, 0x00, 0x00, 0xe4, 0x90, 0x00, 0x00, 0x0c, 0x88, 0x00, 0x00, 0x58, 0x84, 0x00, 0x00, 0xb8, 0x83, 0x00, 0x00, 
+    38	0xd8, 0x82, 0x00, 0x00, 0x60, 0x7d, 0x00, 0x00, 0x30, 0x7a, 0x00, 0x00, 0x30, 0x79, 0x00, 0x00, 0xac, 0x78, 0x00, 0x00, 0x68, 0x6e, 0x00, 0x00, 0x80, 0x6d, 0x00, 0x00, 0x7c, 0x3f, 0x00, 0x00, 
+    39	0xa4, 0x39, 0x00, 0x00, 0x08, 0x00, 0x0c, 0x00, 0x04, 0x00, 0x08, 0x00, 0x08, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x5a, 0x00, 0x00, 0x00, 0x17, 0x00, 0x00, 0x00, 0x4f, 0x66, 0x66, 0x6c, 
+    40	0x69, 0x6e, 0x65, 0x4d, 0x65, 0x6d, 0x6f, 0x72, 0x79, 0x41, 0x6c, 0x6c, 0x6f, 0x63, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x00, 0xe6, 0x21, 0x6d, 0xff, 0x04, 0x00, 0x00, 0x00, 0xec, 0x04, 0x00, 0x00, 
+    41	0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x38, 0x01, 0x00, 0x00, 0x30, 0x2a, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x60, 0x4d, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 
+    42	0x30, 0x2a, 0x00, 0x00, 0x40, 0x38, 0x00, 0x00, 0xa0, 0x8c, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xd0, 0x55, 0x02, 0x00, 0x10, 0xad, 0x01, 0x00, 0x40, 0x38, 0x00, 0x00, 0x70, 0x01, 0x02, 0x00, 
+    43	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xe1, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x20, 0xe1, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x40, 0xe1, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 
+    44	0x20, 0xe1, 0x00, 0x00, 0x30, 0xaa, 0x02, 0x00, 0xff, 0xff, 0xff, 0xff, 0x40, 0xe1, 0x00, 0x00, 0x60, 0xe1, 0x00, 0x00, 0x10, 0xad, 0x01, 0x00, 0xd0, 0x55, 0x02, 0x00, 0x10, 0xad, 0x01, 0x00, 
+    45	0xff, 0xff, 0xff, 0xff, 0x70, 0x01, 0x02, 0x00, 0x10, 0xad, 0x01, 0x00, 0x50, 0x04, 0x01, 0x00, 0xff, 0xff, 0xff, 0xff, 0x10, 0xe8, 0x00, 0x00, 0x00, 0xe1, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 
+
+----- SEARCH FILE=/home/user/sdk-alif/build_heatstroke_u55_128_rtss_he_v46_div_channelwise_mve_20261227_213307/zephyr/zephyr.map PATTERN=nn_model|alif_extflash_OSPI1|OSPI1 -----
+16833:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+22229: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+22230: .alif_extflash_OSPI1
+22232: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+25440:OSPI1           0x00000000c093ddd0        0x0
+25441:                0x00000000c093ddd0                __OSPI1_start = .
+25442: *(SORT_BY_ALIGNMENT(OSPI1))
+25443: *(SORT_BY_ALIGNMENT(OSPI1.*))
+25444:                0x00000000c093ddd0                __OSPI1_end = .
+25445:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+25446:                0x00000000c093ddd0                __OSPI1_load_start = LOADADDR (OSPI1)
+
+----- LINK MAP: model symbol context -----
+
+----- ELF MODEL SYMBOLS -----
+8000354d 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80003545 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 0093ddd0 r arm::app::polyu_heatstroke::nn_model
+
+----- ELF SECTION HEADERS -----
+  [17] rodata            PROGBITS        80020ec0 021000 007650 00   A  0   0 16
+  [26] ospi1             PROGBITS        c0000000 028900 93ddd0 00   A  0   0 16
+
+============================================================
+MODEL OBJECT / LINK MAP: build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858
+============================================================
+
+----- FILE=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/generated/src/symmetric394_int8mask_cast_cvf1_gather_vela.tflite.cc LINES=1-45 -----
+     1	
+     2	/*********************    Autogenerated file. DO NOT EDIT *******************
+     3	 * Generated from Arm ML Embedded Evaluation Kit (MLEK) project.
+     4	 * Script:          gen_utils.py
+     5	 * Original file:   symmetric394_int8mask_cast_cvf1_gather_vela.tflite * Date:            2026-12-30 22:59:02.448293
+     6	 ***************************************************************************/
+     7	
+     8	#include "BufAttributes.hpp"
+     9	
+    10	#include <cstddef>
+    11	#include <cstdint>
+    12	
+    13	
+    14	namespace arm {
+    15	namespace app {
+    16	namespace polyu_heatstroke {
+    17	
+    18	
+    19	static const uint8_t nn_model[] MODEL_SECTION_ATTRIBUTE =
+    20	{
+    21	0x20, 0x00, 0x00, 0x00, 0x54, 0x46, 0x4c, 0x33, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x00, 0x1c, 0x00, 0x04, 0x00, 0x08, 0x00, 0x0c, 0x00, 0x10, 0x00, 0x14, 0x00, 0x00, 0x00, 0x18, 0x00, 
+    22	0x12, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0xa0, 0x01, 0x00, 0x00, 0x94, 0x01, 0x00, 0x00, 0x7c, 0x01, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 
+    23	0xfc, 0x01, 0x00, 0x00, 0x59, 0x00, 0x00, 0x00, 0x84, 0xdb, 0x93, 0x00, 0x48, 0xde, 0x92, 0x00, 0x14, 0xd0, 0x92, 0x00, 0xf0, 0xcf, 0x92, 0x00, 0x7c, 0x7b, 0x92, 0x00, 0x48, 0x7b, 0x92, 0x00, 
+    24	0x14, 0x7b, 0x92, 0x00, 0x00, 0x7b, 0x92, 0x00, 0xec, 0x7a, 0x92, 0x00, 0xd8, 0x7a, 0x92, 0x00, 0xc4, 0x7a, 0x92, 0x00, 0x90, 0x7a, 0x92, 0x00, 0x7c, 0x7a, 0x92, 0x00, 0x68, 0x7a, 0x92, 0x00, 
+    25	0x54, 0x7a, 0x92, 0x00, 0x40, 0x7a, 0x92, 0x00, 0x2c, 0x7a, 0x92, 0x00, 0x18, 0x7a, 0x92, 0x00, 0x04, 0x78, 0x92, 0x00, 0xa0, 0x1a, 0x01, 0x00, 0x6c, 0x0c, 0x01, 0x00, 0x98, 0x0a, 0x01, 0x00, 
+    26	0x74, 0x0a, 0x01, 0x00, 0x60, 0x0a, 0x01, 0x00, 0x3c, 0x0a, 0x01, 0x00, 0x18, 0x0a, 0x01, 0x00, 0x04, 0x0a, 0x01, 0x00, 0xe0, 0x09, 0x01, 0x00, 0xcc, 0x09, 0x01, 0x00, 0xa8, 0xfb, 0x00, 0x00, 
+    27	0x84, 0xed, 0x00, 0x00, 0x70, 0xed, 0x00, 0x00, 0x5c, 0xed, 0x00, 0x00, 0x48, 0xed, 0x00, 0x00, 0x34, 0xed, 0x00, 0x00, 0x20, 0xed, 0x00, 0x00, 0x0c, 0xed, 0x00, 0x00, 0xf8, 0xec, 0x00, 0x00, 
+    28	0xe4, 0xec, 0x00, 0x00, 0xd0, 0xec, 0x00, 0x00, 0xbc, 0xec, 0x00, 0x00, 0xa8, 0xec, 0x00, 0x00, 0x94, 0xec, 0x00, 0x00, 0x80, 0xec, 0x00, 0x00, 0x4c, 0xec, 0x00, 0x00, 0xc8, 0xe8, 0x00, 0x00, 
+    29	0xa4, 0xe8, 0x00, 0x00, 0x90, 0xe8, 0x00, 0x00, 0x6c, 0xe8, 0x00, 0x00, 0x48, 0xe8, 0x00, 0x00, 0x34, 0xe8, 0x00, 0x00, 0x10, 0xe8, 0x00, 0x00, 0xfc, 0xe7, 0x00, 0x00, 0xd8, 0xd9, 0x00, 0x00, 
+    30	0xb4, 0xcb, 0x00, 0x00, 0xa0, 0xcb, 0x00, 0x00, 0x8c, 0xcb, 0x00, 0x00, 0x78, 0xcb, 0x00, 0x00, 0x64, 0xcb, 0x00, 0x00, 0x50, 0xcb, 0x00, 0x00, 0x3c, 0xcb, 0x00, 0x00, 0x28, 0xcb, 0x00, 0x00, 
+    31	0x14, 0xcb, 0x00, 0x00, 0x00, 0xcb, 0x00, 0x00, 0xec, 0xca, 0x00, 0x00, 0xd8, 0xca, 0x00, 0x00, 0xc4, 0xca, 0x00, 0x00, 0xb0, 0xca, 0x00, 0x00, 0x7c, 0xca, 0x00, 0x00, 0x98, 0xc7, 0x00, 0x00, 
+    32	0x74, 0xc7, 0x00, 0x00, 0x50, 0xc7, 0x00, 0x00, 0x2c, 0xc7, 0x00, 0x00, 0x08, 0xc7, 0x00, 0x00, 0xe4, 0xc6, 0x00, 0x00, 0xc0, 0xc6, 0x00, 0x00, 0xac, 0xc6, 0x00, 0x00, 0x78, 0xc1, 0x00, 0x00, 
+    33	0x84, 0xbd, 0x00, 0x00, 0xa0, 0xb9, 0x00, 0x00, 0xac, 0xb5, 0x00, 0x00, 0xc8, 0xb1, 0x00, 0x00, 0xd4, 0xad, 0x00, 0x00, 0xf0, 0xa9, 0x00, 0x00, 0xfc, 0xa5, 0x00, 0x00, 0x18, 0xa2, 0x00, 0x00, 
+    34	0x24, 0x9e, 0x00, 0x00, 0xa0, 0x9c, 0x00, 0x00, 0xbc, 0x00, 0x00, 0x00, 0x0e, 0x00, 0x00, 0x00, 0x56, 0x65, 0x6c, 0x61, 0x20, 0x4f, 0x70, 0x74, 0x69, 0x6d, 0x69, 0x73, 0x65, 0x64, 0x00, 0x00, 
+    35	0x01, 0x00, 0x00, 0x00, 0x94, 0x05, 0x00, 0x00, 0x1a, 0x00, 0x00, 0x00, 0x6c, 0x9c, 0x00, 0x00, 0xcc, 0x9a, 0x00, 0x00, 0xd4, 0x99, 0x00, 0x00, 0xe4, 0x98, 0x00, 0x00, 0x00, 0x98, 0x00, 0x00, 
+    36	0xd4, 0x96, 0x00, 0x00, 0xd4, 0x95, 0x00, 0x00, 0x40, 0x94, 0x00, 0x00, 0x70, 0x92, 0x00, 0x00, 0xf0, 0x91, 0x00, 0x00, 0xf4, 0x90, 0x00, 0x00, 0x70, 0x90, 0x00, 0x00, 0xb0, 0x8f, 0x00, 0x00, 
+    37	0xc4, 0x8e, 0x00, 0x00, 0xec, 0x85, 0x00, 0x00, 0x38, 0x82, 0x00, 0x00, 0x98, 0x81, 0x00, 0x00, 0xb8, 0x80, 0x00, 0x00, 0x40, 0x7b, 0x00, 0x00, 0x10, 0x78, 0x00, 0x00, 0x10, 0x77, 0x00, 0x00, 
+    38	0x8c, 0x76, 0x00, 0x00, 0x48, 0x6c, 0x00, 0x00, 0x60, 0x6b, 0x00, 0x00, 0x4c, 0x3f, 0x00, 0x00, 0x74, 0x39, 0x00, 0x00, 0x08, 0x00, 0x0c, 0x00, 0x04, 0x00, 0x08, 0x00, 0x08, 0x00, 0x00, 0x00, 
+    39	0x08, 0x00, 0x00, 0x00, 0x58, 0x00, 0x00, 0x00, 0x17, 0x00, 0x00, 0x00, 0x4f, 0x66, 0x66, 0x6c, 0x69, 0x6e, 0x65, 0x4d, 0x65, 0x6d, 0x6f, 0x72, 0x79, 0x41, 0x6c, 0x6c, 0x6f, 0x63, 0x61, 0x74, 
+    40	0x69, 0x6f, 0x6e, 0x00, 0xd6, 0x23, 0x6d, 0xff, 0x04, 0x00, 0x00, 0x00, 0xdc, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x34, 0x01, 0x00, 0x00, 0x30, 0x2a, 0x00, 0x00, 
+    41	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x60, 0x4d, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x30, 0x2a, 0x00, 0x00, 0x40, 0x38, 0x00, 0x00, 0xa0, 0x8c, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 
+    42	0xd0, 0x55, 0x02, 0x00, 0x10, 0xad, 0x01, 0x00, 0x40, 0x38, 0x00, 0x00, 0x70, 0x01, 0x02, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xe1, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 
+    43	0x20, 0xe1, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x40, 0xe1, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x20, 0xe1, 0x00, 0x00, 0x30, 0xaa, 0x02, 0x00, 0xff, 0xff, 0xff, 0xff, 0x40, 0xe1, 0x00, 0x00, 
+    44	0x60, 0xe1, 0x00, 0x00, 0x10, 0xad, 0x01, 0x00, 0xd0, 0x55, 0x02, 0x00, 0x10, 0xad, 0x01, 0x00, 0xff, 0xff, 0xff, 0xff, 0x70, 0x01, 0x02, 0x00, 0xa0, 0x09, 0x03, 0x00, 0x50, 0x04, 0x01, 0x00, 
+    45	0xff, 0xff, 0xff, 0xff, 0x10, 0xe8, 0x00, 0x00, 0x00, 0xe1, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x10, 0xad, 0x01, 0x00, 0x10, 0xe8, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x10, 0xad, 0x01, 0x00, 
+
+----- SEARCH FILE=/home/user/sdk-alif/build_heatstroke_u55_256_rtss_hp_v42_quantize_multi_target_mve_20261230_225858/zephyr/zephyr.map PATTERN=nn_model|alif_extflash_OSPI1|OSPI1 -----
+16780:OSPI1            0x00000000c0000000 0x0000000004000000 rw
+22181: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1))
+22182: .alif_extflash_OSPI1
+22184: *(SORT_BY_ALIGNMENT(.alif_extflash_OSPI1.*))
+25446:OSPI1           0x00000000c093dbd0        0x0
+25447:                0x00000000c093dbd0                __OSPI1_start = .
+25448: *(SORT_BY_ALIGNMENT(OSPI1))
+25449: *(SORT_BY_ALIGNMENT(OSPI1.*))
+25450:                0x00000000c093dbd0                __OSPI1_end = .
+25451:                0x0000000000000000                __OSPI1_size = (__OSPI1_end - __OSPI1_start)
+25452:                0x00000000c093dbd0                __OSPI1_load_start = LOADADDR (OSPI1)
+
+----- LINK MAP: model symbol context -----
+
+----- ELF MODEL SYMBOLS -----
+80202ff5 00000008 T arm::app::polyu_heatstroke::GetModelLen()
+80202fed 00000008 T arm::app::polyu_heatstroke::GetModelPointer()
+c0000000 0093dbd0 r arm::app::polyu_heatstroke::nn_model
+
+----- ELF SECTION HEADERS -----
+  [16] rodata            PROGBITS        80221510 021650 007788 00   A  0   0 16
+  [25] ospi1             PROGBITS        c0000000 029080 93dbd0 00   A  0   0 16
+
+============================================================
+FINAL STATUS
+============================================================
+READ ONLY: YES
+SOURCE COPIES CREATED: NO
+SOURCE MODIFIED: NO
+BUILD PERFORMED: NO
+FLASHING / ERASING: NO
+LOG=/home/user/sdk-alif/beeinventor/test_heatstroke/log/four_model_model_relocation_deep_audit_20270102_120944.log
+============================================================
+[?2004h]0;user@user-Swift-SFL14-52M: ~/sdk-alifuser@user-Swift-SFL14-52M:~/sdk-alif$ 
